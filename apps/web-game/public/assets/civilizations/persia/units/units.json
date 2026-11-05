@@ -1,0 +1,455 @@
+{
+  "civilization": "persia",
+  "units": [
+    {
+      "id": "foot-t1",
+      "line": "foot",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Persian Warrior",
+      "file": "foot-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 373,
+        "top": 304,
+        "right": 639,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 70,
+        "attack": 7.6,
+        "defense": 15,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "foot-t2",
+      "line": "foot",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Persian Warrior",
+      "file": "foot-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 373,
+        "top": 304,
+        "right": 639,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 110,
+        "attack": 11.3,
+        "defense": 20,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "foot-t3",
+      "line": "foot",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Persian Guard Warrior",
+      "file": "foot-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 373,
+        "top": 303,
+        "right": 639,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 170,
+        "attack": 13.2,
+        "defense": 25,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "foot-t4",
+      "line": "foot",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Persian Warrior",
+      "file": "foot-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 373,
+        "top": 203,
+        "right": 639,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 250,
+        "attack": 15.1,
+        "defense": 30,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "pike-t1",
+      "line": "pike",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Oriental Footman",
+      "file": "pike-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 375,
+        "top": 200,
+        "right": 633,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 70,
+        "attack": 9.5,
+        "defense": 10,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "pike-t2",
+      "line": "pike",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Oriental Footman",
+      "file": "pike-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 375,
+        "top": 200,
+        "right": 645,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 110,
+        "attack": 13.2,
+        "defense": 15,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "pike-t3",
+      "line": "pike",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Oriental Guard Infantry",
+      "file": "pike-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 375,
+        "top": 200,
+        "right": 645,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 170,
+        "attack": 15.1,
+        "defense": 20,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "pike-t4",
+      "line": "pike",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Oriental Footman",
+      "file": "pike-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 375,
+        "top": 200,
+        "right": 645,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 250,
+        "attack": 17,
+        "defense": 25,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "archer-t1",
+      "line": "archer",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Arbalest",
+      "file": "archer-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 349,
+        "top": 304,
+        "right": 565,
+        "bottom": 775
+      },
+      "stats": {
+        "hp": 30,
+        "attack": 6.3,
+        "defense": 10,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "archer-t2",
+      "line": "archer",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Arbalest",
+      "file": "archer-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 349,
+        "top": 304,
+        "right": 565,
+        "bottom": 775
+      },
+      "stats": {
+        "hp": 45,
+        "attack": 9.5,
+        "defense": 15,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "archer-t3",
+      "line": "archer",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Guard Arbalest",
+      "file": "archer-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 349,
+        "top": 303,
+        "right": 565,
+        "bottom": 775
+      },
+      "stats": {
+        "hp": 65,
+        "attack": 11,
+        "defense": 20,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "archer-t4",
+      "line": "archer",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Arbalest",
+      "file": "archer-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 349,
+        "top": 203,
+        "right": 647,
+        "bottom": 775
+      },
+      "stats": {
+        "hp": 90,
+        "attack": 12.6,
+        "defense": 25,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "cavalry-t1",
+      "line": "cavalry",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Camel Rider",
+      "file": "cavalry-t1.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 290,
+        "top": 147,
+        "right": 855,
+        "bottom": 858
+      },
+      "stats": {
+        "hp": 80,
+        "attack": 27.7,
+        "defense": 10,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "cavalry-t2",
+      "line": "cavalry",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Camel Rider",
+      "file": "cavalry-t2.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 290,
+        "top": 147,
+        "right": 855,
+        "bottom": 858
+      },
+      "stats": {
+        "hp": 120,
+        "attack": 32.3,
+        "defense": 15,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "cavalry-t3",
+      "line": "cavalry",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Guard Camel Rider",
+      "file": "cavalry-t3.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 290,
+        "top": 147,
+        "right": 855,
+        "bottom": 858
+      },
+      "stats": {
+        "hp": 180,
+        "attack": 41.6,
+        "defense": 20,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "cavalry-t4",
+      "line": "cavalry",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Camel Rider",
+      "file": "cavalry-t4.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 290,
+        "top": 147,
+        "right": 855,
+        "bottom": 858
+      },
+      "stats": {
+        "hp": 260,
+        "attack": 46.2,
+        "defense": 25,
+        "range": null,
+        "speed": null
+      }
+    },
+    {
+      "id": "special-1",
+      "line": "special",
+      "tier": 5,
+      "tierName": "Special",
+      "name": "Persian War Elephant",
+      "file": "special-1.png",
+      "size": {
+        "width": 1640,
+        "height": 1540
+      },
+      "bounds": {
+        "left": 378,
+        "top": 608,
+        "right": 1129,
+        "bottom": 1452
+      },
+      "stats": {
+        "hp": 700,
+        "attack": 94.5,
+        "defense": 45,
+        "range": null,
+        "speed": 12
+      }
+    },
+    {
+      "id": "special-2",
+      "line": "special",
+      "tier": 5,
+      "tierName": "Special",
+      "name": "Muslim Cavalier",
+      "file": "special-2.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 306,
+        "top": 353,
+        "right": 908,
+        "bottom": 859
+      },
+      "stats": {
+        "hp": 500,
+        "attack": 69.3,
+        "defense": 75,
+        "range": null,
+        "speed": 17
+      }
+    }
+  ]
+}

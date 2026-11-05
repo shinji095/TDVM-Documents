@@ -1,0 +1,605 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service';
+import { ResourceService } from '../resource/resource.service';
+import {
+  QueueFullException,
+  PrerequisiteNotMetException,
+  InvalidPositionException,
+  BuildingOverlapException,
+  BuildingLimitReachedException,
+  BuildingMaxLevelException,
+} from '../../common/exceptions/game.exceptions';
+import { CreateBuildingDto } from './dto/create-building.dto';
+import {
+  CityState, allMet, buildingRequirements, gloryForBuilding, speedUp, techBonus, unmetLabels, nationBonus } from '../progression/progression.rules';
+
+@Injectable()
+export class BuildingService {
+  constructor(
+    private prisma: PrismaService,
+    private resourceService: ResourceService,
+  ) {}
+
+  async findAll(playerId: string) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+      include: {
+        buildings: true,
+        constructionQueues: { where: { status: 'IN_PROGRESS' } },
+      },
+    });
+
+    if (!city) {
+      throw new NotFoundException('City not found');
+    }
+
+    const gameConfig = await this.loadGameConfig();
+    const queue = city.constructionQueues[0];
+
+    return {
+      buildings: city.buildings.map(building => {
+        const buildingDef = this.getBuildingDefinition(building.buildingCode, gameConfig);
+        return {
+          id: building.id,
+          buildingCode: building.buildingCode,
+          name: buildingDef?.name || building.buildingCode,
+          level: building.level,
+          gridX: building.gridX,
+          gridY: building.gridY,
+          footprint: gameConfig.buildings.footprints[building.buildingCode],
+          status: this.statusOf(building, queue),
+          productionResource: buildingDef?.production_resource || null,
+          productionPerHour: this.calculateBuildingProduction(building, gameConfig),
+          createdAt: building.createdAt,
+          updatedAt: building.updatedAt,
+        };
+      }),
+    };
+  }
+
+  async findOne(buildingId: string, playerId: string) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+    });
+
+    if (!city) {
+      throw new NotFoundException('City not found');
+    }
+
+    const building = await this.prisma.building.findFirst({
+      where: {
+        id: buildingId,
+        cityId: city.id,
+      },
+    });
+
+    if (!building) {
+      throw new NotFoundException('Building not found');
+    }
+
+    const gameConfig = await this.loadGameConfig();
+    await this.settleConstruction(city.id);
+    const { state, civilization } = await this.loadCityState(playerId);
+    const current = await this.prisma.building.findUnique({ where: { id: building.id } });
+    const queue = await this.prisma.constructionQueue.findFirst({ where: { cityId: city.id, status: 'IN_PROGRESS' } });
+    const buildingDef = this.getBuildingDefinition(building.buildingCode, gameConfig);
+    const status = this.statusOf(current, queue);
+
+    const canUpgrade = status === 'ACTIVE' && current.level < (buildingDef?.max_level || gameConfig.buildings.max_level);
+    const nextLevel = current.level + 1;
+    const requirements = canUpgrade ? buildingRequirements(gameConfig, buildingDef, nextLevel, state) : [];
+
+    return {
+      building: {
+        id: current.id,
+        buildingCode: current.buildingCode,
+        name: buildingDef?.name || current.buildingCode,
+        level: current.level,
+        gridX: current.gridX,
+        gridY: current.gridY,
+        footprint: gameConfig.buildings.footprints[current.buildingCode],
+        status,
+        productionResource: buildingDef?.production_resource || null,
+        productionPerHour: this.calculateBuildingProduction(current, gameConfig),
+        createdAt: current.createdAt,
+        updatedAt: current.updatedAt,
+      },
+      upgradeInfo: canUpgrade ? {
+        canUpgrade: allMet(requirements) && !queue,
+        queueBusy: Boolean(queue),
+        nextLevel,
+        cost: this.calculateCost(current.buildingCode, nextLevel, gameConfig),
+        duration: this.calculateDuration(current.buildingCode, nextLevel, civilization, gameConfig, state.research),
+        prerequisites: { met: allMet(requirements), requirements },
+      } : null,
+    };
+  }
+
+  async create(playerId: string, dto: CreateBuildingDto) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+      include: {
+        buildings: true,
+        player: {
+          include: {
+            civilization: true,
+          },
+        },
+      },
+    });
+
+    if (!city) {
+      throw new NotFoundException('City not found');
+    }
+
+    const gameConfig = await this.loadGameConfig();
+
+    // Auto-complete any finished construction queue before checking capacity,
+    // so the "1 queue per city" rule doesn't block new actions just because
+    // nobody polled GET /buildings/construction-queue yet (lazy completion).
+    await this.settleConstruction(city.id);
+    const { state } = await this.loadCityState(playerId);
+
+    return await this.prisma.$transaction(async (tx) => {
+      // 1. Check construction queue
+      const activeQueue = await tx.constructionQueue.findFirst({
+        where: {
+          cityId: city.id,
+          status: 'IN_PROGRESS',
+        },
+      });
+
+      if (activeQueue) {
+        throw new QueueFullException('Đang có một công trình khác đang thi công');
+      }
+
+      // 2. Validate building definition
+      const buildingDef = this.getBuildingDefinition(dto.buildingCode, gameConfig);
+      if (!buildingDef) {
+        throw new NotFoundException('Building type not found');
+      }
+
+      if (!buildingDef.buildable) {
+        throw new PrerequisiteNotMetException('This building cannot be built');
+      }
+
+      // 3. Check prerequisites
+      const requirements = buildingRequirements(gameConfig, buildingDef, 1, state);
+      if (!allMet(requirements)) {
+        throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
+      }
+
+      // 4. Validate placement
+      const footprint = gameConfig.buildings.footprints[dto.buildingCode];
+      this.validatePlacement(dto.gridX, dto.gridY, footprint, city.buildings, gameConfig);
+
+      // 5. Check building limit
+      const sameTypeCount = city.buildings.filter(b => b.buildingCode === dto.buildingCode).length;
+      const maxSameType = gameConfig.city.limits.max_same_building_type;
+      if (sameTypeCount >= maxSameType) {
+        throw new BuildingLimitReachedException(`Maximum ${maxSameType} ${dto.buildingCode} buildings allowed`);
+      }
+
+      // 6. Calculate cost and duration
+      const cost = this.calculateCost(dto.buildingCode, 1, gameConfig);
+      const duration = this.calculateDuration(dto.buildingCode, 1, city.player.civilization, gameConfig, state.research, nationBonus(gameConfig, city.player, 'ZHONGGUO'));
+
+      // 7. Deduct resources
+      await this.resourceService.deductResources(city.id, cost, tx);
+
+      // 8. Create building record. Level 0 until finished, so a site that is
+      // still rising doesn't produce, store or train anything.
+      const building = await tx.building.create({
+        data: {
+          cityId: city.id,
+          buildingCode: dto.buildingCode,
+          level: 0,
+          gridX: dto.gridX,
+          gridY: dto.gridY,
+        },
+      });
+
+      // 9. Create construction queue
+      const now = new Date();
+      const completesAt = new Date(now.getTime() + duration * 1000);
+
+      const queue = await tx.constructionQueue.create({
+        data: {
+          cityId: city.id,
+          buildingId: building.id,
+          buildingCode: dto.buildingCode,
+          targetLevel: 1,
+          gridX: dto.gridX,
+          gridY: dto.gridY,
+          status: 'IN_PROGRESS',
+          startedAt: now,
+          completesAt,
+        },
+      });
+
+      // 10. Get updated resources
+      const resources = await tx.playerResource.findMany({
+        where: { cityId: city.id },
+      });
+
+      const resourcesRemaining = {};
+      resources.forEach(r => {
+        resourcesRemaining[r.resourceCode] = Number(r.amount);
+      });
+
+      return {
+        building: {
+          id: building.id,
+          buildingCode: building.buildingCode,
+          name: buildingDef.name,
+          level: 0,
+          gridX: building.gridX,
+          gridY: building.gridY,
+          status: 'UNDER_CONSTRUCTION',
+          createdAt: building.createdAt,
+        },
+        constructionQueue: {
+          id: queue.id,
+          buildingId: building.id,
+          buildingCode: queue.buildingCode,
+          targetLevel: queue.targetLevel,
+          status: queue.status,
+          startedAt: queue.startedAt,
+          completesAt: queue.completesAt,
+          remainingSeconds: duration,
+        },
+        resourcesSpent: cost,
+        resourcesRemaining,
+      };
+    });
+  }
+
+  async upgrade(buildingId: string, playerId: string) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+      include: {
+        buildings: true,
+        player: {
+          include: {
+            civilization: true,
+          },
+        },
+      },
+    });
+
+    if (!city) {
+      throw new NotFoundException('City not found');
+    }
+
+    const building = city.buildings.find(b => b.id === buildingId);
+    if (!building) {
+      throw new NotFoundException('Building not found');
+    }
+
+    const gameConfig = await this.loadGameConfig();
+
+    // Auto-complete any finished construction queue before checking capacity.
+    await this.settleConstruction(city.id);
+    const { state } = await this.loadCityState(playerId);
+    const settled = state.buildings.find(b => (b as any).id === buildingId) ?? building;
+
+    return await this.prisma.$transaction(async (tx) => {
+      // 1. Check construction queue
+      const activeQueue = await tx.constructionQueue.findFirst({
+        where: {
+          cityId: city.id,
+          status: 'IN_PROGRESS',
+        },
+      });
+
+      if (activeQueue) {
+        throw new QueueFullException('Đang có một công trình khác đang thi công');
+      }
+
+      // 2. Check max level
+      const buildingDef = this.getBuildingDefinition(building.buildingCode, gameConfig);
+      const maxLevel = buildingDef?.max_level || gameConfig.buildings.max_level;
+      
+      if (settled.level >= maxLevel) {
+        throw new BuildingMaxLevelException();
+      }
+
+      const targetLevel = settled.level + 1;
+
+      // 3. Check prerequisites
+      const requirements = buildingRequirements(gameConfig, buildingDef, targetLevel, state);
+      if (!allMet(requirements)) {
+        throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
+      }
+
+      // 4. Calculate cost and duration
+      const cost = this.calculateCost(building.buildingCode, targetLevel, gameConfig);
+      const duration = this.calculateDuration(building.buildingCode, targetLevel, city.player.civilization, gameConfig, state.research, nationBonus(gameConfig, city.player, 'ZHONGGUO'));
+
+      // 5. Deduct resources
+      await this.resourceService.deductResources(city.id, cost, tx);
+
+      // 6. Create construction queue
+      const now = new Date();
+      const completesAt = new Date(now.getTime() + duration * 1000);
+
+      const queue = await tx.constructionQueue.create({
+        data: {
+          cityId: city.id,
+          buildingId: building.id,
+          buildingCode: building.buildingCode,
+          targetLevel,
+          gridX: building.gridX,
+          gridY: building.gridY,
+          status: 'IN_PROGRESS',
+          startedAt: now,
+          completesAt,
+        },
+      });
+
+      // 7. Get updated resources
+      const resources = await tx.playerResource.findMany({
+        where: { cityId: city.id },
+      });
+
+      const resourcesRemaining = {};
+      resources.forEach(r => {
+        resourcesRemaining[r.resourceCode] = Number(r.amount);
+      });
+
+      return {
+        building: {
+          id: building.id,
+          buildingCode: building.buildingCode,
+          level: settled.level,
+          status: 'UPGRADING',
+        },
+        constructionQueue: {
+          id: queue.id,
+          buildingId: building.id,
+          buildingCode: queue.buildingCode,
+          targetLevel: queue.targetLevel,
+          status: queue.status,
+          startedAt: queue.startedAt,
+          completesAt: queue.completesAt,
+          remainingSeconds: duration,
+        },
+        resourcesSpent: cost,
+        resourcesRemaining,
+      };
+    });
+  }
+
+  async getConstructionQueue(playerId: string) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+    });
+
+    if (!city) {
+      throw new NotFoundException('City not found');
+    }
+
+    const queue = await this.prisma.constructionQueue.findFirst({
+      where: {
+        cityId: city.id,
+        status: 'IN_PROGRESS',
+      },
+      include: {
+        building: true,
+      },
+    });
+
+    if (!queue) {
+      return { queue: null };
+    }
+
+    const now = new Date();
+    const remainingSeconds = Math.max(0, Math.floor((queue.completesAt.getTime() - now.getTime()) / 1000));
+
+    // Check if completed
+    if (remainingSeconds === 0) {
+      await this.completeConstruction(queue.id);
+      return { queue: null };
+    }
+
+    const gameConfig = await this.loadGameConfig();
+    const buildingDef = this.getBuildingDefinition(queue.buildingCode, gameConfig);
+
+    return {
+      queue: {
+        id: queue.id,
+        buildingId: queue.buildingId,
+        buildingCode: queue.buildingCode,
+        buildingName: buildingDef?.name || queue.buildingCode,
+        currentLevel: queue.building?.level || 0,
+        targetLevel: queue.targetLevel,
+        gridX: queue.gridX,
+        gridY: queue.gridY,
+        status: queue.status,
+        startedAt: queue.startedAt,
+        completesAt: queue.completesAt,
+        remainingSeconds,
+      },
+    };
+  }
+
+  /**
+   * Checks whether the city's active construction queue (if any) has already
+   * reached `completesAt` and, if so, finalizes it immediately. This mirrors
+   * the lazy-completion check in getConstructionQueue(), but is invoked
+   * proactively from create()/upgrade() so starting a new queue right after
+   * a previous one finished doesn't incorrectly throw QUEUE_FULL.
+   */
+  async settleConstruction(cityId: string) {
+    const activeQueue = await this.prisma.constructionQueue.findFirst({
+      where: { cityId, status: 'IN_PROGRESS' },
+    });
+
+    if (activeQueue && activeQueue.completesAt <= new Date()) {
+      await this.completeConstruction(activeQueue.id);
+    }
+  }
+
+  async completeConstruction(queueId: string) {
+    return await this.prisma.$transaction(async (tx) => {
+      const queue = await tx.constructionQueue.findUnique({
+        where: { id: queueId },
+        include: { building: true },
+      });
+
+      if (!queue) {
+        throw new NotFoundException('Construction queue not found');
+      }
+
+      // Already finalized by a concurrent request (e.g. frontend polling
+      // GET /buildings/construction-queue at the same moment create()/
+      // upgrade() calls autoCompleteFinishedQueue()). Treat as a no-op
+      // instead of erroring, since the building was already updated by
+      // that other call.
+      if (queue.status !== 'IN_PROGRESS') {
+        return { success: true, alreadyCompleted: true };
+      }
+
+      // Check if actually completed
+      const now = new Date();
+      if (queue.completesAt > now) {
+        throw new Error('Construction not yet completed');
+      }
+
+      // Update building level, for new sites and upgrades alike
+      if (queue.buildingId) {
+        await tx.building.update({
+          where: { id: queue.buildingId },
+          data: { level: queue.targetLevel },
+        });
+      }
+
+      const config = await this.loadGameConfig();
+      const city = await tx.city.findUnique({ where: { id: queue.cityId } });
+      await tx.player.update({
+        where: { id: city.playerId },
+        data: { glory: { increment: gloryForBuilding(config, queue.buildingCode, queue.targetLevel) } },
+      });
+
+      // Update queue status
+      await tx.constructionQueue.update({
+        where: { id: queueId },
+        data: { status: 'COMPLETED' },
+      });
+
+      return { success: true };
+    });
+  }
+
+  private validatePlacement(
+    gridX: number,
+    gridY: number,
+    footprint: { width: number; height: number },
+    existingBuildings: any[],
+    gameConfig: any,
+  ) {
+    const mapWidth = gameConfig.city.map.width;
+    const mapHeight = gameConfig.city.map.height;
+
+    // Check bounds
+    if (gridX < 0 || gridY < 0 || gridX + footprint.width > mapWidth || gridY + footprint.height > mapHeight) {
+      throw new InvalidPositionException('Building is outside map bounds');
+    }
+
+    // Check overlap with existing buildings
+    for (const existing of existingBuildings) {
+      const existingFootprint = gameConfig.buildings.footprints[existing.buildingCode];
+      
+      if (this.checkOverlap(
+        gridX, gridY, footprint.width, footprint.height,
+        existing.gridX, existing.gridY, existingFootprint.width, existingFootprint.height
+      )) {
+        throw new BuildingOverlapException();
+      }
+    }
+  }
+
+  private checkOverlap(
+    x1: number, y1: number, w1: number, h1: number,
+    x2: number, y2: number, w2: number, h2: number,
+  ): boolean {
+    return !(x1 + w1 <= x2 || x2 + w2 <= x1 || y1 + h1 <= y2 || y2 + h2 <= y1);
+  }
+
+  private statusOf(building: any, queue: any): string {
+    if (building.level === 0) return 'UNDER_CONSTRUCTION';
+    if (queue && queue.buildingId === building.id) return 'UPGRADING';
+    return 'ACTIVE';
+  }
+
+  private async loadCityState(playerId: string) {
+    const city = await this.prisma.city.findUnique({
+      where: { playerId },
+      include: { buildings: true, research: true, player: { include: { civilization: true } } },
+    });
+    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research };
+    return { state, civilization: city.player.civilization };
+  }
+
+  calculateCost(buildingCode: string, targetLevel: number, gameConfig: any): Record<string, number> {
+    const buildingDef = this.getBuildingDefinition(buildingCode, gameConfig);
+    
+    // Use base cost and formula
+    const baseCost = buildingDef?.base_cost || {};
+    const formula = gameConfig.buildings.generic_cost_formula;
+    const multiplier = Math.pow(formula.base_multiplier, targetLevel - 1);
+
+    const cost = {};
+    for (const [resource, baseAmount] of Object.entries(baseCost)) {
+      if (baseAmount === 0) continue;
+      const calculated = (baseAmount as number) * multiplier;
+      cost[resource] = Math.ceil(calculated / 10) * 10; // Round to nearest 10
+    }
+
+    return cost;
+  }
+
+  calculateDuration(buildingCode: string, targetLevel: number, civilization: any, gameConfig: any, research: CityState['research'] = [], nationSpeed = 0): number {
+    const buildingDef = this.getBuildingDefinition(buildingCode, gameConfig);
+    const baseDuration = buildingDef?.base_duration_seconds || 60;
+    const formula = gameConfig.buildings.generic_duration_formula;
+    let duration = Math.ceil(baseDuration * Math.pow(formula.base_multiplier, targetLevel - 1));
+
+    if (civilization) {
+      const civConfig = gameConfig.civilizations.find(c => c.code === civilization.code);
+      duration = Math.ceil(duration * (civConfig?.bonuses?.construction_time_multiplier || 1));
+    }
+
+    return speedUp(duration, techBonus(gameConfig, research, 'construction_speed') + nationSpeed);
+  }
+
+  private calculateBuildingProduction(building: any, gameConfig: any): number | null {
+    const buildingDef = this.getBuildingDefinition(building.buildingCode, gameConfig);
+    const resourceCode = buildingDef?.production_resource;
+    
+    if (!resourceCode || building.level < 1) return null;
+
+    const baseProduction = gameConfig.resources.production.base_per_hour[building.buildingCode]?.[resourceCode];
+    if (!baseProduction) return null;
+
+    const levelMultiplier = Math.pow(gameConfig.resources.production.level_multiplier, building.level - 1);
+    return baseProduction * levelMultiplier;
+  }
+
+  private getBuildingDefinition(buildingCode: string, gameConfig: any) {
+    return gameConfig.buildings.definitions.find(b => b.code === buildingCode);
+  }
+
+  async loadGameConfig() {
+    const configVersion = await this.prisma.gameConfigVersion.findFirst({
+      where: { status: 'ACTIVE' },
+      orderBy: { version: 'desc' },
+    });
+
+    if (!configVersion) {
+      throw new Error('No active game configuration found');
+    }
+
+    return configVersion.config as any;
+  }
+}

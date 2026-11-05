@@ -1,0 +1,111 @@
+import { apiGet, apiPost } from './api-client';
+import type { InitiateBattleResponse } from '../../types/api.types';
+
+export interface March {
+  id: string;
+  campName: string;
+  kind: 'NPC' | 'PLUNDER';
+  npcEnemyId: string | null;
+  targetCityId: string | null;
+  loot: Record<string, number> | null;
+  heroIds: string[];
+  status: 'MARCHING' | 'RALLIED' | 'RETURNING' | 'DONE';
+  units: Record<string, number>;
+  survivors: Record<string, number> | null;
+  foodSpent: number;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  departedAt: string;
+  arrivesAt: string;
+  returnsAt: string | null;
+  /** The battle's result until the player has been shown it. */
+  report: InitiateBattleResponse | null;
+  secondsOneWay: number;
+}
+
+export interface MarchRules {
+  seconds_per_tile: number;
+  min_seconds: number;
+  food_per_unit_tile: number;
+  max_food: number;
+}
+
+export interface HeroRules {
+  base_capacity: number;
+  capacity_per_command: number;
+  max_per_march: number;
+  food_discount_per_intelligence: number;
+  max_food_discount: number;
+}
+
+export interface PlunderRules {
+  protected_share: number;
+  carry_per_unit: number;
+  repeat_cooldown_seconds: number;
+}
+
+export interface IncomingMarch {
+  id: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  departedAt: string;
+  arrivesAt: string;
+}
+
+export interface MarchOverview {
+  me: { x: number; y: number };
+  launchPoints: { x: number; y: number; name: string }[];
+  params: MarchRules;
+  plunder: PlunderRules;
+  heroRules: HeroRules;
+  marches: March[];
+  defenses: { id: string; report: InitiateBattleResponse }[];
+  incoming: IncomingMarch[];
+}
+
+export interface WorldCity {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  username: string;
+  level: number;
+  age: string;
+  civilization: string | null;
+  activity: 'ACTIVE' | 'AWAY' | 'INACTIVE';
+  /** Why the viewer can't raid this city, if they can't. */
+  block: string | null;
+  cooldownSeconds: number;
+}
+
+export interface RaidTarget extends WorldCity {
+  distance: number;
+  secondsOneWay: number;
+}
+
+export const marchApi = {
+  overview() {
+    return apiGet<MarchOverview>('/world/marches');
+  },
+  send(npcEnemyId: string, units: Record<string, number>, heroIds: string[]) {
+    return apiPost<March>('/world/marches', { npcEnemyId, units, heroIds });
+  },
+  plunder(targetCityId: string, units: Record<string, number>, heroIds: string[]) {
+    return apiPost<March>('/world/marches', { targetCityId, units, heroIds });
+  },
+  rally(zoneWarId: string, units: Record<string, number>, heroIds: string[]) {
+    return apiPost<March>('/world/marches', { zoneWarId, units, heroIds });
+  },
+  attackOutpost(outpostId: string, units: Record<string, number>, heroIds: string[]) {
+    return apiPost<March>('/world/marches', { outpostId, units, heroIds });
+  },
+  targets() {
+    return apiGet<{ targets: RaidTarget[] }>('/world/marches/targets');
+  },
+  markSeen(id: string) {
+    return apiPost<{ ok: boolean }>(`/world/marches/${id}/seen`, {});
+  },
+  cities(x0: number, y0: number, x1: number, y1: number) {
+    return apiGet<{ cities: WorldCity[] }>('/world/cities', { x0, y0, x1, y1 });
+  },
+};

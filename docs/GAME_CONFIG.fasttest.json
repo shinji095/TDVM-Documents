@@ -1,0 +1,6634 @@
+{
+  "version": 1,
+  "status": "ACTIVE",
+  "metadata": {
+    "game": "PROJECT_CIVILIZATION",
+    "description": "FAST-TEST baseline — accelerated build/train time, inflated resources for QA",
+    "timezone": "UTC",
+    "approved_for_mvp": true,
+    "variant": "FAST_TEST"
+  },
+  "progression": {
+    "player": {
+      "starting_level": 1,
+      "starting_exp": 0,
+      "required_exp_formula": {
+        "type": "POWER",
+        "base": 100,
+        "exponent": 1.5,
+        "rounding": "CEIL",
+        "expression": "ceil(100 * level^1.5)"
+      },
+      "carry_over_exp": true,
+      "auto_level_up": true
+    },
+    "ages": [
+      {
+        "code": "SAVAGE",
+        "name": "Hoang Dã",
+        "glory": 0,
+        "player_level": 1,
+        "town_hall_level": 1,
+        "research_total": 0,
+        "first_level": 1,
+        "max_level": 4,
+        "unlocks": [
+          "Tòa Thị Chính",
+          "Trung Tâm Sản Xuất",
+          "Doanh Trại",
+          "Nhà Kho",
+          "Nông Trại",
+          "Xưởng Cưa",
+          "Mỏ Đá",
+          "Mỏ Vàng",
+          "Bộ Binh",
+          "Quán Rượu"
+        ]
+      },
+      {
+        "code": "DARK",
+        "name": "Bóng Tối",
+        "glory": 600,
+        "player_level": 5,
+        "town_hall_level": 4,
+        "research_total": 4,
+        "first_level": 5,
+        "max_level": 8,
+        "unlocks": [
+          "Trung Tâm Quân Sự",
+          "Trường Bắn",
+          "Giáo Binh",
+          "Cung Thủ",
+          "Bộ Binh Tinh Nhuệ",
+          "Giáo Binh Tinh Nhuệ",
+          "Cung Thủ Tinh Nhuệ",
+          "Thánh Đường"
+        ]
+      },
+      {
+        "code": "FEUDAL",
+        "name": "Phong Kiến",
+        "glory": 2500,
+        "player_level": 10,
+        "town_hall_level": 8,
+        "research_total": 12,
+        "first_level": 9,
+        "max_level": 12,
+        "unlocks": [
+          "Chuồng Ngựa",
+          "Kỵ Binh",
+          "Bộ Binh Cận Vệ",
+          "Giáo Binh Cận Vệ",
+          "Cung Thủ Cận Vệ",
+          "Kỵ Binh Tinh Nhuệ",
+          "Trạm Buôn"
+        ]
+      },
+      {
+        "code": "CASTLE",
+        "name": "Lâu Đài",
+        "glory": 10000,
+        "player_level": 20,
+        "town_hall_level": 12,
+        "research_total": 28,
+        "first_level": 13,
+        "max_level": 16,
+        "unlocks": [
+          "Bộ Binh Hoàng Gia",
+          "Giáo Binh Hoàng Gia",
+          "Cung Thủ Hoàng Gia",
+          "Kỵ Binh Cận Vệ"
+        ]
+      },
+      {
+        "code": "EMPIRE",
+        "name": "Đế Chế",
+        "glory": 40000,
+        "player_level": 30,
+        "town_hall_level": 16,
+        "research_total": 48,
+        "first_level": 17,
+        "max_level": 20,
+        "unlocks": [
+          "Lâu Đài",
+          "Kỵ Binh Hoàng Gia",
+          "Lính đặc biệt bậc 5"
+        ]
+      }
+    ],
+    "glory": {
+      "building_base": 8,
+      "building_multiplier": 1.3,
+      "town_hall_factor": 2,
+      "research_base": 5,
+      "research_multiplier": 1.3,
+      "battle_victory_per_npc_level": 10,
+      "quest_claim": 10
+    }
+  },
+  "civilizations": [
+    {
+      "code": "ZHONGGUO",
+      "name": "Trung Thổ",
+      "bonuses": {
+        "construction_time_multiplier": 0.95,
+        "production_multipliers": {},
+        "unit_attack_multipliers": {}
+      }
+    },
+    {
+      "code": "PERSIA",
+      "name": "Ba Tư",
+      "bonuses": {
+        "construction_time_multiplier": 1,
+        "production_multipliers": {
+          "GOLD": 1.1
+        },
+        "unit_attack_multipliers": {}
+      }
+    },
+    {
+      "code": "ROME",
+      "name": "Roman",
+      "bonuses": {
+        "construction_time_multiplier": 1,
+        "production_multipliers": {},
+        "unit_attack_multipliers": {
+          "INFANTRY": 1.05
+        }
+      }
+    },
+    {
+      "code": "EGYPT",
+      "name": "Ai Cập",
+      "bonuses": {
+        "construction_time_multiplier": 1,
+        "production_multipliers": {
+          "FOOD": 1.1
+        },
+        "unit_attack_multipliers": {}
+      }
+    }
+  ],
+  "resources": {
+    "types": [
+      {
+        "code": "WOOD",
+        "name": "Wood",
+        "starting_amount": 1000
+      },
+      {
+        "code": "STONE",
+        "name": "Stone",
+        "starting_amount": 1000
+      },
+      {
+        "code": "FOOD",
+        "name": "Food",
+        "starting_amount": 1000
+      },
+      {
+        "code": "GOLD",
+        "name": "Gold",
+        "starting_amount": 1000
+      }
+    ],
+    "production": {
+      "level_multiplier": 1.2,
+      "level_multiplier_formula": "1.2^(level - 1)",
+      "rounding": "KEEP_FRACTIONAL_REMAINDER",
+      "offline_production_max_hours": 24,
+      "automatic_accrual": true,
+      "overflow_policy": "DISCARD",
+      "remainder_precision": 6,
+      "base_per_hour": {
+        "SAWMILL": {
+          "WOOD": 3000
+        },
+        "QUARRY": {
+          "STONE": 2250
+        },
+        "FARM": {
+          "FOOD": 3750
+        },
+        "GOLD_MINE": {
+          "GOLD": 1000
+        }
+      }
+    },
+    "storage": {
+      "base_capacity_per_resource": 100000000,
+      "warehouse_capacity_per_level": 20000000,
+      "capacity_formula": "3000 + sum(warehouse_level * 5000)",
+      "applies_to": [
+        "WOOD",
+        "STONE",
+        "FOOD",
+        "GOLD"
+      ],
+      "overflow_policy": "DISCARD",
+      "when_capacity_below_balance": "PRESERVE_BALANCE_AND_PAUSE_PRODUCTION"
+    }
+  },
+  "city": {
+    "map": {
+      "width": 10,
+      "height": 10,
+      "coordinate_system": "GRID",
+      "rendering": "ISOMETRIC",
+      "allow_rotation": false
+    },
+    "limits": {
+      "max_same_building_type": 3
+    },
+    "starter_state": {
+      "initial_resources": {
+        "WOOD": 1000000,
+        "STONE": 1000000,
+        "FOOD": 1000000,
+        "GOLD": 1000000
+      },
+      "buildings": [
+        {
+          "code": "TOWN_HALL",
+          "level": 1,
+          "grid_x": 4,
+          "grid_y": 4
+        },
+        {
+          "code": "SAWMILL",
+          "level": 1,
+          "grid_x": 2,
+          "grid_y": 2
+        },
+        {
+          "code": "FARM",
+          "level": 1,
+          "grid_x": 7,
+          "grid_y": 2
+        },
+        {
+          "code": "BARRACKS",
+          "level": 1,
+          "grid_x": 2,
+          "grid_y": 6
+        },
+        {
+          "code": "WAREHOUSE",
+          "level": 1,
+          "grid_x": 7,
+          "grid_y": 6
+        }
+      ],
+      "army": {
+        "INFANTRY": 0,
+        "ARCHER": 0,
+        "CAVALRY": 0
+      }
+    }
+  },
+  "buildings": {
+    "max_level": 20,
+    "construction_queue_limit": 1,
+    "cancellation_allowed": false,
+    "instant_completion_allowed": false,
+    "generic_cost_formula": {
+      "type": "POWER",
+      "base_multiplier": 1.35,
+      "exponent": "target_level - 1",
+      "rounding": "CEIL_TO_NEAREST_10",
+      "expression": "ceil(base_cost * 1.35^(target_level - 1) / 10) * 10"
+    },
+    "generic_duration_formula": {
+      "type": "POWER",
+      "base_multiplier": 1,
+      "exponent": "target_level - 1",
+      "rounding": "CEIL_SECONDS",
+      "expression": "ceil(base_duration_seconds * 1.5^(target_level - 1))"
+    },
+    "footprints": {
+      "TOWN_HALL": {
+        "width": 2,
+        "height": 2
+      },
+      "SAWMILL": {
+        "width": 1,
+        "height": 1
+      },
+      "QUARRY": {
+        "width": 1,
+        "height": 1
+      },
+      "FARM": {
+        "width": 1,
+        "height": 1
+      },
+      "GOLD_MINE": {
+        "width": 1,
+        "height": 1
+      },
+      "WAREHOUSE": {
+        "width": 1,
+        "height": 1
+      },
+      "BARRACKS": {
+        "width": 2,
+        "height": 2
+      },
+      "ARCHERY_RANGE": {
+        "width": 2,
+        "height": 2
+      },
+      "STABLE": {
+        "width": 2,
+        "height": 2
+      },
+      "PRODUCTION_CENTER": {
+        "width": 1,
+        "height": 1
+      },
+      "MILITARY_CENTER": {
+        "width": 1,
+        "height": 1
+      },
+      "CASTLE": {
+        "width": 2,
+        "height": 2
+      },
+      "TAVERN": {
+        "width": 1,
+        "height": 1
+      },
+      "TRADE_POST": {
+        "width": 1,
+        "height": 1
+      },
+      "HOLY_PLACE": {
+        "width": 1,
+        "height": 1
+      }
+    },
+    "definitions": [
+      {
+        "code": "TOWN_HALL",
+        "name": "Town Hall",
+        "category": "CORE",
+        "base_cost": {
+          "WOOD": 350,
+          "STONE": 350,
+          "FOOD": 150,
+          "GOLD": 150
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": false,
+        "prerequisites": {},
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "SAWMILL",
+        "name": "Sawmill",
+        "category": "RESOURCE",
+        "base_cost": {
+          "WOOD": 150,
+          "STONE": 50,
+          "FOOD": 0,
+          "GOLD": 20
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "production_resource": "WOOD",
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "QUARRY",
+        "name": "Quarry",
+        "category": "RESOURCE",
+        "base_cost": {
+          "WOOD": 150,
+          "STONE": 100,
+          "FOOD": 0,
+          "GOLD": 20
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "production_resource": "STONE",
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "FARM",
+        "name": "Farm",
+        "category": "RESOURCE",
+        "base_cost": {
+          "WOOD": 100,
+          "STONE": 50,
+          "FOOD": 0,
+          "GOLD": 20
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "production_resource": "FOOD",
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "GOLD_MINE",
+        "name": "Gold Mine",
+        "category": "RESOURCE",
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 150,
+          "FOOD": 0,
+          "GOLD": 100
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "production_resource": "GOLD",
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "BARRACKS",
+        "name": "Barracks",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 150,
+          "FOOD": 100,
+          "GOLD": 50
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "trains": [
+          "INFANTRY"
+        ],
+        "unlock_age": "SAVAGE",
+        "town_hall_rule": "match"
+      },
+      {
+        "code": "ARCHERY_RANGE",
+        "name": "Archery Range",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 250,
+          "STONE": 150,
+          "FOOD": 100,
+          "GOLD": 75
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "trains": [
+          "ARCHER"
+        ],
+        "unlock_age": "DARK",
+        "floor_buildings": [
+          "BARRACKS"
+        ]
+      },
+      {
+        "code": "STABLE",
+        "name": "Stable",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 300,
+          "STONE": 250,
+          "FOOD": 150,
+          "GOLD": 100
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "trains": [
+          "CAVALRY"
+        ],
+        "unlock_age": "FEUDAL",
+        "floor_buildings": [
+          "BARRACKS"
+        ]
+      },
+      {
+        "code": "WAREHOUSE",
+        "name": "Warehouse",
+        "category": "ECONOMY",
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 200,
+          "FOOD": 0,
+          "GOLD": 50
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "SAVAGE",
+        "floor_buildings": [
+          "FARM"
+        ]
+      },
+      {
+        "code": "PRODUCTION_CENTER",
+        "name": "Production Center",
+        "category": "RESEARCH",
+        "base_cost": {
+          "WOOD": 150,
+          "STONE": 100,
+          "FOOD": 0,
+          "GOLD": 30
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "SAVAGE",
+        "floor_buildings": [
+          "FARM"
+        ]
+      },
+      {
+        "code": "MILITARY_CENTER",
+        "name": "Military Center",
+        "category": "RESEARCH",
+        "base_cost": {
+          "WOOD": 250,
+          "STONE": 250,
+          "FOOD": 100,
+          "GOLD": 80
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "DARK",
+        "floor_buildings": [
+          "BARRACKS"
+        ]
+      },
+      {
+        "code": "CASTLE",
+        "name": "Castle",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 4000,
+          "STONE": 6000,
+          "FOOD": 2000,
+          "GOLD": 2000
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "EMPIRE",
+        "floor_buildings": [
+          "BARRACKS"
+        ]
+      },
+      {
+        "code": "TAVERN",
+        "name": "Tavern",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "SAVAGE"
+      },
+      {
+        "code": "TRADE_POST",
+        "name": "Trade Post",
+        "category": "ECONOMY",
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 150,
+          "FOOD": 80,
+          "GOLD": 100
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "FEUDAL"
+      },
+      {
+        "code": "HOLY_PLACE",
+        "name": "Holy Place",
+        "category": "RESEARCH",
+        "base_cost": {
+          "WOOD": 150,
+          "STONE": 250,
+          "FOOD": 80,
+          "GOLD": 100
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "DARK"
+      }
+    ]
+  },
+  "army": {
+    "max_army_size_per_city": 5000,
+    "training_queue_limit": 1,
+    "max_units_per_training_order": 100,
+    "cancellation_allowed": false,
+    "units": [
+      {
+        "code": "INFANTRY",
+        "name": "Bộ Binh",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "foot",
+        "tier": 1,
+        "art": "foot-t1",
+        "hp": 100,
+        "attack": 20,
+        "defense": 15,
+        "training_building": "BARRACKS",
+        "training_building_level": 1,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 0,
+          "FOOD": 20,
+          "GOLD": 5
+        },
+        "training_duration_seconds_per_unit": 0.05
+      },
+      {
+        "code": "INFANTRY_ELITE",
+        "name": "Bộ Binh Tinh Nhuệ",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "foot",
+        "tier": 2,
+        "art": "foot-t2",
+        "hp": 157,
+        "attack": 30,
+        "defense": 18,
+        "training_building": "BARRACKS",
+        "training_building_level": 6,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 0,
+          "FOOD": 36,
+          "GOLD": 9
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 2
+        }
+      },
+      {
+        "code": "INFANTRY_GUARD",
+        "name": "Bộ Binh Cận Vệ",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "foot",
+        "tier": 3,
+        "art": "foot-t3",
+        "hp": 243,
+        "attack": 35,
+        "defense": 21,
+        "training_building": "BARRACKS",
+        "training_building_level": 9,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 0,
+          "FOOD": 52,
+          "GOLD": 13
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 5,
+          "MELEE_ASSAULT": 1
+        }
+      },
+      {
+        "code": "INFANTRY_IMPERIAL",
+        "name": "Bộ Binh Hoàng Gia",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "foot",
+        "tier": 4,
+        "art": "foot-t4",
+        "hp": 357,
+        "attack": 40,
+        "defense": 29,
+        "training_building": "BARRACKS",
+        "training_building_level": 13,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 0,
+          "FOOD": 76,
+          "GOLD": 19
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ASSAULT": 5,
+          "MELEE_ARMOR": 1
+        }
+      },
+      {
+        "code": "PIKE",
+        "name": "Giáo Binh",
+        "class": "INFANTRY",
+        "troop_type": "PIKE",
+        "line": "pike",
+        "tier": 1,
+        "art": "pike-t1",
+        "hp": 100,
+        "attack": 25,
+        "defense": 8,
+        "training_building": "BARRACKS",
+        "training_building_level": 5,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 5,
+          "FOOD": 20,
+          "GOLD": 6
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 1
+        }
+      },
+      {
+        "code": "PIKE_ELITE",
+        "name": "Giáo Binh Tinh Nhuệ",
+        "class": "INFANTRY",
+        "troop_type": "PIKE",
+        "line": "pike",
+        "tier": 2,
+        "art": "pike-t2",
+        "hp": 157,
+        "attack": 35,
+        "defense": 13,
+        "training_building": "BARRACKS",
+        "training_building_level": 8,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 8,
+          "FOOD": 32,
+          "GOLD": 10
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 4
+        }
+      },
+      {
+        "code": "PIKE_GUARD",
+        "name": "Giáo Binh Cận Vệ",
+        "class": "INFANTRY",
+        "troop_type": "PIKE",
+        "line": "pike",
+        "tier": 3,
+        "art": "pike-t3",
+        "hp": 243,
+        "attack": 40,
+        "defense": 17,
+        "training_building": "BARRACKS",
+        "training_building_level": 10,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 12,
+          "FOOD": 48,
+          "GOLD": 14
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 7,
+          "MELEE_ASSAULT": 3
+        }
+      },
+      {
+        "code": "PIKE_IMPERIAL",
+        "name": "Giáo Binh Hoàng Gia",
+        "class": "INFANTRY",
+        "troop_type": "PIKE",
+        "line": "pike",
+        "tier": 4,
+        "art": "pike-t4",
+        "hp": 357,
+        "attack": 45,
+        "defense": 25,
+        "training_building": "BARRACKS",
+        "training_building_level": 15,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 18,
+          "FOOD": 72,
+          "GOLD": 22
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ASSAULT": 6,
+          "MELEE_ARMOR": 2
+        }
+      },
+      {
+        "code": "ARCHER",
+        "name": "Cung Thủ",
+        "class": "RANGED",
+        "troop_type": "ARCHER",
+        "line": "archer",
+        "tier": 1,
+        "art": "archer-t1",
+        "hp": 60,
+        "attack": 25,
+        "defense": 5,
+        "training_building": "ARCHERY_RANGE",
+        "training_building_level": 1,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 5,
+          "FOOD": 15,
+          "GOLD": 4
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_VIGOR": 1
+        }
+      },
+      {
+        "code": "ARCHER_ELITE",
+        "name": "Cung Thủ Tinh Nhuệ",
+        "class": "RANGED",
+        "troop_type": "ARCHER",
+        "line": "archer",
+        "tier": 2,
+        "art": "archer-t2",
+        "hp": 80,
+        "attack": 38,
+        "defense": 8,
+        "training_building": "ARCHERY_RANGE",
+        "training_building_level": 4,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 8,
+          "FOOD": 23,
+          "GOLD": 6
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_VIGOR": 3
+        }
+      },
+      {
+        "code": "ARCHER_GUARD",
+        "name": "Cung Thủ Cận Vệ",
+        "class": "RANGED",
+        "troop_type": "ARCHER",
+        "line": "archer",
+        "tier": 3,
+        "art": "archer-t3",
+        "hp": 120,
+        "attack": 44,
+        "defense": 10,
+        "training_building": "ARCHERY_RANGE",
+        "training_building_level": 7,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 11,
+          "FOOD": 33,
+          "GOLD": 9
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_VIGOR": 5,
+          "RANGE_ASSAULT": 1
+        }
+      },
+      {
+        "code": "ARCHER_IMPERIAL",
+        "name": "Cung Thủ Hoàng Gia",
+        "class": "RANGED",
+        "troop_type": "ARCHER",
+        "line": "archer",
+        "tier": 4,
+        "art": "archer-t4",
+        "hp": 200,
+        "attack": 50,
+        "defense": 13,
+        "training_building": "ARCHERY_RANGE",
+        "training_building_level": 12,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 17,
+          "FOOD": 50,
+          "GOLD": 13
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_ASSAULT": 5,
+          "RANGE_ARMOR": 1
+        }
+      },
+      {
+        "code": "CAVALRY",
+        "name": "Kỵ Binh",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "cavalry",
+        "tier": 1,
+        "art": "cavalry-t1",
+        "hp": 150,
+        "attack": 30,
+        "defense": 10,
+        "training_building": "STABLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 10,
+          "FOOD": 25,
+          "GOLD": 10
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 5,
+          "MELEE_ASSAULT": 1
+        }
+      },
+      {
+        "code": "CAVALRY_ELITE",
+        "name": "Kỵ Binh Tinh Nhuệ",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "cavalry",
+        "tier": 2,
+        "art": "cavalry-t2",
+        "hp": 225,
+        "attack": 35,
+        "defense": 15,
+        "training_building": "STABLE",
+        "training_building_level": 4,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 15,
+          "FOOD": 38,
+          "GOLD": 15
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_VIGOR": 8,
+          "MELEE_ASSAULT": 4
+        }
+      },
+      {
+        "code": "CAVALRY_GUARD",
+        "name": "Kỵ Binh Cận Vệ",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "cavalry",
+        "tier": 3,
+        "art": "cavalry-t3",
+        "hp": 338,
+        "attack": 45,
+        "defense": 20,
+        "training_building": "STABLE",
+        "training_building_level": 7,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 23,
+          "FOOD": 57,
+          "GOLD": 23
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ASSAULT": 7,
+          "MELEE_ARMOR": 3
+        }
+      },
+      {
+        "code": "CAVALRY_IMPERIAL",
+        "name": "Kỵ Binh Hoàng Gia",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "cavalry",
+        "tier": 4,
+        "art": "cavalry-t4",
+        "hp": 488,
+        "attack": 50,
+        "defense": 30,
+        "training_building": "STABLE",
+        "training_building_level": 10,
+        "training_cost": {
+          "STONE": 0,
+          "WOOD": 34,
+          "FOOD": 85,
+          "GOLD": 34
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ASSAULT": 9,
+          "MELEE_ARMOR": 5
+        }
+      },
+      {
+        "code": "ARMORED_KNIGHT",
+        "name": "Hiệp Sĩ Giáp Trụ",
+        "wiki_name": "Armored Knight",
+        "civilization": "ROME",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "special",
+        "tier": 5,
+        "art": "special-1",
+        "hp": 938,
+        "attack": 150,
+        "defense": 75,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 100,
+          "STONE": 0,
+          "FOOD": 270,
+          "GOLD": 100
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "ARMORED_KNIGHT_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "GLADIATOR",
+        "name": "Giác Đấu Sĩ",
+        "wiki_name": "Gladiator",
+        "civilization": "ROME",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "special",
+        "tier": 5,
+        "art": "special-2",
+        "hp": 750,
+        "attack": 225,
+        "defense": 36,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 85,
+          "STONE": 0,
+          "FOOD": 225,
+          "GOLD": 85
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_ARMOR": 20,
+          "GLADIATOR_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "CHARIOT",
+        "name": "Chiến Xa",
+        "wiki_name": "Chariot",
+        "civilization": "EGYPT",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "special",
+        "tier": 5,
+        "art": "special-1",
+        "hp": 1125,
+        "attack": 225,
+        "defense": 75,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 140,
+          "STONE": 0,
+          "FOOD": 380,
+          "GOLD": 140
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "CHARIOT_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "ANUBIS_GUARD",
+        "name": "Vệ Binh Anubis",
+        "wiki_name": "Anubis Guard",
+        "civilization": "EGYPT",
+        "class": "INFANTRY",
+        "troop_type": "PIKE",
+        "line": "special",
+        "tier": 5,
+        "art": "special-2",
+        "hp": 750,
+        "attack": 150,
+        "defense": 36,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 80,
+          "STONE": 0,
+          "FOOD": 210,
+          "GOLD": 80
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "ANUBIS_GUARD_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "WAR_ELEPHANT",
+        "name": "Voi Chiến Ba Tư",
+        "wiki_name": "Persian War Elephant",
+        "civilization": "PERSIA",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "special",
+        "tier": 5,
+        "art": "special-1",
+        "hp": 1312,
+        "attack": 236,
+        "defense": 45,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 150,
+          "STONE": 0,
+          "FOOD": 395,
+          "GOLD": 150
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "WAR_ELEPHANT_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "MUSLIM_CAVALIER",
+        "name": "Kỵ Sĩ Hồi Giáo",
+        "wiki_name": "Muslim Cavalier",
+        "civilization": "PERSIA",
+        "class": "INFANTRY",
+        "troop_type": "FOOT",
+        "line": "special",
+        "tier": 5,
+        "art": "special-2",
+        "hp": 938,
+        "attack": 173,
+        "defense": 75,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 110,
+          "STONE": 0,
+          "FOOD": 295,
+          "GOLD": 110
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "MUSLIM_CAVALIER_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "CHU_KO_NU",
+        "name": "Liên Nỏ Gia Cát",
+        "wiki_name": "Chu-Ko-Nu",
+        "civilization": "ZHONGGUO",
+        "class": "RANGED",
+        "troop_type": "ARCHER",
+        "line": "special",
+        "tier": 5,
+        "art": "special-1",
+        "hp": 750,
+        "attack": 150,
+        "defense": 40,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 70,
+          "STONE": 0,
+          "FOOD": 180,
+          "GOLD": 70
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "RANGE_ARMOR": 20,
+          "CHU_KO_NU_REFINEMENT": 1
+        }
+      },
+      {
+        "code": "MANGUDAI",
+        "name": "Kỵ Xạ Mangudai",
+        "wiki_name": "Mangudai",
+        "civilization": "ZHONGGUO",
+        "class": "CAVALRY",
+        "troop_type": "CAVALRY",
+        "line": "special",
+        "tier": 5,
+        "art": "special-2",
+        "hp": 1125,
+        "attack": 132,
+        "defense": 75,
+        "training_building": "CASTLE",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 100,
+          "STONE": 0,
+          "FOOD": 270,
+          "GOLD": 100
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "MELEE_ARMOR": 20,
+          "MANGUDAI_REFINEMENT": 1
+        }
+      }
+    ],
+    "training_formula": {
+      "cost": "unit_cost * quantity",
+      "duration_seconds": "unit_duration_seconds * quantity",
+      "units_added_on": "QUEUE_COMPLETION"
+    },
+    "training_speed_per_building_level": 0.01,
+    "monsters": [
+      {
+        "code": "SMALL_BOAR",
+        "name": "Heo Rừng Nhỏ",
+        "troop_type": "MONSTER",
+        "hp": 49,
+        "attack": 40,
+        "defense": 6
+      },
+      {
+        "code": "WILD_BOAR",
+        "name": "Heo Rừng",
+        "troop_type": "MONSTER",
+        "hp": 77,
+        "attack": 56,
+        "defense": 9
+      },
+      {
+        "code": "WILD_WOLF",
+        "name": "Sói Hoang",
+        "troop_type": "MONSTER",
+        "hp": 84,
+        "attack": 42,
+        "defense": 9
+      },
+      {
+        "code": "WILD_ELEPHANT",
+        "name": "Voi Hoang",
+        "troop_type": "MONSTER",
+        "hp": 126,
+        "attack": 72,
+        "defense": 12
+      },
+      {
+        "code": "CRAZY_WARRIOR",
+        "name": "Chiến Binh Cuồng",
+        "troop_type": "MONSTER",
+        "hp": 119,
+        "attack": 42,
+        "defense": 15
+      },
+      {
+        "code": "BARBARIAN",
+        "name": "Man Tộc",
+        "troop_type": "MONSTER",
+        "hp": 119,
+        "attack": 42,
+        "defense": 15
+      },
+      {
+        "code": "MERCENARY",
+        "name": "Lính Đánh Thuê",
+        "troop_type": "MONSTER",
+        "hp": 308,
+        "attack": 60,
+        "defense": 18
+      },
+      {
+        "code": "WILD_SOLDIER",
+        "name": "Lính Hoang",
+        "troop_type": "MONSTER",
+        "hp": 308,
+        "attack": 60,
+        "defense": 18
+      },
+      {
+        "code": "BULLDROME",
+        "name": "Bulldrome",
+        "boss": true,
+        "troop_type": "MONSTER",
+        "hp": 3300,
+        "attack": 100,
+        "defense": 18
+      },
+      {
+        "code": "KING_OF_WOLVES",
+        "name": "Vua Sói",
+        "boss": true,
+        "troop_type": "MONSTER",
+        "hp": 5000,
+        "attack": 180,
+        "defense": 30
+      },
+      {
+        "code": "ELEPHANT_KING",
+        "name": "Vua Voi",
+        "boss": true,
+        "troop_type": "MONSTER",
+        "hp": 7500,
+        "attack": 500,
+        "defense": 36
+      },
+      {
+        "code": "ELDERLY_POLITICIAN",
+        "name": "Lão Chính Khách",
+        "boss": true,
+        "troop_type": "MONSTER",
+        "hp": 9000,
+        "attack": 750,
+        "defense": 42
+      },
+      {
+        "code": "TRIBAL_CHIEF",
+        "name": "Tù Trưởng",
+        "boss": true,
+        "troop_type": "MONSTER",
+        "hp": 12000,
+        "attack": 1125,
+        "defense": 45
+      }
+    ]
+  },
+  "combat": {
+    "mode": "AUTO_BATTLE",
+    "authority": "SERVER",
+    "max_rounds": 10,
+    "random_factor": {
+      "min": 0.9,
+      "max": 1.1,
+      "source": "SEEDED_SERVER_PRNG",
+      "reproducible": true
+    },
+    "counter_multipliers": {
+      "FOOT": {
+        "FOOT": 1,
+        "PIKE": 1.25,
+        "ARCHER": 0.8,
+        "CAVALRY": 0.8
+      },
+      "PIKE": {
+        "FOOT": 0.8,
+        "PIKE": 1,
+        "ARCHER": 1,
+        "CAVALRY": 1.25
+      },
+      "ARCHER": {
+        "FOOT": 1.25,
+        "PIKE": 1,
+        "ARCHER": 1,
+        "CAVALRY": 0.8
+      },
+      "CAVALRY": {
+        "FOOT": 1.25,
+        "PIKE": 0.8,
+        "ARCHER": 1.25,
+        "CAVALRY": 1
+      }
+    },
+    "damage_formula": {
+      "raw_damage": "attacker_quantity * attacker_attack * counter_multiplier * random_factor",
+      "final_damage": "raw_damage * 100 / (100 + target_defense)",
+      "calculation_precision": "DECIMAL",
+      "rounding": "KEEP_FRACTIONAL_DAMAGE"
+    },
+    "damage_application": {
+      "round_resolution": "SIMULTANEOUS",
+      "damage_accumulation": "BY_TARGET_UNIT_CLASS_WITHIN_BATTLE",
+      "casualty_formula": "floor(accumulated_damage / target_unit_hp)",
+      "remaining_damage": "CARRY_TO_NEXT_ROUND",
+      "max_casualties": "CURRENT_TARGET_QUANTITY",
+      "post_battle_partial_damage": "DISCARD",
+      "survivor_health": "FULL_FOR_NEXT_BATTLE"
+    },
+    "end_conditions": [
+      "ONE_SIDE_ELIMINATED",
+      "MAX_ROUNDS_REACHED"
+    ],
+    "remaining_power_formula": "sum(unit_quantity * (unit_attack + unit_defense) * unit_hp)",
+    "result_rules": {
+      "attacker_only_survives": "WIN",
+      "defender_only_survives": "LOSE",
+      "both_eliminated": "DRAW",
+      "max_rounds_remaining_power_higher": "WIN_OR_LOSE",
+      "max_rounds_remaining_power_equal": "DRAW"
+    },
+    "casualty_policy": {
+      "attacker_losses_persist": true,
+      "survivors_retained": true,
+      "revive_dead_units": false,
+      "npc_losses_reset_after_battle": true
+    },
+    "reward_policy": {
+      "reward_on": [
+        "WIN"
+      ],
+      "resource_overflow": "DISCARD",
+      "claim_once": true,
+      "atomic_transaction": true
+    }
+  },
+  "npc_enemies": {
+    "supported_levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "definitions": [
+      {
+        "code": "BANDIT_CAMP_LV1",
+        "name": "Trại Thổ Phỉ",
+        "level": 1,
+        "description": "A small group of bandits threatening nearby villages",
+        "composition": {
+          "INFANTRY": 20,
+          "ARCHER": 10,
+          "CAVALRY": 0
+        },
+        "rewards": {
+          "WOOD": 100,
+          "STONE": 50,
+          "FOOD": 100,
+          "GOLD": 25,
+          "EXP": 50
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 50
+        },
+        "region": "mauretania",
+        "x": 190,
+        "y": 76
+      },
+      {
+        "code": "FOREST_BANDITS_LV1",
+        "name": "Cướp Rừng",
+        "level": 1,
+        "description": "Bandits hiding in the forest",
+        "composition": {
+          "INFANTRY": 15,
+          "ARCHER": 15,
+          "CAVALRY": 0
+        },
+        "rewards": {
+          "WOOD": 150,
+          "STONE": 30,
+          "FOOD": 80,
+          "GOLD": 20,
+          "EXP": 50
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 50
+        },
+        "region": "ghana",
+        "x": 186,
+        "y": 97
+      },
+      {
+        "code": "RAIDERS_LV2",
+        "name": "Toán Đạo Tặc",
+        "level": 2,
+        "description": "Organized raiders with mixed forces",
+        "composition": {
+          "INFANTRY": 35,
+          "ARCHER": 20,
+          "CAVALRY": 10
+        },
+        "rewards": {
+          "WOOD": 200,
+          "STONE": 100,
+          "FOOD": 200,
+          "GOLD": 50,
+          "EXP": 120
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 120
+        },
+        "region": "levant",
+        "x": 240,
+        "y": 71
+      },
+      {
+        "code": "DESERT_NOMADS_LV2",
+        "name": "Du Mục Sa Mạc",
+        "level": 2,
+        "description": "Swift desert nomads with cavalry",
+        "composition": {
+          "INFANTRY": 25,
+          "ARCHER": 15,
+          "CAVALRY": 15
+        },
+        "rewards": {
+          "WOOD": 100,
+          "STONE": 150,
+          "FOOD": 150,
+          "GOLD": 80,
+          "EXP": 120
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 110
+        },
+        "region": "arabia",
+        "x": 247,
+        "y": 84
+      },
+      {
+        "code": "MERCENARY_CAMP_LV3",
+        "name": "Trại Lính Đánh Thuê",
+        "level": 3,
+        "description": "Professional mercenaries with balanced army",
+        "composition": {
+          "INFANTRY": 50,
+          "ARCHER": 35,
+          "CAVALRY": 20
+        },
+        "rewards": {
+          "WOOD": 400,
+          "STONE": 200,
+          "FOOD": 400,
+          "GOLD": 100,
+          "EXP": 250
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 190
+        },
+        "region": "anatolia",
+        "x": 234,
+        "y": 61
+      },
+      {
+        "code": "MOUNTAIN_CLAN_LV3",
+        "name": "Bộ Tộc Núi",
+        "level": 3,
+        "description": "Tough mountain warriors",
+        "composition": {
+          "INFANTRY": 60,
+          "ARCHER": 25,
+          "CAVALRY": 15
+        },
+        "rewards": {
+          "WOOD": 300,
+          "STONE": 500,
+          "FOOD": 300,
+          "GOLD": 100,
+          "EXP": 250
+        },
+        "is_active": true,
+        "age": "SAVAGE",
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 170
+        },
+        "region": "armenia",
+        "x": 248,
+        "y": 54
+      },
+      {
+        "code": "BARBARIAN_HORDE_LV4",
+        "name": "Đoàn Man Di",
+        "level": 4,
+        "description": "Large barbarian force with heavy cavalry",
+        "composition": {
+          "INFANTRY": 80,
+          "ARCHER": 50,
+          "CAVALRY": 40
+        },
+        "rewards": {
+          "WOOD": 800,
+          "STONE": 400,
+          "FOOD": 800,
+          "GOLD": 200,
+          "EXP": 500
+        },
+        "is_active": true,
+        "age": "DARK",
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 210
+        },
+        "region": "dot_quyet",
+        "x": 288,
+        "y": 44
+      },
+      {
+        "code": "CORSAIR_FLEET_LV4",
+        "name": "Hải Tặc Lên Bờ",
+        "level": 4,
+        "description": "Dangerous pirates turned land raiders",
+        "composition": {
+          "INFANTRY": 70,
+          "ARCHER": 60,
+          "CAVALRY": 30
+        },
+        "rewards": {
+          "WOOD": 600,
+          "STONE": 300,
+          "FOOD": 600,
+          "GOLD": 300,
+          "EXP": 500
+        },
+        "is_active": true,
+        "age": "DARK",
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 190
+        },
+        "region": "yemen",
+        "x": 253,
+        "y": 93
+      },
+      {
+        "code": "WARLORD_ARMY_LV5",
+        "name": "Quân Lãnh Chúa",
+        "level": 5,
+        "description": "Elite army led by a powerful warlord",
+        "composition": {
+          "INFANTRY": 120,
+          "ARCHER": 80,
+          "CAVALRY": 60
+        },
+        "rewards": {
+          "WOOD": 1500,
+          "STONE": 800,
+          "FOOD": 1500,
+          "GOLD": 400,
+          "EXP": 1000
+        },
+        "is_active": true,
+        "age": "DARK",
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 320
+        },
+        "region": "mali",
+        "x": 202,
+        "y": 95
+      },
+      {
+        "code": "ANCIENT_LEGION_LV5",
+        "name": "Đạo Quân Cổ",
+        "level": 5,
+        "description": "Remnants of an ancient powerful army",
+        "composition": {
+          "INFANTRY": 100,
+          "ARCHER": 100,
+          "CAVALRY": 50
+        },
+        "rewards": {
+          "WOOD": 1200,
+          "STONE": 1200,
+          "FOOD": 1200,
+          "GOLD": 500,
+          "EXP": 1000
+        },
+        "is_active": true,
+        "age": "DARK",
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 290
+        },
+        "region": "carthago",
+        "x": 205,
+        "y": 74
+      },
+      {
+        "code": "REBEL_ARMY_LV6",
+        "name": "Quân Nổi Loạn",
+        "level": 6,
+        "age": "DARK",
+        "description": "Quân Nổi Loạn",
+        "composition": {
+          "INFANTRY": 120,
+          "PIKE": 60,
+          "ARCHER": 60,
+          "INFANTRY_ELITE": 30
+        },
+        "rewards": {
+          "WOOD": 2200,
+          "STONE": 1150,
+          "FOOD": 2200,
+          "GOLD": 600,
+          "EXP": 1500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 310
+        },
+        "region": "tay_vuc",
+        "x": 291,
+        "y": 59
+      },
+      {
+        "code": "GRAVE_ROBBERS_LV7",
+        "name": "Băng Trộm Mộ",
+        "level": 7,
+        "age": "DARK",
+        "description": "Băng Trộm Mộ",
+        "composition": {
+          "PIKE": 100,
+          "ARCHER": 80,
+          "INFANTRY_ELITE": 60,
+          "ARCHER_ELITE": 30
+        },
+        "rewards": {
+          "WOOD": 2500,
+          "STONE": 1300,
+          "FOOD": 2500,
+          "GOLD": 650,
+          "EXP": 2000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 340
+        },
+        "region": "libya",
+        "x": 217,
+        "y": 80
+      },
+      {
+        "code": "CRAZY_WARRIORS_LV8",
+        "name": "Chiến Binh Cuồng Nộ",
+        "level": 8,
+        "age": "FEUDAL",
+        "description": "Chiến Binh Cuồng Nộ",
+        "composition": {
+          "INFANTRY_ELITE": 150,
+          "PIKE_ELITE": 80,
+          "ARCHER_ELITE": 80,
+          "CAVALRY": 30
+        },
+        "rewards": {
+          "WOOD": 4300,
+          "STONE": 2300,
+          "FOOD": 4300,
+          "GOLD": 1150,
+          "EXP": 2500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 400
+        },
+        "region": "siberia_tay",
+        "x": 280,
+        "y": 23
+      },
+      {
+        "code": "VIKING_BANDITS_LV9",
+        "name": "Cướp Biển Viking",
+        "level": 9,
+        "age": "FEUDAL",
+        "description": "Cướp Biển Viking",
+        "composition": {
+          "ARCHER_ELITE": 150,
+          "PIKE_ELITE": 100,
+          "INFANTRY_GUARD": 40,
+          "CAVALRY": 60
+        },
+        "rewards": {
+          "WOOD": 4400,
+          "STONE": 2300,
+          "FOOD": 4400,
+          "GOLD": 1150,
+          "EXP": 3000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 400
+        },
+        "region": "siberia_trung",
+        "x": 309,
+        "y": 21
+      },
+      {
+        "code": "PIRATE_LORDS_LV10",
+        "name": "Chúa Hải Tặc",
+        "level": 10,
+        "age": "FEUDAL",
+        "description": "Chúa Hải Tặc",
+        "composition": {
+          "INFANTRY_GUARD": 120,
+          "PIKE_GUARD": 70,
+          "ARCHER_ELITE": 120,
+          "CAVALRY_ELITE": 60
+        },
+        "rewards": {
+          "WOOD": 5800,
+          "STONE": 3100,
+          "FOOD": 5800,
+          "GOLD": 1550,
+          "EXP": 3500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 530
+        },
+        "region": "nam_duong",
+        "x": 322,
+        "y": 117
+      },
+      {
+        "code": "BERBERS_LV11",
+        "name": "Quân Berber",
+        "level": 11,
+        "age": "CASTLE",
+        "description": "Quân Berber",
+        "composition": {
+          "INFANTRY_GUARD": 200,
+          "PIKE_GUARD": 150,
+          "ARCHER_GUARD": 150,
+          "CAVALRY_ELITE": 80
+        },
+        "rewards": {
+          "WOOD": 10100,
+          "STONE": 5400,
+          "FOOD": 10100,
+          "GOLD": 2700,
+          "EXP": 4500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 610
+        },
+        "region": "mauretania",
+        "x": 184,
+        "y": 76
+      },
+      {
+        "code": "NUBIANS_LV12",
+        "name": "Quân Nubia",
+        "level": 12,
+        "age": "CASTLE",
+        "description": "Quân Nubia",
+        "composition": {
+          "ARCHER_GUARD": 300,
+          "PIKE_GUARD": 200,
+          "CAVALRY_ELITE": 120,
+          "INFANTRY_IMPERIAL": 50
+        },
+        "rewards": {
+          "WOOD": 11100,
+          "STONE": 5900,
+          "FOOD": 11100,
+          "GOLD": 3000,
+          "EXP": 5500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 690
+        },
+        "region": "libya",
+        "x": 223,
+        "y": 80
+      },
+      {
+        "code": "ASSYRIANS_LV13",
+        "name": "Quân Assyria",
+        "level": 13,
+        "age": "CASTLE",
+        "description": "Quân Assyria",
+        "composition": {
+          "INFANTRY_IMPERIAL": 180,
+          "PIKE_IMPERIAL": 120,
+          "ARCHER_GUARD": 200,
+          "CAVALRY_GUARD": 100
+        },
+        "rewards": {
+          "WOOD": 13000,
+          "STONE": 6900,
+          "FOOD": 13000,
+          "GOLD": 3500,
+          "EXP": 6500
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 810
+        },
+        "region": "levant",
+        "x": 240,
+        "y": 65
+      },
+      {
+        "code": "HUNS_LV14",
+        "name": "Kỵ Binh Hung Nô",
+        "level": 14,
+        "age": "EMPIRE",
+        "description": "Kỵ Binh Hung Nô",
+        "composition": {
+          "CAVALRY_GUARD": 300,
+          "CAVALRY_IMPERIAL": 150,
+          "ARCHER_IMPERIAL": 200,
+          "PIKE_IMPERIAL": 100
+        },
+        "rewards": {
+          "WOOD": 19500,
+          "STONE": 10400,
+          "FOOD": 19500,
+          "GOLD": 5200,
+          "EXP": 8000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 1040
+        },
+        "region": "hung_no",
+        "x": 304,
+        "y": 44
+      },
+      {
+        "code": "TURK_ATTACKERS_LV15",
+        "name": "Quân Thổ Tấn Công",
+        "level": 15,
+        "age": "EMPIRE",
+        "description": "Quân Thổ Tấn Công",
+        "composition": {
+          "INFANTRY_IMPERIAL": 400,
+          "PIKE_IMPERIAL": 300,
+          "ARCHER_IMPERIAL": 300,
+          "CAVALRY_IMPERIAL": 200
+        },
+        "rewards": {
+          "WOOD": 31000,
+          "STONE": 16600,
+          "FOOD": 31000,
+          "GOLD": 8300,
+          "EXP": 10000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 1650
+        },
+        "region": "anatolia",
+        "x": 228,
+        "y": 61
+      },
+      {
+        "code": "ELEPHANT_KING_LV16",
+        "name": "Vua Voi",
+        "level": 16,
+        "age": "EMPIRE",
+        "description": "Vua Voi",
+        "composition": {
+          "WAR_ELEPHANT": 120,
+          "CAVALRY_IMPERIAL": 300,
+          "ARCHER_IMPERIAL": 300
+        },
+        "rewards": {
+          "WOOD": 39000,
+          "STONE": 21000,
+          "FOOD": 39000,
+          "GOLD": 10500,
+          "EXP": 12000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 2120
+        },
+        "region": "tay_tang",
+        "x": 296,
+        "y": 71
+      },
+      {
+        "code": "TRIBAL_CHIEF_LV17",
+        "name": "Thủ Lĩnh Bộ Lạc",
+        "level": 17,
+        "age": "EMPIRE",
+        "description": "Thủ Lĩnh Bộ Lạc",
+        "composition": {
+          "CHU_KO_NU": 150,
+          "MANGUDAI": 120,
+          "INFANTRY_IMPERIAL": 500
+        },
+        "rewards": {
+          "WOOD": 48000,
+          "STONE": 26000,
+          "FOOD": 48000,
+          "GOLD": 12800,
+          "EXP": 14000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 2590
+        },
+        "region": "siberia_dong",
+        "x": 342,
+        "y": 25
+      },
+      {
+        "code": "ANTHONY_LV18",
+        "name": "Tướng Anthony",
+        "level": 18,
+        "age": "EMPIRE",
+        "description": "Tướng Anthony",
+        "composition": {
+          "CHARIOT": 150,
+          "ANUBIS_GUARD": 180,
+          "ARCHER_IMPERIAL": 450
+        },
+        "rewards": {
+          "WOOD": 60000,
+          "STONE": 32000,
+          "FOOD": 60000,
+          "GOLD": 16100,
+          "EXP": 16000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 3210
+        },
+        "region": "arabia",
+        "x": 241,
+        "y": 84
+      },
+      {
+        "code": "CAESAR_LV19",
+        "name": "Caesar Đại Đế",
+        "level": 19,
+        "age": "EMPIRE",
+        "description": "Caesar Đại Đế",
+        "composition": {
+          "ARMORED_KNIGHT": 220,
+          "GLADIATOR": 220,
+          "INFANTRY_IMPERIAL": 500,
+          "ARCHER_IMPERIAL": 300
+        },
+        "rewards": {
+          "WOOD": 83000,
+          "STONE": 44000,
+          "FOOD": 83000,
+          "GOLD": 22000,
+          "EXP": 20000
+        },
+        "is_active": true,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 4460
+        },
+        "region": "vien_dong",
+        "x": 376,
+        "y": 24
+      },
+      {
+        "code": "LAIR_10_ROME",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng Nhỏ",
+        "level": 10,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng Nhỏ",
+        "composition": {
+          "SMALL_BOAR": 5,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 10,
+          "EXP": 100
+        },
+        "glory": 10,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.25
+          }
+        ],
+        "is_active": true,
+        "region": "germania",
+        "x": 207,
+        "y": 38,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 40
+        }
+      },
+      {
+        "code": "LAIR_20_ROME",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng",
+        "level": 20,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng",
+        "composition": {
+          "WILD_BOAR": 25,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 80,
+          "EXP": 300
+        },
+        "glory": 20,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.65
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.35
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          }
+        ],
+        "is_active": true,
+        "region": "gallia",
+        "x": 197,
+        "y": 52,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 90
+        }
+      },
+      {
+        "code": "LAIR_30_ROME",
+        "kind": "LAIR",
+        "name": "Hang Sói",
+        "level": 30,
+        "age": "DARK",
+        "description": "Hang Sói",
+        "composition": {
+          "WILD_WOLF": 85,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 270,
+          "EXP": 700
+        },
+        "glory": 30,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.7
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          }
+        ],
+        "is_active": true,
+        "region": "hispania",
+        "x": 187,
+        "y": 58,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 160
+        }
+      },
+      {
+        "code": "LAIR_40_ROME",
+        "kind": "LAIR",
+        "name": "Hang Sói Dữ",
+        "level": 40,
+        "age": "DARK",
+        "description": "Hang Sói Dữ",
+        "composition": {
+          "WILD_WOLF": 145,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 640,
+          "EXP": 1300
+        },
+        "glory": 40,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.25
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.02
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.02
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.02
+          }
+        ],
+        "is_active": true,
+        "region": "polonia",
+        "x": 226,
+        "y": 31,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 260
+        }
+      },
+      {
+        "code": "LAIR_50_ROME",
+        "kind": "LAIR",
+        "name": "Hang Voi",
+        "level": 50,
+        "age": "FEUDAL",
+        "description": "Hang Voi",
+        "composition": {
+          "WILD_ELEPHANT": 190,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 1250,
+          "EXP": 2200
+        },
+        "glory": 50,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.15
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "rus",
+        "x": 237,
+        "y": 19,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 420
+        }
+      },
+      {
+        "code": "LAIR_10_EGYPT",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng Nhỏ",
+        "level": 10,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng Nhỏ",
+        "composition": {
+          "SMALL_BOAR": 5,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 10,
+          "EXP": 100
+        },
+        "glory": 10,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.25
+          }
+        ],
+        "is_active": true,
+        "region": "ha_ai_cap",
+        "x": 226,
+        "y": 75,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 40
+        }
+      },
+      {
+        "code": "LAIR_20_EGYPT",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng",
+        "level": 20,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng",
+        "composition": {
+          "WILD_BOAR": 25,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 80,
+          "EXP": 300
+        },
+        "glory": 20,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.65
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.35
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          }
+        ],
+        "is_active": true,
+        "region": "nubia",
+        "x": 233,
+        "y": 86,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 90
+        }
+      },
+      {
+        "code": "LAIR_30_EGYPT",
+        "kind": "LAIR",
+        "name": "Hang Sói",
+        "level": 30,
+        "age": "DARK",
+        "description": "Hang Sói",
+        "composition": {
+          "WILD_WOLF": 85,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 270,
+          "EXP": 700
+        },
+        "glory": 30,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.7
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          }
+        ],
+        "is_active": true,
+        "region": "trung_phi",
+        "x": 217,
+        "y": 106,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 160
+        }
+      },
+      {
+        "code": "LAIR_40_EGYPT",
+        "kind": "LAIR",
+        "name": "Hang Sói Dữ",
+        "level": 40,
+        "age": "DARK",
+        "description": "Hang Sói Dữ",
+        "composition": {
+          "WILD_WOLF": 145,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 640,
+          "EXP": 1300
+        },
+        "glory": 40,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.25
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.02
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.02
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.02
+          }
+        ],
+        "is_active": true,
+        "region": "congo",
+        "x": 222,
+        "y": 133,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 260
+        }
+      },
+      {
+        "code": "LAIR_50_EGYPT",
+        "kind": "LAIR",
+        "name": "Hang Voi",
+        "level": 50,
+        "age": "FEUDAL",
+        "description": "Hang Voi",
+        "composition": {
+          "WILD_ELEPHANT": 190,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 1250,
+          "EXP": 2200
+        },
+        "glory": 50,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.15
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "nam_phi",
+        "x": 215,
+        "y": 143,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 420
+        }
+      },
+      {
+        "code": "LAIR_10_PERSIA",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng Nhỏ",
+        "level": 10,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng Nhỏ",
+        "composition": {
+          "SMALL_BOAR": 5,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 10,
+          "EXP": 100
+        },
+        "glory": 10,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.25
+          }
+        ],
+        "is_active": true,
+        "region": "ba_tu",
+        "x": 261,
+        "y": 84,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 40
+        }
+      },
+      {
+        "code": "LAIR_20_PERSIA",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng",
+        "level": 20,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng",
+        "composition": {
+          "WILD_BOAR": 25,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 80,
+          "EXP": 300
+        },
+        "glory": 20,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.65
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.35
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          }
+        ],
+        "is_active": true,
+        "region": "parthia",
+        "x": 260,
+        "y": 56,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 90
+        }
+      },
+      {
+        "code": "LAIR_30_PERSIA",
+        "kind": "LAIR",
+        "name": "Hang Sói",
+        "level": 30,
+        "age": "DARK",
+        "description": "Hang Sói",
+        "composition": {
+          "WILD_WOLF": 85,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 270,
+          "EXP": 700
+        },
+        "glory": 30,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.7
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          }
+        ],
+        "is_active": true,
+        "region": "bactria",
+        "x": 275,
+        "y": 67,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 160
+        }
+      },
+      {
+        "code": "LAIR_40_PERSIA",
+        "kind": "LAIR",
+        "name": "Hang Sói Dữ",
+        "level": 40,
+        "age": "DARK",
+        "description": "Hang Sói Dữ",
+        "composition": {
+          "WILD_WOLF": 145,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 640,
+          "EXP": 1300
+        },
+        "glory": 40,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.25
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.02
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.02
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.02
+          }
+        ],
+        "is_active": true,
+        "region": "sind",
+        "x": 273,
+        "y": 76,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 260
+        }
+      },
+      {
+        "code": "LAIR_50_PERSIA",
+        "kind": "LAIR",
+        "name": "Hang Voi",
+        "level": 50,
+        "age": "FEUDAL",
+        "description": "Hang Voi",
+        "composition": {
+          "WILD_ELEPHANT": 190,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 1250,
+          "EXP": 2200
+        },
+        "glory": 50,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.15
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "dekkan",
+        "x": 283,
+        "y": 95,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 420
+        }
+      },
+      {
+        "code": "LAIR_10_ZHONGGUO",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng Nhỏ",
+        "level": 10,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng Nhỏ",
+        "composition": {
+          "SMALL_BOAR": 5,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 10,
+          "EXP": 100
+        },
+        "glory": 10,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.25
+          }
+        ],
+        "is_active": true,
+        "region": "quan_trung",
+        "x": 314,
+        "y": 61,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 40
+        }
+      },
+      {
+        "code": "LAIR_20_ZHONGGUO",
+        "kind": "LAIR",
+        "name": "Hang Heo Rừng",
+        "level": 20,
+        "age": "SAVAGE",
+        "description": "Hang Heo Rừng",
+        "composition": {
+          "WILD_BOAR": 25,
+          "BULLDROME": 1
+        },
+        "rewards": {
+          "GOLD": 80,
+          "EXP": 300
+        },
+        "glory": 20,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.65
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.35
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          }
+        ],
+        "is_active": true,
+        "region": "ba_thuc",
+        "x": 309,
+        "y": 77,
+        "recommended": {
+          "units": [
+            "INFANTRY"
+          ],
+          "quantity": 90
+        }
+      },
+      {
+        "code": "LAIR_30_ZHONGGUO",
+        "kind": "LAIR",
+        "name": "Hang Sói",
+        "level": 30,
+        "age": "DARK",
+        "description": "Hang Sói",
+        "composition": {
+          "WILD_WOLF": 85,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 270,
+          "EXP": 700
+        },
+        "glory": 30,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.7
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          }
+        ],
+        "is_active": true,
+        "region": "giang_nam",
+        "x": 326,
+        "y": 73,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 160
+        }
+      },
+      {
+        "code": "LAIR_40_ZHONGGUO",
+        "kind": "LAIR",
+        "name": "Hang Sói Dữ",
+        "level": 40,
+        "age": "DARK",
+        "description": "Hang Sói Dữ",
+        "composition": {
+          "WILD_WOLF": 145,
+          "KING_OF_WOLVES": 1
+        },
+        "rewards": {
+          "GOLD": 640,
+          "EXP": 1300
+        },
+        "glory": 40,
+        "drops": [
+          {
+            "item": "CHEST_SMALL",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.25
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.02
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.02
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.02
+          }
+        ],
+        "is_active": true,
+        "region": "ha_bac",
+        "x": 331,
+        "y": 58,
+        "recommended": {
+          "units": [
+            "INFANTRY_ELITE",
+            "PIKE_ELITE",
+            "ARCHER_ELITE"
+          ],
+          "quantity": 260
+        }
+      },
+      {
+        "code": "LAIR_50_ZHONGGUO",
+        "kind": "LAIR",
+        "name": "Hang Voi",
+        "level": 50,
+        "age": "FEUDAL",
+        "description": "Hang Voi",
+        "composition": {
+          "WILD_ELEPHANT": 190,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 1250,
+          "EXP": 2200
+        },
+        "glory": 50,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_15M",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.15
+          },
+          {
+            "item": "WEAPON_G",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_G",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "linh_nam",
+        "x": 316,
+        "y": 82,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 420
+        }
+      },
+      {
+        "code": "LAIR_60_CZ1",
+        "kind": "LAIR",
+        "name": "Hang Voi Dữ",
+        "level": 60,
+        "age": "FEUDAL",
+        "description": "Hang Voi Dữ",
+        "composition": {
+          "WILD_ELEPHANT": 290,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 2160,
+          "EXP": 3500
+        },
+        "glory": 60,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.55
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.25
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "mauretania",
+        "x": 186,
+        "y": 75,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 620
+        }
+      },
+      {
+        "code": "LAIR_70_CZ1",
+        "kind": "LAIR",
+        "name": "Trại Cuồng Binh",
+        "level": 70,
+        "age": "CASTLE",
+        "description": "Trại Cuồng Binh",
+        "composition": {
+          "CRAZY_WARRIOR": 860,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 3430,
+          "EXP": 5000
+        },
+        "glory": 70,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.6
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.35
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.08
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.01
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.01
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.01
+          }
+        ],
+        "is_active": true,
+        "region": "ghana",
+        "x": 182,
+        "y": 103,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 850
+        }
+      },
+      {
+        "code": "LAIR_80_CZ1",
+        "kind": "LAIR",
+        "name": "Trại Man Tộc",
+        "level": 80,
+        "age": "CASTLE",
+        "description": "Trại Man Tộc",
+        "composition": {
+          "BARBARIAN": 1170,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 5120,
+          "EXP": 7000
+        },
+        "glory": 80,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.2
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.025
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.025
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.025
+          }
+        ],
+        "is_active": true,
+        "region": "mali",
+        "x": 206,
+        "y": 84,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 1150
+        }
+      },
+      {
+        "code": "LAIR_90_CZ1",
+        "kind": "LAIR",
+        "name": "Đồn Lính Đánh Thuê",
+        "level": 90,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Đánh Thuê",
+        "composition": {
+          "MERCENARY": 920,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 7290,
+          "EXP": 10000
+        },
+        "glory": 90,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.35
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "carthago",
+        "x": 201,
+        "y": 79,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 1600
+        }
+      },
+      {
+        "code": "LAIR_100_CZ1",
+        "kind": "LAIR",
+        "name": "Đồn Lính Hoang",
+        "level": 100,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Hoang",
+        "composition": {
+          "WILD_SOLDIER": 1405,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 10000,
+          "EXP": 14000
+        },
+        "glory": 100,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.2
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "libya",
+        "x": 215,
+        "y": 77,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 2400
+        }
+      },
+      {
+        "code": "LAIR_60_CZ2",
+        "kind": "LAIR",
+        "name": "Hang Voi Dữ",
+        "level": 60,
+        "age": "FEUDAL",
+        "description": "Hang Voi Dữ",
+        "composition": {
+          "WILD_ELEPHANT": 290,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 2160,
+          "EXP": 3500
+        },
+        "glory": 60,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.55
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.25
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "anatolia",
+        "x": 232,
+        "y": 60,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 620
+        }
+      },
+      {
+        "code": "LAIR_70_CZ2",
+        "kind": "LAIR",
+        "name": "Trại Cuồng Binh",
+        "level": 70,
+        "age": "CASTLE",
+        "description": "Trại Cuồng Binh",
+        "composition": {
+          "CRAZY_WARRIOR": 860,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 3430,
+          "EXP": 5000
+        },
+        "glory": 70,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.6
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.35
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.08
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.01
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.01
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.01
+          }
+        ],
+        "is_active": true,
+        "region": "levant",
+        "x": 235,
+        "y": 70,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 850
+        }
+      },
+      {
+        "code": "LAIR_80_CZ2",
+        "kind": "LAIR",
+        "name": "Trại Man Tộc",
+        "level": 80,
+        "age": "CASTLE",
+        "description": "Trại Man Tộc",
+        "composition": {
+          "BARBARIAN": 1170,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 5120,
+          "EXP": 7000
+        },
+        "glory": 80,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.2
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.025
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.025
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.025
+          }
+        ],
+        "is_active": true,
+        "region": "arabia",
+        "x": 244,
+        "y": 79,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 1150
+        }
+      },
+      {
+        "code": "LAIR_90_CZ2",
+        "kind": "LAIR",
+        "name": "Đồn Lính Đánh Thuê",
+        "level": 90,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Đánh Thuê",
+        "composition": {
+          "MERCENARY": 920,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 7290,
+          "EXP": 10000
+        },
+        "glory": 90,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.35
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "yemen",
+        "x": 258,
+        "y": 91,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 1600
+        }
+      },
+      {
+        "code": "LAIR_100_CZ2",
+        "kind": "LAIR",
+        "name": "Đồn Lính Hoang",
+        "level": 100,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Hoang",
+        "composition": {
+          "WILD_SOLDIER": 1405,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 10000,
+          "EXP": 14000
+        },
+        "glory": 100,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.2
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "armenia",
+        "x": 244,
+        "y": 61,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 2400
+        }
+      },
+      {
+        "code": "LAIR_60_CZ3",
+        "kind": "LAIR",
+        "name": "Hang Voi Dữ",
+        "level": 60,
+        "age": "FEUDAL",
+        "description": "Hang Voi Dữ",
+        "composition": {
+          "WILD_ELEPHANT": 290,
+          "ELEPHANT_KING": 1
+        },
+        "rewards": {
+          "GOLD": 2160,
+          "EXP": 3500
+        },
+        "glory": 60,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.55
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.25
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "siberia_tay",
+        "x": 284,
+        "y": 21,
+        "recommended": {
+          "units": [
+            "INFANTRY_GUARD",
+            "PIKE_GUARD",
+            "ARCHER_GUARD",
+            "CAVALRY_ELITE"
+          ],
+          "quantity": 620
+        }
+      },
+      {
+        "code": "LAIR_70_CZ3",
+        "kind": "LAIR",
+        "name": "Trại Cuồng Binh",
+        "level": 70,
+        "age": "CASTLE",
+        "description": "Trại Cuồng Binh",
+        "composition": {
+          "CRAZY_WARRIOR": 860,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 3430,
+          "EXP": 5000
+        },
+        "glory": 70,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.6
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.35
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.08
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.075
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.075
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.075
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.01
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.01
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.01
+          }
+        ],
+        "is_active": true,
+        "region": "siberia_trung",
+        "x": 314,
+        "y": 27,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 850
+        }
+      },
+      {
+        "code": "LAIR_80_CZ3",
+        "kind": "LAIR",
+        "name": "Trại Man Tộc",
+        "level": 80,
+        "age": "CASTLE",
+        "description": "Trại Man Tộc",
+        "composition": {
+          "BARBARIAN": 1170,
+          "ELDERLY_POLITICIAN": 1
+        },
+        "rewards": {
+          "GOLD": 5120,
+          "EXP": 7000
+        },
+        "glory": 80,
+        "drops": [
+          {
+            "item": "CHEST_MEDIUM",
+            "chance": 0.5
+          },
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.2
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.4
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.025
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.025
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.025
+          }
+        ],
+        "is_active": true,
+        "region": "siberia_dong",
+        "x": 326,
+        "y": 13,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_GUARD"
+          ],
+          "quantity": 1150
+        }
+      },
+      {
+        "code": "LAIR_90_CZ3",
+        "kind": "LAIR",
+        "name": "Đồn Lính Đánh Thuê",
+        "level": 90,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Đánh Thuê",
+        "composition": {
+          "MERCENARY": 920,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 7290,
+          "EXP": 10000
+        },
+        "glory": 90,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.35
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.1
+          },
+          {
+            "item": "WEAPON_B",
+            "chance": 0.05
+          },
+          {
+            "item": "ARMOR_B",
+            "chance": 0.05
+          },
+          {
+            "item": "HELM_B",
+            "chance": 0.05
+          },
+          {
+            "item": "RING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.04
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.04
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.04
+          }
+        ],
+        "is_active": true,
+        "region": "vien_dong",
+        "x": 374,
+        "y": 20,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 1600
+        }
+      },
+      {
+        "code": "LAIR_100_CZ3",
+        "kind": "LAIR",
+        "name": "Đồn Lính Hoang",
+        "level": 100,
+        "age": "EMPIRE",
+        "description": "Đồn Lính Hoang",
+        "composition": {
+          "WILD_SOLDIER": 1405,
+          "TRIBAL_CHIEF": 1
+        },
+        "rewards": {
+          "GOLD": 10000,
+          "EXP": 14000
+        },
+        "glory": 100,
+        "drops": [
+          {
+            "item": "CHEST_LARGE",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_1H",
+            "chance": 0.5
+          },
+          {
+            "item": "SPEED_8H",
+            "chance": 0.2
+          },
+          {
+            "item": "WEAPON_P",
+            "chance": 0.06
+          },
+          {
+            "item": "ARMOR_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HELM_P",
+            "chance": 0.06
+          },
+          {
+            "item": "RING_P",
+            "chance": 0.06
+          }
+        ],
+        "is_active": true,
+        "region": "dot_quyet",
+        "x": 289,
+        "y": 46,
+        "recommended": {
+          "units": [
+            "INFANTRY_IMPERIAL",
+            "PIKE_IMPERIAL",
+            "ARCHER_IMPERIAL",
+            "CAVALRY_IMPERIAL"
+          ],
+          "quantity": 2400
+        }
+      }
+    ],
+    "note": "NPC compositions are balanced for progressive difficulty. Players should have comparable army size and levels to succeed.",
+    "victory_cooldown_seconds": 10,
+    "lair_cooldown_seconds": 10,
+    "lair_daily_limit": 1000
+  },
+  "quests": {
+    "supported_objectives": [
+      "BUILD",
+      "UPGRADE",
+      "COLLECT",
+      "TRAIN",
+      "DEFEAT_NPC",
+      "REACH_PLAYER_LEVEL"
+    ],
+    "states": [
+      "ACTIVE",
+      "COMPLETED",
+      "CLAIMED"
+    ],
+    "definitions": [
+      {
+        "code": "WELCOME_TO_CIVILIZATION",
+        "name": "Welcome to Your Civilization",
+        "description": "Select your civilization to begin your journey",
+        "type": "SELECT_CIVILIZATION",
+        "order": 1,
+        "auto_activate": true,
+        "objectives": [
+          {
+            "type": "SELECT_CIVILIZATION",
+            "target": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 500,
+          "STONE": 500,
+          "FOOD": 500,
+          "GOLD": 200,
+          "EXP": 100
+        }
+      },
+      {
+        "code": "BUILD_FIRST_QUARRY",
+        "name": "Build a Quarry",
+        "description": "Construct a Quarry to start producing stone",
+        "type": "BUILD",
+        "order": 2,
+        "auto_activate": true,
+        "prerequisites": [
+          "WELCOME_TO_CIVILIZATION"
+        ],
+        "objectives": [
+          {
+            "type": "BUILD",
+            "buildingCode": "QUARRY",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 300,
+          "STONE": 200,
+          "GOLD": 50,
+          "EXP": 50
+        }
+      },
+      {
+        "code": "UPGRADE_TOWN_HALL_LV2",
+        "name": "Upgrade Your Town Hall",
+        "description": "Upgrade Town Hall to level 2 to unlock new buildings",
+        "type": "UPGRADE",
+        "order": 3,
+        "auto_activate": true,
+        "prerequisites": [
+          "BUILD_FIRST_QUARRY"
+        ],
+        "objectives": [
+          {
+            "type": "UPGRADE",
+            "buildingCode": "TOWN_HALL",
+            "targetLevel": 2
+          }
+        ],
+        "rewards": {
+          "WOOD": 500,
+          "STONE": 500,
+          "FOOD": 300,
+          "GOLD": 100,
+          "EXP": 150
+        }
+      },
+      {
+        "code": "BUILD_GOLD_MINE",
+        "name": "Build a Gold Mine",
+        "description": "Construct a Gold Mine to produce gold",
+        "type": "BUILD",
+        "order": 4,
+        "auto_activate": true,
+        "prerequisites": [
+          "UPGRADE_TOWN_HALL_LV2"
+        ],
+        "objectives": [
+          {
+            "type": "BUILD",
+            "buildingCode": "GOLD_MINE",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 400,
+          "STONE": 300,
+          "FOOD": 200,
+          "GOLD": 150,
+          "EXP": 100
+        }
+      },
+      {
+        "code": "TRAIN_FIRST_INFANTRY",
+        "name": "Train Infantry",
+        "description": "Train 10 Infantry units in your Barracks",
+        "type": "TRAIN",
+        "order": 5,
+        "auto_activate": true,
+        "prerequisites": [
+          "WELCOME_TO_CIVILIZATION"
+        ],
+        "objectives": [
+          {
+            "type": "TRAIN",
+            "unitCode": "INFANTRY",
+            "quantity": 10
+          }
+        ],
+        "rewards": {
+          "FOOD": 300,
+          "GOLD": 100,
+          "EXP": 80
+        }
+      },
+      {
+        "code": "DEFEAT_FIRST_NPC",
+        "name": "Defeat Your First Enemy",
+        "description": "Attack and defeat Bandit Camp",
+        "type": "DEFEAT_NPC",
+        "order": 6,
+        "auto_activate": true,
+        "prerequisites": [
+          "TRAIN_FIRST_INFANTRY"
+        ],
+        "objectives": [
+          {
+            "type": "DEFEAT_NPC",
+            "npcCode": "BANDIT_CAMP_LV1",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 500,
+          "STONE": 300,
+          "FOOD": 500,
+          "GOLD": 200,
+          "EXP": 200
+        }
+      },
+      {
+        "code": "BUILD_ARCHERY_RANGE",
+        "name": "Build an Archery Range",
+        "description": "Construct an Archery Range to train archers",
+        "type": "BUILD",
+        "order": 7,
+        "auto_activate": true,
+        "prerequisites": [
+          "UPGRADE_TOWN_HALL_LV2"
+        ],
+        "objectives": [
+          {
+            "type": "BUILD",
+            "buildingCode": "ARCHERY_RANGE",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 500,
+          "STONE": 300,
+          "FOOD": 200,
+          "GOLD": 150,
+          "EXP": 120
+        }
+      },
+      {
+        "code": "TRAIN_MIXED_ARMY",
+        "name": "Build a Mixed Army",
+        "description": "Train 20 Infantry and 15 Archers",
+        "type": "TRAIN",
+        "order": 8,
+        "auto_activate": true,
+        "prerequisites": [
+          "BUILD_ARCHERY_RANGE"
+        ],
+        "objectives": [
+          {
+            "type": "TRAIN",
+            "unitCode": "INFANTRY",
+            "quantity": 20
+          },
+          {
+            "type": "TRAIN",
+            "unitCode": "ARCHER",
+            "quantity": 15
+          }
+        ],
+        "rewards": {
+          "FOOD": 600,
+          "GOLD": 200,
+          "EXP": 150
+        }
+      },
+      {
+        "code": "UPGRADE_RESOURCE_BUILDINGS",
+        "name": "Upgrade Resource Production",
+        "description": "Upgrade Sawmill and Farm to level 2",
+        "type": "UPGRADE",
+        "order": 9,
+        "auto_activate": true,
+        "prerequisites": [
+          "BUILD_FIRST_QUARRY"
+        ],
+        "objectives": [
+          {
+            "type": "UPGRADE",
+            "buildingCode": "SAWMILL",
+            "targetLevel": 2
+          },
+          {
+            "type": "UPGRADE",
+            "buildingCode": "FARM",
+            "targetLevel": 2
+          }
+        ],
+        "rewards": {
+          "WOOD": 400,
+          "STONE": 400,
+          "FOOD": 400,
+          "GOLD": 150,
+          "EXP": 180
+        }
+      },
+      {
+        "code": "REACH_LEVEL_3",
+        "name": "Reach Level 3",
+        "description": "Gain enough experience to reach player level 3",
+        "type": "REACH_PLAYER_LEVEL",
+        "order": 10,
+        "auto_activate": true,
+        "prerequisites": [
+          "DEFEAT_FIRST_NPC"
+        ],
+        "objectives": [
+          {
+            "type": "REACH_PLAYER_LEVEL",
+            "targetLevel": 3
+          }
+        ],
+        "rewards": {
+          "WOOD": 800,
+          "STONE": 800,
+          "FOOD": 800,
+          "GOLD": 300,
+          "EXP": 0
+        }
+      },
+      {
+        "code": "UPGRADE_TOWN_HALL_LV3",
+        "name": "Expand Your Capital",
+        "description": "Upgrade Town Hall to level 3",
+        "type": "UPGRADE",
+        "order": 11,
+        "auto_activate": true,
+        "prerequisites": [
+          "REACH_LEVEL_3"
+        ],
+        "objectives": [
+          {
+            "type": "UPGRADE",
+            "buildingCode": "TOWN_HALL",
+            "targetLevel": 3
+          }
+        ],
+        "rewards": {
+          "WOOD": 1000,
+          "STONE": 1000,
+          "FOOD": 800,
+          "GOLD": 400,
+          "EXP": 300
+        }
+      },
+      {
+        "code": "BUILD_STABLE",
+        "name": "Build a Stable",
+        "description": "Construct a Stable to train cavalry",
+        "type": "BUILD",
+        "order": 12,
+        "auto_activate": true,
+        "prerequisites": [
+          "UPGRADE_TOWN_HALL_LV3"
+        ],
+        "objectives": [
+          {
+            "type": "BUILD",
+            "buildingCode": "STABLE",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 600,
+          "STONE": 500,
+          "FOOD": 400,
+          "GOLD": 250,
+          "EXP": 200
+        }
+      },
+      {
+        "code": "TRAIN_FULL_ARMY",
+        "name": "Train a Complete Army",
+        "description": "Train all three unit types: Infantry, Archers, and Cavalry",
+        "type": "TRAIN",
+        "order": 13,
+        "auto_activate": true,
+        "prerequisites": [
+          "BUILD_STABLE"
+        ],
+        "objectives": [
+          {
+            "type": "TRAIN",
+            "unitCode": "INFANTRY",
+            "quantity": 30
+          },
+          {
+            "type": "TRAIN",
+            "unitCode": "ARCHER",
+            "quantity": 20
+          },
+          {
+            "type": "TRAIN",
+            "unitCode": "CAVALRY",
+            "quantity": 10
+          }
+        ],
+        "rewards": {
+          "FOOD": 1000,
+          "GOLD": 400,
+          "EXP": 250
+        }
+      },
+      {
+        "code": "DEFEAT_RAIDERS",
+        "name": "Defeat the Raiders",
+        "description": "Attack and defeat the Raiders",
+        "type": "DEFEAT_NPC",
+        "order": 14,
+        "auto_activate": true,
+        "prerequisites": [
+          "TRAIN_FULL_ARMY"
+        ],
+        "objectives": [
+          {
+            "type": "DEFEAT_NPC",
+            "npcCode": "RAIDERS_LV2",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 800,
+          "STONE": 600,
+          "FOOD": 800,
+          "GOLD": 300,
+          "EXP": 350
+        }
+      },
+      {
+        "code": "BUILD_WAREHOUSE_LV2",
+        "name": "Expand Storage",
+        "description": "Upgrade Warehouse to level 2 to increase storage capacity",
+        "type": "UPGRADE",
+        "order": 15,
+        "auto_activate": true,
+        "prerequisites": [
+          "UPGRADE_RESOURCE_BUILDINGS"
+        ],
+        "objectives": [
+          {
+            "type": "UPGRADE",
+            "buildingCode": "WAREHOUSE",
+            "targetLevel": 2
+          }
+        ],
+        "rewards": {
+          "WOOD": 500,
+          "STONE": 500,
+          "FOOD": 300,
+          "GOLD": 200,
+          "EXP": 150
+        }
+      },
+      {
+        "code": "REACH_LEVEL_5",
+        "name": "Reach Level 5",
+        "description": "Continue growing your civilization to level 5",
+        "type": "REACH_PLAYER_LEVEL",
+        "order": 16,
+        "auto_activate": true,
+        "prerequisites": [
+          "DEFEAT_RAIDERS"
+        ],
+        "objectives": [
+          {
+            "type": "REACH_PLAYER_LEVEL",
+            "targetLevel": 5
+          }
+        ],
+        "rewards": {
+          "WOOD": 1500,
+          "STONE": 1500,
+          "FOOD": 1500,
+          "GOLD": 600,
+          "EXP": 0
+        }
+      },
+      {
+        "code": "DEFEAT_MERCENARIES",
+        "name": "Challenge the Mercenaries",
+        "description": "Defeat the Mercenary Camp",
+        "type": "DEFEAT_NPC",
+        "order": 17,
+        "auto_activate": true,
+        "prerequisites": [
+          "REACH_LEVEL_5"
+        ],
+        "objectives": [
+          {
+            "type": "DEFEAT_NPC",
+            "npcCode": "MERCENARY_CAMP_LV3",
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 1200,
+          "STONE": 1000,
+          "FOOD": 1200,
+          "GOLD": 500,
+          "EXP": 500
+        }
+      },
+      {
+        "code": "MASTER_BUILDER",
+        "name": "Master Builder",
+        "description": "Upgrade any production building to level 3",
+        "type": "UPGRADE",
+        "order": 18,
+        "auto_activate": true,
+        "prerequisites": [
+          "UPGRADE_RESOURCE_BUILDINGS"
+        ],
+        "objectives": [
+          {
+            "type": "UPGRADE_ANY",
+            "buildingCategory": "RESOURCE",
+            "targetLevel": 3,
+            "quantity": 1
+          }
+        ],
+        "rewards": {
+          "WOOD": 800,
+          "STONE": 800,
+          "FOOD": 600,
+          "GOLD": 300,
+          "EXP": 250
+        }
+      },
+      {
+        "code": "MILITARY_MIGHT",
+        "name": "Military Might",
+        "description": "Reach a total army size of 100 units",
+        "type": "COLLECT",
+        "order": 19,
+        "auto_activate": true,
+        "prerequisites": [
+          "TRAIN_FULL_ARMY"
+        ],
+        "objectives": [
+          {
+            "type": "COLLECT",
+            "collectType": "TOTAL_ARMY_SIZE",
+            "quantity": 100
+          }
+        ],
+        "rewards": {
+          "FOOD": 1500,
+          "GOLD": 500,
+          "EXP": 400
+        }
+      }
+    ],
+    "note": "Quest definitions follow a progressive tutorial path. Prerequisites ensure logical quest flow."
+  },
+  "game_limits": {
+    "max_city_count_per_player": 1,
+    "max_construction_queue_per_city": 1,
+    "max_training_queue_per_city": 1,
+    "max_building_level": 20,
+    "max_army_size_per_city": 5000,
+    "max_training_quantity_per_order": 100,
+    "offline_production_max_hours": 24,
+    "battle_max_rounds": 10,
+    "instant_building_completion": false,
+    "building_cancellation": false,
+    "training_cancellation": false,
+    "civilization_change": false,
+    "max_research_queue_per_city": 1
+  },
+  "sample_rewards": {
+    "NPC_SAMPLE_WIN": {
+      "WOOD": 100,
+      "STONE": 50,
+      "FOOD": 100,
+      "GOLD": 25,
+      "EXP": 50
+    }
+  },
+  "research": {
+    "max_level": 20,
+    "queue_limit": 1,
+    "cost_multiplier": 1.35,
+    "duration_multiplier": 1,
+    "building_speed_per_level": 0.01,
+    "technologies": [
+      {
+        "code": "HEAVY_PLOW",
+        "name": "Cày Nặng",
+        "building": "PRODUCTION_CENTER",
+        "description": "+2% sản lượng Lương thực mỗi cấp",
+        "effect": {
+          "type": "production",
+          "targets": [
+            "FOOD"
+          ],
+          "per_level": 0.02
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "BOW_SAW",
+        "name": "Cưa Cung",
+        "building": "PRODUCTION_CENTER",
+        "description": "+2% sản lượng Gỗ mỗi cấp",
+        "effect": {
+          "type": "production",
+          "targets": [
+            "WOOD"
+          ],
+          "per_level": 0.02
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "PICK_AXE",
+        "name": "Cuốc Chim",
+        "building": "PRODUCTION_CENTER",
+        "description": "+2% sản lượng Đá mỗi cấp",
+        "effect": {
+          "type": "production",
+          "targets": [
+            "STONE"
+          ],
+          "per_level": 0.02
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "SMELTING",
+        "name": "Luyện Kim",
+        "building": "PRODUCTION_CENTER",
+        "description": "+2% sản lượng Vàng mỗi cấp",
+        "effect": {
+          "type": "production",
+          "targets": [
+            "GOLD"
+          ],
+          "per_level": 0.02
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "CONSTRUCTION",
+        "name": "Kỹ Thuật Xây Dựng",
+        "building": "PRODUCTION_CENTER",
+        "description": "-1% thời gian xây dựng mỗi cấp",
+        "effect": {
+          "type": "construction_speed",
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "requires": {
+          "PICK_AXE": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "BOWYER",
+        "name": "Thợ Cung",
+        "building": "PRODUCTION_CENTER",
+        "description": "-1% thời gian huấn luyện cung thủ mỗi cấp",
+        "effect": {
+          "type": "training_speed",
+          "targets": [
+            "RANGED"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "requires": {
+          "BOW_SAW": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "BLACKSMITH",
+        "name": "Thợ Rèn",
+        "building": "PRODUCTION_CENTER",
+        "description": "-1% thời gian huấn luyện cận chiến mỗi cấp",
+        "effect": {
+          "type": "training_speed",
+          "targets": [
+            "INFANTRY",
+            "CAVALRY"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "requires": {
+          "SMELTING": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "MELEE_VIGOR",
+        "name": "Sức Bền Cận Chiến",
+        "building": "MILITARY_CENTER",
+        "description": "+1% HP bộ binh và kỵ binh mỗi cấp",
+        "effect": {
+          "type": "unit_hp",
+          "targets": [
+            "INFANTRY",
+            "CAVALRY"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "MELEE_ASSAULT",
+        "name": "Tấn Công Cận Chiến",
+        "building": "MILITARY_CENTER",
+        "description": "+1% tấn công bộ binh và kỵ binh mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "targets": [
+            "INFANTRY",
+            "CAVALRY"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "requires": {
+          "MELEE_VIGOR": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "MELEE_ARMOR",
+        "name": "Giáp Cận Chiến",
+        "building": "MILITARY_CENTER",
+        "description": "+1% phòng thủ bộ binh và kỵ binh mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "targets": [
+            "INFANTRY",
+            "CAVALRY"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "requires": {
+          "MELEE_ASSAULT": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "RANGE_VIGOR",
+        "name": "Sức Bền Tầm Xa",
+        "building": "MILITARY_CENTER",
+        "description": "+1% HP cung thủ mỗi cấp",
+        "effect": {
+          "type": "unit_hp",
+          "targets": [
+            "RANGED"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "RANGE_ASSAULT",
+        "name": "Tấn Công Tầm Xa",
+        "building": "MILITARY_CENTER",
+        "description": "+1% tấn công cung thủ mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "targets": [
+            "RANGED"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "requires": {
+          "RANGE_VIGOR": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "RANGE_ARMOR",
+        "name": "Giáp Tầm Xa",
+        "building": "MILITARY_CENTER",
+        "description": "+1% phòng thủ cung thủ mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "targets": [
+            "RANGED"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 120,
+          "STONE": 120,
+          "FOOD": 80,
+          "GOLD": 80
+        },
+        "requires": {
+          "RANGE_ASSAULT": 5
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "ARMORED_KNIGHT_REFINEMENT",
+        "name": "Tinh Luyện Hiệp Sĩ Giáp Trụ",
+        "building": "MILITARY_CENTER",
+        "civilization": "ROME",
+        "min_building_level": 20,
+        "description": "+1,5% tấn công Hiệp Sĩ Giáp Trụ mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "units": [
+            "ARMORED_KNIGHT"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "GLADIATOR_REFINEMENT",
+        "name": "Tinh Luyện Giác Đấu Sĩ",
+        "building": "MILITARY_CENTER",
+        "civilization": "ROME",
+        "min_building_level": 20,
+        "description": "+1,5% phòng thủ Giác Đấu Sĩ mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "units": [
+            "GLADIATOR"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "CHARIOT_REFINEMENT",
+        "name": "Tinh Luyện Chiến Xa",
+        "building": "MILITARY_CENTER",
+        "civilization": "EGYPT",
+        "min_building_level": 20,
+        "description": "+1,5% tấn công Chiến Xa mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "units": [
+            "CHARIOT"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "ANUBIS_GUARD_REFINEMENT",
+        "name": "Tinh Luyện Vệ Binh Anubis",
+        "building": "MILITARY_CENTER",
+        "civilization": "EGYPT",
+        "min_building_level": 20,
+        "description": "+1,5% phòng thủ Vệ Binh Anubis mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "units": [
+            "ANUBIS_GUARD"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "WAR_ELEPHANT_REFINEMENT",
+        "name": "Tinh Luyện Voi Chiến Ba Tư",
+        "building": "MILITARY_CENTER",
+        "civilization": "PERSIA",
+        "min_building_level": 20,
+        "description": "+1,5% phòng thủ Voi Chiến Ba Tư mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "units": [
+            "WAR_ELEPHANT"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "MUSLIM_CAVALIER_REFINEMENT",
+        "name": "Tinh Luyện Kỵ Sĩ Hồi Giáo",
+        "building": "MILITARY_CENTER",
+        "civilization": "PERSIA",
+        "min_building_level": 20,
+        "description": "+1,5% tấn công Kỵ Sĩ Hồi Giáo mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "units": [
+            "MUSLIM_CAVALIER"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "CHU_KO_NU_REFINEMENT",
+        "name": "Tinh Luyện Liên Nỏ Gia Cát",
+        "building": "MILITARY_CENTER",
+        "civilization": "ZHONGGUO",
+        "min_building_level": 20,
+        "description": "+1,5% tấn công Liên Nỏ Gia Cát mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "units": [
+            "CHU_KO_NU"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "MANGUDAI_REFINEMENT",
+        "name": "Tinh Luyện Kỵ Xạ Mangudai",
+        "building": "MILITARY_CENTER",
+        "civilization": "ZHONGGUO",
+        "min_building_level": 20,
+        "description": "+1,5% tấn công Kỵ Xạ Mangudai mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "units": [
+            "MANGUDAI"
+          ],
+          "per_level": 0.015
+        },
+        "base_cost": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 20000,
+          "GOLD": 40000
+        },
+        "cost_multiplier": 1.1,
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "PROSELYTIZE",
+        "name": "Truyền Giáo",
+        "building": "HOLY_PLACE",
+        "description": "+1 ô ảnh hưởng của đền mỗi cấp",
+        "effect": {
+          "type": "influence",
+          "per_level": 1
+        },
+        "base_cost": {
+          "WOOD": 100,
+          "STONE": 100,
+          "FOOD": 0,
+          "GOLD": 200
+        },
+        "base_duration_seconds": 5,
+        "max_level": 5,
+        "min_building_level": 1
+      }
+    ]
+  },
+  "world": {
+    "grid": {
+      "width": 400,
+      "height": 206
+    },
+    "march": {
+      "seconds_per_tile": 0.02,
+      "min_seconds": 3,
+      "food_per_unit_tile": 0.005,
+      "max_food": 10000
+    },
+    "plunder": {
+      "protected_share": 0.3,
+      "carry_per_unit": 100,
+      "repeat_cooldown_seconds": 10,
+      "glory_per_target_age": 10
+    },
+    "zones": {
+      "definitions": [
+        {
+          "code": "mauretania",
+          "name": "Mauretania",
+          "difficulty": 1
+        },
+        {
+          "code": "ghana",
+          "name": "Ghana",
+          "difficulty": 1
+        },
+        {
+          "code": "yemen",
+          "name": "Yemen",
+          "difficulty": 1
+        },
+        {
+          "code": "vien_dong",
+          "name": "Viễn Đông",
+          "difficulty": 1
+        },
+        {
+          "code": "siberia_dong",
+          "name": "Đông Siberia",
+          "difficulty": 1
+        },
+        {
+          "code": "carthago",
+          "name": "Carthago",
+          "difficulty": 2
+        },
+        {
+          "code": "mali",
+          "name": "Mali",
+          "difficulty": 2
+        },
+        {
+          "code": "arabia",
+          "name": "Ả Rập",
+          "difficulty": 2
+        },
+        {
+          "code": "tay_tang",
+          "name": "Tây Tạng",
+          "difficulty": 2
+        },
+        {
+          "code": "siberia_trung",
+          "name": "Trung Siberia",
+          "difficulty": 2
+        },
+        {
+          "code": "siberia_tay",
+          "name": "Tây Siberia",
+          "difficulty": 2
+        },
+        {
+          "code": "tay_vuc",
+          "name": "Tây Vực",
+          "difficulty": 2
+        },
+        {
+          "code": "libya",
+          "name": "Libya",
+          "difficulty": 3
+        },
+        {
+          "code": "anatolia",
+          "name": "Anatolia",
+          "difficulty": 3
+        },
+        {
+          "code": "armenia",
+          "name": "Armenia",
+          "difficulty": 3
+        },
+        {
+          "code": "levant",
+          "name": "Levant",
+          "difficulty": 3
+        },
+        {
+          "code": "dot_quyet",
+          "name": "Đột Quyết",
+          "difficulty": 3
+        },
+        {
+          "code": "hung_no",
+          "name": "Hung Nô",
+          "difficulty": 3
+        }
+      ],
+      "touch_tiles": 4,
+      "owned_garrison_share": 0.5,
+      "garrisons": {
+        "1": {
+          "INFANTRY_GUARD": 75,
+          "PIKE_GUARD": 75,
+          "ARCHER_GUARD": 75,
+          "CAVALRY_GUARD": 75
+        },
+        "2": {
+          "INFANTRY_GUARD": 75,
+          "PIKE_GUARD": 75,
+          "ARCHER_GUARD": 75,
+          "CAVALRY_GUARD": 75,
+          "INFANTRY_IMPERIAL": 75,
+          "PIKE_IMPERIAL": 75,
+          "ARCHER_IMPERIAL": 75,
+          "CAVALRY_IMPERIAL": 75
+        },
+        "3": {
+          "INFANTRY_IMPERIAL": 250,
+          "PIKE_IMPERIAL": 250,
+          "ARCHER_IMPERIAL": 250,
+          "CAVALRY_IMPERIAL": 250
+        }
+      }
+    }
+  },
+  "items": {
+    "definitions": [
+      {
+        "code": "CHEST_SMALL",
+        "name": "Rương Nhỏ",
+        "kind": "CHEST",
+        "description": "Mở ra được 1.000 gỗ, đá, lương thực và 500 vàng",
+        "grant": {
+          "WOOD": 1000,
+          "STONE": 1000,
+          "FOOD": 1000,
+          "GOLD": 500
+        }
+      },
+      {
+        "code": "CHEST_MEDIUM",
+        "name": "Rương Vừa",
+        "kind": "CHEST",
+        "description": "Mở ra được 6.000 gỗ, đá, lương thực và 3.000 vàng",
+        "grant": {
+          "WOOD": 6000,
+          "STONE": 6000,
+          "FOOD": 6000,
+          "GOLD": 3000
+        }
+      },
+      {
+        "code": "CHEST_LARGE",
+        "name": "Rương Lớn",
+        "kind": "CHEST",
+        "description": "Mở ra được 30.000 gỗ, đá, lương thực và 15.000 vàng",
+        "grant": {
+          "WOOD": 30000,
+          "STONE": 30000,
+          "FOOD": 30000,
+          "GOLD": 15000
+        }
+      },
+      {
+        "code": "SPEED_15M",
+        "name": "Cuộn Tăng Tốc 15 Phút",
+        "kind": "SPEEDUP",
+        "description": "Rút ngắn 15 phút một việc đang làm",
+        "seconds": 900
+      },
+      {
+        "code": "SPEED_1H",
+        "name": "Cuộn Tăng Tốc 1 Giờ",
+        "kind": "SPEEDUP",
+        "description": "Rút ngắn 1 giờ một việc đang làm",
+        "seconds": 3600
+      },
+      {
+        "code": "SPEED_8H",
+        "name": "Cuộn Tăng Tốc 8 Giờ",
+        "kind": "SPEEDUP",
+        "description": "Rút ngắn 8 giờ một việc đang làm",
+        "seconds": 28800
+      },
+      {
+        "code": "WEAPON_G",
+        "name": "Kiếm Thường",
+        "kind": "EQUIPMENT",
+        "slot": "WEAPON",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "power": 5
+        },
+        "description": "+5 Sức mạnh, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "WEAPON_B",
+        "name": "Kiếm Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "WEAPON",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "power": 15
+        },
+        "description": "+15 Sức mạnh, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "WEAPON_P",
+        "name": "Kiếm Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "WEAPON",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "power": 40
+        },
+        "description": "+40 Sức mạnh, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "ARMOR_G",
+        "name": "Giáp Thường",
+        "kind": "EQUIPMENT",
+        "slot": "ARMOR",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "physique": 5
+        },
+        "description": "+5 Thể chất, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "ARMOR_B",
+        "name": "Giáp Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "ARMOR",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "physique": 15
+        },
+        "description": "+15 Thể chất, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "ARMOR_P",
+        "name": "Giáp Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "ARMOR",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "physique": 40
+        },
+        "description": "+40 Thể chất, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "HELM_G",
+        "name": "Mũ Trận Thường",
+        "kind": "EQUIPMENT",
+        "slot": "HELM",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "command": 5
+        },
+        "description": "+5 Chỉ huy, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "HELM_B",
+        "name": "Mũ Trận Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "HELM",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "command": 15
+        },
+        "description": "+15 Chỉ huy, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "HELM_P",
+        "name": "Mũ Trận Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "HELM",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "command": 40
+        },
+        "description": "+40 Chỉ huy, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "RING_G",
+        "name": "Nhẫn Thường",
+        "kind": "EQUIPMENT",
+        "slot": "RING",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "intelligence": 5
+        },
+        "description": "+5 Trí tuệ, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "RING_B",
+        "name": "Nhẫn Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "RING",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "intelligence": 15
+        },
+        "description": "+15 Trí tuệ, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "RING_P",
+        "name": "Nhẫn Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "RING",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "intelligence": 40
+        },
+        "description": "+40 Trí tuệ, yêu cầu anh hùng cấp 60"
+      }
+    ]
+  },
+  "heroes": {
+    "max_per_march": 3,
+    "max_level": 100,
+    "wound_seconds": 10,
+    "base_capacity": 100,
+    "capacity_per_command": 10,
+    "attack_per_power": 0.002,
+    "defense_per_physique": 0.001,
+    "hp_per_physique": 0.001,
+    "food_discount_per_intelligence": 0.002,
+    "max_food_discount": 0.5,
+    "max_army_bonus": 1.0,
+    "pvp_exp_per_kill_tier": 5,
+    "main": {
+      "rarity": "GREEN",
+      "attributes": {
+        "power": 15,
+        "command": 20,
+        "physique": 15,
+        "intelligence": 10
+      }
+    },
+    "rarities": {
+      "WHITE": {
+        "name": "Trắng",
+        "points_per_level": 1,
+        "gold": 500,
+        "weight": 70,
+        "attributes": [
+          5,
+          12
+        ]
+      },
+      "GREEN": {
+        "name": "Lục",
+        "points_per_level": 1.5,
+        "gold": 2000,
+        "weight": 22,
+        "attributes": [
+          8,
+          16
+        ]
+      },
+      "BLUE": {
+        "name": "Lam",
+        "points_per_level": 2,
+        "gold": 8000,
+        "weight": 7,
+        "attributes": [
+          12,
+          22
+        ]
+      },
+      "PURPLE": {
+        "name": "Tím",
+        "points_per_level": 2.5,
+        "gold": 30000,
+        "weight": 1,
+        "attributes": [
+          18,
+          30
+        ]
+      }
+    },
+    "tavern_slots": [
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        13,
+        6
+      ],
+      [
+        17,
+        7
+      ]
+    ],
+    "names": {
+      "ROME": [
+        "Marcus",
+        "Lucius",
+        "Gaius",
+        "Titus",
+        "Quintus",
+        "Aurelius",
+        "Decimus",
+        "Flavius",
+        "Tiberius",
+        "Valerius",
+        "Cassius",
+        "Septimus"
+      ],
+      "EGYPT": [
+        "Ahmose",
+        "Thutmose",
+        "Ramses",
+        "Horemheb",
+        "Amenhotep",
+        "Seti",
+        "Khafre",
+        "Imhotep",
+        "Merneith",
+        "Hatshepsut",
+        "Kamose",
+        "Sneferu"
+      ],
+      "PERSIA": [
+        "Cyrus",
+        "Darius",
+        "Xerxes",
+        "Artaxerxes",
+        "Rustam",
+        "Mithridates",
+        "Bahram",
+        "Khosrow",
+        "Arash",
+        "Farhad",
+        "Shapur",
+        "Ardashir"
+      ],
+      "ZHONGGUO": [
+        "Hàn Tín",
+        "Vệ Thanh",
+        "Lý Tĩnh",
+        "Nhạc Phi",
+        "Quan Vũ",
+        "Trương Phi",
+        "Triệu Vân",
+        "Mã Siêu",
+        "Hoàng Trung",
+        "Tôn Vũ",
+        "Bạch Khởi",
+        "Mông Điềm"
+      ]
+    }
+  },
+  "guilds": {
+    "create_gold": 500,
+    "max_level": 9,
+    "base_capacity": 20,
+    "capacity_per_level": 5,
+    "upgrade_gold_base": 500,
+    "declare_gold": 100,
+    "min_members": 1,
+    "min_glory": 0,
+    "prep_seconds": 20,
+    "declarations_per_day": 100,
+    "win_glory": 50,
+    "treasury_gold_per_zone_hour": 500
+  },
+  "outposts": {
+    "cost_gold": 500,
+    "glory_required": [
+      0,
+      100,
+      1000
+    ],
+    "loyalty_loss": 50,
+    "loyalty_after_capture": 10,
+    "attack_cooldown_seconds": 5,
+    "reinforce_gold_per_point": 10,
+    "production_per_hour": {
+      "WOOD": 300,
+      "STONE": 300,
+      "FOOD": 300,
+      "GOLD": 100
+    },
+    "max_stored_hours": 24,
+    "max_garrison": 2000
+  },
+  "agents": {
+    "slots": [
+      [
+        1,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        13,
+        4
+      ],
+      [
+        17,
+        5
+      ]
+    ],
+    "max_level": 100
+  },
+  "trade": {
+    "places": [
+      {
+        "code": "C_ROMA",
+        "name": "Roma",
+        "kind": "CITY",
+        "x": 210,
+        "y": 56,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "C_LONDINIUM",
+        "name": "Londinium",
+        "kind": "CITY",
+        "x": 195,
+        "y": 42,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "C_LUTETIA",
+        "name": "Lutetia",
+        "kind": "CITY",
+        "x": 198,
+        "y": 46,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      },
+      {
+        "code": "C_NOVGOROD",
+        "name": "Novgorod",
+        "kind": "CITY",
+        "x": 231,
+        "y": 32,
+        "goods": [
+          "SILVER",
+          "CROWN"
+        ]
+      },
+      {
+        "code": "C_CAIRO",
+        "name": "Cairo",
+        "kind": "CITY",
+        "x": 231,
+        "y": 74,
+        "goods": [
+          "VIOLIN",
+          "WHISKY"
+        ]
+      },
+      {
+        "code": "C_THEBES",
+        "name": "Thebes",
+        "kind": "CITY",
+        "x": 232,
+        "y": 80,
+        "goods": [
+          "WALNUT",
+          "AMBER"
+        ]
+      },
+      {
+        "code": "C_MEROE",
+        "name": "Meroe",
+        "kind": "CITY",
+        "x": 234,
+        "y": 93,
+        "goods": [
+          "LINEN",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "C_ZANZIBAR",
+        "name": "Zanzibar",
+        "kind": "CITY",
+        "x": 239,
+        "y": 127,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "C_PERSEPOLIS",
+        "name": "Persepolis",
+        "kind": "CITY",
+        "x": 256,
+        "y": 74,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "C_BABYLON",
+        "name": "Babylon",
+        "kind": "CITY",
+        "x": 246,
+        "y": 70,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      },
+      {
+        "code": "C_SAMARKAND",
+        "name": "Samarkand",
+        "kind": "CITY",
+        "x": 272,
+        "y": 60,
+        "goods": [
+          "SILVER",
+          "CROWN"
+        ]
+      },
+      {
+        "code": "C_PATALIPUTRA",
+        "name": "Pataliputra",
+        "kind": "CITY",
+        "x": 292,
+        "y": 80,
+        "goods": [
+          "VIOLIN",
+          "WHISKY"
+        ]
+      },
+      {
+        "code": "C_TRƯỜNGAN",
+        "name": "Trường An",
+        "kind": "CITY",
+        "x": 319,
+        "y": 67,
+        "goods": [
+          "WALNUT",
+          "AMBER"
+        ]
+      },
+      {
+        "code": "C_TÂYNINH",
+        "name": "Tây Ninh",
+        "kind": "CITY",
+        "x": 311,
+        "y": 64,
+        "goods": [
+          "LINEN",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "C_THÁINGUYÊN",
+        "name": "Thái Nguyên",
+        "kind": "CITY",
+        "x": 323,
+        "y": 62,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "C_ĐẠILÝ",
+        "name": "Đại Lý",
+        "kind": "CITY",
+        "x": 309,
+        "y": 80,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "C_TRƯỜNGSA",
+        "name": "Trường Sa",
+        "kind": "CITY",
+        "x": 324,
+        "y": 76,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      },
+      {
+        "code": "V_MAURETANIA",
+        "name": "Làng Mauretania",
+        "kind": "VILLAGE",
+        "x": 189,
+        "y": 76,
+        "goods": [
+          "SILVER",
+          "CROWN"
+        ]
+      },
+      {
+        "code": "V_CARTHAGO",
+        "name": "Làng Carthago",
+        "kind": "VILLAGE",
+        "x": 204,
+        "y": 74,
+        "goods": [
+          "VIOLIN",
+          "WHISKY"
+        ]
+      },
+      {
+        "code": "V_LIBYA",
+        "name": "Làng Libya",
+        "kind": "VILLAGE",
+        "x": 217,
+        "y": 80,
+        "goods": [
+          "WALNUT",
+          "AMBER"
+        ]
+      },
+      {
+        "code": "V_GHANA",
+        "name": "Làng Ghana",
+        "kind": "VILLAGE",
+        "x": 185,
+        "y": 96,
+        "goods": [
+          "LINEN",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_MALI",
+        "name": "Làng Mali",
+        "kind": "VILLAGE",
+        "x": 202,
+        "y": 95,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_ANATOLIA",
+        "name": "Làng Anatolia",
+        "kind": "VILLAGE",
+        "x": 233,
+        "y": 61,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "V_ARMENIA",
+        "name": "Làng Armenia",
+        "kind": "VILLAGE",
+        "x": 248,
+        "y": 54,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      },
+      {
+        "code": "V_LEVANT",
+        "name": "Làng Levant",
+        "kind": "VILLAGE",
+        "x": 239,
+        "y": 71,
+        "goods": [
+          "SILVER",
+          "CROWN"
+        ]
+      },
+      {
+        "code": "V_ARABIA",
+        "name": "Làng Ả Rập",
+        "kind": "VILLAGE",
+        "x": 246,
+        "y": 84,
+        "goods": [
+          "VIOLIN",
+          "WHISKY"
+        ]
+      },
+      {
+        "code": "V_YEMEN",
+        "name": "Làng Yemen",
+        "kind": "VILLAGE",
+        "x": 253,
+        "y": 93,
+        "goods": [
+          "WALNUT",
+          "AMBER"
+        ]
+      },
+      {
+        "code": "V_SIBERIA_TAY",
+        "name": "Làng Tây Siberia",
+        "kind": "VILLAGE",
+        "x": 280,
+        "y": 23,
+        "goods": [
+          "LINEN",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_SIBERIA_TRUNG",
+        "name": "Làng Trung Siberia",
+        "kind": "VILLAGE",
+        "x": 309,
+        "y": 21,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_SIBERIA_DONG",
+        "name": "Làng Đông Siberia",
+        "kind": "VILLAGE",
+        "x": 342,
+        "y": 25,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "V_VIEN_DONG",
+        "name": "Làng Viễn Đông",
+        "kind": "VILLAGE",
+        "x": 377,
+        "y": 21,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      },
+      {
+        "code": "V_DOT_QUYET",
+        "name": "Làng Đột Quyết",
+        "kind": "VILLAGE",
+        "x": 287,
+        "y": 43,
+        "goods": [
+          "SILVER",
+          "CROWN"
+        ]
+      },
+      {
+        "code": "V_TAY_VUC",
+        "name": "Làng Tây Vực",
+        "kind": "VILLAGE",
+        "x": 290,
+        "y": 58,
+        "goods": [
+          "VIOLIN",
+          "WHISKY"
+        ]
+      },
+      {
+        "code": "V_TAY_TANG",
+        "name": "Làng Tây Tạng",
+        "kind": "VILLAGE",
+        "x": 296,
+        "y": 71,
+        "goods": [
+          "WALNUT",
+          "AMBER"
+        ]
+      },
+      {
+        "code": "V_HUNG_NO",
+        "name": "Làng Hung Nô",
+        "kind": "VILLAGE",
+        "x": 303,
+        "y": 43,
+        "goods": [
+          "LINEN",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_CAO_LY",
+        "name": "Làng Cao Ly",
+        "kind": "VILLAGE",
+        "x": 339,
+        "y": 63,
+        "goods": [
+          "POEM",
+          "COTTON"
+        ]
+      },
+      {
+        "code": "V_PHU_TANG",
+        "name": "Làng Phù Tang",
+        "kind": "VILLAGE",
+        "x": 354,
+        "y": 61,
+        "goods": [
+          "CORAL",
+          "AGATE"
+        ]
+      },
+      {
+        "code": "V_NAM_DUONG",
+        "name": "Làng Nam Dương",
+        "kind": "VILLAGE",
+        "x": 322,
+        "y": 117,
+        "goods": [
+          "CROWN",
+          "STATUE"
+        ]
+      }
+    ],
+    "goods": [
+      {
+        "code": "POEM",
+        "name": "Thi Tập Quảng Lăng",
+        "price": 320,
+        "weight": 20
+      },
+      {
+        "code": "COTTON",
+        "name": "Sâm Tuyết Liên",
+        "price": 160,
+        "weight": 10
+      },
+      {
+        "code": "CORAL",
+        "name": "San Hô",
+        "price": 132,
+        "weight": 12
+      },
+      {
+        "code": "AGATE",
+        "name": "Mã Não",
+        "price": 320,
+        "weight": 20
+      },
+      {
+        "code": "CROWN",
+        "name": "Vương Miện Vàng",
+        "price": 576,
+        "weight": 36
+      },
+      {
+        "code": "STATUE",
+        "name": "Tượng Cổ",
+        "price": 1280,
+        "weight": 80
+      },
+      {
+        "code": "SILVER",
+        "name": "Bạc Thỏi",
+        "price": 600,
+        "weight": 50
+      },
+      {
+        "code": "VIOLIN",
+        "name": "Đàn Quý",
+        "price": 800,
+        "weight": 50
+      },
+      {
+        "code": "WHISKY",
+        "name": "Rượu Mạnh",
+        "price": 336,
+        "weight": 24
+      },
+      {
+        "code": "WALNUT",
+        "name": "Hạt Óc Chó",
+        "price": 200,
+        "weight": 20
+      },
+      {
+        "code": "AMBER",
+        "name": "Hổ Phách",
+        "price": 1280,
+        "weight": 80
+      },
+      {
+        "code": "LINEN",
+        "name": "Vải Lanh",
+        "price": 480,
+        "weight": 40
+      }
+    ],
+    "base_capacity": 300,
+    "capacity_per_level_point": 30,
+    "base_hop_tiles": 50,
+    "hop_tiles_per_10_levels": 10,
+    "seconds_per_tile": 0.05,
+    "min_seconds": 3,
+    "profit_per_tile": 0.002,
+    "max_profit": 1.0,
+    "exp_per_gold_profit": 1
+  },
+  "religion": {
+    "base_influence": 3,
+    "missionize_per_influence": 10,
+    "spirit_per_radius": 250,
+    "max_spirit": 9999,
+    "worship": {
+      "SLOW": {
+        "name": "Chậm",
+        "gold": 100,
+        "spirit_per_hour": 125
+      },
+      "NORMAL": {
+        "name": "Thường",
+        "gold": 300,
+        "spirit_per_hour": 250
+      },
+      "FAST": {
+        "name": "Nhanh",
+        "gold": 1000,
+        "spirit_per_hour": 500
+      }
+    },
+    "worship_seconds": 10,
+    "time_scale": 360,
+    "pray_bonus": 0.01,
+    "missionary_speed_bonus": 0.5,
+    "exp_per_hour": 600,
+    "temple_gold": 200,
+    "temple_glory": [
+      0,
+      0,
+      500,
+      2000,
+      5000,
+      10000,
+      20000,
+      40000,
+      100000
+    ],
+    "territory_tiers": [
+      [
+        100,
+        0.01
+      ],
+      [
+        200,
+        0.02
+      ],
+      [
+        300,
+        0.05
+      ],
+      [
+        1000,
+        0.1
+      ]
+    ],
+    "defame_seconds": 5,
+    "defame_base": 100,
+    "defame_bonus": 0.02,
+    "pious_defense": 0.01,
+    "defame_reach": 3,
+    "tax_gold": 200,
+    "tax_cooldown_seconds": 10
+  }
+}

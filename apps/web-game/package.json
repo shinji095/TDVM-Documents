@@ -1,0 +1,23 @@
+{
+  "name": "web-game",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+    ,"asset:audit": "node tools/audit-assets.mjs"
+    ,"art:render": "blender -b --python tools/blender/render.py --"
+    ,"art:units": "blender -b --python tools/blender/render_units.py --"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "phaser": "^3.80.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

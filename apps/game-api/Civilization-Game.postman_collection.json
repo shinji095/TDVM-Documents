@@ -1,0 +1,458 @@
+{
+  "info": {
+    "_postman_id": "civ-game-collection",
+    "name": "Civilization Game API",
+    "description": "Full API collection for Civilization Game backend. Import this + the environment file, select the 'Civilization Game - Local' environment, then run requests in order top-to-bottom for a complete game flow.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.environment.set('accessToken', data.tokens.accessToken);",
+                  "    pm.environment.set('refreshToken', data.tokens.refreshToken);",
+                  "    console.log('Tokens saved from Register');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.environment.set('accessToken', data.tokens.accessToken);",
+                  "    pm.environment.set('refreshToken', data.tokens.refreshToken);",
+                  "    console.log('Tokens saved from Login');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.environment.set('accessToken', data.accessToken || data.tokens?.accessToken);",
+                  "    if (data.refreshToken || data.tokens?.refreshToken) {",
+                  "        pm.environment.set('refreshToken', data.refreshToken || data.tokens.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Player",
+      "item": [
+        {
+          "name": "Get Profile (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/players/me", "host": ["{{baseUrl}}"], "path": ["players", "me"] }
+          }
+        },
+        {
+          "name": "Select Civilization",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"civilizationId\": \"{{civilizationId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/players/civilization", "host": ["{{baseUrl}}"], "path": ["players", "civilization"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Civilizations",
+      "item": [
+        {
+          "name": "List Civilizations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var civs = pm.response.json().data.civilizations;",
+                  "    var rome = civs.find(c => c.code === 'ROME');",
+                  "    if (rome) {",
+                  "        pm.environment.set('civilizationId', rome.id);",
+                  "        console.log('Saved ROME civilizationId:', rome.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/civilizations", "host": ["{{baseUrl}}"], "path": ["civilizations"] }
+          }
+        },
+        {
+          "name": "Get Civilization Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/civilizations/{{civilizationId}}", "host": ["{{baseUrl}}"], "path": ["civilizations", "{{civilizationId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. City",
+      "item": [
+        {
+          "name": "Get City Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/city", "host": ["{{baseUrl}}"], "path": ["city"] }
+          }
+        },
+        {
+          "name": "Get City Map",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/city/map", "host": ["{{baseUrl}}"], "path": ["city", "map"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Resources",
+      "item": [
+        {
+          "name": "Get Resources",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/resources", "host": ["{{baseUrl}}"], "path": ["resources"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Buildings",
+      "item": [
+        {
+          "name": "List Buildings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/buildings", "host": ["{{baseUrl}}"], "path": ["buildings"] }
+          }
+        },
+        {
+          "name": "Get Building Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/buildings/{{buildingId}}", "host": ["{{baseUrl}}"], "path": ["buildings", "{{buildingId}}"] }
+          }
+        },
+        {
+          "name": "Build Quarry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var building = pm.response.json().data.building;",
+                  "    pm.environment.set('buildingId', building.id);",
+                  "    console.log('Saved buildingId:', building.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buildingCode\": \"QUARRY\",\n  \"gridX\": 6,\n  \"gridY\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/buildings", "host": ["{{baseUrl}}"], "path": ["buildings"] }
+          }
+        },
+        {
+          "name": "Upgrade Building",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/buildings/{{buildingId}}/upgrade", "host": ["{{baseUrl}}"], "path": ["buildings", "{{buildingId}}", "upgrade"] }
+          }
+        },
+        {
+          "name": "Get Construction Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/buildings/construction-queue", "host": ["{{baseUrl}}"], "path": ["buildings", "construction-queue"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Army",
+      "item": [
+        {
+          "name": "Get Army",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/army", "host": ["{{baseUrl}}"], "path": ["army"] }
+          }
+        },
+        {
+          "name": "Train Infantry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unitCode\": \"INFANTRY\",\n  \"quantity\": 10\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/army/train", "host": ["{{baseUrl}}"], "path": ["army", "train"] }
+          }
+        },
+        {
+          "name": "Get Training Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/army/training-queue", "host": ["{{baseUrl}}"], "path": ["army", "training-queue"] },
+            "description": "IMPORTANT: Calling this endpoint auto-completes a finished training queue. Call this before 'Get Army' to see newly trained units."
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. World (NPCs)",
+      "item": [
+        {
+          "name": "List NPCs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var enemies = pm.response.json().data.enemies;",
+                  "    if (enemies.length > 0) {",
+                  "        pm.environment.set('npcEnemyId', enemies[0].id);",
+                  "        console.log('Saved npcEnemyId:', enemies[0].id, '(', enemies[0].name, ')');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/world/npcs?minLevel=1&maxLevel=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["world", "npcs"],
+              "query": [
+                { "key": "minLevel", "value": "1" },
+                { "key": "maxLevel", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get NPC Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/world/npcs/{{npcEnemyId}}", "host": ["{{baseUrl}}"], "path": ["world", "npcs", "{{npcEnemyId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Battles",
+      "item": [
+        {
+          "name": "Initiate Battle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.environment.set('battleId', data.battleId);",
+                  "    console.log('Battle result:', data.result);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"npcEnemyId\": \"{{npcEnemyId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/battles/initiate", "host": ["{{baseUrl}}"], "path": ["battles", "initiate"] }
+          }
+        },
+        {
+          "name": "Get Battle History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/battles", "host": ["{{baseUrl}}"], "path": ["battles"] }
+          }
+        },
+        {
+          "name": "Get Battle Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/battles/{{battleId}}", "host": ["{{baseUrl}}"], "path": ["battles", "{{battleId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Quests",
+      "item": [
+        {
+          "name": "Get Quests",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/quests", "host": ["{{baseUrl}}"], "path": ["quests"] }
+          }
+        },
+        {
+          "name": "Claim Quest Reward",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questCode\": \"WELCOME_TO_CIVILIZATION\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/quests/claim", "host": ["{{baseUrl}}"], "path": ["quests", "claim"] }
+          }
+        }
+      ]
+    }
+  ]
+}

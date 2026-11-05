@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Civilization Asset Review</title>
+    <link rel="stylesheet" href="/src/admin/styles/admin.css" />
+    <style>
+      body { min-width: 0; padding: 32px; background: #0c111b; }
+      main { max-width: 1500px; margin: auto; }
+      h1 { color: #f1d18a; }
+      p { color: #9ba9bd; }
+      .sheet { margin: 24px 0; padding: 18px; border: 1px solid #33445d; border-radius: 12px; background: #131c29; }
+      .sheet img { display: block; width: 100%; max-width: 1260px; image-rendering: pixelated; background: #18202a; }
+      code { color: #aec2ff; }
+      .frame-grid { display: grid; grid-template-columns: repeat(9, minmax(80px, 1fr)); gap: 8px; margin-top: 18px; }
+      .frame { min-width: 0; padding: 6px; border: 1px solid #33445d; border-radius: 6px; background: #0c111b; color: #9ba9bd; font: 11px ui-monospace, monospace; }
+      .frame canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; background: #18202a; }
+      .frame strong { display: block; margin-top: 5px; color: #f1d18a; }
+      @media (max-width: 800px) { .frame-grid { grid-template-columns: repeat(4, 1fr); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Town Pack Asset Review</h1>
+      <p>Zero-based frame index: <code>row * 18 + column</code>. Current gameplay mappings are provisional until reviewed here.</p>
+      <section class="sheet"><h2>Buildings 1</h2><img src="/assets/vendor/screaming-brain/contact-sheets/town-buildings-1-contact.png" alt="Town Pack buildings sheet 1" /><div class="frame-grid" data-sheet="town-buildings-1"></div></section>
+      <section class="sheet"><h2>Buildings 2</h2><img src="/assets/vendor/screaming-brain/contact-sheets/town-buildings-2-contact.png" alt="Town Pack buildings sheet 2" /><div class="frame-grid" data-sheet="town-buildings-2"></div></section>
+      <section class="sheet"><h2>Buildings 3</h2><img src="/assets/vendor/screaming-brain/contact-sheets/town-buildings-3-contact.png" alt="Town Pack buildings sheet 3" /><div class="frame-grid" data-sheet="town-buildings-3"></div></section>
+    </main>
+    <script>
+      const base = '/assets/vendor/screaming-brain/processed/';
+      document.querySelectorAll('.frame-grid').forEach((grid) => {
+        const sheet = grid.dataset.sheet;
+        const image = new Image();
+        image.src = `${base}${sheet}.png`;
+        image.onload = () => {
+          for (let frame = 0; frame < 144; frame += 1) {
+            const card = document.createElement('div');
+            card.className = 'frame';
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 96;
+            const context = canvas.getContext('2d');
+            context.imageSmoothingEnabled = false;
+            context.drawImage(image, (frame % 18) * 64, Math.floor(frame / 18) * 96, 64, 96, 0, 0, 64, 96);
+            const label = document.createElement('strong');
+            label.textContent = `frame ${frame}`;
+            card.append(canvas, label);
+            grid.appendChild(card);
+          }
+        };
+      });
+    </script>
+  </body>
+</html>

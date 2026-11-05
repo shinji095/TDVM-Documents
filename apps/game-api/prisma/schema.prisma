@@ -1,0 +1,664 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// 1. Authentication
+// ========================================
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  status       String   @default("ACTIVE")
+  role         String   @default("PLAYER")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  player        Player?
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @map("token_hash") @unique
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ========================================
+// 2. Player
+// ========================================
+
+model Player {
+  id             String   @id @default(uuid())
+  userId         String   @unique @map("user_id")
+  username       String   @unique
+  level          Int      @default(1)
+  exp            BigInt   @default(0)
+  civilizationId String?  @map("civilization_id")
+  age            String   @default("SAVAGE")
+  glory          Int      @default(0)
+  lastSeenAt     DateTime @default(now()) @map("last_seen_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  civilization Civilization? @relation(fields: [civilizationId], references: [id])
+  city         City?
+  guildMember  GuildMember?
+  territory    Int          @default(0)
+  quests       PlayerQuest[]
+
+  @@map("players")
+}
+
+// ========================================
+// 3. Civilization
+// ========================================
+
+model Civilization {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  isActive      Boolean  @default(true) @map("is_active")
+  configVersion Int      @map("config_version")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  players Player[]
+
+  @@map("civilizations")
+}
+
+// ========================================
+// 4. City
+// ========================================
+
+model City {
+  id                   String   @id @default(uuid())
+  playerId             String   @unique @map("player_id")
+  name                 String
+  mapWidth             Int      @default(10) @map("map_width")
+  mapHeight            Int      @default(10) @map("map_height")
+  lastResourceUpdateAt DateTime @default(now()) @map("last_resource_update_at")
+  worldX               Int?     @map("world_x")
+  worldY               Int?     @map("world_y")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  player             Player              @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  tiles              CityTile[]
+  resources          PlayerResource[]
+  buildings          Building[]
+  constructionQueues ConstructionQueue[]
+  armyUnits          ArmyUnit[]
+  trainingQueues     TrainingQueue[]
+  battles            Battle[]
+  research           PlayerResearch[]
+  researchQueues     ResearchQueue[]
+  marches            March[]
+  items              PlayerItem[]
+  heroes             Hero[]
+  outposts           Outpost[]
+  agents             Agent[]
+  temples            Temple[]
+
+  @@unique([worldX, worldY])
+  @@map("cities")
+}
+
+model CityTile {
+  id          String  @id @default(uuid())
+  cityId      String  @map("city_id")
+  gridX       Int     @map("grid_x")
+  gridY       Int     @map("grid_y")
+  terrainType String  @default("NORMAL") @map("terrain_type")
+  isBuildable Boolean @default(true) @map("is_buildable")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, gridX, gridY])
+  @@map("city_tiles")
+}
+
+// ========================================
+// 5. Economy / Resources
+// ========================================
+
+model PlayerResource {
+  id                  String   @id @default(uuid())
+  cityId              String   @map("city_id")
+  resourceCode        String   @map("resource_code")
+  amount              BigInt   @default(0)
+  productionRemainder Decimal  @default(0) @map("production_remainder") @db.Decimal(18, 6)
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, resourceCode])
+  @@map("player_resources")
+}
+
+model ResourceLedger {
+  id           String   @id @default(uuid())
+  cityId       String   @map("city_id")
+  resourceCode String   @map("resource_code")
+  amountDelta  BigInt   @map("amount_delta")
+  balanceAfter BigInt   @map("balance_after")
+  sourceType   String   @map("source_type")
+  sourceId     String?  @map("source_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([cityId, createdAt])
+  @@index([sourceType, sourceId])
+  @@map("resource_ledger")
+}
+
+// ========================================
+// 6. Buildings
+// ========================================
+
+model Building {
+  id           String   @id @default(uuid())
+  cityId       String   @map("city_id")
+  buildingCode String   @map("building_code")
+  level        Int      @default(1)
+  gridX        Int      @map("grid_x")
+  gridY        Int      @map("grid_y")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  city               City                @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  constructionQueues ConstructionQueue[]
+
+  @@index([cityId, buildingCode])
+  @@index([cityId, gridX, gridY])
+  @@map("buildings")
+}
+
+model ConstructionQueue {
+  id           String   @id @default(uuid())
+  cityId       String   @map("city_id")
+  buildingId   String?  @map("building_id")
+  buildingCode String   @map("building_code")
+  targetLevel  Int      @map("target_level")
+  gridX        Int      @map("grid_x")
+  gridY        Int      @map("grid_y")
+  status       String   @default("IN_PROGRESS")
+  startedAt    DateTime @map("started_at")
+  completesAt  DateTime @map("completes_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  city     City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  building Building? @relation(fields: [buildingId], references: [id])
+
+  @@index([cityId, status])
+  @@map("construction_queues")
+}
+
+// ========================================
+// 7. Army
+// ========================================
+
+model ArmyUnit {
+  id        String   @id @default(uuid())
+  cityId    String   @map("city_id")
+  unitCode  String   @map("unit_code")
+  quantity  Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, unitCode])
+  @@map("army_units")
+}
+
+model TrainingQueue {
+  id          String   @id @default(uuid())
+  cityId      String   @map("city_id")
+  unitCode    String   @map("unit_code")
+  quantity    Int
+  status      String   @default("IN_PROGRESS")
+  startedAt   DateTime @map("started_at")
+  completesAt DateTime @map("completes_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, status])
+  @@map("training_queues")
+}
+
+// ========================================
+// Research
+// ========================================
+
+model PlayerResearch {
+  id        String   @id @default(uuid())
+  cityId    String   @map("city_id")
+  techCode  String   @map("tech_code")
+  level     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, techCode])
+  @@map("player_research")
+}
+
+model ResearchQueue {
+  id          String   @id @default(uuid())
+  cityId      String   @map("city_id")
+  techCode    String   @map("tech_code")
+  targetLevel Int      @map("target_level")
+  status      String   @default("IN_PROGRESS")
+  startedAt   DateTime @map("started_at")
+  completesAt DateTime @map("completes_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, status])
+  @@map("research_queues")
+}
+
+// ========================================
+// 8. Battle
+// ========================================
+
+model PlayerItem {
+  id       String @id @default(uuid())
+  cityId   String @map("city_id")
+  itemCode String @map("item_code")
+  quantity Int    @default(0)
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, itemCode])
+  @@map("player_items")
+}
+
+/// Merchants and missionaries: hired like heroes, but they don't fight.
+model Agent {
+  id         String    @id @default(uuid())
+  cityId     String    @map("city_id")
+  kind       String
+  name       String
+  rarity     String
+  level      Int       @default(1)
+  exp        Int       @default(0)
+  unspent    Float     @default(0)
+  attributes Json      @default("{}")
+  offerKey   String?   @map("offer_key")
+  /// Merchant: gold carried, goods carried, and where it is. No location means at home.
+  gold       Int       @default(0)
+  cargo      Json      @default("[]")
+  location   String?
+  toPlace    String?   @map("to_place")
+  fromX      Int?      @map("from_x")
+  fromY      Int?      @map("from_y")
+  departedAt DateTime? @map("departed_at")
+  arrivesAt  DateTime? @map("arrives_at")
+  /// Missionary: the temple it serves, or the temple it's away defaming.
+  templeId   String?   @map("temple_id")
+  defameId   String?   @map("defame_id")
+  busyUntil  DateTime? @map("busy_until")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, offerKey])
+  @@index([cityId])
+  @@map("agents")
+}
+
+model Temple {
+  id           String    @id @default(uuid())
+  cityId       String    @map("city_id")
+  x            Int
+  y            Int
+  isHome       Boolean   @default(false) @map("is_home")
+  spirit       Float     @default(0)
+  worshipType  String?   @map("worship_type")
+  worshipUntil DateTime? @map("worship_until")
+  settledAt    DateTime  @default(now()) @map("settled_at")
+  defamedBy    String?   @map("defamed_by")
+  defamedAt    DateTime? @map("defamed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([x, y])
+  @@index([cityId])
+  @@map("temples")
+}
+
+model TaxRecord {
+  id           String   @id @default(uuid())
+  cityId       String   @map("city_id")
+  targetCityId String   @map("target_city_id")
+  collectedAt  DateTime @default(now()) @map("collected_at")
+
+  @@index([cityId, targetCityId, collectedAt])
+  @@map("tax_records")
+}
+
+model Guild {
+  id               String   @id @default(uuid())
+  name             String   @unique
+  civilizationCode String   @map("civilization_code")
+  level            Int      @default(1)
+  treasury         Int      @default(0)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  members GuildMember[]
+  events  GuildEvent[]
+  zones   Zone[]
+  wars    ZoneWar[]
+
+  @@map("guilds")
+}
+
+model GuildMember {
+  id           String   @id @default(uuid())
+  guildId      String   @map("guild_id")
+  playerId     String   @unique @map("player_id")
+  role         String   @default("MEMBER")
+  contribution Int      @default(0)
+  joinedAt     DateTime @default(now()) @map("joined_at")
+
+  guild  Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([guildId])
+  @@map("guild_members")
+}
+
+model GuildEvent {
+  id        String   @id @default(uuid())
+  guildId   String   @map("guild_id")
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId, createdAt])
+  @@map("guild_events")
+}
+
+/// A row means someone holds this contested zone; no row means it's neutral.
+model Zone {
+  code             String   @id
+  guildId          String   @map("guild_id")
+  civilizationCode String   @map("civilization_code")
+  capturedAt       DateTime @default(now()) @map("captured_at")
+  collectedAt      DateTime @default(now()) @map("collected_at")
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId])
+  @@map("zones")
+}
+
+model ZoneWar {
+  id              String   @id @default(uuid())
+  zoneCode        String   @map("zone_code")
+  attackerGuildId String   @map("attacker_guild_id")
+  attackerCiv     String   @map("attacker_civ")
+  status          String   @default("DECLARED")
+  /// The zone's code while the war is open, so the database allows one war per zone.
+  activeKey       String?  @unique @map("active_key")
+  startsAt        DateTime @map("starts_at")
+  result          String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  guild Guild @relation(fields: [attackerGuildId], references: [id], onDelete: Cascade)
+
+  @@index([status, startsAt])
+  @@index([attackerGuildId, createdAt])
+  @@map("zone_wars")
+}
+
+model Outpost {
+  id             String    @id @default(uuid())
+  cityId         String    @map("city_id")
+  name           String
+  x              Int
+  y              Int
+  zoneCode       String    @map("zone_code")
+  loyalty        Int       @default(100)
+  garrison       Json      @default("{}")
+  collectedAt    DateTime  @default(now()) @map("collected_at")
+  lastAttackedAt DateTime? @map("last_attacked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([x, y])
+  @@index([cityId])
+  @@map("outposts")
+}
+
+model Hero {
+  id           String    @id @default(uuid())
+  cityId       String    @map("city_id")
+  name         String
+  rarity       String
+  isMain       Boolean   @default(false) @map("is_main")
+  level        Int       @default(1)
+  exp          Int       @default(0)
+  power        Int
+  command      Int
+  physique     Int
+  intelligence Int
+  unspent      Float     @default(0)
+  equipment    Json      @default("{}")
+  marchId      String?   @map("march_id")
+  woundedUntil DateTime? @map("wounded_until")
+  lairReadyAt  DateTime? @map("lair_ready_at")
+  offerKey     String?   @map("offer_key")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([cityId, offerKey])
+  @@index([cityId])
+  @@map("heroes")
+}
+
+model March {
+  id         String    @id @default(uuid())
+  cityId     String    @map("city_id")
+  heroIds    Json      @default("[]") @map("hero_ids")
+  zoneWarId  String?   @map("zone_war_id")
+  warSide    String?   @map("war_side")
+  outpostId  String?   @map("outpost_id")
+  kind       String    @default("NPC")
+  npcEnemyId String?   @map("npc_enemy_id")
+  // Plunder only: the city under attack, what the army carries home, and that city's own report.
+  targetCityId   String?  @map("target_city_id")
+  targetName     String?  @map("target_name")
+  loot           Json?
+  defenderReport Json?    @map("defender_report")
+  defenderSeen   Boolean  @default(false) @map("defender_seen")
+  units      Json
+  foodSpent  Int       @map("food_spent")
+  fromX      Int       @map("from_x")
+  fromY      Int       @map("from_y")
+  toX        Int       @map("to_x")
+  toY        Int       @map("to_y")
+  status     String    @default("MARCHING")
+  departedAt DateTime  @map("departed_at")
+  arrivesAt  DateTime  @map("arrives_at")
+  returnsAt  DateTime? @map("returns_at")
+  survivors  Json?
+  report     Json?
+  reportSeen Boolean   @default(false) @map("report_seen")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, status])
+  @@index([targetCityId, status])
+  @@map("marches")
+}
+
+model Battle {
+  id                  String   @id @default(uuid())
+  cityId              String   @map("city_id")
+  npcEnemyId          String   @map("npc_enemy_id")
+  status              String   @default("COMPLETED")
+  result              String
+  randomSeed          String   @map("random_seed")
+  combatConfigVersion Int      @map("combat_config_version")
+  totalRounds         Int      @map("total_rounds")
+  startedAt           DateTime @map("started_at")
+  completedAt         DateTime @map("completed_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  city      City          @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  npcEnemy  NPCEnemy      @relation(fields: [npcEnemyId], references: [id])
+  armies    BattleArmy[]
+  rounds    BattleRound[]
+  reward    BattleReward?
+
+  @@index([cityId, createdAt])
+  @@index([npcEnemyId, createdAt])
+  @@map("battles")
+}
+
+model BattleArmy {
+  id                String @id @default(uuid())
+  battleId          String @map("battle_id")
+  side              String
+  unitCode          String @map("unit_code")
+  initialQuantity   Int    @map("initial_quantity")
+  remainingQuantity Int    @map("remaining_quantity")
+  casualties        Int
+
+  battle Battle @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, side, unitCode])
+  @@map("battle_armies")
+}
+
+model BattleRound {
+  id             String   @id @default(uuid())
+  battleId       String   @map("battle_id")
+  roundNumber    Int      @map("round_number")
+  attackerState  Json     @map("attacker_state")
+  defenderState  Json     @map("defender_state")
+  damageDetails  Json     @map("damage_details")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  battle Battle @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, roundNumber])
+  @@map("battle_rounds")
+}
+
+model BattleReward {
+  id        String   @id @default(uuid())
+  battleId  String   @unique @map("battle_id")
+  wood      BigInt   @default(0)
+  stone     BigInt   @default(0)
+  food      BigInt   @default(0)
+  gold      BigInt   @default(0)
+  exp       BigInt   @default(0)
+  claimedAt DateTime @map("claimed_at")
+
+  battle Battle @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@map("battle_rewards")
+}
+
+// ========================================
+// 9. NPC World
+// ========================================
+
+model NPCEnemy {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  level       Int
+  composition Json
+  rewards     Json
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  battles Battle[]
+
+  @@map("npc_enemies")
+}
+
+// ========================================
+// 10. Quest
+// ========================================
+
+model PlayerQuest {
+  id          String    @id @default(uuid())
+  playerId    String    @map("player_id")
+  questCode   String    @map("quest_code")
+  status      String    @default("ACTIVE")
+  progress    Json
+  completedAt DateTime? @map("completed_at")
+  claimedAt   DateTime? @map("claimed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, questCode])
+  @@map("player_quests")
+}
+
+// ========================================
+// 11. Game Config
+// ========================================
+
+model GameConfigVersion {
+  id          String    @id @default(uuid())
+  version     Int       @unique
+  config      Json
+  checksum    String
+  status      String    @default("DRAFT")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  activatedAt DateTime? @map("activated_at")
+
+  @@map("game_config_versions")
+}
+
+// ========================================
+// 12. Idempotency
+// ========================================
+
+model IdempotencyKey {
+  id              String   @id @default(uuid())
+  playerId        String   @map("player_id")
+  idempotencyKey  String   @map("idempotency_key")
+  operationType   String   @map("operation_type")
+  responsePayload Json?    @map("response_payload")
+  createdAt       DateTime @default(now()) @map("created_at")
+  expiresAt       DateTime @map("expires_at")
+
+  @@unique([playerId, idempotencyKey])
+  @@map("idempotency_keys")
+}

@@ -1,0 +1,36 @@
+import { Controller, Get, Post, Body, Param, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { BuildingService } from './building.service';
+import { CreateBuildingDto } from './dto/create-building.dto';
+
+@Controller('buildings')
+@UseGuards(JwtAuthGuard)
+export class BuildingController {
+  constructor(private readonly buildingService: BuildingService) {}
+
+  @Get()
+  async findAll(@Req() req) {
+    return this.buildingService.findAll(req.user.playerId);
+  }
+
+  @Get('construction-queue')
+  async getConstructionQueue(@Req() req) {
+    return this.buildingService.getConstructionQueue(req.user.playerId);
+  }
+
+  @Get(':id')
+  async findOne(@Req() req, @Param('id') id: string) {
+    return this.buildingService.findOne(id, req.user.playerId);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Req() req, @Body() dto: CreateBuildingDto) {
+    return this.buildingService.create(req.user.playerId, dto);
+  }
+
+  @Post(':id/upgrade')
+  async upgrade(@Req() req, @Param('id') id: string) {
+    return this.buildingService.upgrade(id, req.user.playerId);
+  }
+}

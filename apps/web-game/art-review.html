@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Art Review</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #16200f; font: 13px system-ui, sans-serif; color: #f1e6c8; }
+      #game-container { position: fixed; inset: 0; }
+      #bar { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: #1b1409e6; border: 1px solid #8a6d3a; border-radius: 6px; }
+      select, button { font: inherit; color: inherit; background: #4a3519; border: 1px solid #8a6d3a; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+      button[aria-pressed='true'] { background: #a5762a; }
+      #eras { display: flex; gap: 4px; }
+      #compare { position: fixed; inset: 0; padding: 64px 16px 16px; overflow: auto; display: grid; grid-template-columns: 110px repeat(4, minmax(160px, 1fr)); gap: 4px 8px; align-items: center; align-content: start; background: #48682a; }
+      #compare[hidden] { display: none; }
+      #compare h2 { margin: 0; text-align: center; font: 600 16px Georgia, serif; color: #f1e6c8; }
+      #compare img { width: 100%; height: auto; display: block; }
+      #units { position: fixed; inset: 0; padding: 64px 16px 16px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; align-content: start; background: #2a2015; }
+      #units[hidden] { display: none; }
+      #units h2 { grid-column: 1 / -1; margin: 10px 0 0; font: 600 18px Georgia, serif; color: #f1d18a; }
+      #units p.note { grid-column: 1 / -1; margin: 0; color: #b7a988; }
+      .unit-card { padding: 8px; border: 1px solid #6a5430; border-radius: 6px; background: #1b1409; }
+      .unit-card .portrait { width: 170px; height: 170px; margin: 0 auto 6px; border-radius: 4px; background-color: #55663a; }
+      .unit-card strong { display: block; color: #f1e6c8; font: 600 14px Georgia, serif; }
+      .unit-card small { color: #d9b86c; }
+      .unit-card dl { display: grid; grid-template-columns: repeat(5, 1fr); margin: 6px 0 0; font-size: 11px; text-align: center; }
+      .unit-card dt { color: #9c8c6c; }
+      .unit-card dd { margin: 0; color: #f1e6c8; font-weight: 600; }
+      #bar { z-index: 2; flex-wrap: wrap; max-width: calc(100vw - 48px); }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+    <div id="bar">
+      <strong>Art review</strong>
+      <select id="civ" aria-label="Nền văn minh">
+        <option value="ROME">La Mã</option>
+        <option value="EGYPT">Ai Cập</option>
+        <option value="PERSIA">Ba Tư</option>
+        <option value="ZHONGGUO">Trung Hoa</option>
+      </select>
+      <div id="eras" role="group" aria-label="Thời kỳ"></div>
+      <button id="toggle-grid" aria-pressed="false">Lưới tile</button>
+      <span id="selected">Kéo để di chuyển, cuộn để zoom, bấm vào công trình để xem tên</span>
+    </div>
+    <div id="compare" hidden></div>
+    <div id="units" hidden></div>
+    <script type="module" src="/src/review/main.ts"></script>
+  </body>
+</html>

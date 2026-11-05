@@ -1,0 +1,339 @@
+import { el, getUiRoot, formatNumber } from '../dom';
+import { RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
+import { iconMarkup, type IconName } from '../icons';
+import { resourceApi } from '../../services/api/resource-api';
+import { playerApi } from '../../services/api/player-api';
+import { ApiRequestError } from '../../services/api/api-client';
+import { BuildMenuPanel } from '../panels/BuildMenuPanel';
+import { ArmyPanel } from '../panels/ArmyPanel';
+import { WorldPanel } from '../panels/WorldPanel';
+import { QuestPanel } from '../panels/QuestPanel';
+import { ResearchPanel } from '../panels/ResearchPanel';
+import { ItemPanel } from '../panels/ItemPanel';
+import { HeroPanel } from '../panels/HeroPanel';
+import { GuildPanel } from '../panels/GuildPanel';
+import { TradePanel } from '../panels/TradePanel';
+import { ReligionPanel } from '../panels/ReligionPanel';
+import { WorldMapScreen } from './WorldMapScreen';
+import { AgePanel } from '../panels/AgePanel';
+import { ProgressTracker } from '../components/ProgressTracker';
+import { BattleResultModal } from '../modals/BattleResultModal';
+import { eventBus } from '../../app/event-bus';
+import { marchApi } from '../../services/api/march-api';
+import type { ResourceEntry } from '../../types/api.types';
+import type { PlacementSystem } from '../../game/systems/PlacementSystem';
+
+type PanelKey = 'build' | 'research' | 'army' | 'world' | 'quests' | 'age' | 'items' | 'heroes' | 'guild' | 'trade' | 'religion';
+
+const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
+  GOLD: 'resource-gold',
+  WOOD: 'resource-wood',
+  STONE: 'resource-stone',
+  FOOD: 'resource-food',
+};
+
+export interface CityHudOptions {
+  placementSystem: PlacementSystem;
+  onReloadCity: () => void;
+}
+
+export class CityHud {
+  private root: HTMLElement;
+  private resourceBar: HTMLElement;
+  private playerChip: HTMLElement;
+  private placementBanner: HTMLElement;
+  private panels: Record<PanelKey, { show: () => void; hide: () => void; refresh: () => Promise<void>; element: HTMLElement }>;
+  private unsubscribeProgress: () => void;
+  private unsubscribeFocus: () => void;
+  private reporting = false;
+  private activePanel: PanelKey | null = null;
+  private resourcePollHandle: number | null = null;
+  private options: CityHudOptions;
+  private tracker: ProgressTracker;
+  private ageChip: HTMLButtonElement;
+  private worldMap: WorldMapScreen | null = null;
+
+  constructor(options: CityHudOptions) {
+    this.options = options;
+    this.root = el('div');
+    getUiRoot().appendChild(this.root);
+
+    const topBar = el('div', { className: 'hud-top' });
+    this.resourceBar = el('div', { className: 'resource-bar' });
+    this.playerChip = el('div', { className: 'player-chip' });
+    topBar.appendChild(this.resourceBar);
+    this.ageChip = el('button', { className: 'age-chip', text: '...' }) as HTMLButtonElement;
+    this.ageChip.addEventListener('click', () => this.togglePanel('age'));
+    const topRight = el('div', { className: 'hud-top-right' });
+    topRight.appendChild(this.ageChip);
+    topRight.appendChild(this.playerChip);
+    topBar.appendChild(topRight);
+
+    this.placementBanner = el('div', { className: 'placement-banner' });
+    const cancelBtn = el('button', { className: 'small-btn', text: 'Hủy' });
+    cancelBtn.addEventListener('click', () => this.cancelPlacement());
+    this.placementBanner.appendChild(el('span', { text: 'Chọn vị trí trên bản đồ để đặt công trình' }));
+    this.placementBanner.appendChild(cancelBtn);
+
+    const bottomBar = el('div', { className: 'hud-bottom' });
+    const buildBtn = this.hudButton('action-build', 'Xây dựng', () => this.togglePanel('build'));
+    const researchBtn = this.hudButton('action-research', 'Nghiên cứu', () => this.togglePanel('research'));
+    const armyBtn = this.hudButton('action-army', 'Quân đội', () => this.togglePanel('army'));
+    const worldBtn = this.hudButton('action-world', 'Thế giới', () => this.togglePanel('world'));
+    const mapBtn = this.hudButton('action-map', 'Bản đồ', () => this.openWorldMap());
+    const heroBtn = this.hudButton('action-heroes', 'Anh hùng', () => this.togglePanel('heroes'));
+    const guildBtn = this.hudButton('action-guild', 'Bang hội', () => this.togglePanel('guild'));
+    const tradeBtn = this.hudButton('action-trade', 'Thương nhân', () => this.togglePanel('trade'));
+    const religionBtn = this.hudButton('action-religion', 'Tôn giáo', () => this.togglePanel('religion'));
+    const itemBtn = this.hudButton('action-items', 'Túi đồ', () => this.togglePanel('items'));
+    const questBtn = this.hudButton('action-quest', 'Nhiệm vụ', () => this.togglePanel('quests'));
+    const logoutBtn = this.hudButton('action-logout', 'Đăng xuất', () => eventBus.emit('navigate', { screen: 'LOGOUT' }), true);
+    bottomBar.appendChild(buildBtn);
+    bottomBar.appendChild(researchBtn);
+    bottomBar.appendChild(armyBtn);
+    bottomBar.appendChild(worldBtn);
+    bottomBar.appendChild(mapBtn);
+    bottomBar.appendChild(heroBtn);
+    bottomBar.appendChild(guildBtn);
+    bottomBar.appendChild(tradeBtn);
+    bottomBar.appendChild(religionBtn);
+    bottomBar.appendChild(itemBtn);
+    bottomBar.appendChild(questBtn);
+    bottomBar.appendChild(logoutBtn);
+
+    const buildMenu = new BuildMenuPanel({
+      onSelectBuilding: (code) => this.startPlacement(code),
+      onClose: () => this.hidePanel('build'),
+    });
+    const armyPanel = new ArmyPanel({ onClose: () => this.hidePanel('army') });
+    const worldPanel = new WorldPanel({ onClose: () => this.hidePanel('world') });
+    const questPanel = new QuestPanel({
+      onClose: () => this.hidePanel('quests'),
+      onRewardClaimed: () => void this.refreshResources(),
+    });
+
+    const itemPanel = new ItemPanel({
+      onClose: () => this.hidePanel('items'),
+      onUsed: () => void this.refreshResources(),
+    });
+    const heroPanel = new HeroPanel({
+      onClose: () => this.hidePanel('heroes'),
+      onChanged: () => void this.refreshResources(),
+    });
+    const guildPanel = new GuildPanel({
+      onClose: () => this.hidePanel('guild'),
+      onChanged: () => void this.refreshResources(),
+    });
+    const tradePanel = new TradePanel({
+      onClose: () => this.hidePanel('trade'),
+      onChanged: () => void this.refreshResources(),
+    });
+    const religionPanel = new ReligionPanel({
+      onClose: () => this.hidePanel('religion'),
+      onChanged: () => void this.refreshResources(),
+    });
+    const researchPanel = new ResearchPanel({ onClose: () => this.hidePanel('research') });
+    const agePanel = new AgePanel({ onClose: () => this.hidePanel('age') });
+    this.tracker = new ProgressTracker((glory, ageName) => {
+      this.ageChip.textContent = `${ageName} · ${formatNumber(glory)} vinh quang`;
+    });
+
+    this.panels = {
+      build: buildMenu,
+      research: researchPanel,
+      items: itemPanel,
+      heroes: heroPanel,
+      guild: guildPanel,
+      trade: tradePanel,
+      religion: religionPanel,
+      age: agePanel,
+      army: armyPanel,
+      world: worldPanel,
+      quests: questPanel,
+    };
+
+    this.root.appendChild(topBar);
+    this.root.appendChild(this.placementBanner);
+    this.root.appendChild(bottomBar);
+    this.root.appendChild(buildMenu.element);
+    this.root.appendChild(armyPanel.element);
+    this.root.appendChild(worldPanel.element);
+    this.root.appendChild(questPanel.element);
+    this.root.appendChild(researchPanel.element);
+    this.root.appendChild(itemPanel.element);
+    this.root.appendChild(heroPanel.element);
+    this.root.appendChild(guildPanel.element);
+    this.root.appendChild(tradePanel.element);
+    this.root.appendChild(religionPanel.element);
+    this.root.appendChild(agePanel.element);
+    this.root.appendChild(this.tracker.element);
+
+    eventBus.on('placement:cancelled', () => this.placementBanner.classList.remove('visible'));
+    // Whatever is open may have just been unlocked or freed up by finished work.
+    this.unsubscribeProgress = eventBus.on('progress:changed', ({ finished }) => {
+      if (this.activePanel) void this.panels[this.activePanel].refresh();
+      if (finished) {
+        void this.refreshResources();
+        void this.loadPlayerInfo();
+        void this.showBattleReports();
+      }
+    });
+    this.unsubscribeFocus = eventBus.on('map:focus-camp', ({ campId }) => {
+      if (this.activePanel) this.hidePanel(this.activePanel);
+      this.openWorldMap();
+      this.worldMap?.focusCamp(campId);
+    });
+    // Battles fought while the player was away are reported on arrival.
+    void this.showBattleReports();
+
+    void this.refreshResources();
+    void this.loadPlayerInfo();
+    this.startResourcePolling();
+  }
+
+  private hudButton(icon: IconName, label: string, onClick: () => void, isExit = false): HTMLButtonElement {
+    const btn = el('button', {
+      className: isExit ? 'hud-btn hud-btn-exit' : 'hud-btn',
+    }) as HTMLButtonElement;
+    const iconEl = el('span', { className: 'icon', html: iconMarkup(icon) });
+    const labelEl = el('span', { text: label });
+    btn.appendChild(iconEl);
+    btn.appendChild(labelEl);
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  private openWorldMap() {
+    if (this.worldMap) return;
+    this.worldMap = new WorldMapScreen(() => this.closeWorldMap());
+    this.root.appendChild(this.worldMap.element);
+  }
+
+  private closeWorldMap() {
+    this.worldMap?.destroy();
+    this.worldMap = null;
+  }
+
+  private togglePanel(key: PanelKey) {
+    if (this.activePanel === key) {
+      this.hidePanel(key);
+      return;
+    }
+    if (this.activePanel) {
+      this.panels[this.activePanel].hide();
+    }
+    this.activePanel = key;
+    this.panels[key].show();
+  }
+
+  private hidePanel(key: PanelKey) {
+    this.panels[key].hide();
+    if (this.activePanel === key) this.activePanel = null;
+  }
+
+  private startPlacement(buildingCode: string) {
+    this.hidePanel('build');
+    this.placementBanner.classList.add('visible');
+    this.options.placementSystem.start(buildingCode, () => {
+      this.placementBanner.classList.remove('visible');
+      void this.refreshResources();
+      this.options.onReloadCity();
+    });
+  }
+
+  private cancelPlacement() {
+    this.options.placementSystem.cancel();
+  }
+
+  /** Shows unseen battle reports one at a time; a march can end while nobody is looking. */
+  private async showBattleReports() {
+    if (this.reporting) return;
+    this.reporting = true;
+    try {
+      const { marches, defenses } = await marchApi.overview();
+      const next = [...defenses, ...marches].find((entry) => entry.report);
+      if (!next?.report) {
+        this.reporting = false;
+        return;
+      }
+      await marchApi.markSeen(next.id);
+      const modal = new BattleResultModal(next.report, () => {
+        this.reporting = false;
+        void this.refreshResources();
+        void this.showBattleReports();
+      });
+      this.root.appendChild(modal.element);
+    } catch {
+      this.reporting = false;
+    }
+  }
+
+  private async loadPlayerInfo() {
+    try {
+      const profile = await playerApi.getProfile();
+      this.renderPlayerChip(profile.level, Number(profile.exp), profile.expRequired, profile.civilization?.name ?? '');
+    } catch {
+      // Silent fail — HUD can still function without profile chip.
+    }
+  }
+
+  private renderPlayerChip(level: number, exp: number, expRequired: number, civName: string) {
+    this.playerChip.innerHTML = '';
+    const badge = el('div', { className: 'level-badge', text: String(level) });
+    const text = el('div');
+    const civSpan = el('span', { className: 'civ-name', text: civName });
+    text.appendChild(civSpan);
+    text.appendChild(document.createTextNode(` · ${formatNumber(exp)}/${formatNumber(expRequired)} EXP`));
+    this.playerChip.appendChild(badge);
+    this.playerChip.appendChild(text);
+  }
+
+  private async refreshResources() {
+    try {
+      const { resources } = await resourceApi.getAll();
+      this.renderResourceBar(resources);
+      // Also recheck construction queue completion side-effect handled by backend lazily;
+      // trigger a city reload so building states stay in sync with resource ticks.
+    } catch (error) {
+      if (!(error instanceof ApiRequestError)) {
+        console.error(error);
+      }
+    }
+  }
+
+  private renderResourceBar(resources: ResourceEntry[]) {
+    this.resourceBar.innerHTML = '';
+    for (const res of resources) {
+      const code = res.resourceCode as ResourceCode;
+      const chip = el('div', { className: 'resource-chip' });
+      const medallion = el('span', { className: 'icon-medallion' });
+      medallion.appendChild(el('span', { className: 'icon', html: iconMarkup(RESOURCE_ICONS[code] ?? 'resource-gold') }));
+      const amountGroup = el('div', { className: 'amount-group' });
+      const amount = el('span', { className: 'amount', text: formatNumber(res.amount) });
+      const rate = el('span', { className: 'rate', text: `+${formatNumber(res.productionPerHour)}/h` });
+      amountGroup.appendChild(amount);
+      amountGroup.appendChild(rate);
+      chip.appendChild(medallion);
+      chip.appendChild(amountGroup);
+      chip.title = RESOURCE_LABELS[code] ?? res.resourceCode;
+      this.resourceBar.appendChild(chip);
+    }
+  }
+
+  private startResourcePolling() {
+    this.resourcePollHandle = window.setInterval(() => {
+      void this.refreshResources();
+    }, 15000);
+  }
+
+  destroy() {
+    this.unsubscribeProgress();
+    this.unsubscribeFocus();
+    this.closeWorldMap();
+    this.tracker.destroy();
+    if (this.resourcePollHandle !== null) {
+      window.clearInterval(this.resourcePollHandle);
+    }
+    this.root.remove();
+  }
+}

@@ -1,0 +1,128 @@
+import { el, formatDuration, formatNumber } from '../dom';
+import { eventBus } from '../../app/event-bus';
+import { appendCampInfo } from '../components/camp-info';
+import { progressionApi, type ProgressionState } from '../../services/api/progression-api';
+import { worldApi } from '../../services/api/world-api';
+import { ApiRequestError } from '../../services/api/api-client';
+import { showToast } from '../components/Toast';
+import type { NPCEnemySummary } from '../../types/api.types';
+
+export interface WorldPanelOptions {
+  onClose: () => void;
+}
+
+export class WorldPanel {
+  readonly element: HTMLElement;
+  private options: WorldPanelOptions;
+  private activeAge: string | null = null;
+  private pollHandle: number | null = null;
+
+  constructor(options: WorldPanelOptions) {
+    this.options = options;
+    this.element = el('div', { className: 'side-panel' });
+    this.renderLoading();
+  }
+
+  private buildHeader(): HTMLElement {
+    const header = el('div', { className: 'side-panel-header' });
+    header.appendChild(el('h3', { text: 'Thế Giới — NPC' }));
+    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
+    closeBtn.addEventListener('click', () => this.options.onClose());
+    header.appendChild(closeBtn);
+    return header;
+  }
+
+  private renderLoading() {
+    this.element.innerHTML = '';
+    this.element.appendChild(this.buildHeader());
+    const body = el('div', { className: 'side-panel-body' });
+    body.appendChild(el('div', { className: 'empty-state', text: 'Đang tải...' }));
+    this.element.appendChild(body);
+  }
+
+  async refresh() {
+    try {
+      const [{ enemies }, state] = await Promise.all([worldApi.listNpcs(), progressionApi.getState()]);
+      this.activeAge ??= state.age.code;
+      // Lairs live on the map: 35 more rows here would bury the camps.
+      this.render(enemies.filter((npc) => npc.kind !== 'LAIR'), state);
+    } catch (error) {
+      const message = error instanceof ApiRequestError ? error.message : 'Không thể tải danh sách NPC';
+      showToast(message, 'error');
+    }
+  }
+
+  private render(enemies: NPCEnemySummary[], state: ProgressionState) {
+    const scrollTop = this.element.scrollTop;
+    this.element.innerHTML = '';
+    this.element.appendChild(this.buildHeader());
+    const body = el('div', { className: 'side-panel-body' });
+
+    const tabs = el('div', { className: 'unit-tabs' });
+    for (const age of state.ages) {
+      if (!enemies.some((npc) => npc.age === age.code)) continue;
+      const tab = el('button', { className: `unit-tab${age.code === this.activeAge ? ' active' : ''}`, text: age.name });
+      tab.addEventListener('click', () => {
+        this.activeAge = age.code;
+        this.render(enemies, state);
+      });
+      tabs.appendChild(tab);
+    }
+    body.appendChild(tabs);
+
+    const shown = enemies.filter((npc) => npc.age === this.activeAge);
+    if (shown.length === 0) {
+      body.appendChild(el('div', { className: 'empty-state', text: 'Không có NPC nào' }));
+    }
+
+    for (const npc of shown) {
+      const item = el('div', { className: 'list-item unit-row' });
+      const info = el('div', { className: 'list-item-info' });
+      info.appendChild(el('h4', { text: `${npc.name} (Lv.${npc.level})` }));
+
+      appendCampInfo(info, npc);
+      if (npc.distance !== null && npc.secondsOneWay !== null) {
+        info.appendChild(el('p', { className: 'unit-subtitle', text: `Cách ${formatNumber(npc.distance)} ô · hành quân ${formatDuration(npc.secondsOneWay)} mỗi chiều` }));
+      }
+
+      const action = el('div', { className: 'list-item-action' });
+      const cooling = npc.cooldownRemainingSeconds > 0;
+      const attackBtn = el('button', {
+        className: 'small-btn primary',
+        text: cooling ? `Tập hợp lại: ${formatDuration(npc.cooldownRemainingSeconds)}` : 'Xem trên bản đồ',
+      }) as HTMLButtonElement;
+      attackBtn.disabled = cooling;
+      attackBtn.addEventListener('click', () => eventBus.emit('map:focus-camp', { campId: npc.id }));
+      action.appendChild(attackBtn);
+
+      item.appendChild(info);
+      item.appendChild(action);
+      body.appendChild(item);
+    }
+
+    this.element.appendChild(body);
+    this.element.scrollTop = scrollTop;
+
+    this.stopPolling();
+    if (shown.some((npc) => npc.cooldownRemainingSeconds > 0)) {
+      this.pollHandle = window.setTimeout(() => void this.refresh(), 5000);
+    }
+  }
+
+  private stopPolling() {
+    if (this.pollHandle !== null) {
+      window.clearTimeout(this.pollHandle);
+      this.pollHandle = null;
+    }
+  }
+
+  show() {
+    this.element.classList.add('visible');
+    void this.refresh();
+  }
+
+  hide() {
+    this.element.classList.remove('visible');
+    this.stopPolling();
+  }
+}

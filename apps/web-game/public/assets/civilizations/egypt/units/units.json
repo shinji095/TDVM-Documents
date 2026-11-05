@@ -1,0 +1,455 @@
+{
+  "civilization": "egypt",
+  "units": [
+    {
+      "id": "foot-t1",
+      "line": "foot",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Desert Axemen",
+      "file": "foot-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 359,
+        "top": 324,
+        "right": 624,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 70,
+        "attack": 6,
+        "defense": 15,
+        "range": "1",
+        "speed": 7
+      }
+    },
+    {
+      "id": "foot-t2",
+      "line": "foot",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Desert Axemen",
+      "file": "foot-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 323,
+        "right": 624,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 110,
+        "attack": 9,
+        "defense": 20,
+        "range": "1",
+        "speed": 7
+      }
+    },
+    {
+      "id": "foot-t3",
+      "line": "foot",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Desert Guard Axemen",
+      "file": "foot-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 298,
+        "right": 624,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 170,
+        "attack": 10.5,
+        "defense": 25,
+        "range": "1",
+        "speed": 8
+      }
+    },
+    {
+      "id": "foot-t4",
+      "line": "foot",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Desert Axemen",
+      "file": "foot-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 298,
+        "right": 638,
+        "bottom": 774
+      },
+      "stats": {
+        "hp": 250,
+        "attack": 12,
+        "defense": 35,
+        "range": "1",
+        "speed": 9
+      }
+    },
+    {
+      "id": "pike-t1",
+      "line": "pike",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Desert Pikemen",
+      "file": "pike-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 200,
+        "right": 630,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 70,
+        "attack": 7.5,
+        "defense": 10,
+        "range": "2",
+        "speed": 8
+      }
+    },
+    {
+      "id": "pike-t2",
+      "line": "pike",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Desert Pikemen",
+      "file": "pike-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 200,
+        "right": 630,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 110,
+        "attack": 10.5,
+        "defense": 15,
+        "range": "2",
+        "speed": 8
+      }
+    },
+    {
+      "id": "pike-t3",
+      "line": "pike",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Desert Guard Pikemen",
+      "file": "pike-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 200,
+        "right": 630,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 170,
+        "attack": 12,
+        "defense": 20,
+        "range": "2",
+        "speed": 9
+      }
+    },
+    {
+      "id": "pike-t4",
+      "line": "pike",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Desert Pikemen",
+      "file": "pike-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 378,
+        "top": 200,
+        "right": 637,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 250,
+        "attack": 13.5,
+        "defense": 30,
+        "range": "2",
+        "speed": 10
+      }
+    },
+    {
+      "id": "archer-t1",
+      "line": "archer",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Pharaoh Archer",
+      "file": "archer-t1.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 430,
+        "top": 273,
+        "right": 558,
+        "bottom": 771
+      },
+      "stats": {
+        "hp": 30,
+        "attack": 6,
+        "defense": 10,
+        "range": "1-7",
+        "speed": 6
+      }
+    },
+    {
+      "id": "archer-t2",
+      "line": "archer",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Pharaoh Archer",
+      "file": "archer-t2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 430,
+        "top": 273,
+        "right": 558,
+        "bottom": 771
+      },
+      "stats": {
+        "hp": 30,
+        "attack": 9,
+        "defense": 15,
+        "range": "1-7",
+        "speed": 6
+      }
+    },
+    {
+      "id": "archer-t3",
+      "line": "archer",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Guard Pharaoh Archer",
+      "file": "archer-t3.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 430,
+        "top": 273,
+        "right": 558,
+        "bottom": 771
+      },
+      "stats": {
+        "hp": 30,
+        "attack": 10.5,
+        "defense": 20,
+        "range": "1-7",
+        "speed": 7
+      }
+    },
+    {
+      "id": "archer-t4",
+      "line": "archer",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Pharaoh Archer",
+      "file": "archer-t4.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 430,
+        "top": 273,
+        "right": 637,
+        "bottom": 771
+      },
+      "stats": {
+        "hp": 30,
+        "attack": 12,
+        "defense": 25,
+        "range": "1-7",
+        "speed": 8
+      }
+    },
+    {
+      "id": "cavalry-t1",
+      "line": "cavalry",
+      "tier": 1,
+      "tierName": "Regular",
+      "name": "Desert Cavalry",
+      "file": "cavalry-t1.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 306,
+        "top": 231,
+        "right": 908,
+        "bottom": 859
+      },
+      "stats": {
+        "hp": 80,
+        "attack": 24,
+        "defense": 10,
+        "range": "1",
+        "speed": 14
+      }
+    },
+    {
+      "id": "cavalry-t2",
+      "line": "cavalry",
+      "tier": 2,
+      "tierName": "Elite",
+      "name": "Elite Desert Cavalry",
+      "file": "cavalry-t2.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 306,
+        "top": 231,
+        "right": 908,
+        "bottom": 859
+      },
+      "stats": {
+        "hp": 120,
+        "attack": 28,
+        "defense": 15,
+        "range": "1",
+        "speed": 15
+      }
+    },
+    {
+      "id": "cavalry-t3",
+      "line": "cavalry",
+      "tier": 3,
+      "tierName": "Guard",
+      "name": "Guard Desert Cavalry",
+      "file": "cavalry-t3.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 306,
+        "top": 231,
+        "right": 908,
+        "bottom": 859
+      },
+      "stats": {
+        "hp": 180,
+        "attack": 36,
+        "defense": 20,
+        "range": "1",
+        "speed": 16
+      }
+    },
+    {
+      "id": "cavalry-t4",
+      "line": "cavalry",
+      "tier": 4,
+      "tierName": "Imperial",
+      "name": "Imperial Desert Cavalry",
+      "file": "cavalry-t4.png",
+      "size": {
+        "width": 1160,
+        "height": 940
+      },
+      "bounds": {
+        "left": 306,
+        "top": 231,
+        "right": 908,
+        "bottom": 859
+      },
+      "stats": {
+        "hp": 260,
+        "attack": 40,
+        "defense": 30,
+        "range": "1",
+        "speed": 17
+      }
+    },
+    {
+      "id": "special-1",
+      "line": "special",
+      "tier": 5,
+      "tierName": "Special",
+      "name": "Chariot",
+      "file": "special-1.png",
+      "size": {
+        "width": 1400,
+        "height": 980
+      },
+      "bounds": {
+        "left": 228,
+        "top": 269,
+        "right": 981,
+        "bottom": 907
+      },
+      "stats": {
+        "hp": 600,
+        "attack": 90,
+        "defense": 75,
+        "range": "1-7",
+        "speed": 16
+      }
+    },
+    {
+      "id": "special-2",
+      "line": "special",
+      "tier": 5,
+      "tierName": "Special",
+      "name": "Anubis Guard",
+      "file": "special-2.png",
+      "size": {
+        "width": 1000,
+        "height": 820
+      },
+      "bounds": {
+        "left": 376,
+        "top": 182,
+        "right": 637,
+        "bottom": 769
+      },
+      "stats": {
+        "hp": 400,
+        "attack": 60,
+        "defense": 36,
+        "range": "1",
+        "speed": 11
+      }
+    }
+  ]
+}

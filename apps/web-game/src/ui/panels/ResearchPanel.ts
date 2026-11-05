@@ -1,0 +1,100 @@
+import { el, formatDuration } from '../dom';
+import { progressionApi, type Technology } from '../../services/api/progression-api';
+import { ApiRequestError } from '../../services/api/api-client';
+import { showToast } from '../components/Toast';
+import { requirementList } from '../components/requirements';
+import { BUILDING_LABELS, RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
+import { eventBus } from '../../app/event-bus';
+
+export interface ResearchPanelOptions {
+  onClose: () => void;
+}
+
+export class ResearchPanel {
+  readonly element: HTMLElement;
+  private options: ResearchPanelOptions;
+
+  constructor(options: ResearchPanelOptions) {
+    this.options = options;
+    this.element = el('div', { className: 'side-panel' });
+  }
+
+  async refresh() {
+    try {
+      const { technologies, queue } = await progressionApi.getResearch();
+      this.render(technologies, queue !== null);
+    } catch (error) {
+      showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải nghiên cứu', 'error');
+    }
+  }
+
+  private render(technologies: Technology[], busy: boolean) {
+    const scrollTop = this.element.scrollTop;
+    this.element.innerHTML = '';
+    const header = el('div', { className: 'side-panel-header' });
+    header.appendChild(el('h3', { text: 'Nghiên Cứu' }));
+    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
+    closeBtn.addEventListener('click', () => this.options.onClose());
+    header.appendChild(closeBtn);
+    const body = el('div', { className: 'side-panel-body' });
+
+    const groups = [...new Set(technologies.map((tech) => tech.building))];
+    for (const building of groups) {
+      body.appendChild(el('h4', { className: 'panel-group', text: BUILDING_LABELS[building] ?? building }));
+      for (const tech of technologies.filter((candidate) => candidate.building === building)) {
+        body.appendChild(this.item(tech, busy));
+      }
+    }
+    this.element.appendChild(header);
+    this.element.appendChild(body);
+    this.element.scrollTop = scrollTop;
+  }
+
+  private item(tech: Technology, busy: boolean): HTMLElement {
+    const item = el('div', { className: 'list-item' });
+    const info = el('div', { className: 'list-item-info' });
+    info.appendChild(el('h4', { text: `${tech.name} · cấp ${tech.level}/${tech.maxLevel}` }));
+    info.appendChild(el('p', { text: tech.description }));
+    if (tech.cost) {
+      const costRow = el('div', { className: 'cost-row' });
+      for (const [code, amount] of Object.entries(tech.cost)) {
+        costRow.appendChild(el('span', { className: 'cost-chip', text: `${RESOURCE_LABELS[code as ResourceCode] ?? code}: ${amount}` }));
+      }
+      info.appendChild(costRow);
+      info.appendChild(el('p', { text: `Thời gian: ${formatDuration(tech.duration ?? 0)}` }));
+    }
+    if (!tech.canResearch && tech.requirements.length) {
+      info.appendChild(requirementList(tech.requirements, true));
+    }
+    const action = el('div', { className: 'list-item-action' });
+    const button = el('button', { className: 'small-btn primary', text: tech.cost ? 'Nghiên cứu' : 'Tối đa' }) as HTMLButtonElement;
+    button.disabled = busy || !tech.canResearch;
+    button.addEventListener('click', () => void this.start(tech.code, button));
+    action.appendChild(button);
+    item.appendChild(info);
+    item.appendChild(action);
+    return item;
+  }
+
+  private async start(code: string, button: HTMLButtonElement) {
+    button.disabled = true;
+    try {
+      await progressionApi.startResearch(code);
+      showToast('Đã bắt đầu nghiên cứu!', 'success');
+      eventBus.emit('progress:refresh', undefined);
+      await this.refresh();
+    } catch (error) {
+      showToast(error instanceof ApiRequestError ? error.message : 'Không thể nghiên cứu', 'error');
+      button.disabled = false;
+    }
+  }
+
+  show() {
+    this.element.classList.add('visible');
+    void this.refresh();
+  }
+
+  hide() {
+    this.element.classList.remove('visible');
+  }
+}

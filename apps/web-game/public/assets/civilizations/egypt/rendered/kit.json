@@ -1,0 +1,1550 @@
+{
+  "civilization": "egypt",
+  "tileWidth": 128,
+  "eraOrder": [
+    "dark",
+    "feudal",
+    "castle",
+    "empire"
+  ],
+  "eras": {
+    "dark": {
+      "buildings": {
+        "TOWN_HALL": {
+          "file": "dark/town-hall.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 438,
+            "right": 696,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "BARRACKS": {
+          "file": "dark/barracks.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 401,
+            "right": 721,
+            "bottom": 716
+          },
+          "smoke": [
+            {
+              "x": 56.3,
+              "y": 3.3
+            }
+          ]
+        },
+        "ARCHERY_RANGE": {
+          "file": "dark/archery-range.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 372,
+            "right": 719,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "STABLE": {
+          "file": "dark/stable.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 429,
+            "right": 725,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "FARM": {
+          "file": "dark/farm.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 289,
+            "right": 346,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "SAWMILL": {
+          "file": "dark/sawmill.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 281,
+            "right": 354,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "QUARRY": {
+          "file": "dark/quarry.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 298,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "GOLD_MINE": {
+          "file": "dark/gold-mine.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 269,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": -64.0,
+              "y": -0.2
+            }
+          ]
+        },
+        "WAREHOUSE": {
+          "file": "dark/warehouse.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 270,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "PRODUCTION_CENTER": {
+          "file": "dark/production-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 280,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "MILITARY_CENTER": {
+          "file": "dark/military-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 262,
+            "right": 358,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "TAVERN": {
+          "file": "dark/tavern.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 268,
+            "right": 359,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "TRADE_POST": {
+          "file": "dark/trade-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 276,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "HOLY_PLACE": {
+          "file": "dark/holy-place.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 260,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        }
+      },
+      "environment": {
+        "file": "dark/environment.webp",
+        "size": {
+          "width": 4096,
+          "height": 2048
+        },
+        "scale": 0.8125,
+        "gridCenter": {
+          "x": 4.5,
+          "y": 4.5
+        },
+        "background": "#a98e58"
+      }
+    },
+    "feudal": {
+      "buildings": {
+        "TOWN_HALL": {
+          "file": "feudal/town-hall.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 196,
+            "top": 386,
+            "right": 696,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "BARRACKS": {
+          "file": "feudal/barracks.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 372,
+            "right": 721,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "ARCHERY_RANGE": {
+          "file": "feudal/archery-range.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 380,
+            "right": 719,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "STABLE": {
+          "file": "feudal/stable.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 412,
+            "right": 726,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "FARM": {
+          "file": "feudal/farm.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 259,
+            "right": 346,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 7.7,
+              "y": -113.3
+            }
+          ]
+        },
+        "SAWMILL": {
+          "file": "feudal/sawmill.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 266,
+            "right": 354,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "QUARRY": {
+          "file": "feudal/quarry.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 272,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "GOLD_MINE": {
+          "file": "feudal/gold-mine.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 262,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": -65.3,
+              "y": -77.0
+            }
+          ]
+        },
+        "WAREHOUSE": {
+          "file": "feudal/warehouse.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 261,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "PRODUCTION_CENTER": {
+          "file": "feudal/production-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 266,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "MILITARY_CENTER": {
+          "file": "feudal/military-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 263,
+            "right": 358,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "TAVERN": {
+          "file": "feudal/tavern.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 260,
+            "right": 359,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "TRADE_POST": {
+          "file": "feudal/trade-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 272,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "HOLY_PLACE": {
+          "file": "feudal/holy-place.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 264,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        }
+      },
+      "environment": {
+        "file": "feudal/environment.webp",
+        "size": {
+          "width": 4096,
+          "height": 2048
+        },
+        "scale": 0.8125,
+        "gridCenter": {
+          "x": 4.5,
+          "y": 4.5
+        },
+        "background": "#a98e58"
+      }
+    },
+    "castle": {
+      "buildings": {
+        "TOWN_HALL": {
+          "file": "castle/town-hall.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 384,
+            "right": 696,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "BARRACKS": {
+          "file": "castle/barracks.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 357,
+            "right": 721,
+            "bottom": 717
+          },
+          "smoke": [
+            {
+              "x": 111.4,
+              "y": -142.1
+            }
+          ]
+        },
+        "ARCHERY_RANGE": {
+          "file": "castle/archery-range.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 343,
+            "right": 719,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "STABLE": {
+          "file": "castle/stable.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 410,
+            "right": 726,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "FARM": {
+          "file": "castle/farm.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 250,
+            "right": 346,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 7.7,
+              "y": -122.7
+            }
+          ]
+        },
+        "SAWMILL": {
+          "file": "castle/sawmill.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 248,
+            "right": 354,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 0.0,
+              "y": -124.1
+            }
+          ]
+        },
+        "QUARRY": {
+          "file": "castle/quarry.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 246,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "GOLD_MINE": {
+          "file": "castle/gold-mine.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 262,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": -65.3,
+              "y": -77.0
+            }
+          ]
+        },
+        "WAREHOUSE": {
+          "file": "castle/warehouse.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 258,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "PRODUCTION_CENTER": {
+          "file": "castle/production-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 236,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 0.0,
+              "y": -136.6
+            }
+          ]
+        },
+        "MILITARY_CENTER": {
+          "file": "castle/military-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 96,
+            "top": 236,
+            "right": 358,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "TAVERN": {
+          "file": "castle/tavern.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 255,
+            "right": 359,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "TRADE_POST": {
+          "file": "castle/trade-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 266,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "HOLY_PLACE": {
+          "file": "castle/holy-place.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 227,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        }
+      },
+      "environment": {
+        "file": "castle/environment.webp",
+        "size": {
+          "width": 4096,
+          "height": 2048
+        },
+        "scale": 0.8125,
+        "gridCenter": {
+          "x": 4.5,
+          "y": 4.5
+        },
+        "background": "#a98e58"
+      }
+    },
+    "empire": {
+      "buildings": {
+        "TOWN_HALL": {
+          "file": "empire/town-hall.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 363,
+            "right": 703,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "BARRACKS": {
+          "file": "empire/barracks.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 357,
+            "right": 721,
+            "bottom": 717
+          },
+          "smoke": [
+            {
+              "x": 111.4,
+              "y": -142.1
+            }
+          ]
+        },
+        "ARCHERY_RANGE": {
+          "file": "empire/archery-range.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 343,
+            "right": 719,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "STABLE": {
+          "file": "empire/stable.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 410,
+            "right": 726,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "FARM": {
+          "file": "empire/farm.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 268,
+            "right": 347,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "SAWMILL": {
+          "file": "empire/sawmill.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 235,
+            "right": 354,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 0.0,
+              "y": -136.6
+            }
+          ]
+        },
+        "QUARRY": {
+          "file": "empire/quarry.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 246,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "GOLD_MINE": {
+          "file": "empire/gold-mine.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 262,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": -65.3,
+              "y": -77.0
+            }
+          ]
+        },
+        "WAREHOUSE": {
+          "file": "empire/warehouse.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 258,
+            "right": 361,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "PRODUCTION_CENTER": {
+          "file": "empire/production-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 101,
+            "top": 229,
+            "right": 362,
+            "bottom": 437
+          },
+          "smoke": [
+            {
+              "x": 0.0,
+              "y": -142.9
+            }
+          ]
+        },
+        "MILITARY_CENTER": {
+          "file": "empire/military-center.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 96,
+            "top": 216,
+            "right": 358,
+            "bottom": 437
+          },
+          "smoke": []
+        },
+        "CASTLE": {
+          "file": "empire/castle.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 200,
+            "top": 342,
+            "right": 726,
+            "bottom": 716
+          },
+          "smoke": []
+        },
+        "TAVERN": {
+          "file": "empire/tavern.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 249,
+            "right": 359,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "TRADE_POST": {
+          "file": "empire/trade-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 260,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "HOLY_PLACE": {
+          "file": "empire/holy-place.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 209,
+            "right": 358,
+            "bottom": 434
+          },
+          "smoke": []
+        }
+      },
+      "environment": {
+        "file": "empire/environment.webp",
+        "size": {
+          "width": 4096,
+          "height": 2048
+        },
+        "scale": 0.8125,
+        "gridCenter": {
+          "x": 4.5,
+          "y": 4.5
+        },
+        "background": "#a98e58"
+      }
+    }
+  },
+  "decorations": {
+    "palm": {
+      "file": "deco-palm.png",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "size": {
+        "width": 448,
+        "height": 480
+      },
+      "anchor": {
+        "x": 224.0,
+        "y": 376.0
+      },
+      "scale": 0.5,
+      "bounds": {
+        "left": 140,
+        "top": 214,
+        "right": 261,
+        "bottom": 378
+      },
+      "smoke": []
+    },
+    "date-palm": {
+      "file": "deco-date-palm.png",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "size": {
+        "width": 448,
+        "height": 480
+      },
+      "anchor": {
+        "x": 224.0,
+        "y": 376.0
+      },
+      "scale": 0.5,
+      "bounds": {
+        "left": 144,
+        "top": 175,
+        "right": 308,
+        "bottom": 378
+      },
+      "smoke": []
+    },
+    "rock": {
+      "file": "deco-rock.png",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "size": {
+        "width": 448,
+        "height": 480
+      },
+      "anchor": {
+        "x": 224.0,
+        "y": 376.0
+      },
+      "scale": 0.5,
+      "bounds": {
+        "left": 199,
+        "top": 354,
+        "right": 249,
+        "bottom": 387
+      },
+      "smoke": []
+    },
+    "scrub": {
+      "file": "deco-scrub.png",
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "size": {
+        "width": 448,
+        "height": 480
+      },
+      "anchor": {
+        "x": 224.0,
+        "y": 376.0
+      },
+      "scale": 0.5,
+      "bounds": {
+        "left": 211,
+        "top": 357,
+        "right": 241,
+        "bottom": 382
+      },
+      "smoke": []
+    }
+  }
+}
