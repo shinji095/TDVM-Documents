@@ -126,7 +126,14 @@ export class CityScene extends Phaser.Scene {
     });
 
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      if (!isDragging || !pointer.isDown) return;
+      if (!isDragging) return;
+      // The browser's own record of the button, for a release outside the window that nothing heard.
+      const event = pointer.event as MouseEvent | TouchEvent;
+      const held = 'buttons' in event ? (event.buttons & 1) !== 0 : pointer.isDown;
+      if (!held) {
+        isDragging = false;
+        return;
+      }
       const dx = pointer.x - dragStart.x;
       const dy = pointer.y - dragStart.y;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
@@ -135,8 +142,18 @@ export class CityScene extends Phaser.Scene {
       }
     });
 
-    this.input.on('pointerup', () => {
+    // Phaser only hears the canvas (see windowEvents in game-config), but a click on a building opens
+    // a panel under the cursor, and the button is often released over that. So listen on the window.
+    const endDrag = () => {
       isDragging = false;
+    };
+    window.addEventListener('pointerup', endDrag, true);
+    window.addEventListener('pointercancel', endDrag, true);
+    window.addEventListener('blur', endDrag);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('pointerup', endDrag, true);
+      window.removeEventListener('pointercancel', endDrag, true);
+      window.removeEventListener('blur', endDrag);
     });
 
     this.input.on('wheel', (_pointer: unknown, _objects: unknown, _dx: number, dy: number) => {
