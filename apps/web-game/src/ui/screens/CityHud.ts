@@ -17,6 +17,8 @@ import { ReligionPanel } from '../panels/ReligionPanel';
 import { WorldMapScreen } from './WorldMapScreen';
 import { AgePanel } from '../panels/AgePanel';
 import { ProgressTracker } from '../components/ProgressTracker';
+import { QuickMenu } from '../components/QuickMenu';
+import { BuildingCard } from '../components/BuildingCard';
 import { BattleResultModal } from '../modals/BattleResultModal';
 import { eventBus } from '../../app/event-bus';
 import { marchApi } from '../../services/api/march-api';
@@ -24,6 +26,20 @@ import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
 
 type PanelKey = 'build' | 'research' | 'army' | 'world' | 'quests' | 'age' | 'items' | 'heroes' | 'guild' | 'trade' | 'religion';
+
+/** The panel a building opens by itself when clicked, if it has one. */
+const BUILDING_PANELS: Record<string, PanelKey> = {
+  TOWN_HALL: 'age',
+  BARRACKS: 'army',
+  ARCHERY_RANGE: 'army',
+  STABLE: 'army',
+  CASTLE: 'army',
+  PRODUCTION_CENTER: 'research',
+  MILITARY_CENTER: 'research',
+  TAVERN: 'heroes',
+  TRADE_POST: 'trade',
+  HOLY_PLACE: 'religion',
+};
 
 const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
   GOLD: 'resource-gold',
@@ -42,7 +58,16 @@ export class CityHud {
   private resourceBar: HTMLElement;
   private playerChip: HTMLElement;
   private placementBanner: HTMLElement;
-  private panels: Record<PanelKey, { show: () => void; hide: () => void; refresh: () => Promise<void>; element: HTMLElement }>;
+  private placementText!: HTMLElement;
+  private placementCancel!: HTMLElement;
+  private panels: Record<PanelKey, { show: () => void; hide: () => void; refresh: () => Promise<void>; element: HTMLElement; focusBuilding?: (code: string) => void }>;
+  private quickMenu: QuickMenu;
+  private menuButton: HTMLButtonElement;
+  private panelButtons = new Map<PanelKey, HTMLButtonElement>();
+  private unsubscribeBackground: () => void;
+  private buildingCard: BuildingCard;
+  /** The panel that came with the selected building, which goes when the building is put away. */
+  private buildingPanel: PanelKey | null = null;
   private unsubscribeProgress: () => void;
   private unsubscribeFocus: () => void;
   private reporting = false;
@@ -72,37 +97,62 @@ export class CityHud {
     this.placementBanner = el('div', { className: 'placement-banner' });
     const cancelBtn = el('button', { className: 'small-btn', text: 'Hủy' });
     cancelBtn.addEventListener('click', () => this.cancelPlacement());
-    this.placementBanner.appendChild(el('span', { text: 'Chọn vị trí trên bản đồ để đặt công trình' }));
+    this.placementText = el('span', { text: '' });
+    this.placementCancel = cancelBtn;
+    this.placementBanner.appendChild(this.placementText);
     this.placementBanner.appendChild(cancelBtn);
 
+    // Only what's used all the time gets a button. Everything else is in the quick menu, and also
+    // on the building it belongs to.
     const bottomBar = el('div', { className: 'hud-bottom' });
-    const buildBtn = this.hudButton('action-build', 'Xây dựng', () => this.togglePanel('build'));
-    const researchBtn = this.hudButton('action-research', 'Nghiên cứu', () => this.togglePanel('research'));
-    const armyBtn = this.hudButton('action-army', 'Quân đội', () => this.togglePanel('army'));
-    const worldBtn = this.hudButton('action-world', 'Thế giới', () => this.togglePanel('world'));
+    const menuBtn = this.hudButton('action-menu', 'Quản lý', () => this.quickMenu.toggle());
+    menuBtn.dataset.quickMenuToggle = 'true';
+    this.menuButton = menuBtn;
+    this.panelButtons.set('build', this.hudButton('action-build', 'Xây dựng', () => this.togglePanel('build')));
+    this.panelButtons.set('quests', this.hudButton('action-quest', 'Nhiệm vụ', () => this.togglePanel('quests')));
+    this.panelButtons.set('items', this.hudButton('action-items', 'Túi đồ', () => this.togglePanel('items')));
     const mapBtn = this.hudButton('action-map', 'Bản đồ', () => this.openWorldMap());
-    const heroBtn = this.hudButton('action-heroes', 'Anh hùng', () => this.togglePanel('heroes'));
-    const guildBtn = this.hudButton('action-guild', 'Bang hội', () => this.togglePanel('guild'));
-    const tradeBtn = this.hudButton('action-trade', 'Thương nhân', () => this.togglePanel('trade'));
-    const religionBtn = this.hudButton('action-religion', 'Tôn giáo', () => this.togglePanel('religion'));
-    const itemBtn = this.hudButton('action-items', 'Túi đồ', () => this.togglePanel('items'));
-    const questBtn = this.hudButton('action-quest', 'Nhiệm vụ', () => this.togglePanel('quests'));
-    const logoutBtn = this.hudButton('action-logout', 'Đăng xuất', () => eventBus.emit('navigate', { screen: 'LOGOUT' }), true);
-    bottomBar.appendChild(buildBtn);
-    bottomBar.appendChild(researchBtn);
-    bottomBar.appendChild(armyBtn);
-    bottomBar.appendChild(worldBtn);
-    bottomBar.appendChild(mapBtn);
-    bottomBar.appendChild(heroBtn);
-    bottomBar.appendChild(guildBtn);
-    bottomBar.appendChild(tradeBtn);
-    bottomBar.appendChild(religionBtn);
-    bottomBar.appendChild(itemBtn);
-    bottomBar.appendChild(questBtn);
-    bottomBar.appendChild(logoutBtn);
+    bottomBar.append(this.panelButtons.get('build')!, menuBtn, mapBtn, this.panelButtons.get('quests')!, this.panelButtons.get('items')!);
+
+    this.quickMenu = new QuickMenu([
+      {
+        title: 'Trong thành',
+        entries: [
+          { icon: 'action-army', label: 'Quân đội', hint: 'Doanh Trại, Trường Bắn, Chuồng Ngựa', onSelect: () => this.openPanel('army') },
+          { icon: 'action-research', label: 'Nghiên cứu', hint: 'Trung Tâm Sản Xuất, Quân Sự', onSelect: () => this.openPanel('research') },
+          { icon: 'action-heroes', label: 'Anh hùng', hint: 'Quán Rượu', onSelect: () => this.openPanel('heroes') },
+          { icon: 'action-trade', label: 'Thương nhân', hint: 'Trạm Buôn', onSelect: () => this.openPanel('trade') },
+          { icon: 'action-religion', label: 'Tôn giáo', hint: 'Thánh Đường', onSelect: () => this.openPanel('religion') },
+        ],
+      },
+      {
+        title: 'Thế giới',
+        entries: [
+          { icon: 'action-world', label: 'Trại & Hang', hint: 'Danh sách mục tiêu', onSelect: () => this.openPanel('world') },
+          { icon: 'action-guild', label: 'Bang hội', hint: 'Vùng tranh chấp', onSelect: () => this.openPanel('guild') },
+        ],
+      },
+      {
+        title: 'Tài khoản',
+        entries: [
+          { icon: 'action-logout', label: 'Đăng xuất', danger: true, onSelect: () => eventBus.emit('navigate', { screen: 'LOGOUT' }) },
+        ],
+      },
+    ], (open) => {
+      if (open) this.clearBuilding();
+      this.syncButtons();
+    });
+
+    this.buildingCard = new BuildingCard({
+      onClose: () => this.clearBuilding(),
+      onUpgraded: () => {
+        void this.refreshResources();
+        this.options.onReloadCity();
+      },
+    });
 
     const buildMenu = new BuildMenuPanel({
-      onSelectBuilding: (code) => this.startPlacement(code),
+      onSelectBuilding: (code, instant) => this.startPlacement(code, instant),
       onClose: () => this.hidePanel('build'),
     });
     const armyPanel = new ArmyPanel({ onClose: () => this.hidePanel('army') });
@@ -155,6 +205,8 @@ export class CityHud {
     this.root.appendChild(topBar);
     this.root.appendChild(this.placementBanner);
     this.root.appendChild(bottomBar);
+    this.root.appendChild(this.quickMenu.element);
+    this.root.appendChild(this.buildingCard.element);
     this.root.appendChild(buildMenu.element);
     this.root.appendChild(armyPanel.element);
     this.root.appendChild(worldPanel.element);
@@ -183,6 +235,7 @@ export class CityHud {
       this.openWorldMap();
       this.worldMap?.focusCamp(campId);
     });
+    this.unsubscribeBackground = eventBus.on('city:background-clicked', () => this.clearBuilding());
     // Battles fought while the player was away are reported on arrival.
     void this.showBattleReports();
 
@@ -215,30 +268,69 @@ export class CityHud {
   }
 
   private togglePanel(key: PanelKey) {
-    if (this.activePanel === key) {
-      this.hidePanel(key);
-      return;
+    if (this.activePanel === key) this.hidePanel(key);
+    else this.openPanel(key);
+  }
+
+  /** Everything a clicked building offers, at once: its upgrade on a card, its panel beside it. */
+  selectBuilding(buildingId: string, buildingCode: string) {
+    this.quickMenu.close();
+    this.clearBuilding();
+    const panel = BUILDING_PANELS[buildingCode];
+    if (panel) {
+      this.panels[panel].focusBuilding?.(buildingCode);
+      this.openPanel(panel);
+      this.buildingPanel = panel;
+    } else if (this.activePanel) {
+      this.hidePanel(this.activePanel);
     }
-    if (this.activePanel) {
-      this.panels[this.activePanel].hide();
-    }
+    this.buildingCard.show(buildingId);
+    this.root.classList.add('has-building-card');
+  }
+
+  private clearBuilding() {
+    this.buildingCard.hide();
+    this.root.classList.remove('has-building-card');
+    const panel = this.buildingPanel;
+    this.buildingPanel = null;
+    if (panel && this.activePanel === panel) this.hidePanel(panel);
+  }
+
+  private openPanel(key: PanelKey) {
+    // Opening something else moves on from the building, unless it's the building's own panel.
+    if (this.buildingPanel !== key) this.clearBuilding();
+    if (this.activePanel && this.activePanel !== key) this.panels[this.activePanel].hide();
     this.activePanel = key;
     this.panels[key].show();
+    this.syncButtons();
   }
 
   private hidePanel(key: PanelKey) {
     this.panels[key].hide();
     if (this.activePanel === key) this.activePanel = null;
+    if (this.buildingPanel === key) this.clearBuilding();
+    this.syncButtons();
   }
 
-  private startPlacement(buildingCode: string) {
+  /** Lights the button for what's open; panels without a button of their own light the quick menu's. */
+  private syncButtons() {
+    this.panelButtons.forEach((button, key) => button.classList.toggle('active', this.activePanel === key));
+    const fromMenu = this.activePanel !== null && this.activePanel !== 'age' && !this.panelButtons.has(this.activePanel);
+    this.menuButton.classList.toggle('active', fromMenu || this.quickMenu.element.classList.contains('visible'));
+  }
+
+  private startPlacement(buildingCode: string, instant: boolean) {
+    this.clearBuilding();
     this.hidePanel('build');
+    this.placementText.textContent = instant ? 'Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.' : 'Chọn vị trí trên bản đồ để đặt công trình';
+    this.placementCancel.textContent = instant ? 'Xong' : 'Hủy';
     this.placementBanner.classList.add('visible');
     this.options.placementSystem.start(buildingCode, () => {
-      this.placementBanner.classList.remove('visible');
       void this.refreshResources();
+      if (instant) return;
+      this.placementBanner.classList.remove('visible');
       this.options.onReloadCity();
-    });
+    }, instant);
   }
 
   private cancelPlacement() {
@@ -329,6 +421,9 @@ export class CityHud {
   destroy() {
     this.unsubscribeProgress();
     this.unsubscribeFocus();
+    this.unsubscribeBackground();
+    this.buildingCard.destroy();
+    this.quickMenu.destroy();
     this.closeWorldMap();
     this.tracker.destroy();
     if (this.resourcePollHandle !== null) {

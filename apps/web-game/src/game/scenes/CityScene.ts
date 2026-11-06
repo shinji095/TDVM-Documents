@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { IsoMap } from '../map/IsoMap';
+import { CLICK_DISTANCE, IsoMap } from '../map/IsoMap';
 import { TILE_WIDTH, TILE_HEIGHT } from '../textures/generateTextures';
 import { PlacementSystem } from '../systems/PlacementSystem';
 import { buildingApi } from '../../services/api/building-api';
@@ -7,7 +7,6 @@ import { cityApi } from '../../services/api/city-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../../ui/components/Toast';
 import { CityHud } from '../../ui/screens/CityHud';
-import { BuildingDetailModal } from '../../ui/modals/BuildingDetailModal';
 import { eventBus } from '../../app/event-bus';
 import { clearAuthenticated } from '../../stores/auth.store';
 import { authApi } from '../../services/api/auth-api';
@@ -34,7 +33,6 @@ export class CityScene extends Phaser.Scene {
   private isoMap!: IsoMap;
   private placementSystem!: PlacementSystem;
   private hud: CityHud | null = null;
-  private currentModal: BuildingDetailModal | null = null;
   private unsubscribers: Array<() => void> = [];
   private civilizationCode: string | null = null;
   private citySignature = '';
@@ -78,7 +76,7 @@ export class CityScene extends Phaser.Scene {
     this.setupCameraControls();
 
     this.unsubscribers.push(
-      eventBus.on('building:clicked', ({ buildingId }) => this.openBuildingDetail(buildingId)),
+      eventBus.on('building:clicked', ({ buildingId, buildingCode }) => this.hud?.selectBuilding(buildingId, buildingCode)),
       eventBus.on('city:reload', () => void this.loadCity()),
       eventBus.on('navigate', ({ screen }) => this.handleNavigate(screen)),
     );
@@ -119,7 +117,7 @@ export class CityScene extends Phaser.Scene {
     let cameraStart = { x: 0, y: 0 };
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (pointer.rightButtonDown()) return;
+      if (pointer.rightButtonDown() || this.isoMap.paintingDefenses) return;
       isDragging = true;
       dragStart = { x: pointer.x, y: pointer.y };
       cameraStart = { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY };
@@ -147,6 +145,12 @@ export class CityScene extends Phaser.Scene {
     const endDrag = () => {
       isDragging = false;
     };
+    // A plain click on open ground puts away whatever a building had opened.
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (pointer.getDistance() <= CLICK_DISTANCE && !over.some((object) => object.getData('building'))) {
+        eventBus.emit('city:background-clicked', undefined);
+      }
+    });
     window.addEventListener('pointerup', endDrag, true);
     window.addEventListener('pointercancel', endDrag, true);
     window.addEventListener('blur', endDrag);
@@ -185,21 +189,6 @@ export class CityScene extends Phaser.Scene {
     } catch {
       // A failed background check is harmless; the next tick retries.
     }
-  }
-
-  private openBuildingDetail(buildingId: string) {
-    if (this.currentModal) return;
-    this.currentModal = new BuildingDetailModal({
-      buildingId,
-      onClose: () => {
-        this.currentModal = null;
-      },
-      onUpgraded: () => {
-        this.currentModal = null;
-        void this.loadCity();
-      },
-    });
-    document.getElementById('ui-root')?.appendChild(this.currentModal.element);
   }
 
   private handleNavigate(screen: string) {

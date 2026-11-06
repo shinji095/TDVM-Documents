@@ -3,6 +3,7 @@ import { progressionApi, type ProgressionState } from '../../services/api/progre
 import { requirementList } from '../components/requirements';
 import { RESOURCE_LABELS, BUILDING_LABELS, type ResourceCode } from '../../types/game.types';
 import { iconMarkup, type IconName } from '../icons';
+import { buildingPreview } from '../art';
 
 const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
   GOLD: 'resource-gold',
@@ -12,7 +13,7 @@ const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
 };
 
 export interface BuildMenuPanelOptions {
-  onSelectBuilding: (buildingCode: string) => void;
+  onSelectBuilding: (buildingCode: string, instant: boolean) => void;
   onClose: () => void;
 }
 
@@ -41,11 +42,27 @@ export class BuildMenuPanel {
 
     const body = el('div', { className: 'side-panel-body' });
 
-    for (const building of state.buildings) {
-      const item = el('div', { className: 'list-item' });
+    const groups: [string, typeof state.buildings][] = [
+      ['Công trình', state.buildings.filter((building) => !building.instant)],
+      ['Phòng thủ: bấm hoặc kéo để xây theo ý bạn', state.buildings.filter((building) => building.instant)],
+    ];
+    for (const [title, buildings] of groups) {
+      if (buildings.length) body.appendChild(el('h4', { className: 'panel-group', text: title }));
+      for (const building of buildings) body.appendChild(this.row(building, state));
+    }
+
+    this.element.appendChild(header);
+    this.element.appendChild(body);
+    this.element.scrollTop = scrollTop;
+  }
+
+  private row(building: ProgressionState['buildings'][number], state: ProgressionState): HTMLElement {
+      const item = el('div', { className: 'list-item art-row' });
+      const built = building.count >= building.limit;
+      item.appendChild(buildingPreview(building.code, { size: 'large', dim: !building.canBuild && !built, rarity: building.canBuild ? 'gold' : 'white', badge: `${building.count}/${building.limit}` }));
 
       const info = el('div', { className: 'list-item-info' });
-      info.appendChild(el('h4', { text: `${BUILDING_LABELS[building.code] ?? building.code} (${building.count}/${building.limit})` }));
+      info.appendChild(el('h4', { text: BUILDING_LABELS[building.code] ?? building.code }));
 
       const costRow = el('div', { className: 'cost-row' });
       for (const [resCode, amount] of Object.entries(building.cost)) {
@@ -58,26 +75,20 @@ export class BuildMenuPanel {
         costRow.appendChild(chip);
       }
       info.appendChild(costRow);
-      info.appendChild(el('p', { text: `Thời gian: ${formatDuration(building.duration)}` }));
+      info.appendChild(el('p', { text: building.instant ? 'Xây ngay, không cần chờ' : `Thời gian: ${formatDuration(building.duration)}` }));
       if (!building.canBuild) {
         info.appendChild(requirementList(building.requirements, true));
-        if (building.count >= building.limit) info.appendChild(el('p', { text: 'Đã đạt số lượng tối đa.' }));
       }
 
       const action = el('div', { className: 'list-item-action' });
-      const buildBtn = el('button', { className: 'small-btn primary', text: building.canBuild ? 'Chọn vị trí' : 'Khóa' }) as HTMLButtonElement;
-      buildBtn.disabled = !building.canBuild || state.queues.construction !== null;
-      buildBtn.addEventListener('click', () => this.options.onSelectBuilding(building.code));
+      const buildBtn = el('button', { className: 'small-btn primary', text: building.canBuild ? 'Chọn vị trí' : built ? 'Đã xây' : 'Khóa' }) as HTMLButtonElement;
+      buildBtn.disabled = !building.canBuild || (!building.instant && state.queues.construction !== null);
+      buildBtn.addEventListener('click', () => this.options.onSelectBuilding(building.code, building.instant));
       action.appendChild(buildBtn);
 
       item.appendChild(info);
       item.appendChild(action);
-      body.appendChild(item);
-    }
-
-    this.element.appendChild(header);
-    this.element.appendChild(body);
-    this.element.scrollTop = scrollTop;
+      return item;
   }
 
   show() {

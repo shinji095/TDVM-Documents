@@ -9,6 +9,9 @@ import { eventBus } from '../../app/event-bus';
 import { RESOURCE_LABELS, UNIT_LABELS, UNIT_LINES, UNIT_TIER_NAMES } from '../../types/game.types';
 import type { ArmyResponse, TrainingQueueEntry } from '../../types/api.types';
 
+/** The tab a training building opens on. */
+const BUILDING_LINES: Record<string, string> = { BARRACKS: 'foot', ARCHERY_RANGE: 'archer', STABLE: 'cavalry', CASTLE: 'special' };
+
 const TIER_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 const STAT_ROWS = [['HP', 'hp'], ['Công', 'attack'], ['Thủ', 'defense']] as const;
 
@@ -38,6 +41,12 @@ export class ArmyPanel {
       const message = error instanceof ApiRequestError ? error.message : 'Không thể tải dữ liệu quân đội';
       showToast(message, 'error');
     }
+  }
+
+  /** Opened from a training building: start at what that building trains. */
+  focusBuilding(code: string) {
+    this.activeLine = BUILDING_LINES[code] ?? this.activeLine;
+    this.element.scrollTop = 0;
   }
 
   private renderLoading() {

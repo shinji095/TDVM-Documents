@@ -316,6 +316,7 @@ Armies need heroes to lead them. Values are in `heroes` in the game config. From
 - **Lair rest**: moved from the city to each hero, so more heroes means more lairs at once. The daily limit stays per city and counts lairs already marched on.
 - **Wounds**: an army wiped out sends its heroes home at once, unavailable for `wound_seconds`.
 - **Defence**: up to `max_per_march` of the highest level heroes at home add their bonus to the garrison.
+- **Troops (biên chế)**: each hero can keep a default list of soldiers, up to what they can lead. It's only a plan: the soldiers stay home, defending, and picking that hero on the map fills the march form with them, as far as the city has them. Changing equipment can leave a plan over capacity; the march still checks.
 - **Equipment**: lairs of level 20+ can drop weapons, armour, helms and rings in Green, Blue and Purple. Each adds one attribute and needs a minimum hero level. Dismissing a hero returns their equipment to the bag.
 
 ## Guilds
@@ -372,3 +373,18 @@ Chosen for this game: spirit per tile of radius, missionary skill effects, gold 
 - **Tax**: `tax_gold` once per `tax_cooldown_seconds` from each rival city on your land. The gold is the land's yield: the city taxed loses nothing.
 
 Not built: the Missionize action (temporary land), Dispel, spirit stored per tile, and spirit fading without worship. Territory on the map is drawn as each temple's diamond, so overlaps look shared even though the server gives each tile to one owner.
+
+## How many of each building
+
+From the wiki's own notes: every building is limited to one per city, except Civilian Houses at ten. This game has no Civilian Houses or population, so the limit is one for every ordinary building (`city.limits.max_same_building_type`). Cities that built more under the old limit of three keep them; nothing is taken away.
+
+Walls and towers are the exception, as pieces rather than buildings: `max_count` on each definition.
+
+## Walls, towers and gates
+
+The wiki lists these as Dark Age buildings needing Town Center 5, at 240 wood, 360 stone, 240 metal for a tower and only one level. It doesn't say how they work in battle or how many a city may have. So the tower's price is the wiki's, and the rest is chosen for this game: the wall and gate prices, the counts, the bonus and the refund.
+
+- **Laid out by the player**: nothing is built in. Pieces go up at once with no construction queue, one click or a drag across the ground at a time, on the city's own ground or the `city.outer_ring` tiles around it. Each joins its neighbours.
+- **Limits**: 200 wall pieces, 30 towers, 4 gates.
+- **Effect**: when raided, walls and gates add to the defenders' defence and towers to their attack, each up to `buildings.defense.max_bonus`.
+- **Pulling down**: a piece can be removed for `refund_share` of its cost, to change the layout.

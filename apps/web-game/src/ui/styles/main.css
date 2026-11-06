@@ -1955,3 +1955,163 @@ body {
   pointer-events: auto;
 }
 .world-temple.own { background: #f1d774; }
+
+/* Quick menu */
+.quick-menu {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  display: none;
+  padding: 12px 14px 14px;
+  background: linear-gradient(150deg, var(--hud-wood-light) 0%, var(--hud-wood-mid) 45%, var(--hud-wood-dark) 100%);
+  border: 2px solid var(--hud-bronze);
+  border-radius: 10px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(247, 221, 164, 0.12);
+  z-index: 20;
+}
+.quick-menu.visible { display: block; }
+.quick-menu-title {
+  margin: 8px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+}
+.quick-menu-title:first-child { margin-top: 0; }
+.quick-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.quick-menu-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--hud-parchment);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(232, 200, 120, 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.quick-menu-tile:hover { border-color: var(--hud-accent); background: rgba(0, 0, 0, 0.34); }
+/* The icons are drawn for a wood button; on this darker tile they need a light backing to read. */
+.quick-menu-tile .icon {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgba(247, 221, 164, 0.8);
+}
+.quick-menu-tile.danger { border-color: #7a3a2f; }
+.quick-menu-tile.danger:hover { border-color: #c0392b; }
+.quick-menu-text { display: flex; flex-direction: column; min-width: 0; }
+.quick-menu-label { font-size: 13px; font-weight: 600; }
+.quick-menu-hint { font-size: 10px; opacity: 0.7; }
+
+@media (max-width: 480px) {
+  .hud-bottom { flex-wrap: nowrap; gap: 4px; padding: 8px 6px 10px; }
+  .hud-bottom .hud-btn { flex: 1 1 0; min-width: 0; padding: 7px 2px 5px; font-size: 10px; }
+  .quick-menu { bottom: 78px; }
+}
+
+/* Jumping to a group has to clear the panel's sticky header. */
+.panel-group { scroll-margin-top: 64px; }
+
+/* What a clicked building offers */
+.building-card {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 32px));
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  background: linear-gradient(150deg, var(--hud-wood-light) 0%, var(--hud-wood-mid) 45%, var(--hud-wood-dark) 100%);
+  border: 2px solid var(--hud-bronze);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(247, 221, 164, 0.12);
+  z-index: 15;
+}
+.building-card.visible { display: flex; }
+.building-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.building-card-header h3 { margin: 0; font-size: 15px; color: var(--hud-accent); }
+.building-card p { margin: 0; }
+.building-card-action { width: 100%; padding: 8px 10px; }
+.building-card button:disabled { opacity: 0.55; cursor: default; }
+
+/* On a narrow screen the panel and the card share one column. */
+@media (max-width: 900px) {
+  .has-building-card .side-panel { max-height: calc(100vh - 380px); }
+}
+@media (max-width: 480px) {
+  .building-card { bottom: 78px; }
+}
+
+/* Framed pictures: portraits and object icons */
+.art-frame {
+  --frame: #8d9196;
+  --glow: rgba(141, 145, 150, 0.25);
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--frame);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 42%, var(--glow), transparent 75%),
+    linear-gradient(180deg, #2a1d12 0%, #0e0906 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.art-frame.rarity-green { --frame: #6cc46e; --glow: rgba(108, 196, 110, 0.38); }
+.art-frame.rarity-blue { --frame: #5c9ceb; --glow: rgba(92, 156, 235, 0.45); }
+.art-frame.rarity-purple { --frame: #bd7cec; --glow: rgba(189, 124, 236, 0.5); }
+.art-frame.rarity-gold { --frame: #e3b23c; --glow: rgba(240, 186, 58, 0.5); }
+.art-frame img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 4px; box-sizing: border-box; user-select: none; }
+.art-frame.portrait img { object-fit: cover; object-position: 50% 0; padding: 0; }
+.art-frame.dim img { opacity: 0.32; filter: grayscale(1); }
+.art-frame.large { width: 84px; height: 105px; }
+.art-frame.small { width: 34px; height: 34px; }
+.art-frame.small img { padding: 2px; }
+.art-frame.tiny { width: 22px; height: 22px; border-radius: 4px; }
+.art-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  color: #fff1cf;
+  background: rgba(10, 6, 3, 0.82);
+  border-radius: 3px;
+}
+.art-top { display: flex; gap: 10px; align-items: flex-start; }
+.art-top-info { flex: 1; min-width: 0; }
+.art-top-info p { margin: 2px 0 0; }
+.art-name { margin: 0; color: var(--rarity, var(--hud-accent)); overflow-wrap: anywhere; }
+.art-row { align-items: flex-start; gap: 10px; }
+.art-progress { height: 4px; margin: 4px 0; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.art-progress > div { height: 100%; background: var(--hud-accent); }
+.art-slot-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hero-card .art-top + .hero-attributes { margin-top: 8px; }
+.hero-pick { display: inline-flex; align-items: center; gap: 5px; }
+.hero-pick.picked .art-frame { border-color: #1c130a; }
+
+/* A building's sprite in a frame, placed by its solid bounds */
+.art-sprite { position: absolute; inset: 0; }
+.art-frame.dim .art-sprite { opacity: 0.45; filter: grayscale(0.8); }
+.art-frame.large:has(.art-sprite) { height: 84px; }
+.art-frame .art-badge { z-index: 1; }

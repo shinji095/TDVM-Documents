@@ -1,3 +1,4 @@
+import { RESOURCE_LABELS } from '../../types/game.types';
 import { el } from '../dom';
 import { questApi } from '../../services/api/quest-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -8,6 +9,19 @@ export interface QuestPanelOptions {
   onClose: () => void;
   onRewardClaimed?: () => void;
 }
+
+/** Quest objectives and rewards come from the config as codes; these are what the player reads. */
+const OBJECTIVE_LABELS: Record<string, string> = {
+  SELECT_CIVILIZATION: 'Chọn nền văn minh',
+  BUILD: 'Xây dựng',
+  UPGRADE: 'Nâng cấp',
+  COLLECT: 'Thu thập',
+  TRAIN: 'Huấn luyện',
+  DEFEAT_NPC: 'Đánh bại trại',
+  REACH_PLAYER_LEVEL: 'Đạt cấp',
+};
+
+const REWARD_LABELS: Record<string, string> = { ...RESOURCE_LABELS, EXP: 'Kinh nghiệm' };
 
 export class QuestPanel {
   readonly element: HTMLElement;
@@ -76,7 +90,7 @@ export class QuestPanel {
         const pct = progress.target > 0 ? Math.min(100, (progress.current / progress.target) * 100) : 0;
         const progressWrap = el('div');
         progressWrap.style.marginTop = '4px';
-        progressWrap.appendChild(el('p', { text: `${progress.type}: ${progress.current}/${progress.target}` }));
+        progressWrap.appendChild(el('p', { text: `${OBJECTIVE_LABELS[progress.type] ?? progress.type}: ${progress.current}/${progress.target}` }));
         const bar = el('div', { className: 'progress-bar-outer' });
         const inner = el('div', { className: 'progress-bar-inner', attrs: { style: `width:${pct}%` } });
         bar.appendChild(inner);
@@ -84,10 +98,11 @@ export class QuestPanel {
         info.appendChild(progressWrap);
       }
 
-      const rewardText = Object.entries(quest.rewards)
-        .map(([code, amount]) => `${code}: ${amount}`)
-        .join(' · ');
-      info.appendChild(el('p', { text: `Thưởng: ${rewardText}` }));
+      const rewards = el('div', { className: 'cost-row' });
+      for (const [code, amount] of Object.entries(quest.rewards)) {
+        rewards.appendChild(el('span', { className: 'cost-chip', text: `${REWARD_LABELS[code] ?? code} +${Number(amount).toLocaleString('vi-VN')}` }));
+      }
+      info.appendChild(rewards);
 
       const action = el('div', { className: 'list-item-action' });
       if (quest.status === 'COMPLETED') {

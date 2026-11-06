@@ -7,7 +7,7 @@ import { HeroService } from '../hero/hero.service';
 import { WarService } from './war.service';
 import { PLOTS, zoneCenter } from './zones';
 import { PrerequisiteNotMetException, InsufficientArmyException } from '../../common/exceptions/game.exceptions';
-import { ageIndex, heroBonus, heroCapacity, heroFoodDiscount, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, tileDistance } from '../progression/progression.rules';
+import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, tileDistance } from '../progression/progression.rules';
 
 @Injectable()
 export class MarchService {
@@ -363,7 +363,7 @@ export class MarchService {
   private async raidOnArrival(march: any, config: any) {
     const load = (id: string) => this.prisma.city.findUnique({
       where: { id },
-      include: { armyUnits: true, research: true, player: { include: { civilization: true } } },
+      include: { armyUnits: true, research: true, buildings: true, player: { include: { civilization: true } } },
     });
     await this.resourceService.updateProduction(march.targetCityId);
     await this.armyService.settleTraining(march.targetCityId);
@@ -383,7 +383,7 @@ export class MarchService {
       const home = Object.fromEntries(defender.armyUnits.map((unit) => [unit.unitCode, unit.quantity]));
       const fight = this.battleService.fightPlayers(
         { units: march.units, civilization: attacker.player.civilization, research: attacker.research, heroes: attackerBonus },
-        { units: home, civilization: defender.player.civilization, research: defender.research, heroes: withTerritory(config, heroBonus(config, guards), defender.player) },
+        { units: home, civilization: defender.player.civilization, research: defender.research, heroes: sumBonus(withTerritory(config, heroBonus(config, guards), defender.player), defenseBonus(config, defender.buildings)) },
         config,
       );
       for (const [unitCode, quantity] of Object.entries<number>(fight.defenderLeft)) {

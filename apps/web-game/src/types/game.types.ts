@@ -33,6 +33,9 @@ export const BUILDING_LABELS: Record<string, string> = {
   TAVERN: 'Quán Rượu',
   TRADE_POST: 'Trạm Buôn',
   HOLY_PLACE: 'Thánh Đường',
+  WALL: 'Tường Thành',
+  WATCH_TOWER: 'Tháp Canh',
+  GATE: 'Cổng Thành',
 };
 
 export const UNIT_LINES: Record<string, string> = {

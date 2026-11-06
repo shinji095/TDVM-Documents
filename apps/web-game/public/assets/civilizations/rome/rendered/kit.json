@@ -346,6 +346,190 @@
             "bottom": 434
           },
           "smoke": []
+        },
+        "WALL_POST": {
+          "file": "dark/wall-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 197,
+            "top": 295,
+            "right": 250,
+            "bottom": 389
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_PLUS": {
+          "file": "dark/wall-arm-x-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 236,
+            "top": 314,
+            "right": 295,
+            "bottom": 411
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_MINUS": {
+          "file": "dark/wall-arm-x-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 152,
+            "top": 280,
+            "right": 212,
+            "bottom": 370
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_PLUS": {
+          "file": "dark/wall-arm-y-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 153,
+            "top": 319,
+            "right": 212,
+            "bottom": 411
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_MINUS": {
+          "file": "dark/wall-arm-y-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 236,
+            "top": 275,
+            "right": 295,
+            "bottom": 370
+          },
+          "smoke": []
+        },
+        "WATCH_TOWER": {
+          "file": "dark/watch-tower.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 153,
+            "top": 187,
+            "right": 296,
+            "bottom": 403
+          },
+          "smoke": []
+        },
+        "GATE_X": {
+          "file": "dark/gate-x.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 186,
+            "right": 315,
+            "bottom": 415
+          },
+          "smoke": []
+        },
+        "GATE_Y": {
+          "file": "dark/gate-y.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 131,
+            "top": 186,
+            "right": 318,
+            "bottom": 415
+          },
+          "smoke": []
         }
       },
       "environment": {
@@ -693,6 +877,190 @@
             "top": 244,
             "right": 341,
             "bottom": 434
+          },
+          "smoke": []
+        },
+        "WALL_POST": {
+          "file": "feudal/wall-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 175,
+            "top": 272,
+            "right": 273,
+            "bottom": 394
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_PLUS": {
+          "file": "feudal/wall-arm-x-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 291,
+            "right": 318,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_MINUS": {
+          "file": "feudal/wall-arm-x-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 250,
+            "right": 235,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_PLUS": {
+          "file": "feudal/wall-arm-y-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 291,
+            "right": 235,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_MINUS": {
+          "file": "feudal/wall-arm-y-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 250,
+            "right": 318,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "WATCH_TOWER": {
+          "file": "feudal/watch-tower.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 153,
+            "top": 190,
+            "right": 295,
+            "bottom": 408
+          },
+          "smoke": []
+        },
+        "GATE_X": {
+          "file": "feudal/gate-x.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 212,
+            "right": 318,
+            "bottom": 419
+          },
+          "smoke": []
+        },
+        "GATE_Y": {
+          "file": "feudal/gate-y.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 213,
+            "right": 318,
+            "bottom": 419
           },
           "smoke": []
         }
@@ -1057,6 +1425,190 @@
             "top": 227,
             "right": 341,
             "bottom": 434
+          },
+          "smoke": []
+        },
+        "WALL_POST": {
+          "file": "castle/wall-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 175,
+            "top": 260,
+            "right": 273,
+            "bottom": 394
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_PLUS": {
+          "file": "castle/wall-arm-x-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 279,
+            "right": 318,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WATCH_TOWER": {
+          "file": "castle/watch-tower.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 140,
+            "top": 165,
+            "right": 308,
+            "bottom": 412
+          },
+          "smoke": []
+        },
+        "GATE_X": {
+          "file": "castle/gate-x.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 125,
+            "top": 187,
+            "right": 323,
+            "bottom": 420
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_MINUS": {
+          "file": "castle/wall-arm-x-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 237,
+            "right": 235,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_PLUS": {
+          "file": "castle/wall-arm-y-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 279,
+            "right": 235,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_MINUS": {
+          "file": "castle/wall-arm-y-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 237,
+            "right": 318,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "GATE_Y": {
+          "file": "castle/gate-y.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 125,
+            "top": 187,
+            "right": 323,
+            "bottom": 420
           },
           "smoke": []
         }
@@ -1439,6 +1991,190 @@
             "top": 209,
             "right": 341,
             "bottom": 434
+          },
+          "smoke": []
+        },
+        "WALL_POST": {
+          "file": "empire/wall-post.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 175,
+            "top": 250,
+            "right": 273,
+            "bottom": 394
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_PLUS": {
+          "file": "empire/wall-arm-x-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 269,
+            "right": 318,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WALL_ARM_X_MINUS": {
+          "file": "empire/wall-arm-x-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 228,
+            "right": 235,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_PLUS": {
+          "file": "empire/wall-arm-y-plus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 130,
+            "top": 270,
+            "right": 235,
+            "bottom": 417
+          },
+          "smoke": []
+        },
+        "WALL_ARM_Y_MINUS": {
+          "file": "empire/wall-arm-y-minus.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 228,
+            "right": 318,
+            "bottom": 375
+          },
+          "smoke": []
+        },
+        "WATCH_TOWER": {
+          "file": "empire/watch-tower.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 132,
+            "top": 131,
+            "right": 316,
+            "bottom": 416
+          },
+          "smoke": []
+        },
+        "GATE_X": {
+          "file": "empire/gate-x.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 125,
+            "top": 165,
+            "right": 323,
+            "bottom": 420
+          },
+          "smoke": []
+        },
+        "GATE_Y": {
+          "file": "empire/gate-y.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 125,
+            "top": 165,
+            "right": 323,
+            "bottom": 420
           },
           "smoke": []
         }

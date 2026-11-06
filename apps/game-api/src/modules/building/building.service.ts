@@ -10,8 +10,7 @@ import {
   BuildingMaxLevelException,
 } from '../../common/exceptions/game.exceptions';
 import { CreateBuildingDto } from './dto/create-building.dto';
-import {
-  CityState, allMet, buildingRequirements, gloryForBuilding, speedUp, techBonus, unmetLabels, nationBonus } from '../progression/progression.rules';
+import { CityState, allMet, buildingRequirements, gloryForBuilding, speedUp, techBonus, unmetLabels, nationBonus, BUILDING_NAMES, buildingLimit, inDefenseArea } from '../progression/progression.rules';
 
 @Injectable()
 export class BuildingService {
@@ -175,10 +174,12 @@ export class BuildingService {
 
       // 5. Check building limit
       const sameTypeCount = city.buildings.filter(b => b.buildingCode === dto.buildingCode).length;
-      const maxSameType = gameConfig.city.limits.max_same_building_type;
+      const maxSameType = buildingLimit(gameConfig, buildingDef);
       if (sameTypeCount >= maxSameType) {
-        throw new BuildingLimitReachedException(`Maximum ${maxSameType} ${dto.buildingCode} buildings allowed`);
+        throw new BuildingLimitReachedException(`Chỉ được có ${maxSameType} ${BUILDING_NAMES[dto.buildingCode] ?? dto.buildingCode}`);
       }
+      // Defences go up piece by piece at once, through their own route.
+      if (buildingDef.instant) throw new PrerequisiteNotMetException('Công trình này được xây trực tiếp');
 
       // 6. Calculate cost and duration
       const cost = this.calculateCost(dto.buildingCode, 1, gameConfig);
@@ -488,6 +489,56 @@ export class BuildingService {
       });
 
       return { success: true };
+    });
+  }
+
+  /** A piece of wall, tower or gate: paid for and standing at once, with no queue, for laying out a whole line. */
+  async buildDefense(playerId: string, buildingCode: string, gridX: number, gridY: number) {
+    const city = await this.prisma.city.findUnique({ where: { playerId }, include: { buildings: true, research: true, player: { include: { civilization: true } } } });
+    if (!city) throw new NotFoundException('City not found');
+    const gameConfig = await this.loadGameConfig();
+    const definition = this.getBuildingDefinition(buildingCode, gameConfig);
+    if (!definition?.instant) throw new NotFoundException('Building type not found');
+    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research };
+    const requirements = buildingRequirements(gameConfig, definition, 1, state);
+    if (!allMet(requirements)) throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
+    if (!inDefenseArea(gameConfig, gridX, gridY)) throw new InvalidPositionException('Ngoài khu vực xây tường');
+    const footprints = gameConfig.buildings.footprints;
+    const taken = city.buildings.some((b) => {
+      const footprint = footprints[b.buildingCode];
+      return gridX >= b.gridX && gridX < b.gridX + footprint.width && gridY >= b.gridY && gridY < b.gridY + footprint.height;
+    });
+    if (taken) throw new InvalidPositionException('Ô này đã có công trình');
+    const count = city.buildings.filter((b) => b.buildingCode === buildingCode).length;
+    const limit = buildingLimit(gameConfig, definition);
+    if (count >= limit) throw new BuildingLimitReachedException(`Chỉ được có ${limit} ${BUILDING_NAMES[buildingCode] ?? buildingCode}`);
+    return this.prisma.$transaction(async (tx) => {
+      await this.resourceService.deductResources(city.id, this.calculateCost(buildingCode, 1, gameConfig), tx);
+      const building = await tx.building.create({ data: { cityId: city.id, buildingCode, level: 1, gridX, gridY } });
+      return { building: { id: building.id, buildingCode, level: 1, gridX, gridY, footprint: footprints[buildingCode], construction: null } };
+    }).catch((error) => {
+      // The unique index on the tile settles two clicks at the same moment.
+      if (error?.code === 'P2002') throw new InvalidPositionException('Ô này đã có công trình');
+      throw error;
+    });
+  }
+
+  /** Pulls a piece of defences down, for a part of what it cost, so a layout can be changed. */
+  async demolish(playerId: string, buildingId: string) {
+    const city = await this.prisma.city.findUnique({ where: { playerId } });
+    if (!city) throw new NotFoundException('City not found');
+    const building = await this.prisma.building.findFirst({ where: { id: buildingId, cityId: city.id } });
+    if (!building) throw new NotFoundException('Building not found');
+    const gameConfig = await this.loadGameConfig();
+    if (!this.getBuildingDefinition(building.buildingCode, gameConfig)?.instant) throw new PrerequisiteNotMetException('Chỉ phá được tường, tháp và cổng');
+    const share = gameConfig.buildings.defense.refund_share;
+    const refund = Object.fromEntries(Object.entries<number>(this.calculateCost(building.buildingCode, 1, gameConfig)).map(([code, amount]) => [code, Math.floor(amount * share)]));
+    return this.prisma.$transaction(async (tx) => {
+      // deleteMany, so a second click finds nothing and refunds nothing.
+      const removed = await tx.building.deleteMany({ where: { id: building.id } });
+      if (removed.count === 0) throw new NotFoundException('Building not found');
+      await this.resourceService.addResources(city.id, refund, 'DEMOLISH', building.id, tx);
+      return { refund, gridX: building.gridX, gridY: building.gridY };
     });
   }
 

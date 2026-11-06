@@ -27,7 +27,7 @@ export class GuildPanel {
   }
 
   private render(data: GuildOverview) {
-    const previous = this.element.querySelector('.side-panel-body')?.scrollTop ?? 0;
+    const previous = this.element.scrollTop;
     // A refresh must not wipe what's being typed.
     const active = document.activeElement;
     if (active instanceof HTMLInputElement && this.element.contains(active) && active.value) return;
@@ -42,7 +42,7 @@ export class GuildPanel {
     if (data.guild) this.renderGuild(body, data.guild, data);
     else this.renderNoGuild(body, data);
     this.element.appendChild(body);
-    body.scrollTop = previous;
+    this.element.scrollTop = previous;
   }
 
   private renderNoGuild(body: HTMLElement, data: GuildOverview) {

@@ -62,7 +62,10 @@
           "Bộ Binh Tinh Nhuệ",
           "Giáo Binh Tinh Nhuệ",
           "Cung Thủ Tinh Nhuệ",
-          "Thánh Đường"
+          "Thánh Đường",
+          "Tường Thành",
+          "Tháp Canh",
+          "Cổng Thành"
         ]
       },
       {
@@ -239,7 +242,7 @@
       "allow_rotation": false
     },
     "limits": {
-      "max_same_building_type": 3
+      "max_same_building_type": 1
     },
     "starter_state": {
       "initial_resources": {
@@ -285,7 +288,8 @@
         "ARCHER": 0,
         "CAVALRY": 0
       }
-    }
+    },
+    "outer_ring": 3
   },
   "buildings": {
     "max_level": 20,
@@ -364,6 +368,18 @@
         "height": 1
       },
       "HOLY_PLACE": {
+        "width": 1,
+        "height": 1
+      },
+      "WALL": {
+        "width": 1,
+        "height": 1
+      },
+      "WATCH_TOWER": {
+        "width": 1,
+        "height": 1
+      },
+      "GATE": {
         "width": 1,
         "height": 1
       }
@@ -640,8 +656,69 @@
         "buildable": true,
         "prerequisites": {},
         "unlock_age": "DARK"
+      },
+      {
+        "code": "WALL",
+        "name": "Wall",
+        "category": "DEFENSE",
+        "base_cost": {
+          "WOOD": 60,
+          "STONE": 120,
+          "FOOD": 0,
+          "GOLD": 0
+        },
+        "base_duration_seconds": 0,
+        "max_level": 1,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "DARK",
+        "instant": true,
+        "max_count": 200
+      },
+      {
+        "code": "WATCH_TOWER",
+        "name": "Watch Tower",
+        "category": "DEFENSE",
+        "base_cost": {
+          "WOOD": 240,
+          "STONE": 360,
+          "FOOD": 0,
+          "GOLD": 240
+        },
+        "base_duration_seconds": 0,
+        "max_level": 1,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "DARK",
+        "instant": true,
+        "max_count": 30
+      },
+      {
+        "code": "GATE",
+        "name": "Gate",
+        "category": "DEFENSE",
+        "base_cost": {
+          "WOOD": 300,
+          "STONE": 300,
+          "FOOD": 0,
+          "GOLD": 100
+        },
+        "base_duration_seconds": 0,
+        "max_level": 1,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "DARK",
+        "instant": true,
+        "max_count": 4
       }
-    ]
+    ],
+    "defense": {
+      "refund_share": 0.5,
+      "defense_per_wall": 0.001,
+      "attack_per_tower": 0.002,
+      "gate_defense": 0.002,
+      "max_bonus": 0.15
+    }
   },
   "army": {
     "max_army_size_per_city": 5000,

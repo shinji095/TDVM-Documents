@@ -151,6 +151,8 @@ export interface CityMapTile {
   gridY: number;
   terrainType: string;
   isBuildable: boolean;
+  /** In the ring around the city's own ground: room for walls, not for buildings. */
+  outer?: boolean;
   building: CityMapBuilding | null;
 }
 

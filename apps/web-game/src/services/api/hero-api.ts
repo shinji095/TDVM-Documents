@@ -17,6 +17,7 @@ export interface Hero {
   attributes: Record<HeroAttribute, number>;
   unspent: number;
   equipment: Record<string, string>;
+  troops: Record<string, number>;
   capacity: number;
   bonus: { attack: number; hp: number; defense: number };
   foodDiscount: number;
@@ -43,6 +44,7 @@ export interface OwnedEquipment {
   rarity: string;
   description: string;
   quantity: number;
+  bonus: Record<string, number>;
 }
 
 export interface HeroOverview {
@@ -52,7 +54,8 @@ export interface HeroOverview {
   nextOffersInSeconds: number;
   equipment: OwnedEquipment[];
   slots: Record<string, string>;
-  itemNames: Record<string, string>;
+  items: Record<string, { name: string; level: number; rarity: string; bonus: Record<string, number> }>;
+  rules: { pointsPerLevel: Record<string, number>; capacityPerCommand: number; baseCapacity: number; maxPerMarch: number };
 }
 
 export const heroApi = {
@@ -70,6 +73,9 @@ export const heroApi = {
   },
   unequip(id: string, slot: string) {
     return apiPost<Hero>(`/heroes/${id}/unequip/${slot}`, {});
+  },
+  troops(id: string, troops: Record<string, number>) {
+    return apiPost<Hero>(`/heroes/${id}/troops`, { troops });
   },
   dismiss(id: string) {
     return apiDelete<{ ok: boolean }>(`/heroes/${id}`);

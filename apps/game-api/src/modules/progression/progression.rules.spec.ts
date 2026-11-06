@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ageIndexForLevel, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
+  ageIndexForLevel, buildingLimit, defenseBonus, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
 } from './progression.rules';
 
 const config = JSON.parse(readFileSync(join(__dirname, '../../../../../docs/GAME_CONFIG.seed.json'), 'utf8'));
@@ -516,5 +516,42 @@ describe('territory', () => {
   it('allows temples by the wiki\'s glory table', () => {
     expect(templeLimit(config, 5000)).toBe(5);
     expect(templeLimit(config, 100000)).toBe(9);
+  });
+});
+
+describe('building limits and defences', () => {
+  const definition = (code) => config.buildings.definitions.find((candidate) => candidate.code === code);
+
+  it('allows one of each ordinary building, as on the wiki', () => {
+    for (const candidate of config.buildings.definitions.filter((item) => !item.instant)) {
+      expect(buildingLimit(config, candidate), candidate.code).toBe(1);
+    }
+  });
+
+  it('allows many pieces of wall', () => {
+    expect(buildingLimit(config, definition('WALL'))).toBeGreaterThan(50);
+    expect(buildingLimit(config, definition('WATCH_TOWER'))).toBeGreaterThan(1);
+  });
+
+  it('builds defences only on the city and the ring around it', () => {
+    const ring = config.city.outer_ring;
+    expect(inDefenseArea(config, -ring, -ring)).toBe(true);
+    expect(inDefenseArea(config, 9 + ring, 9 + ring)).toBe(true);
+    expect(inDefenseArea(config, -ring - 1, 0)).toBe(false);
+    expect(inDefenseArea(config, 10 + ring, 0)).toBe(false);
+  });
+
+  it('gives each footprint and art kit a piece', () => {
+    for (const code of ['WALL', 'WATCH_TOWER', 'GATE']) expect(config.buildings.footprints[code]).toEqual({ width: 1, height: 1 });
+  });
+
+  it('adds walls to defence and towers to attack, up to a cap', () => {
+    const pieces = (code, count) => Array.from({ length: count }, () => ({ buildingCode: code }));
+    const rules = config.buildings.defense;
+    expect(defenseBonus(config, [])).toEqual({ attack: 0, defense: 0, hp: 0 });
+    expect(defenseBonus(config, pieces('WALL', 50)).defense).toBeCloseTo(50 * rules.defense_per_wall);
+    expect(defenseBonus(config, pieces('WATCH_TOWER', 10)).attack).toBeCloseTo(10 * rules.attack_per_tower);
+    expect(defenseBonus(config, pieces('WALL', 100000)).defense).toBe(rules.max_bonus);
+    expect(defenseBonus(config, pieces('FARM', 5))).toEqual({ attack: 0, defense: 0, hp: 0 });
   });
 });

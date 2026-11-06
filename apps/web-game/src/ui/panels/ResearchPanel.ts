@@ -3,6 +3,7 @@ import { progressionApi, type Technology } from '../../services/api/progression-
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { requirementList } from '../components/requirements';
+import { artFrame, techArt } from '../art';
 import { BUILDING_LABELS, RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
 import { eventBus } from '../../app/event-bus';
 
@@ -13,6 +14,7 @@ export interface ResearchPanelOptions {
 export class ResearchPanel {
   readonly element: HTMLElement;
   private options: ResearchPanelOptions;
+  private pendingFocus: string | null = null;
 
   constructor(options: ResearchPanelOptions) {
     this.options = options;
@@ -40,7 +42,7 @@ export class ResearchPanel {
 
     const groups = [...new Set(technologies.map((tech) => tech.building))];
     for (const building of groups) {
-      body.appendChild(el('h4', { className: 'panel-group', text: BUILDING_LABELS[building] ?? building }));
+      body.appendChild(el('h4', { className: 'panel-group', text: BUILDING_LABELS[building] ?? building, attrs: { 'data-building': building } }));
       for (const tech of technologies.filter((candidate) => candidate.building === building)) {
         body.appendChild(this.item(tech, busy));
       }
@@ -48,12 +50,27 @@ export class ResearchPanel {
     this.element.appendChild(header);
     this.element.appendChild(body);
     this.element.scrollTop = scrollTop;
+    if (this.pendingFocus) {
+      body.querySelector(`[data-building="${this.pendingFocus}"]`)?.scrollIntoView({ block: 'start' });
+      this.pendingFocus = null;
+    }
+  }
+
+  /** Opened from a research building: start at that building's own technologies. */
+  focusBuilding(code: string) {
+    this.pendingFocus = code;
   }
 
   private item(tech: Technology, busy: boolean): HTMLElement {
-    const item = el('div', { className: 'list-item' });
+    const item = el('div', { className: 'list-item art-row' });
+    item.appendChild(artFrame(techArt(tech), { portrait: Boolean(tech.art), rarity: tech.art ? 'purple' : tech.level >= tech.maxLevel ? 'gold' : 'white', badge: String(tech.level) }));
     const info = el('div', { className: 'list-item-info' });
-    info.appendChild(el('h4', { text: `${tech.name} · cấp ${tech.level}/${tech.maxLevel}` }));
+    info.appendChild(el('h4', { text: tech.name }));
+    const track = el('div', { className: 'art-progress', attrs: { title: `Cấp ${tech.level}/${tech.maxLevel}` } });
+    const fill = el('div');
+    fill.style.width = `${(tech.level / tech.maxLevel) * 100}%`;
+    track.appendChild(fill);
+    info.appendChild(track);
     info.appendChild(el('p', { text: tech.description }));
     if (tech.cost) {
       const costRow = el('div', { className: 'cost-row' });

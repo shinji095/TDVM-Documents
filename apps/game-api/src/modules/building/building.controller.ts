@@ -1,7 +1,7 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Req, HttpCode, HttpStatus, Delete } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BuildingService } from './building.service';
-import { CreateBuildingDto } from './dto/create-building.dto';
+import { CreateBuildingDto, CreateDefenseDto } from './dto/create-building.dto';
 
 @Controller('buildings')
 @UseGuards(JwtAuthGuard)
@@ -21,6 +21,17 @@ export class BuildingController {
   @Get(':id')
   async findOne(@Req() req, @Param('id') id: string) {
     return this.buildingService.findOne(id, req.user.playerId);
+  }
+
+  @Post('defense')
+  @HttpCode(HttpStatus.CREATED)
+  async buildDefense(@Req() req, @Body() dto: CreateDefenseDto) {
+    return this.buildingService.buildDefense(req.user.playerId, dto.buildingCode, dto.gridX, dto.gridY);
+  }
+
+  @Delete(':id')
+  async demolish(@Req() req, @Param('id') id: string) {
+    return this.buildingService.demolish(req.user.playerId, id);
   }
 
   @Post()

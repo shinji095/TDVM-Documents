@@ -1048,64 +1048,6 @@ def build_ground(ctx):
 
     plane.data.materials.append(mat)
 
-def build_city_wall(ctx):
-    """City defences, unlocked in the Dark Age: a stockade that grows into stone curtain
-    walls and finally marble ramparts. The gatehouse faces +X in every era."""
-    m = ctx.mats
-    r = WALL_RADIUS
-    t = 0.3
-    gate_y = 0.5
-    gate_half = 0.42
-    spec = {
-        "dark": {"h": 0.0, "tower": 0.0, "half": 0.0, "count": 4},
-        "feudal": {"h": 0.44, "tower": 0.8, "half": 0.34, "count": 3},
-        "castle": {"h": 0.68, "tower": 1.08, "half": 0.46, "count": 4},
-        "empire": {"h": 0.8, "tower": 1.18, "half": 0.5, "count": 5},
-    }[ctx.era]
-    span = 2 * r
-    positions = []
-    for i in range(spec["count"]):
-        v = -r + span * i / (spec["count"] - 1)
-        positions += [(v, r), (v, -r), (-r, v), (r, v)]
-    positions = [p for p in dict.fromkeys(positions) if not (abs(p[0] - r) < 1e-6 and abs(p[1] - gate_y) < 1.0)]
-
-    if ctx.era == "dark":
-        for x0, y0, x1, y1 in ((-r, r, r, r), (-r, -r, -r, r), (-r, -r, r, -r), (r, gate_y + gate_half, r, r), (r, -r, r, gate_y - gate_half)):
-            stockade(ctx, x0, y0, x1, y1, 0, 0.42, 0.045)
-        for x, y in positions:
-            arch.watch_tower(m, x, y, 0, 0.2, 0.72)
-        for sign in (-1, 1):
-            arch.watch_tower(m, r, gate_y + sign * (gate_half + 0.2), 0, 0.17, 0.62)
-            props.banner(m, r + 0.25, gate_y + sign * 0.5, 0, height=0.7, width=0.12, face="SE")
-        block(r - 0.04, gate_y - gate_half - 0.08, 0.6, r + 0.04, gate_y + gate_half + 0.08, 0.68, m.wood_dark, name="gate_lintel")
-        return
-
-    h = spec["h"]
-
-    def wall(x0, y0, x1, y1):
-        block(x0, y0, 0, x1, y1, h, m.wall, bevel=0.012, name="city_wall")
-        block(x0 - 0.04, y0 - 0.04, h - 0.04, x1 + 0.04, y1 + 0.04, h + 0.04, m.wall, bevel=0.01, name="city_wall_top")
-        block(x0, y0, h + 0.03, x1, y1, h + 0.045, m.stone_dark, name="wall_walk")
-        arch.crenellations(m, x0 - 0.02, y0 - 0.02, x1 + 0.02, y1 + 0.02, h + 0.04, height=0.09, merlon=0.11, thickness=0.06)
-
-    wall(-r, r - t, r, r)
-    wall(-r, -r, -r + t, r)
-    wall(-r, -r, r, -r + t)
-    wall(r - t, gate_y + gate_half, r, r)
-    wall(r - t, -r, r, gate_y - gate_half)
-    for x, y in positions:
-        tower(ctx, x, y, 0, spec["half"], spec["tower"])
-    for sign in (-1, 1):
-        tower(ctx, r - 0.1, gate_y + sign * (gate_half + 0.24), 0, spec["half"] * 0.65, spec["tower"] * 0.97)
-    block(r - t, gate_y - gate_half, h * 0.82, r, gate_y + gate_half, h + 0.04, m.wall, bevel=0.01, name="gate_span")
-    block(r - 0.02, gate_y - 0.28, 0, r + 0.002, gate_y + 0.28, h * 0.82, m.wood_dark, name="gate_doors")
-    arch.arch_opening(m, "SE", r, gate_y, 0, 0.5, h * 0.85, frame=0.05, fill=m.wood_dark)
-    for sign in (-1, 1):
-        props.banner(m, r + 0.25, gate_y + sign * 0.5, 0, height=0.8, width=0.14, face="SE")
-    if ctx.era == "empire":
-        for sign in (-1, 1):
-            props.statue(m, r + 0.45, gate_y + sign * 0.36, 0, 1.3)
-
 def build_forest(ctx):
     """Scattered trees outside the walls, instanced so the big render stays fast."""
     import bpy
@@ -1182,7 +1124,6 @@ def build_river_bridge(ctx):
 def environment(ctx):
     build_ground(ctx)
     scatter_grass(ctx, road_mask)
-    build_city_wall(ctx)
     build_forest(ctx)
     build_river_bridge(ctx)
 
@@ -1291,6 +1232,98 @@ def holy_place(ctx):
     props.lantern(m, 0.08, -0.14, base, 0.9)
     props.statue(m, 0.2, -0.3, base, 0.5)
     props.banner(m, 0.4, -0.04, base, height=0.4, width=0.06, face="SE")
+
+
+# Defences are built tile by tile, so a wall is a post plus an arm toward each neighbour. The game
+# stacks the sprites that a tile's neighbours call for, at one shared anchor.
+WALL_HALF = 0.15
+WALL_SPEC = {
+    "dark": {"h": 0.34, "tower": 0.72, "half": 0.2},
+    "feudal": {"h": 0.42, "tower": 0.82, "half": 0.24},
+    "castle": {"h": 0.5, "tower": 0.94, "half": 0.27},
+    "empire": {"h": 0.56, "tower": 1.04, "half": 0.3},
+}
+
+
+def wall_segment(ctx, x0, y0, x1, y1):
+    m = ctx.mats
+    h = WALL_SPEC[ctx.era]["h"]
+    if ctx.era == "dark":
+        # Logs along the middle of the run, whichever way it goes.
+        cx0, cy0, cx1, cy1 = (x0, (y0 + y1) / 2, x1, (y0 + y1) / 2) if abs(x1 - x0) > abs(y1 - y0) else ((x0 + x1) / 2, y0, (x0 + x1) / 2, y1)
+        stockade(ctx, cx0, cy0, cx1, cy1, 0, h, 0.04)
+        return
+    block(x0, y0, 0, x1, y1, h, m.wall, bevel=0.008, name="city_wall")
+    block(x0 - 0.02, y0 - 0.02, h - 0.03, x1 + 0.02, y1 + 0.02, h + 0.02, m.wall, bevel=0.006, name="city_wall_top")
+    block(x0, y0, h + 0.015, x1, y1, h + 0.025, m.stone_dark, name="wall_walk")
+    arch.crenellations(m, x0 - 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01, h + 0.02, height=0.07, merlon=0.09, thickness=0.05)
+
+
+def wall_post(ctx):
+    wall_segment(ctx, -WALL_HALF, -WALL_HALF, WALL_HALF, WALL_HALF)
+
+
+def wall_arm_x_plus(ctx):
+    wall_segment(ctx, WALL_HALF, -WALL_HALF, 0.5, WALL_HALF)
+
+
+def wall_arm_x_minus(ctx):
+    wall_segment(ctx, -0.5, -WALL_HALF, -WALL_HALF, WALL_HALF)
+
+
+# Grid y runs along world -Y, so a neighbour at grid y + 1 is toward -Y.
+def wall_arm_y_plus(ctx):
+    wall_segment(ctx, -WALL_HALF, -0.5, WALL_HALF, -WALL_HALF)
+
+
+def wall_arm_y_minus(ctx):
+    wall_segment(ctx, -WALL_HALF, WALL_HALF, WALL_HALF, 0.5)
+
+
+def watch_tower(ctx):
+    spec = WALL_SPEC[ctx.era]
+    if ctx.era == "dark":
+        arch.watch_tower(ctx.mats, 0, 0, 0, spec["half"], spec["tower"])
+    else:
+        tower(ctx, 0, 0, 0, spec["half"], spec["tower"])
+
+
+def _gate(ctx, along_x):
+    """A gatehouse the wall runs through: two small towers, a span over the road and dark doors."""
+    m = ctx.mats
+    spec = WALL_SPEC[ctx.era]
+    h = spec["h"]
+    pier_height = spec["tower"] * 0.8
+    for sign in (-1, 1):
+        x, y = (sign * 0.34, 0) if along_x else (0, sign * 0.34)
+        if ctx.era == "dark":
+            arch.watch_tower(m, x, y, 0, 0.12, pier_height)
+        else:
+            tower(ctx, x, y, 0, 0.16, pier_height)
+    a0, a1 = -0.2, 0.2
+    c0, c1 = -WALL_HALF, WALL_HALF
+    # What the camera sees of the doors is the face toward it: -Y when the wall runs along X, +X otherwise.
+    if along_x:
+        block(a0, c0, h * 0.72, a1, c1, h + 0.08, m.wood_dark if ctx.era == "dark" else m.wall, bevel=0.006, name="gate_span")
+        block(a0, c0, 0, a1, c0 + 0.03, h * 0.72, m.wood_dark, name="gate_doors")
+        block(-0.006, c0 - 0.004, 0, 0.006, c0 + 0.03, h * 0.72, m.stone_dark, name="gate_seam")
+    else:
+        block(c0, a0, h * 0.72, c1, a1, h + 0.08, m.wood_dark if ctx.era == "dark" else m.wall, bevel=0.006, name="gate_span")
+        block(c1 - 0.03, a0, 0, c1, a1, h * 0.72, m.wood_dark, name="gate_doors")
+        block(c1 - 0.03, -0.006, 0, c1 + 0.004, 0.006, h * 0.72, m.stone_dark, name="gate_seam")
+    if ctx.at_least("feudal"):
+        if along_x:
+            arch.crenellations(m, a0, c0, a1, c1, h + 0.08, height=0.07, merlon=0.09, thickness=0.05)
+        else:
+            arch.crenellations(m, c0, a0, c1, a1, h + 0.08, height=0.07, merlon=0.09, thickness=0.05)
+
+
+def gate_x(ctx):
+    _gate(ctx, True)
+
+
+def gate_y(ctx):
+    _gate(ctx, False)
 
 
 CASTLE_KEEP = (-0.14, 0.14, 0.34, 0.86)  # x, y, half width, height; civ dressing caps it
@@ -1416,6 +1449,14 @@ LAYOUTS = {
     "production-center": ("PRODUCTION_CENTER", (1, 1), (production_center,) * 4),
     "military-center": ("MILITARY_CENTER", (1, 1), (military_center,) * 4),
     "tavern": ("TAVERN", (1, 1), (tavern,) * 4),
+    "wall-post": ("WALL_POST", (1, 1), (wall_post,) * 4),
+    "wall-arm-x-plus": ("WALL_ARM_X_PLUS", (1, 1), (wall_arm_x_plus,) * 4),
+    "wall-arm-x-minus": ("WALL_ARM_X_MINUS", (1, 1), (wall_arm_x_minus,) * 4),
+    "wall-arm-y-plus": ("WALL_ARM_Y_PLUS", (1, 1), (wall_arm_y_plus,) * 4),
+    "wall-arm-y-minus": ("WALL_ARM_Y_MINUS", (1, 1), (wall_arm_y_minus,) * 4),
+    "watch-tower": ("WATCH_TOWER", (1, 1), (watch_tower,) * 4),
+    "gate-x": ("GATE_X", (1, 1), (gate_x,) * 4),
+    "gate-y": ("GATE_Y", (1, 1), (gate_y,) * 4),
     "trade-post": ("TRADE_POST", (1, 1), (trade_post,) * 4),
     "holy-place": ("HOLY_PLACE", (1, 1), (holy_place,) * 4),
     # Unlocks in the Empire Age, so only that era is rendered: --only castle --eras empire.

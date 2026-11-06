@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsObject, IsOptional, IsString, Min } from 'class-validator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { HeroService } from './hero.service';
 
@@ -13,6 +13,11 @@ export class AssignPointsDto {
 export class RecruitDto {
   @IsString()
   offerKey: string;
+}
+
+export class TroopsDto {
+  @IsObject()
+  troops: Record<string, number>;
 }
 
 export class EquipDto {
@@ -40,6 +45,12 @@ export class HeroController {
   @HttpCode(HttpStatus.OK)
   async assign(@Req() req: any, @Param('id') id: string, @Body() dto: AssignPointsDto) {
     return this.heroService.assign(req.user.playerId, id, dto);
+  }
+
+  @Post(':id/troops')
+  @HttpCode(HttpStatus.OK)
+  async troops(@Req() req: any, @Param('id') id: string, @Body() dto: TroopsDto) {
+    return this.heroService.assignTroops(req.user.playerId, id, dto.troops);
   }
 
   @Post(':id/equip')

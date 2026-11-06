@@ -138,4 +138,5 @@ def main():
                 render_portrait(civ, row, out_dir, args.samples)
 
 
-main()
+if __name__ == "__main__":
+    main()

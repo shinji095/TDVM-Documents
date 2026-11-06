@@ -1,4 +1,5 @@
-import { apiGet, apiPost } from './api-client';
+import { apiDelete, apiGet, apiPost } from './api-client';
+import type { CityMapBuilding } from '../../types/api.types';
 import type {
   BuildBuildingResponse,
   BuildingDetailsResponse,
@@ -17,6 +18,15 @@ export const buildingApi = {
 
   build(buildingCode: string, gridX: number, gridY: number) {
     return apiPost<BuildBuildingResponse>('/buildings', { buildingCode, gridX, gridY });
+  },
+
+  /** A piece of wall, tower or gate: standing at once, with no queue. */
+  buildDefense(buildingCode: string, gridX: number, gridY: number) {
+    return apiPost<{ building: CityMapBuilding & { gridX: number; gridY: number } }>('/buildings/defense', { buildingCode, gridX, gridY });
+  },
+
+  demolish(id: string) {
+    return apiDelete<{ refund: Record<string, number> }>(`/buildings/${id}`);
   },
 
   upgrade(id: string) {

@@ -23,6 +23,9 @@ export const BUILDING_FOOTPRINTS: Record<string, { width: number; height: number
   TAVERN: { width: 1, height: 1 },
   TRADE_POST: { width: 1, height: 1 },
   HOLY_PLACE: { width: 1, height: 1 },
+  WALL: { width: 1, height: 1 },
+  WATCH_TOWER: { width: 1, height: 1 },
+  GATE: { width: 1, height: 1 },
 };
 
 function diamondTexture(scene: Phaser.Scene, key: string, fill: number, accent: number, alpha = 1) {

@@ -7,7 +7,7 @@ import { BuildingService } from '../building/building.service';
 import { PrerequisiteNotMetException, QueueFullException } from '../../common/exceptions/game.exceptions';
 import {
   CityState, ageIndex, ages, allMet, availableTo, buildingRequirements, gloryForTech, nextAgeRequirements,
-  techCost, techDefinition, techDuration, techLevel, techRequirements, trainingDuration, unitRequirements, unitStats, unmetLabels, nationBonus,
+  techCost, techDefinition, techDuration, techLevel, techRequirements, trainingDuration, unitRequirements, unitStats, unmetLabels, nationBonus, buildingLimit,
 } from './progression.rules';
 
 @Injectable()
@@ -43,7 +43,7 @@ export class ProgressionService {
         .map((definition) => {
           const reqs = buildingRequirements(config, definition, 1, state);
           const count = city.buildings.filter((b) => b.buildingCode === definition.code).length;
-          const limit = config.city.limits.max_same_building_type;
+          const limit = buildingLimit(config, definition);
           return {
             code: definition.code,
             footprint: config.buildings.footprints[definition.code],
@@ -54,6 +54,8 @@ export class ProgressionService {
             count,
             limit,
             canBuild: allMet(reqs) && count < limit,
+            instant: definition.instant ?? false,
+            category: definition.category,
           };
         }),
       units: availableTo<any>(config.army.units, civilization).map((unit) => {
@@ -103,6 +105,8 @@ export class ProgressionService {
           level,
           maxLevel: config.research.max_level,
           bonusPerLevel: tech.effect?.per_level ?? 0,
+          // A technology for one soldier shows that soldier.
+          art: config.army.units.find((unit) => unit.code === tech.effect?.units?.[0])?.art ?? null,
           cost: maxed ? null : techCost(config, tech, target),
           duration: maxed ? null : techDuration(config, tech, target, state),
           requirements: reqs,

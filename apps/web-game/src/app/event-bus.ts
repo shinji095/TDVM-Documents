@@ -15,6 +15,8 @@ export type GameEventMap = {
   /** The set of running queues changed; `finished` when something completed rather than started. */
   'progress:changed': { finished: boolean };
   'map:focus-camp': { campId: string };
+  /** A click on the city that hit no building. */
+  'city:background-clicked': void;
   'navigate': { screen: string };
 };
 

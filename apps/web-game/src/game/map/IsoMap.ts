@@ -24,6 +24,11 @@ interface ConstructionWork {
 // alpha of exactly 0 doesn't render, which would make every tile unclickable.
 const TILE_IDLE_ALPHA = 0.001;
 
+const DEFENSE_CODES = new Set(['WALL', 'WATCH_TOWER', 'GATE']);
+
+/** How far the pointer may travel between press and release and still count as a click. */
+export const CLICK_DISTANCE = 6;
+
 export class IsoMap {
   private scene: Phaser.Scene;
   private width: number;
@@ -36,6 +41,8 @@ export class IsoMap {
   private tileData = new Map<string, CityMapTile>();
   private selectedKey: string | null = null;
   private placementActive = false;
+  private placementCode = '';
+  private placementPaints = false;
   private placementFootprint = { width: 1, height: 1 };
   private ghostSprites: Phaser.GameObjects.Image[] = [];
   private theme = getCivilizationTheme('ROME');
@@ -74,8 +81,9 @@ export class IsoMap {
   render(tiles: CityMapTile[]) {
     this.clear();
     this.renderGroundSurface();
+    // All of it first: a piece of wall looks at its neighbours to see which way to join.
+    for (const tile of tiles) this.tileData.set(this.key(tile.gridX, tile.gridY), tile);
     for (const tile of tiles) {
-      this.tileData.set(this.key(tile.gridX, tile.gridY), tile);
       const pos = this.converter.gridToScreen(tile.gridX, tile.gridY);
 
       const prefix = themeTexturePrefix(this.theme);
@@ -94,7 +102,11 @@ export class IsoMap {
         useHandCursor: true,
       });
 
-      sprite.on('pointerover', () => this.handleTileHover(tile.gridX, tile.gridY, true));
+      sprite.on('pointerover', (pointer: Phaser.Input.Pointer) => {
+        this.handleTileHover(tile.gridX, tile.gridY, true);
+        // Laying a wall: drag across the ground and it goes up behind the cursor.
+        if (this.placementActive && this.placementPaints && pointer.isDown) eventBus.emit('placement:confirm', { x: tile.gridX, y: tile.gridY });
+      });
       sprite.on('pointerout', () => this.handleTileHover(tile.gridX, tile.gridY, false));
       sprite.on('pointerdown', () => this.handleTileClick(tile.gridX, tile.gridY));
 
@@ -148,7 +160,7 @@ export class IsoMap {
     // Keep decoration placement deterministic so the city does not visually
     // shuffle every time a lazy API refresh redraws the map.
     for (const tile of this.tileData.values()) {
-      if (tile.building || !tile.isBuildable) continue;
+      if (tile.building || !tile.isBuildable || tile.outer) continue;
       const seed = (tile.gridX * 17 + tile.gridY * 31) % 19;
       if (seed !== 2 && seed !== 7 && seed !== 13) continue;
 
@@ -197,6 +209,11 @@ export class IsoMap {
     const centerX = gridX + (footprint.width - 1) / 2;
     const centerY = gridY + (footprint.height - 1) / 2;
     const pos = this.converter.gridToScreen(centerX, centerY);
+
+    if (DEFENSE_CODES.has(building.buildingCode) && this.artKit?.buildings.WALL_POST) {
+      this.renderDefense(tile, pos);
+      return;
+    }
 
     const kitSprite = this.artKit?.buildings[building.buildingCode];
     if (kitSprite) {
@@ -251,11 +268,62 @@ export class IsoMap {
     container.setDepth(this.buildingDepth(gridX, gridY, footprint));
     container.setSize(sprite.width, sprite.height);
     sprite.setInteractive({ useHandCursor: true });
-    sprite.on('pointerdown', () => {
-      eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
-    });
+    this.bindBuildingClick(sprite, building);
 
     this.buildingSprites.set(this.key(gridX, gridY), container);
+  }
+
+  private isDefense(x: number, y: number) {
+    const code = this.tileData.get(this.key(x, y))?.building?.buildingCode;
+    return Boolean(code && DEFENSE_CODES.has(code));
+  }
+
+  /** A wall is a post and an arm toward each neighbour, stacked back to front at one anchor. */
+  private renderDefense(tile: CityMapTile, pos: { x: number; y: number }) {
+    const building = tile.building!;
+    const { gridX: x, gridY: y } = tile;
+    const arm = (dx: number, dy: number, code: string) => (this.isDefense(x + dx, y + dy) ? [code] : []);
+    let pieces: string[];
+    if (building.buildingCode === 'GATE') {
+      pieces = [this.isDefense(x, y - 1) || this.isDefense(x, y + 1) ? 'GATE_Y' : 'GATE_X'];
+    } else {
+      pieces = [
+        ...arm(-1, 0, 'WALL_ARM_X_MINUS'),
+        ...arm(0, -1, 'WALL_ARM_Y_MINUS'),
+        building.buildingCode === 'WATCH_TOWER' ? 'WATCH_TOWER' : 'WALL_POST',
+        ...arm(1, 0, 'WALL_ARM_X_PLUS'),
+        ...arm(0, 1, 'WALL_ARM_Y_PLUS'),
+      ];
+    }
+    const container = this.scene.add.container(pos.x, pos.y);
+    for (const code of pieces) {
+      const data = this.artKit!.buildings[code];
+      if (!data) continue;
+      const sprite = this.scene.add.image(0, 0, this.artKit!.buildingTexture(code));
+      this.applyKitAnchor(sprite, data);
+      sprite.setInteractive({ pixelPerfect: true, alphaTolerance: 180, useHandCursor: true });
+      this.bindBuildingClick(sprite, building);
+      container.add(sprite);
+    }
+    container.setDepth(this.buildingDepth(x, y, { width: 1, height: 1 }));
+    this.buildingSprites.set(this.key(x, y), container);
+  }
+
+  /** Puts a new or removed piece on the map without redrawing the city, for laying out a long wall. */
+  setDefensePiece(x: number, y: number, building: NonNullable<CityMapTile['building']> | null) {
+    const tile = this.tileData.get(this.key(x, y));
+    if (!tile) return;
+    tile.building = building;
+    tile.isBuildable = !building;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const key = this.key(x + dx, y + dy);
+      this.buildingSprites.get(key)?.destroy();
+      this.buildingSprites.delete(key);
+      const near = this.tileData.get(key);
+      if (near?.building && DEFENSE_CODES.has(near.building.buildingCode)) {
+        this.renderDefense(near, this.converter.gridToScreen(x + dx, y + dy));
+      }
+    }
   }
 
   private renderKitBuilding(
@@ -272,10 +340,7 @@ export class IsoMap {
     // Sprites overhang their footprint, so hit-test solid pixels only. Otherwise
     // a building's transparent corners would swallow clicks meant for tiles behind it.
     sprite.setInteractive({ pixelPerfect: true, alphaTolerance: 180, useHandCursor: true });
-    sprite.on('pointerdown', () => {
-      if (this.placementActive) return;
-      eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
-    });
+    this.bindBuildingClick(sprite, building);
 
     const visualTop = data.bounds ? (data.bounds.top - data.anchor.y) * data.scale : -sprite.displayHeight;
     const name = BUILDING_LABELS[building.buildingCode] ?? building.buildingCode;
@@ -436,12 +501,21 @@ export class IsoMap {
     }
 
     const sprite = this.tileSprites.get(this.key(x, y));
-    if (!sprite) return;
+    if (!sprite || this.tileData.get(this.key(x, y))?.outer) return;
     const isSelected = this.selectedKey === this.key(x, y);
     if (isSelected) return;
     const prefix = themeTexturePrefix(this.theme);
     sprite.setTexture(isOver ? `${prefix}-hover` : `${prefix}-terrain-0`);
     sprite.setAlpha(isOver ? 0.42 : TILE_IDLE_ALPHA);
+  }
+
+  /** On release, not press, and not at the end of a drag: dragging the city often starts on a building. */
+  private bindBuildingClick(sprite: Phaser.GameObjects.GameObject, building: NonNullable<CityMapTile['building']>) {
+    sprite.setData('building', true);
+    sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (this.placementActive || pointer.getDistance() > CLICK_DISTANCE) return;
+      eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
+    });
   }
 
   private handleTileClick(x: number, y: number) {
@@ -451,7 +525,7 @@ export class IsoMap {
     }
 
     const tile = this.tileData.get(this.key(x, y));
-    if (!tile) return;
+    if (!tile || tile.outer) return;
 
     if (this.selectedKey) {
       const prevSprite = this.tileSprites.get(this.selectedKey);
@@ -467,9 +541,16 @@ export class IsoMap {
     eventBus.emit('tile:selected', { x, y, isBuildable: tile.isBuildable && !tile.building });
   }
 
-  startPlacement(footprint: { width: number; height: number }) {
+  startPlacement(footprint: { width: number; height: number }, buildingCode: string, paints = false) {
     this.placementActive = true;
     this.placementFootprint = footprint;
+    this.placementCode = buildingCode;
+    this.placementPaints = paints;
+  }
+
+  /** Dragging lays the piece being placed, rather than moving the camera. */
+  get paintingDefenses() {
+    return this.placementActive && this.placementPaints;
   }
 
   stopPlacement() {
@@ -496,6 +577,22 @@ export class IsoMap {
         this.ghostSprites.push(sprite);
       }
     }
+    this.renderGhostBuilding(originX, originY, valid);
+  }
+
+  /** The building itself, see-through, standing where it would go. */
+  private renderGhostBuilding(originX: number, originY: number, valid: boolean) {
+    if (!this.artKit) return;
+    const code = { WALL: 'WALL_POST', GATE: 'GATE_X' }[this.placementCode] ?? this.placementCode;
+    const data = this.artKit.buildings[code];
+    if (!data || !this.scene.textures.exists(this.artKit.buildingTexture(code))) return;
+    const pos = this.converter.gridToScreen(originX + (this.placementFootprint.width - 1) / 2, originY + (this.placementFootprint.height - 1) / 2);
+    const ghost = this.scene.add.image(pos.x, pos.y, this.artKit.buildingTexture(code));
+    this.applyKitAnchor(ghost, data);
+    ghost.setAlpha(valid ? 0.72 : 0.35);
+    if (!valid) ghost.setTint(0xff7a6a);
+    ghost.setDepth(1001);
+    this.ghostSprites.push(ghost);
   }
 
   isPlacementValid(originX: number, originY: number, footprint: { width: number; height: number }): boolean {
@@ -503,9 +600,9 @@ export class IsoMap {
       for (let dy = 0; dy < footprint.height; dy++) {
         const gx = originX + dx;
         const gy = originY + dy;
-        if (gx < 0 || gy < 0 || gx >= this.width || gy >= this.height) return false;
         const tile = this.tileData.get(this.key(gx, gy));
         if (!tile || !tile.isBuildable || tile.building) return false;
+        if (tile.outer && !this.placementPaints) return false;
       }
     }
     return true;

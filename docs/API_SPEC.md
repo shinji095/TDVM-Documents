@@ -2055,6 +2055,7 @@ All require authentication.
 | GET | `/heroes` | | Heroes, tavern level and slots, guests for hire, equipment owned |
 | POST | `/heroes/recruit` | `{ offerKey }` | Costs gold; needs a tavern and a free slot |
 | POST | `/heroes/:id/assign` | `{ power?, command?, physique?, intelligence? }` | Spends unassigned points |
+| POST | `/heroes/:id/troops` | `{ troops }` | The hero's default soldiers, up to their capacity; `{}` clears them |
 | POST | `/heroes/:id/equip` | `{ itemCode }` | Swaps out what's in that slot; not while marching |
 | POST | `/heroes/:id/unequip/:slot` | | Not while marching |
 | DELETE | `/heroes/:id` | | Not the main hero or while marching; returns equipment |
@@ -2113,3 +2114,12 @@ All require authentication.
 | POST | `/religion/temples/:id/defame` | `{ missionaryId }` | Another civilization's temple, within reach |
 | POST | `/religion/temples/:id/destroy` | | Your own, or a rival's at zero spirit on your land |
 | POST | `/religion/tax/:cityId` | | A rival city on your land |
+
+## Defences
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| POST | `/buildings/defense` | `{ buildingCode, gridX, gridY }` | `WALL`, `WATCH_TOWER` or `GATE`. Stands at once, with no queue. Coordinates may be in the ring around the 10x10 city. |
+| DELETE | `/buildings/:id` | | Defence pieces only; refunds part of the cost |
+
+`GET /city/map` now includes the ring's tiles, marked `outer`.

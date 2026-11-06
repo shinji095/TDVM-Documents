@@ -50,6 +50,8 @@ export interface ProgressionState {
     count: number;
     limit: number;
     canBuild: boolean;
+    instant: boolean;
+    category: string;
   }>;
   units: TrainableUnit[];
   queues: { construction: QueueEntry | null; research: QueueEntry | null; training: QueueEntry | null; marches: QueueEntry[] };
@@ -63,6 +65,7 @@ export interface Technology {
   level: number;
   maxLevel: number;
   bonusPerLevel: number;
+  art: string | null;
   cost: Record<string, number> | null;
   duration: number | null;
   requirements: Requirement[];

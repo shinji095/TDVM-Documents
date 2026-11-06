@@ -1,5 +1,6 @@
 import { el, formatDuration, formatNumber } from '../dom';
 import { showToast } from '../components/Toast';
+import { artFrame, goodArt, personArt } from '../art';
 import { appendCampInfo } from '../components/camp-info';
 import { worldApi } from '../../services/api/world-api';
 import { armyApi } from '../../services/api/army-api';
@@ -569,6 +570,7 @@ export class WorldMapScreen {
         text: `${hero.name} Lv.${hero.level}${reason ? ` (${reason})` : ` · ${formatNumber(hero.capacity)} lính`}`,
       }) as HTMLButtonElement;
       chip.disabled = reason !== null;
+      chip.prepend(artFrame(personArt('hero', hero.name, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }));
       chip.addEventListener('click', () => {
         if (this.pickedHeroes.has(hero.id)) this.pickedHeroes.delete(hero.id);
         else if (this.pickedHeroes.size < (this.heroRules?.max_per_march ?? 3)) this.pickedHeroes.add(hero.id);
@@ -583,7 +585,20 @@ export class WorldMapScreen {
     // Takes as many soldiers as the chosen heroes can lead, the first units listed first.
     const inputs = new Map<string, HTMLInputElement>();
     const fill = () => {
-      let room = this.heroes.filter((hero) => this.pickedHeroes.has(hero.id)).reduce((sum, hero) => sum + hero.capacity, 0);
+      const leaders = this.heroes.filter((hero) => this.pickedHeroes.has(hero.id));
+      // Heroes with troops assigned bring those, as far as the city has them.
+      const planned = new Map<string, number>();
+      for (const hero of leaders) for (const [code, quantity] of Object.entries(hero.troops ?? {})) planned.set(code, (planned.get(code) ?? 0) + quantity);
+      if (planned.size > 0) {
+        for (const unit of this.army) {
+          const amount = Math.min(unit.quantity, planned.get(unit.unitCode) ?? 0);
+          this.sendAmounts.set(unit.unitCode, amount);
+          const input = inputs.get(unit.unitCode);
+          if (input) input.value = String(amount);
+        }
+        return;
+      }
+      let room = leaders.reduce((sum, hero) => sum + hero.capacity, 0);
       for (const unit of this.army) {
         const amount = Math.min(unit.quantity, room);
         room -= amount;
@@ -595,7 +610,7 @@ export class WorldMapScreen {
     if (this.sendAmounts.size === 0) fill();
 
     if (this.army.length > 0) {
-      const fillButton = el('button', { className: 'small-btn hero-fill', text: 'Lấy đủ quân theo sức chỉ huy' });
+      const fillButton = el('button', { className: 'small-btn hero-fill', text: 'Lấy quân theo biên chế' });
       fillButton.addEventListener('click', () => {
         fill();
         update();
@@ -1060,7 +1075,11 @@ export class WorldMapScreen {
     this.details.appendChild(el('p', { text: `${place.kind === 'CITY' ? 'Thành nổi tiếng: mua và bán hàng' : 'Làng: chỉ mua được hàng'} · Tọa độ ${place.x}:${place.y}` }));
     for (const code of place.goods) {
       const good = this.trade?.goods.find((candidate) => candidate.code === code);
-      if (good) this.details.appendChild(el('p', { className: 'unit-subtitle', text: `${good.name}: ${formatNumber(good.price)} vàng, nặng ${good.weight}` }));
+      if (!good) continue;
+      const row = el('div', { className: 'art-slot-name' });
+      row.appendChild(artFrame(goodArt(code), { size: 'small' }));
+      row.appendChild(el('span', { className: 'unit-subtitle', text: `${good.name}: ${formatNumber(good.price)} vàng, nặng ${good.weight}` }));
+      this.details.appendChild(row);
     }
     const here = (this.trade?.merchants ?? []).filter((merchant) => merchant.location === place.code);
     if (here.length) this.details.appendChild(el('p', { text: `Thương nhân của bạn ở đây: ${here.map((merchant) => merchant.name).join(', ')}` }));

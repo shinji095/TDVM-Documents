@@ -25,6 +25,7 @@ export type IconName =
   | 'action-items'
   | 'action-heroes'
   | 'action-guild'
+  | 'action-menu'
   | 'action-trade'
   | 'action-religion'
   | 'action-quest'
@@ -148,6 +149,14 @@ const ICONS: Record<IconName, string> = {
       <path d="M12 2.5c2 2.4 3 3.9 3 5.5a3 3 0 0 1-6 0c0-1.6 1-3.1 3-5.5z" fill="#e8913c" stroke="${STROKE}" stroke-width="1.1"/>
       <path d="M5 21v-8.5l7-2.5 7 2.5V21z" fill="#d9c9a0" stroke="${STROKE}" stroke-width="1.2" stroke-linejoin="round"/>
       <path d="M10 21v-5a2 2 0 0 1 4 0v5" fill="#6b4a2b" stroke="${STROKE}" stroke-width="1"/>
+    </svg>`,
+  // A scroll of orders with three lines.
+  'action-menu': `
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="7" height="7" rx="1.4" fill="#c08d4c" stroke="${STROKE}" stroke-width="1.2"/>
+      <rect x="13" y="4" width="7" height="7" rx="1.4" fill="#e6c65c" stroke="${STROKE}" stroke-width="1.2"/>
+      <rect x="4" y="13" width="7" height="7" rx="1.4" fill="#e6c65c" stroke="${STROKE}" stroke-width="1.2"/>
+      <rect x="13" y="13" width="7" height="7" rx="1.4" fill="#c08d4c" stroke="${STROKE}" stroke-width="1.2"/>
     </svg>`,
   'action-map': `
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

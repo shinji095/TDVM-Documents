@@ -190,6 +190,7 @@ model Building {
   constructionQueues ConstructionQueue[]
 
   @@index([cityId, buildingCode])
+  // Defence pieces also have a partial unique index on the tile, in migration 20261106010000.
   @@index([cityId, gridX, gridY])
   @@map("buildings")
 }
@@ -471,6 +472,8 @@ model Hero {
   intelligence Int
   unspent      Float     @default(0)
   equipment    Json      @default("{}")
+  /// The soldiers this hero takes out by default. They stay in the city, defending it, until a march.
+  troops       Json      @default("{}")
   marchId      String?   @map("march_id")
   woundedUntil DateTime? @map("wounded_until")
   lairReadyAt  DateTime? @map("lair_ready_at")

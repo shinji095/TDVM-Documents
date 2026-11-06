@@ -14,3 +14,15 @@ export class CreateBuildingDto {
   @Max(9)
   gridY: number;
 }
+
+/** Defences may also stand in the ring around the city's own 10x10 ground; the service checks how far. */
+export class CreateDefenseDto {
+  @IsString()
+  buildingCode: string;
+
+  @IsInt()
+  gridX: number;
+
+  @IsInt()
+  gridY: number;
+}

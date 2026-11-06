@@ -1,4 +1,5 @@
 import { el, formatDuration, formatNumber } from '../dom';
+import { artFrame, goodArt, personArt } from '../art';
 import { tradeApi, type AgentOffer, type Merchant, type TradeOverview } from '../../services/api/trade-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
@@ -41,7 +42,7 @@ export class TradePanel {
   }
 
   private render(data: TradeOverview) {
-    const previous = this.element.querySelector('.side-panel-body')?.scrollTop ?? 0;
+    const previous = this.element.scrollTop;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
     header.appendChild(el('h3', { text: `Thương Nhân (${data.merchants.length}/${data.slots})` }));
@@ -61,26 +62,32 @@ export class TradePanel {
       for (const offer of data.offers) body.appendChild(this.offer(offer, full));
     }
     this.element.appendChild(body);
-    body.scrollTop = previous;
+    this.element.scrollTop = previous;
   }
 
   private card(merchant: Merchant, data: TradeOverview) {
     const card = el('div', { className: `hero-card rarity-${merchant.rarity.toLowerCase()}` });
-    const title = el('div', { className: 'hero-card-title' });
-    title.appendChild(el('h4', { text: `${merchant.name} · Lv.${merchant.level}` }));
-    title.appendChild(el('span', {
+    const top = el('div', { className: 'art-top' });
+    top.appendChild(artFrame(personArt('merchant', merchant.name), { size: 'large', portrait: true, rarity: merchant.rarity, badge: `Lv.${merchant.level}` }));
+    const head = el('div', { className: 'art-top-info' });
+    head.appendChild(el('h4', { className: 'art-name', text: merchant.name }));
+    head.appendChild(el('p', {
       className: 'hero-status',
       text: merchant.travelling ? `→ ${merchant.travelling.toName} · ${formatDuration(merchant.travelling.remainingSeconds)}` : merchant.locationName ?? '',
     }));
-    card.appendChild(title);
     const bar = el('div', { className: 'hero-exp' });
     const fill = el('div');
     fill.style.width = `${Math.min(100, (merchant.exp / merchant.expToNext) * 100)}%`;
     bar.appendChild(fill);
-    card.appendChild(bar);
-    card.appendChild(el('p', { text: `Vàng mang theo: ${formatNumber(merchant.gold)} · Tải: ${formatNumber(merchant.load)}/${formatNumber(merchant.capacity)}` }));
+    head.appendChild(bar);
+    head.appendChild(el('p', { text: `Vàng: ${formatNumber(merchant.gold)} · Tải: ${formatNumber(merchant.load)}/${formatNumber(merchant.capacity)}` }));
+    top.appendChild(head);
+    card.appendChild(top);
     for (const row of merchant.cargo) {
-      card.appendChild(el('p', { className: 'unit-subtitle', text: `${row.name} x${formatNumber(row.quantity)}${row.saleEach !== null ? `: bán ${formatNumber(row.saleEach)}/món (mua ${formatNumber(row.price)})` : ''}` }));
+      const line = el('div', { className: 'art-slot-name' });
+      line.appendChild(artFrame(goodArt(row.good), { size: 'small', badge: formatNumber(row.quantity) }));
+      line.appendChild(el('span', { className: 'unit-subtitle', text: `${row.name}${row.saleEach !== null ? `: bán ${formatNumber(row.saleEach)}/món (mua ${formatNumber(row.price)})` : ''}` }));
+      card.appendChild(line);
     }
     if (merchant.travelling) return card;
 
@@ -103,7 +110,10 @@ export class TradePanel {
         if (!good) continue;
         const afford = Math.min(Math.floor(merchant.gold / good.price), Math.floor((merchant.capacity - merchant.load) / good.weight));
         const row = el('div', { className: 'hero-slot' });
-        row.appendChild(el('span', { text: `${good.name}: ${formatNumber(good.price)} vàng, nặng ${good.weight}` }));
+        const name = el('div', { className: 'art-slot-name' });
+        name.appendChild(artFrame(goodArt(code), { size: 'small' }));
+        name.appendChild(el('span', { text: `${good.name}: ${formatNumber(good.price)} vàng, nặng ${good.weight}` }));
+        row.appendChild(name);
         const buy = el('button', { className: 'small-btn', text: `Mua ${formatNumber(afford)}` }) as HTMLButtonElement;
         buy.disabled = afford <= 0;
         buy.addEventListener('click', () => void this.act(buy, () => tradeApi.buy(merchant.id, code, afford)));
@@ -137,10 +147,13 @@ export class TradePanel {
 
   private offer(offer: AgentOffer, full: boolean) {
     const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
-    const title = el('div', { className: 'hero-card-title' });
-    title.appendChild(el('h4', { text: `${offer.name} · ${offer.rarityName}` }));
-    title.appendChild(el('span', { className: 'hero-status', text: `Sức chở tăng x${offer.pointsPerLevel} mỗi cấp` }));
-    card.appendChild(title);
+    const top = el('div', { className: 'art-top' });
+    top.appendChild(artFrame(personArt('merchant', offer.name), { portrait: true, rarity: offer.rarity }));
+    const head = el('div', { className: 'art-top-info' });
+    head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
+    head.appendChild(el('p', { className: 'hero-status', text: `Sức chở tăng x${offer.pointsPerLevel} mỗi cấp` }));
+    top.appendChild(head);
+    card.appendChild(top);
     const actions = el('div', { className: 'hero-card-actions' });
     const hire = el('button', { className: 'small-btn primary', text: full ? 'Hết chỗ' : `Thuê · ${formatNumber(offer.gold)} vàng` }) as HTMLButtonElement;
     hire.disabled = full;

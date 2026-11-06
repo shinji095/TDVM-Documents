@@ -48,8 +48,11 @@ export class HeroService {
       equipment: items
         .map((row) => ({ row, item: definitions.find((definition) => definition.code === row.itemCode) }))
         .filter(({ item }) => item)
-        .map(({ row, item }) => ({ code: item.code, name: item.name, slot: item.slot, level: item.level, rarity: item.rarity, description: item.description, quantity: row.quantity })),
+        .map(({ row, item }) => ({ code: item.code, name: item.name, slot: item.slot, level: item.level, rarity: item.rarity, description: item.description, bonus: item.bonus ?? {}, quantity: row.quantity })),
       slots: { WEAPON: 'Vũ khí', ARMOR: 'Giáp', HELM: 'Mũ', RING: 'Nhẫn' },
+      // Everything about each piece of equipment, worn or not, so a slot can say what's in it.
+      items: Object.fromEntries(definitions.map((item) => [item.code, { name: item.name, level: item.level, rarity: item.rarity, bonus: item.bonus ?? {} }])),
+      rules: { pointsPerLevel: Object.fromEntries(Object.entries<any>(config.heroes.rarities).map(([code, rarity]) => [code, rarity.points_per_level])), capacityPerCommand: config.heroes.capacity_per_command, baseCapacity: config.heroes.base_capacity, maxPerMarch: config.heroes.max_per_march },
       itemNames: Object.fromEntries(definitions.map((item) => [item.code, item.name])),
     };
   }
@@ -70,6 +73,7 @@ export class HeroService {
       attributes: heroAttributes(config, hero),
       unspent: Math.floor(hero.unspent),
       equipment: hero.equipment,
+      troops: hero.troops ?? {},
       capacity: heroCapacity(config, [hero]),
       bonus,
       foodDiscount: heroFoodDiscount(config, [hero]),
@@ -152,6 +156,24 @@ export class HeroService {
     });
     if (claimed.count === 0) throw new PrerequisiteNotMetException('Không đủ điểm');
     return this.describe(await this.prisma.hero.findUnique({ where: { id: hero.id } }), config);
+  }
+
+  /**
+   * Sets the soldiers a hero leads by default, the wiki's troops assigned to a hero. Only a plan:
+   * they stay in the city until the hero marches, and the march still checks what's at home.
+   */
+  async assignTroops(playerId: string, heroId: string, troops: Record<string, number>) {
+    const { hero, config } = await this.hero(playerId, heroId);
+    const rows = Object.entries(troops ?? {}).filter(([, quantity]) => quantity !== 0);
+    for (const [code, quantity] of rows) {
+      if (!config.army.units.some((unit) => unit.code === code)) throw new BadRequestException(`Unknown unit ${code}`);
+      if (!Number.isInteger(quantity) || quantity < 0) throw new BadRequestException('Số lính không hợp lệ');
+    }
+    const total = rows.reduce((sum, [, quantity]) => sum + quantity, 0);
+    const capacity = heroCapacity(config, [hero]);
+    if (total > capacity) throw new PrerequisiteNotMetException(`${hero.name} chỉ dẫn được ${capacity} lính`);
+    const updated = await this.prisma.hero.update({ where: { id: hero.id }, data: { troops: Object.fromEntries(rows) } });
+    return this.describe(updated, config);
   }
 
   async equip(playerId: string, heroId: string, itemCode: string) {

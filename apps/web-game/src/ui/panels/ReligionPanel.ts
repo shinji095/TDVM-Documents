@@ -1,4 +1,5 @@
 import { el, formatDuration, formatNumber } from '../dom';
+import { artFrame, censerArt, personArt } from '../art';
 import { MISSIONARY_ATTRIBUTES, religionApi, type Missionary, type MissionaryAttribute, type OwnTemple, type ReligionOverview } from '../../services/api/religion-api';
 import type { AgentOffer } from '../../services/api/trade-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -40,7 +41,7 @@ export class ReligionPanel {
   }
 
   private render(data: ReligionOverview) {
-    const previous = this.element.querySelector('.side-panel-body')?.scrollTop ?? 0;
+    const previous = this.element.scrollTop;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
     header.appendChild(el('h3', { text: 'Tôn Giáo' }));
@@ -77,19 +78,22 @@ export class ReligionPanel {
       for (const offer of data.offers) body.appendChild(this.offer(offer, full));
     }
     this.element.appendChild(body);
-    body.scrollTop = previous;
+    this.element.scrollTop = previous;
   }
 
   private temple(temple: OwnTemple, data: ReligionOverview) {
     const card = el('div', { className: 'hero-card rarity-white' });
-    const title = el('div', { className: 'hero-card-title' });
-    title.appendChild(el('h4', { text: temple.isHome ? 'Thánh Đường trong thành' : `Đền ${temple.x}:${temple.y}` }));
-    title.appendChild(el('span', {
+    const top = el('div', { className: 'art-top' });
+    top.appendChild(artFrame(censerArt(), { dim: temple.worshipSeconds === 0, rarity: temple.worshipSeconds > 0 ? 'gold' : 'white' }));
+    const head = el('div', { className: 'art-top-info' });
+    head.appendChild(el('h4', { className: 'art-name', text: temple.isHome ? 'Thánh Đường trong thành' : `Đền ${temple.x}:${temple.y}` }));
+    head.appendChild(el('p', {
       className: 'hero-status',
       text: temple.worshipSeconds > 0 ? `${data.worship[temple.worshipType ?? '']?.name ?? ''} ${formatDuration(temple.worshipSeconds)}` : 'Không làm lễ',
     }));
-    card.appendChild(title);
-    card.appendChild(el('p', { text: `Linh lực: ${formatNumber(temple.spirit)} · Tầm: ${temple.radius}/${temple.influence} ô` }));
+    head.appendChild(el('p', { text: `Linh lực: ${formatNumber(temple.spirit)} · Tầm: ${temple.radius}/${temple.influence} ô` }));
+    top.appendChild(head);
+    card.appendChild(top);
     if (temple.defamedBy) card.appendChild(el('p', { className: 'unit-subtitle', text: `Bị ${temple.defamedBy} phỉ báng lúc ${new Date(temple.defamedAt ?? '').toLocaleString('vi-VN')}` }));
 
     const worship = el('div', { className: 'item-targets' });
@@ -135,16 +139,19 @@ export class ReligionPanel {
 
   private missionary(missionary: Missionary, data: ReligionOverview) {
     const card = el('div', { className: `hero-card rarity-${missionary.rarity.toLowerCase()}` });
-    const title = el('div', { className: 'hero-card-title' });
-    title.appendChild(el('h4', { text: `${missionary.name} · Lv.${missionary.level}` }));
+    const top = el('div', { className: 'art-top' });
+    top.appendChild(artFrame(personArt('missionary', missionary.name), { size: 'large', portrait: true, rarity: missionary.rarity, badge: `Lv.${missionary.level}` }));
+    const head = el('div', { className: 'art-top-info' });
+    head.appendChild(el('h4', { className: 'art-name', text: missionary.name }));
     const temple = data.temples.find((candidate) => candidate.id === missionary.templeId);
-    title.appendChild(el('span', { className: 'hero-status', text: missionary.busySeconds > 0 ? `Đi phỉ báng ${formatDuration(missionary.busySeconds)}` : temple ? (temple.isHome ? 'Ở Thánh Đường' : `Ở đền ${temple.x}:${temple.y}`) : 'Rảnh' }));
-    card.appendChild(title);
+    head.appendChild(el('p', { className: 'hero-status', text: missionary.busySeconds > 0 ? `Đi phỉ báng ${formatDuration(missionary.busySeconds)}` : temple ? (temple.isHome ? 'Ở Thánh Đường' : `Ở đền ${temple.x}:${temple.y}`) : 'Rảnh' }));
     const bar = el('div', { className: 'hero-exp' });
     const fill = el('div');
     fill.style.width = `${Math.min(100, (missionary.exp / missionary.expToNext) * 100)}%`;
     bar.appendChild(fill);
-    card.appendChild(bar);
+    head.appendChild(bar);
+    top.appendChild(head);
+    card.appendChild(top);
     const attributes = el('div', { className: 'hero-attributes' });
     for (const key of Object.keys(MISSIONARY_ATTRIBUTES) as MissionaryAttribute[]) {
       const row = el('div', { className: 'hero-attribute' });
@@ -163,15 +170,18 @@ export class ReligionPanel {
 
   private offer(offer: AgentOffer, full: boolean) {
     const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
-    const title = el('div', { className: 'hero-card-title' });
-    title.appendChild(el('h4', { text: `${offer.name} · ${offer.rarityName}` }));
-    title.appendChild(el('span', { className: 'hero-status', text: `+${offer.pointsPerLevel} điểm mỗi cấp` }));
-    card.appendChild(title);
+    const top = el('div', { className: 'art-top' });
+    top.appendChild(artFrame(personArt('missionary', offer.name), { portrait: true, rarity: offer.rarity }));
+    const head = el('div', { className: 'art-top-info' });
+    head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
+    head.appendChild(el('p', { className: 'hero-status', text: `+${offer.pointsPerLevel} điểm mỗi cấp` }));
     const attributes = el('div', { className: 'hero-attributes' });
     for (const key of Object.keys(MISSIONARY_ATTRIBUTES) as MissionaryAttribute[]) {
       attributes.appendChild(el('span', { text: `${MISSIONARY_ATTRIBUTES[key]}: ${offer.attributes[key] ?? 0}` }));
     }
-    card.appendChild(attributes);
+    head.appendChild(attributes);
+    top.appendChild(head);
+    card.appendChild(top);
     const actions = el('div', { className: 'hero-card-actions' });
     const hire = el('button', { className: 'small-btn primary', text: full ? 'Hết chỗ' : `Thuê · ${formatNumber(offer.gold)} vàng` }) as HTMLButtonElement;
     hire.disabled = full;

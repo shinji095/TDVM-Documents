@@ -37,6 +37,9 @@ export const BUILDING_NAMES: Record<string, string> = {
   TAVERN: 'Quán Rượu',
   TRADE_POST: 'Trạm Buôn',
   HOLY_PLACE: 'Thánh Đường',
+  WALL: 'Tường Thành',
+  WATCH_TOWER: 'Tháp Canh',
+  GATE: 'Cổng Thành',
 };
 
 const LEVELS_PER_AGE = 4;
@@ -369,6 +372,33 @@ export function killExp(config: any, killed: Record<string, number>): number {
 
 export function nearestPoint<T extends { x: number; y: number }>(points: T[], x: number, y: number): T {
   return points.reduce((best, point) => (tileDistance(point.x, point.y, x, y) < tileDistance(best.x, best.y, x, y) ? point : best));
+}
+
+/** How many of a building a city may have: one of most, as on the wiki; many pieces of wall. */
+export function buildingLimit(config: any, definition: any): number {
+  return definition.max_count ?? config.city.limits.max_same_building_type;
+}
+
+/** Whether a tile can take a piece of defences: the city's own ground and the ring around it. */
+export function inDefenseArea(config: any, x: number, y: number): boolean {
+  const { width, height } = config.city.map;
+  const ring = config.city.outer_ring;
+  return x >= -ring && y >= -ring && x < width + ring && y < height + ring;
+}
+
+export function sumBonus(a: HeroBonus, b: HeroBonus): HeroBonus {
+  return { attack: a.attack + b.attack, hp: a.hp + b.hp, defense: a.defense + b.defense };
+}
+
+/** What a city's own walls, gates and towers add to the soldiers defending it. */
+export function defenseBonus(config: any, buildings: { buildingCode: string }[]): HeroBonus {
+  const rules = config.buildings.defense;
+  const count = (code: string) => buildings.filter((building) => building.buildingCode === code).length;
+  return {
+    attack: Math.min(rules.max_bonus, count('WATCH_TOWER') * rules.attack_per_tower),
+    defense: Math.min(rules.max_bonus, count('WALL') * rules.defense_per_wall + count('GATE') * rules.gate_defense),
+    hp: 0,
+  };
 }
 
 /** Agents a building of this level has room for, by the wiki's kind of table. */

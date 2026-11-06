@@ -1,4 +1,5 @@
 import { el, formatNumber } from '../dom';
+import { artFrame, itemArt } from '../art';
 import { itemApi, type InventoryItem } from '../../services/api/item-api';
 import { progressionApi, type ProgressionState } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -53,11 +54,10 @@ export class ItemPanel {
   }
 
   private row(item: InventoryItem, state: ProgressionState): HTMLElement {
-    const row = el('div', { className: 'list-item' });
+    const row = el('div', { className: 'list-item art-row' });
+    row.appendChild(artFrame(itemArt(item), { badge: formatNumber(item.quantity), rarity: item.kind === 'CHEST' ? 'gold' : 'white' }));
     const info = el('div', { className: 'list-item-info' });
-    const title = el('h4', { text: `${item.name} ` });
-    title.appendChild(el('span', { className: 'item-count', text: `x${formatNumber(item.quantity)}` }));
-    info.appendChild(title);
+    info.appendChild(el('h4', { text: item.name }));
     info.appendChild(el('p', { text: item.description }));
     row.appendChild(info);
 

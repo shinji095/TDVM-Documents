@@ -63,8 +63,9 @@ export class CityService {
 
     // Create tile map
     const tiles = [];
-    for (let y = 0; y < city.mapHeight; y++) {
-      for (let x = 0; x < city.mapWidth; x++) {
+    const ring = gameConfig.city.outer_ring;
+    for (let y = -ring; y < city.mapHeight + ring; y++) {
+      for (let x = -ring; x < city.mapWidth + ring; x++) {
         // Check if this tile has a building
         const building = city.buildings.find(b => {
           const footprint = footprints[b.buildingCode];
@@ -92,6 +93,8 @@ export class CityService {
           gridY: y,
           terrainType: 'NORMAL',
           isBuildable: !building, // Can't build if there's already a building
+          // Outside the city's own ground: room for walls, not for buildings.
+          outer: x < 0 || y < 0 || x >= city.mapWidth || y >= city.mapHeight,
           building: buildingData,
         });
       }
