@@ -244,7 +244,9 @@ def main():
         out_dir = args.out or os.path.join(base.ROOT, "public", "assets", "civilizations", civ, "units", "portraits")
         os.makedirs(out_dir, exist_ok=True)
         for stem, look in people(civ):
-            if not only or stem in only:
+            # Heroes now come from render_heroes.py (full length, plus the bust); the old busts
+            # here render only when asked for by name.
+            if (not only and not stem.startswith("hero-")) or stem in only:
                 print(f"== person {civ} {stem}")
                 render(civ, stem, look, out_dir, args.samples)
 

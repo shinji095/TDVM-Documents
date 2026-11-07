@@ -6,12 +6,13 @@ import { showToast } from './Toast';
 import { requirementList } from './requirements';
 import { BUILDING_LABELS, RESOURCE_LABELS } from '../../types/game.types';
 import { eventBus } from '../../app/event-bus';
+import { t } from '../../i18n';
 
 const DEFENSES = new Set(['WALL', 'WATCH_TOWER', 'GATE']);
 
 const STATUS_LABELS: Record<string, string> = {
-  UNDER_CONSTRUCTION: 'Đang xây dựng',
-  UPGRADING: 'Đang nâng cấp',
+  UNDER_CONSTRUCTION: t('Đang xây dựng'),
+  UPGRADING: t('Đang nâng cấp'),
 };
 
 export interface BuildingCardOptions {
@@ -61,7 +62,7 @@ export class BuildingCard {
       // Another building may have been clicked while this one loaded.
       if (this.buildingId === buildingId) this.render(building.buildingCode, building.level, building.status, upgradeInfo);
     } catch (error) {
-      if (this.buildingId === buildingId) showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải thông tin công trình', 'error');
+      if (this.buildingId === buildingId) showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải thông tin công trình'), 'error');
     }
   }
 
@@ -83,15 +84,15 @@ export class BuildingCard {
     this.element.appendChild(header);
 
     if (DEFENSES.has(code)) {
-      this.element.appendChild(el('p', { className: 'unit-subtitle', text: 'Tường, tháp và cổng giúp quân giữ thành chống lại kẻ cướp phá.' }));
-      const demolish = el('button', { className: 'small-btn building-card-action', text: 'Phá bỏ (hoàn một nửa chi phí)' }) as HTMLButtonElement;
+      this.element.appendChild(el('p', { className: 'unit-subtitle', text: t('Tường, tháp và cổng giúp quân giữ thành chống lại kẻ cướp phá.') }));
+      const demolish = el('button', { className: 'small-btn building-card-action', text: t('Phá bỏ (hoàn một nửa chi phí)') }) as HTMLButtonElement;
       demolish.addEventListener('click', () => void this.demolish(demolish));
       this.element.appendChild(demolish);
       return;
     }
 
     if (!upgradeInfo) {
-      this.element.appendChild(el('p', { className: 'unit-subtitle', text: STATUS_LABELS[status] ?? 'Đã đạt cấp tối đa' }));
+      this.element.appendChild(el('p', { className: 'unit-subtitle', text: STATUS_LABELS[status] ?? t('Đã đạt cấp tối đa') }));
       return;
     }
     const costs = el('div', { className: 'cost-row' });
@@ -101,9 +102,9 @@ export class BuildingCard {
     this.element.appendChild(costs);
     if (!upgradeInfo.canUpgrade) {
       this.element.appendChild(requirementList(upgradeInfo.prerequisites.requirements as never));
-      if (upgradeInfo.queueBusy) this.element.appendChild(el('p', { className: 'unit-subtitle', text: 'Đang có công trình khác thi công.' }));
+      if (upgradeInfo.queueBusy) this.element.appendChild(el('p', { className: 'unit-subtitle', text: t('Đang có công trình khác thi công.') }));
     }
-    const upgrade = el('button', { className: 'small-btn primary building-card-action', text: `Nâng cấp lên Lv.${upgradeInfo.nextLevel} · ${formatDuration(upgradeInfo.duration)}` }) as HTMLButtonElement;
+    const upgrade = el('button', { className: 'small-btn primary building-card-action', text: t('Nâng cấp lên Lv.{0} · {1}', upgradeInfo.nextLevel, formatDuration(upgradeInfo.duration)) }) as HTMLButtonElement;
     upgrade.disabled = !upgradeInfo.canUpgrade;
     upgrade.addEventListener('click', () => void this.upgrade(upgrade));
     this.element.appendChild(upgrade);
@@ -118,7 +119,7 @@ export class BuildingCard {
       this.options.onUpgraded();
       this.options.onClose();
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể phá', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể phá'), 'error');
       button.disabled = false;
     }
   }
@@ -129,12 +130,12 @@ export class BuildingCard {
     button.disabled = true;
     try {
       await buildingApi.upgrade(id);
-      showToast('Đã bắt đầu nâng cấp!', 'success');
+      showToast(t('Đã bắt đầu nâng cấp!'), 'success');
       eventBus.emit('progress:refresh', undefined);
       this.options.onUpgraded();
       void this.load(id);
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể nâng cấp', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể nâng cấp'), 'error');
       button.disabled = false;
     }
   }

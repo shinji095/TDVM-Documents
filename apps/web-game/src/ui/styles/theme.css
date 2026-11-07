@@ -585,6 +585,8 @@ select option { background: #1c120a; color: var(--ink); }
 .switch-link { color: var(--ink-dim); }
 .switch-link a,
 .switch-link span { color: var(--gilt-bright); }
+.language-switch { display: flex; justify-content: center; gap: 14px; font-size: 13px; }
+.language-switch strong { color: var(--ink); font-weight: 600; }
 .form-error { color: var(--bad); }
 .civ-card {
   background: var(--card), rgba(20, 12, 6, 0.8);
@@ -756,7 +758,7 @@ select option { background: #1c120a; color: var(--ink); }
   border-radius: 999px 999px 10px 10px;
   box-shadow: 0 0 0 1px #0a0603, 0 0 0 4px rgba(214, 173, 92, 0.18), 0 0 34px var(--glow);
 }
-.hero-portrait > .art-frame img { object-position: 50% 30%; }
+.hero-portrait > .art-frame img { object-position: 50% 0%; }
 .hero-portrait-level {
   position: absolute;
   left: 50%;

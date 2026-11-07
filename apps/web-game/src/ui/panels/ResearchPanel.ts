@@ -6,6 +6,7 @@ import { requirementList } from '../components/requirements';
 import { artFrame, techArt } from '../art';
 import { BUILDING_LABELS, RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
 import { eventBus } from '../../app/event-bus';
+import { t } from '../../i18n';
 
 export interface ResearchPanelOptions {
   onClose: () => void;
@@ -26,7 +27,7 @@ export class ResearchPanel {
       const { technologies, queue } = await progressionApi.getResearch();
       this.render(technologies, queue !== null);
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải nghiên cứu', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải nghiên cứu'), 'error');
     }
   }
 
@@ -34,7 +35,7 @@ export class ResearchPanel {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: 'Nghiên Cứu' }));
+    header.appendChild(el('h3', { text: t('Nghiên Cứu') }));
     const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
     closeBtn.addEventListener('click', () => this.options.onClose());
     header.appendChild(closeBtn);
@@ -66,7 +67,7 @@ export class ResearchPanel {
     item.appendChild(artFrame(techArt(tech), { portrait: Boolean(tech.art), rarity: tech.art ? 'purple' : tech.level >= tech.maxLevel ? 'gold' : 'white', badge: String(tech.level) }));
     const info = el('div', { className: 'list-item-info' });
     info.appendChild(el('h4', { text: tech.name }));
-    const track = el('div', { className: 'art-progress', attrs: { title: `Cấp ${tech.level}/${tech.maxLevel}` } });
+    const track = el('div', { className: 'art-progress', attrs: { title: t('Cấp {0}/{1}', tech.level, tech.maxLevel) } });
     const fill = el('div');
     fill.style.width = `${(tech.level / tech.maxLevel) * 100}%`;
     track.appendChild(fill);
@@ -78,13 +79,13 @@ export class ResearchPanel {
         costRow.appendChild(el('span', { className: 'cost-chip', text: `${RESOURCE_LABELS[code as ResourceCode] ?? code}: ${amount}` }));
       }
       info.appendChild(costRow);
-      info.appendChild(el('p', { text: `Thời gian: ${formatDuration(tech.duration ?? 0)}` }));
+      info.appendChild(el('p', { text: t('Thời gian: {0}', formatDuration(tech.duration ?? 0)) }));
     }
     if (!tech.canResearch && tech.requirements.length) {
       info.appendChild(requirementList(tech.requirements, true));
     }
     const action = el('div', { className: 'list-item-action' });
-    const button = el('button', { className: 'small-btn primary', text: tech.cost ? 'Nghiên cứu' : 'Tối đa' }) as HTMLButtonElement;
+    const button = el('button', { className: 'small-btn primary', text: tech.cost ? t('Nghiên cứu') : t('Tối đa') }) as HTMLButtonElement;
     button.disabled = busy || !tech.canResearch;
     button.addEventListener('click', () => void this.start(tech.code, button));
     action.appendChild(button);
@@ -97,11 +98,11 @@ export class ResearchPanel {
     button.disabled = true;
     try {
       await progressionApi.startResearch(code);
-      showToast('Đã bắt đầu nghiên cứu!', 'success');
+      showToast(t('Đã bắt đầu nghiên cứu!'), 'success');
       eventBus.emit('progress:refresh', undefined);
       await this.refresh();
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể nghiên cứu', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể nghiên cứu'), 'error');
       button.disabled = false;
     }
   }

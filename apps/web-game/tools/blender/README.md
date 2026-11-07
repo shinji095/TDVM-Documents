@@ -34,7 +34,9 @@ through `src/game/art/civ-art-kit.ts`. Review the result without a backend at
 | `render_portraits.py` | Close-ups for the army panel: `units/portraits/`, transparent, lit low-key. Owns the shared look: studio environment for reflections, AgX, 2x supersampling and the sharpening grade (`shoot`). |
 | `render_icons.py` | Object icons in `public/assets/icons/`: items, technologies, trade goods, hero kit and skills, and the `hud_*` resource and button icons the HUD uses through `src/ui/icons.ts`. |
 | `render_siege.py` | Siege engine portraits for the army panel. |
-| `render_people.py` | Bust portraits of heroes, merchants and missionaries (`units/portraits/{hero,merchant,missionary}-*.png`). |
+| `render_people.py` | Bust portraits of merchants and missionaries (`units/portraits/{merchant,missionary}-*.png`). Its older hero busts render only when named with `--only`. |
+| `render_heroes.py` | Heroes as whole MakeHuman figures in armour, posed with spear and sword against an evening sky: `units/portraits/hero-<n>-full.png` (640x1000, the hero window and tavern) and `hero-<n>.png` (the bust, for lists). |
+| `art_kit/hero_body.py`, `art_kit/hero_gear.py` | The posed MakeHuman body, and armour and clothes cut from its own surface. |
 | `art_kit/mpfb_heads.py` | Real faces for those portraits, built with MakeHuman; see below. |
 
 ## Eras
@@ -82,6 +84,23 @@ Blender settings alone. To set it up on a new machine:
    ```
 
 Without the profile, or with `--sculpted`, the portraits fall back to the sculpted faces.
+
+### Heroes
+
+`render_heroes.py` needs the same profile. Each hero is a whole MakeHuman body on the
+standard rig, posed (weight on one leg, spear in the right fist, left hand on the sword) and
+baked to a plain mesh. Cuirass, tunic, greaves, helmet and headcloths are that body's own
+faces pushed out along their normals, smoothed and cut (`hero_gear.shell`), so they always
+fit; skirts, capes, belts and caps are built as tubes round the measured body; boots are the
+foot's convex hull. Each civ's outfit is a function in `render_heroes.py` (`OUTFITS`), and the
+first three heroes of a civ dress as commanders.
+
+```bash
+BLENDER_USER_RESOURCES=$PWD/tools/blender/vendor/blender_user \
+  blender -b --python tools/blender/render_heroes.py -- --civ rome --only hero-1 --samples 24 --out /tmp/heroes --full-only
+```
+
+About a minute a hero at 48 samples on Apple silicon.
 
 ## Adding a civilization
 

@@ -1,6 +1,7 @@
 import { el, formatNumber } from '../dom';
 import { RESOURCE_LABELS, UNIT_LABELS } from '../../types/game.types';
 import type { NPCEnemySummary } from '../../types/api.types';
+import { t } from '../../i18n';
 
 const REWARD_ORDER = ['WOOD', 'STONE', 'FOOD', 'GOLD', 'EXP'];
 
@@ -10,14 +11,14 @@ export function appendCampInfo(parent: HTMLElement, npc: NPCEnemySummary) {
     .filter(([, qty]) => Number(qty) > 0)
     .map(([code, qty]) => `${UNIT_LABELS[code] ?? code}: ${formatNumber(Number(qty))}`)
     .join(' · ');
-  parent.appendChild(el('p', { text: composition || 'Không có quân' }));
+  parent.appendChild(el('p', { text: composition || t('Không có quân') }));
 
   if (npc.recommended) {
     const units = npc.recommended.units.map((code) => UNIT_LABELS[code] ?? code).join(', ');
     parent.appendChild(el('p', {
       className: 'unit-subtitle',
-      text: `Đề xuất: ${formatNumber(npc.recommended.quantity)} lính bậc cao nhất của thời kỳ`,
-      attrs: { title: `Chia đều: ${units}` },
+      text: t('Đề xuất: {0} lính bậc cao nhất của thời kỳ', formatNumber(npc.recommended.quantity)),
+      attrs: { title: t('Chia đều: {0}', units) },
     }));
   }
 
@@ -32,6 +33,6 @@ export function appendCampInfo(parent: HTMLElement, npc: NPCEnemySummary) {
 
   if (npc.drops.length) {
     const odds = npc.drops.map((drop) => `${drop.name} ${Math.round(drop.chance * 100)}%`).join(' · ');
-    parent.appendChild(el('p', { className: 'unit-subtitle', text: `Có thể rơi: ${odds}` }));
+    parent.appendChild(el('p', { className: 'unit-subtitle', text: t('Có thể rơi: {0}', odds) }));
   }
 }

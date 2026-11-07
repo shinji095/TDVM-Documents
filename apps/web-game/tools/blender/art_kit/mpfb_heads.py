@@ -280,10 +280,12 @@ def _darken_stubble(body, spec, strength):
     mesh = body.data
     colors = mesh.color_attributes.new("stubble", "FLOAT_COLOR", "POINT")
     eye_local = body["_eye_local"]
+    rest = mesh.attributes.get("rest_co")
     for v in mesh.vertices:
         # The mesh keeps MakeHuman's own frame (the fit lives in matrix_world): x=0 is the midline.
-        rel = v.co.z - eye_local
-        x = abs(v.co.x)
+        co = Vector(rest.data[v.index].vector) if rest else v.co
+        rel = co.z - eye_local
+        x = abs(co.x)
         # Fades in below the nose and out down the neck, and across to the ears.
         k = 0.0
         if -0.16 < rel < -0.045 and x < 0.075:
@@ -412,10 +414,13 @@ def _add_beard(body, spec, materials, mouth, chin):
     # Weights ride in a layer: indices go stale once faces are deleted.
     layer = bm.verts.layers.float_color.new("beard_w")
     eye_local = body["_eye_local"]
+    # A posed body keeps its unposed positions in "rest_co" (see hero_body.py).
+    rest = bm.verts.layers.float_vector.get("rest_co")
     for v in bm.verts:
         # Weighed in MakeHuman's own frame, where x=0 is the midline however the head is turned.
-        w = _beard_weight(spec.beard, v.co.z - eye_local, abs(v.co.x), mouth, chin)
-        w = w if v.normal.y < 0.5 else 0.0
+        co = Vector(v[rest]) if rest else v.co
+        w = _beard_weight(spec.beard, co.z - eye_local, abs(co.x), mouth, chin)
+        w = w if (co.y < 0.0 if rest else v.normal.y < 0.5) else 0.0  # the face, not the nape
         v[layer] = (w, w, w, 1.0)
     bm.transform(world)
     bm.normal_update()

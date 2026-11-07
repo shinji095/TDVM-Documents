@@ -26,6 +26,7 @@ import { eventBus } from '../../app/event-bus';
 import { marchApi } from '../../services/api/march-api';
 import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
+import { getLang, LANGUAGES, setLang, t } from '../../i18n';
 
 type PanelKey = 'build' | 'research' | 'army' | 'world' | 'quests' | 'age' | 'items' | 'heroes' | 'guild' | 'trade' | 'religion' | 'profile';
 
@@ -89,9 +90,9 @@ export class CityHud {
 
     const topBar = el('div', { className: 'hud-top' });
     this.resourceBar = el('div', { className: 'resource-bar' });
-    this.playerChip = el('button', { className: 'player-chip lord-avatar', attrs: { title: 'Hồ sơ chủ thành' } });
+    this.playerChip = el('button', { className: 'player-chip lord-avatar', attrs: { title: t('Hồ sơ chủ thành') } });
     this.playerChip.addEventListener('click', () => this.togglePanel('profile'));
-    this.realmChip = el('button', { className: 'age-chip realm-chip', attrs: { title: 'Dân số và độ trung thành' } });
+    this.realmChip = el('button', { className: 'age-chip realm-chip', attrs: { title: t('Dân số và độ trung thành') } });
     this.realmChip.addEventListener('click', () => this.togglePanel('profile'));
     topBar.appendChild(this.resourceBar);
     this.ageChip = el('button', { className: 'age-chip', text: '...' }) as HTMLButtonElement;
@@ -103,7 +104,7 @@ export class CityHud {
     topBar.appendChild(topRight);
 
     this.placementBanner = el('div', { className: 'placement-banner' });
-    const cancelBtn = el('button', { className: 'small-btn', text: 'Hủy' });
+    const cancelBtn = el('button', { className: 'small-btn', text: t('Hủy') });
     cancelBtn.addEventListener('click', () => this.cancelPlacement());
     this.placementText = el('span', { text: '' });
     this.placementCancel = cancelBtn;
@@ -113,37 +114,43 @@ export class CityHud {
     // Only what's used all the time gets a button. Everything else is in the quick menu, and also
     // on the building it belongs to.
     const bottomBar = el('div', { className: 'hud-bottom' });
-    const menuBtn = this.hudButton('action-menu', 'Quản lý', () => this.quickMenu.toggle());
+    const menuBtn = this.hudButton('action-menu', t('Quản lý'), () => this.quickMenu.toggle());
     menuBtn.dataset.quickMenuToggle = 'true';
     this.menuButton = menuBtn;
-    this.panelButtons.set('build', this.hudButton('action-build', 'Xây dựng', () => this.togglePanel('build')));
-    this.panelButtons.set('quests', this.hudButton('action-quest', 'Nhiệm vụ', () => this.togglePanel('quests')));
-    this.panelButtons.set('items', this.hudButton('action-items', 'Túi đồ', () => this.togglePanel('items')));
-    const mapBtn = this.hudButton('action-map', 'Bản đồ', () => this.openWorldMap());
+    this.panelButtons.set('build', this.hudButton('action-build', t('Xây dựng'), () => this.togglePanel('build')));
+    this.panelButtons.set('quests', this.hudButton('action-quest', t('Nhiệm vụ'), () => this.togglePanel('quests')));
+    this.panelButtons.set('items', this.hudButton('action-items', t('Túi đồ'), () => this.togglePanel('items')));
+    const mapBtn = this.hudButton('action-map', t('Bản đồ'), () => this.openWorldMap());
     bottomBar.append(this.panelButtons.get('build')!, menuBtn, mapBtn, this.panelButtons.get('quests')!, this.panelButtons.get('items')!);
 
     this.quickMenu = new QuickMenu([
       {
-        title: 'Trong thành',
+        title: t('Trong thành'),
         entries: [
-          { icon: 'action-army', label: 'Quân đội', hint: 'Doanh Trại, Trường Bắn, Chuồng Ngựa, Xưởng Công Thành', onSelect: () => this.openPanel('army') },
-          { icon: 'action-research', label: 'Nghiên cứu', hint: 'Trung Tâm Sản Xuất, Quân Sự', onSelect: () => this.openPanel('research') },
-          { icon: 'action-heroes', label: 'Anh hùng', hint: 'Quán Rượu', onSelect: () => this.openPanel('heroes') },
-          { icon: 'action-trade', label: 'Thương nhân', hint: 'Trạm Buôn', onSelect: () => this.openPanel('trade') },
-          { icon: 'action-religion', label: 'Tôn giáo', hint: 'Thánh Đường', onSelect: () => this.openPanel('religion') },
+          { icon: 'action-army', label: t('Quân đội'), hint: t('Doanh Trại, Trường Bắn, Chuồng Ngựa, Xưởng Công Thành'), onSelect: () => this.openPanel('army') },
+          { icon: 'action-research', label: t('Nghiên cứu'), hint: t('Trung Tâm Sản Xuất, Quân Sự'), onSelect: () => this.openPanel('research') },
+          { icon: 'action-heroes', label: t('Anh hùng'), hint: t('Quán Rượu'), onSelect: () => this.openPanel('heroes') },
+          { icon: 'action-trade', label: t('Thương nhân'), hint: t('Trạm Buôn'), onSelect: () => this.openPanel('trade') },
+          { icon: 'action-religion', label: t('Tôn giáo'), hint: t('Thánh Đường'), onSelect: () => this.openPanel('religion') },
         ],
       },
       {
-        title: 'Thế giới',
+        title: t('Thế giới'),
         entries: [
-          { icon: 'action-world', label: 'Trại & Hang', hint: 'Danh sách mục tiêu', onSelect: () => this.openPanel('world') },
-          { icon: 'action-guild', label: 'Bang hội', hint: 'Vùng tranh chấp', onSelect: () => this.openPanel('guild') },
+          { icon: 'action-world', label: t('Trại & Hang'), hint: t('Danh sách mục tiêu'), onSelect: () => this.openPanel('world') },
+          { icon: 'action-guild', label: t('Bang hội'), hint: t('Vùng tranh chấp'), onSelect: () => this.openPanel('guild') },
         ],
       },
       {
-        title: 'Tài khoản',
+        title: t('Tài khoản'),
         entries: [
-          { icon: 'action-logout', label: 'Đăng xuất', danger: true, onSelect: () => eventBus.emit('navigate', { screen: 'LOGOUT' }) },
+          ...LANGUAGES.filter((lang) => lang.code !== getLang()).map((lang) => ({
+            icon: 'action-language' as const,
+            label: lang.label,
+            hint: t('Ngôn ngữ'),
+            onSelect: () => setLang(lang.code),
+          })),
+          { icon: 'action-logout', label: t('Đăng xuất'), danger: true, onSelect: () => eventBus.emit('navigate', { screen: 'LOGOUT' }) },
         ],
       },
     ], (open) => {
@@ -197,7 +204,7 @@ export class CityHud {
     const researchPanel = new ResearchPanel({ onClose: () => this.hidePanel('research') });
     const agePanel = new AgePanel({ onClose: () => this.hidePanel('age') });
     this.tracker = new ProgressTracker((glory, ageName) => {
-      this.ageChip.textContent = `${ageName} · ${formatNumber(glory)} vinh quang`;
+      this.ageChip.textContent = t('{0} · {1} vinh quang', ageName, formatNumber(glory));
     });
 
     this.panels = {
@@ -336,8 +343,8 @@ export class CityHud {
   private startPlacement(buildingCode: string, instant: boolean) {
     this.clearBuilding();
     this.hidePanel('build');
-    this.placementText.textContent = instant ? 'Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.' : 'Chọn vị trí trên bản đồ để đặt công trình';
-    this.placementCancel.textContent = instant ? 'Xong' : 'Hủy';
+    this.placementText.textContent = instant ? t('Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.') : t('Chọn vị trí trên bản đồ để đặt công trình');
+    this.placementCancel.textContent = instant ? t('Xong') : t('Hủy');
     this.placementBanner.classList.add('visible');
     this.options.placementSystem.start(buildingCode, () => {
       void this.refreshResources();
@@ -393,8 +400,8 @@ export class CityHud {
     const name = el('span', { className: 'lord-name' });
     name.appendChild(el('span', { className: 'civ-name', text: data.name }));
     text.appendChild(name);
-    text.appendChild(el('span', { className: 'lord-meta', text: `${data.title.name} · Hạng #${formatNumber(data.rank.position)}` }));
-    const bar = el('span', { className: 'lord-exp', attrs: { title: `${formatNumber(data.exp)}/${formatNumber(data.expRequired)} kinh nghiệm` } });
+    text.appendChild(el('span', { className: 'lord-meta', text: t('{0} · Hạng #{1}', data.title.name, formatNumber(data.rank.position)) }));
+    const bar = el('span', { className: 'lord-exp', attrs: { title: t('{0}/{1} kinh nghiệm', formatNumber(data.exp), formatNumber(data.expRequired)) } });
     const fill = el('span');
     fill.style.width = `${Math.min(100, (data.exp / Math.max(1, data.expRequired)) * 100)}%`;
     bar.appendChild(fill);
@@ -406,11 +413,11 @@ export class CityHud {
   /** Population and loyalty, which every build and training order now depends on. */
   private renderRealmChip(data: Awaited<ReturnType<typeof playerApi.getOverview>>) {
     this.realmChip.innerHTML = '';
-    const people = el('span', { className: 'realm-part', attrs: { title: 'Dân số đang dùng / sức chứa' } });
+    const people = el('span', { className: 'realm-part', attrs: { title: t('Dân số đang dùng / sức chứa') } });
     people.appendChild(el('span', { className: 'realm-icon', text: '👥' }));
     people.appendChild(el('span', { text: `${formatNumber(data.population.used)}/${formatNumber(data.population.cap)}` }));
     people.classList.toggle('warn', data.population.used >= data.population.cap * 0.9);
-    const loyalty = el('span', { className: 'realm-part', attrs: { title: `Độ trung thành: sản lượng ${Math.round(data.loyalty.production * 100)}%` } });
+    const loyalty = el('span', { className: 'realm-part', attrs: { title: t('Độ trung thành: sản lượng {0}%', Math.round(data.loyalty.production * 100)) } });
     loyalty.appendChild(el('span', { className: 'realm-icon', text: '♥' }));
     loyalty.appendChild(el('span', { text: String(Math.floor(data.loyalty.value)) }));
     loyalty.classList.toggle('warn', data.loyalty.value < data.loyalty.fullAt);

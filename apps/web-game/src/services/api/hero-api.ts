@@ -1,7 +1,8 @@
 import { apiDelete, apiGet, apiPost } from './api-client';
+import { t } from '../../i18n';
 
 export type HeroRarity = 'WHITE' | 'GREEN' | 'BLUE' | 'PURPLE';
-export const HERO_ATTRIBUTES = { power: 'Sức mạnh', command: 'Chỉ huy', physique: 'Thể chất', intelligence: 'Trí tuệ' } as const;
+export const HERO_ATTRIBUTES = { power: t('Sức mạnh'), command: t('Chỉ huy'), physique: t('Thể chất'), intelligence: t('Trí tuệ') } as const;
 export type HeroAttribute = keyof typeof HERO_ATTRIBUTES;
 
 export interface Hero {

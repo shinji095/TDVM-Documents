@@ -8,12 +8,13 @@ import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
 import { RESOURCE_LABELS, UNIT_LABELS, UNIT_LINES, UNIT_TIER_NAMES } from '../../types/game.types';
 import type { ArmyResponse, TrainingQueueEntry } from '../../types/api.types';
+import { t } from '../../i18n';
 
 /** The tab a training building opens on. */
 const BUILDING_LINES: Record<string, string> = { BARRACKS: 'foot', ARCHERY_RANGE: 'archer', STABLE: 'cavalry', CASTLE: 'special', ARSENAL: 'siege' };
 
 const TIER_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
-const STAT_ROWS = [['HP', 'hp'], ['Công', 'attack'], ['Thủ', 'defense']] as const;
+const STAT_ROWS = [['HP', 'hp'], [t('Công'), 'attack'], [t('Thủ'), 'defense']] as const;
 
 export interface ArmyPanelOptions {
   onClose: () => void;
@@ -38,7 +39,7 @@ export class ArmyPanel {
       const [army, queueResp, state] = await Promise.all([armyApi.getAll(), armyApi.getTrainingQueue(), progressionApi.getState()]);
       this.render(army, queueResp.queue, state);
     } catch (error) {
-      const message = error instanceof ApiRequestError ? error.message : 'Không thể tải dữ liệu quân đội';
+      const message = error instanceof ApiRequestError ? error.message : t('Không thể tải dữ liệu quân đội');
       showToast(message, 'error');
     }
   }
@@ -53,14 +54,14 @@ export class ArmyPanel {
     this.element.innerHTML = '';
     const header = this.buildHeader();
     const body = el('div', { className: 'side-panel-body' });
-    body.appendChild(el('div', { className: 'empty-state', text: 'Đang tải...' }));
+    body.appendChild(el('div', { className: 'empty-state', text: t('Đang tải...') }));
     this.element.appendChild(header);
     this.element.appendChild(body);
   }
 
   private buildHeader(): HTMLElement {
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: 'Quân Đội' }));
+    header.appendChild(el('h3', { text: t('Quân Đội') }));
     const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
     closeBtn.addEventListener('click', () => this.options.onClose());
     header.appendChild(closeBtn);
@@ -79,15 +80,15 @@ export class ArmyPanel {
       const name = UNIT_LABELS[queue.unitCode] ?? queue.unitName;
       const update = () => {
         const remaining = Math.max(0, Math.ceil((new Date(queue.completesAt).getTime() - Date.now()) / 1000));
-        banner.textContent = `Đang huấn luyện ${queue.quantity} ${name} — còn ${formatDuration(remaining)}`;
+        banner.textContent = t('Đang huấn luyện {0} {1} — còn {2}', queue.quantity, name, formatDuration(remaining));
       };
       update();
       this.bannerHandle = window.setInterval(update, 1000);
       body.appendChild(banner);
     }
 
-    body.appendChild(el('h4', { text: `Tổng quân: ${formatNumber(army.totalSize)} / ${formatNumber(army.maxSize)}` }));
-    if (army.marching > 0) body.appendChild(el('p', { className: 'unit-subtitle', text: `Đang hành quân: ${formatNumber(army.marching)}` }));
+    body.appendChild(el('h4', { text: t('Tổng quân: {0} / {1}', formatNumber(army.totalSize), formatNumber(army.maxSize)) }));
+    if (army.marching > 0) body.appendChild(el('p', { className: 'unit-subtitle', text: t('Đang hành quân: {0}', formatNumber(army.marching)) }));
     body.appendChild(this.buildLineTabs(army, state, () => this.render(army, queue, state)));
 
     const quantities = new Map(army.units.map((unit) => [unit.unitCode, unit.quantity]));
@@ -141,7 +142,7 @@ export class ArmyPanel {
     const info = el('div', { className: 'unit-info' });
     info.appendChild(el('h4', { className: 'unit-name', text: unit.name }));
     // Siege engines aren't a soldier's rank; their tier only orders them.
-    const subtitle = el('p', { className: 'unit-subtitle', text: unit.line === 'siege' ? 'Máy công thành' : UNIT_TIER_NAMES[unit.tier - 1] });
+    const subtitle = el('p', { className: 'unit-subtitle', text: unit.line === 'siege' ? t('Máy công thành') : UNIT_TIER_NAMES[unit.tier - 1] });
     info.appendChild(subtitle);
     if (unit.line !== 'siege') void unitArtName(unit.art).then((name) => {
       if (name) subtitle.textContent = `${UNIT_TIER_NAMES[unit.tier - 1]} · ${name}`;
@@ -170,9 +171,9 @@ export class ArmyPanel {
         el('span', { className: 'cost-chip', text: `${RESOURCE_LABELS[resCode as keyof typeof RESOURCE_LABELS] ?? resCode}: ${formatNumber(amount)}` }),
       );
     }
-    costRow.appendChild(el('span', { className: 'cost-chip', text: `${formatDuration(unit.durationPerUnit)}/lính` }));
-    if (unit.buildingDamage) costRow.appendChild(el('span', { className: 'cost-chip siege-chip', text: `Phá thành: ${formatNumber(unit.buildingDamage)}` }));
-    if (unit.population > 1) costRow.appendChild(el('span', { className: 'cost-chip', text: `${unit.population} dân/lính` }));
+    costRow.appendChild(el('span', { className: 'cost-chip', text: t('{0}/lính', formatDuration(unit.durationPerUnit)) }));
+    if (unit.buildingDamage) costRow.appendChild(el('span', { className: 'cost-chip siege-chip', text: t('Phá thành: {0}', formatNumber(unit.buildingDamage)) }));
+    if (unit.population > 1) costRow.appendChild(el('span', { className: 'cost-chip', text: t('{0} dân/lính', unit.population) }));
     info.appendChild(costRow);
     item.appendChild(info);
     if (!unit.canTrain) return item;
@@ -182,7 +183,7 @@ export class ArmyPanel {
       attrs: { type: 'number', min: '1', max: '100', value: this.quantities.get(unit.code) ?? '10', style: 'width:60px;padding:4px;' },
     }) as HTMLInputElement;
     qtyInput.addEventListener('input', () => this.quantities.set(unit.code, qtyInput.value));
-    const trainBtn = el('button', { className: 'small-btn primary', text: 'Huấn luyện' }) as HTMLButtonElement;
+    const trainBtn = el('button', { className: 'small-btn primary', text: t('Huấn luyện') }) as HTMLButtonElement;
     trainBtn.disabled = queueBusy;
     trainBtn.addEventListener('click', () => void this.handleTrain(unit.code, qtyInput, trainBtn));
     action.appendChild(qtyInput);
@@ -196,11 +197,11 @@ export class ArmyPanel {
     button.disabled = true;
     try {
       await armyApi.train(unitCode, quantity);
-      showToast('Đã bắt đầu huấn luyện!', 'success');
+      showToast(t('Đã bắt đầu huấn luyện!'), 'success');
       eventBus.emit('progress:refresh', undefined);
       await this.refresh();
     } catch (error) {
-      const message = error instanceof ApiRequestError ? error.message : 'Không thể huấn luyện quân';
+      const message = error instanceof ApiRequestError ? error.message : t('Không thể huấn luyện quân');
       showToast(message, 'error');
       button.disabled = false;
     }

@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import type { ApiErrorBody } from '../../types/api.types';
 import { tokenStorage } from '../token-storage';
+import { getLang } from '../../i18n';
 
 export class ApiRequestError extends Error {
   code: string;
@@ -35,6 +36,9 @@ function createClient(): AxiosInstance {
   });
 
   client.interceptors.request.use((config) => {
+    config.headers = config.headers ?? {};
+    // The server translates game data and error messages into this language.
+    config.headers['X-Lang'] = getLang();
     const token = tokenStorage.getAccessToken();
     if (token) {
       config.headers = config.headers ?? {};

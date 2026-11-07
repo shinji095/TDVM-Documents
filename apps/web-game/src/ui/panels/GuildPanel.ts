@@ -3,6 +3,7 @@ import { guildApi, type GuildOverview, type MyGuild } from '../../services/api/g
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
+import { locale, t } from '../../i18n';
 
 export interface GuildPanelOptions {
   onClose: () => void;
@@ -22,7 +23,7 @@ export class GuildPanel {
     try {
       this.render(await guildApi.overview());
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải bang hội', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải bang hội'), 'error');
     }
   }
 
@@ -33,7 +34,7 @@ export class GuildPanel {
     if (active instanceof HTMLInputElement && this.element.contains(active) && active.value) return;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: data.guild ? data.guild.name : 'Bang Hội' }));
+    header.appendChild(el('h3', { text: data.guild ? data.guild.name : t('Bang Hội') }));
     const close = el('button', { className: 'side-panel-close', text: '✕' });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
@@ -46,25 +47,25 @@ export class GuildPanel {
   }
 
   private renderNoGuild(body: HTMLElement, data: GuildOverview) {
-    body.appendChild(el('p', { className: 'unit-subtitle', text: 'Bang hội giành các vùng tranh chấp trên bản đồ cho nước mình. Chỉ người cùng nước mới vào được một bang.' }));
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Lập bang mới' }));
+    body.appendChild(el('p', { className: 'unit-subtitle', text: t('Bang hội giành các vùng tranh chấp trên bản đồ cho nước mình. Chỉ người cùng nước mới vào được một bang.') }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Lập bang mới') }));
     const form = el('div', { className: 'guild-form' });
-    const name = el('input', { attrs: { type: 'text', placeholder: 'Tên bang (3-24 ký tự)', maxlength: '24' } }) as HTMLInputElement;
-    const create = el('button', { className: 'small-btn primary', text: `Lập bang · ${formatNumber(data.rules.createGold)} vàng` }) as HTMLButtonElement;
+    const name = el('input', { attrs: { type: 'text', placeholder: t('Tên bang (3-24 ký tự)'), maxlength: '24' } }) as HTMLInputElement;
+    const create = el('button', { className: 'small-btn primary', text: t('Lập bang · {0} vàng', formatNumber(data.rules.createGold)) }) as HTMLButtonElement;
     create.addEventListener('click', () => void this.act(create, () => guildApi.create(name.value), () => { name.value = ''; }));
     form.append(name, create);
     body.appendChild(form);
 
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Các bang cùng nước' }));
-    if (data.guilds.length === 0) body.appendChild(el('div', { className: 'empty-state', text: 'Nước bạn chưa có bang nào.' }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Các bang cùng nước') }));
+    if (data.guilds.length === 0) body.appendChild(el('div', { className: 'empty-state', text: t('Nước bạn chưa có bang nào.') }));
     for (const guild of data.guilds) {
       const row = el('div', { className: 'list-item' });
       const info = el('div', { className: 'list-item-info' });
       info.appendChild(el('h4', { text: guild.name }));
-      info.appendChild(el('p', { text: `Cấp ${guild.level} · ${guild.members}/${guild.capacity} thành viên` }));
+      info.appendChild(el('p', { text: t('Cấp {0} · {1}/{2} thành viên', guild.level, guild.members, guild.capacity) }));
       row.appendChild(info);
       const action = el('div', { className: 'list-item-action' });
-      const join = el('button', { className: 'small-btn primary', text: 'Gia nhập' }) as HTMLButtonElement;
+      const join = el('button', { className: 'small-btn primary', text: t('Gia nhập') }) as HTMLButtonElement;
       join.disabled = guild.members >= guild.capacity;
       join.addEventListener('click', () => void this.act(join, () => guildApi.join(guild.id)));
       action.appendChild(join);
@@ -75,68 +76,68 @@ export class GuildPanel {
 
   private renderGuild(body: HTMLElement, guild: MyGuild, data: GuildOverview) {
     const leader = guild.myRole === 'LEADER';
-    body.appendChild(el('p', { text: `Cấp ${guild.level}/${guild.maxLevel} · ${guild.members.length}/${guild.capacity} thành viên · ${formatNumber(guild.glory)} vinh quang` }));
-    body.appendChild(el('p', { text: `Ngân khố: ${formatNumber(guild.treasury)} vàng` }));
+    body.appendChild(el('p', { text: t('Cấp {0}/{1} · {2}/{3} thành viên · {4} vinh quang', guild.level, guild.maxLevel, guild.members.length, guild.capacity, formatNumber(guild.glory)) }));
+    body.appendChild(el('p', { text: t('Ngân khố: {0} vàng', formatNumber(guild.treasury)) }));
 
     const donate = el('div', { className: 'guild-form' });
-    const amount = el('input', { attrs: { type: 'number', min: '1', placeholder: 'Số vàng' } }) as HTMLInputElement;
-    const give = el('button', { className: 'small-btn primary', text: 'Góp vàng' }) as HTMLButtonElement;
+    const amount = el('input', { attrs: { type: 'number', min: '1', placeholder: t('Số vàng') } }) as HTMLInputElement;
+    const give = el('button', { className: 'small-btn primary', text: t('Góp vàng') }) as HTMLButtonElement;
     give.addEventListener('click', () => {
       const gold = Math.floor(Number(amount.value));
-      if (gold <= 0) return showToast('Hãy nhập số vàng', 'error');
+      if (gold <= 0) return showToast(t('Hãy nhập số vàng'), 'error');
       void this.act(give, () => guildApi.donate(gold), () => { amount.value = ''; });
     });
     donate.append(amount, give);
     body.appendChild(donate);
 
     if (leader && guild.level < guild.maxLevel) {
-      const up = el('button', { className: 'small-btn', text: `Nâng cấp bang · ${formatNumber(guild.upgradeCost)} vàng ngân khố` }) as HTMLButtonElement;
+      const up = el('button', { className: 'small-btn', text: t('Nâng cấp bang · {0} vàng ngân khố', formatNumber(guild.upgradeCost)) }) as HTMLButtonElement;
       up.disabled = guild.treasury < guild.upgradeCost;
       up.addEventListener('click', () => void this.act(up, () => guildApi.upgrade()));
       body.appendChild(up);
     }
 
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Vùng tranh chấp' }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Vùng tranh chấp') }));
     if (guild.wars.length) {
-      for (const war of guild.wars) body.appendChild(el('p', { text: `${war.kind === 'SIEGE' ? 'Đang vây thành' : 'Đang đánh'} ${war.name}: bắt đầu sau ${formatDuration(war.startsInSeconds)}. Gửi quân từ bản đồ.` }));
+      for (const war of guild.wars) body.appendChild(el('p', { text: t('{0} {1}: bắt đầu sau {2}. Gửi quân từ bản đồ.', war.kind === 'SIEGE' ? t('Đang vây thành') : t('Đang đánh'), war.name, formatDuration(war.startsInSeconds)) }));
     }
     body.appendChild(el('p', {
       className: 'unit-subtitle',
       text: guild.zones.length
-        ? `Đang giữ: ${guild.zones.map((zone) => zone.name).join(', ')}`
+        ? t('Đang giữ: {0}', guild.zones.map((zone) => zone.name).join(', '))
         : leader
-          ? `Chưa giữ vùng nào. Mở Bản đồ, bấm một vùng tranh chấp giáp nước bạn để tuyên chiến (${formatNumber(data.rules.declareGold)} vàng ngân khố, cần ${data.rules.minMembers} thành viên).`
-          : 'Chưa giữ vùng nào. Bang chủ tuyên chiến từ bản đồ.',
+          ? t('Chưa giữ vùng nào. Mở Bản đồ, bấm một vùng tranh chấp giáp nước bạn để tuyên chiến ({0} vàng ngân khố, cần {1} thành viên).', formatNumber(data.rules.declareGold), data.rules.minMembers)
+          : t('Chưa giữ vùng nào. Bang chủ tuyên chiến từ bản đồ.'),
     }));
 
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Thành trì đã chiếm' }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Thành trì đã chiếm') }));
     body.appendChild(el('p', {
       className: 'unit-subtitle',
       text: guild.cities.length
-        ? guild.cities.map((city) => `${city.name}${city.size === 'CAPITAL' ? ' (Kinh đô)' : ''}`).join(', ')
-        : 'Chưa chiếm thành nào. Bấm một thành nổi tiếng trên Bản đồ để xem phòng thủ và tuyên chiến công thành; cần máy công thành từ Xưởng Công Thành.',
+        ? guild.cities.map((city) => `${city.name}${city.size === 'CAPITAL' ? t(' (Kinh đô)') : ''}`).join(', ')
+        : t('Chưa chiếm thành nào. Bấm một thành nổi tiếng trên Bản đồ để xem phòng thủ và tuyên chiến công thành; cần máy công thành từ Xưởng Công Thành.'),
     }));
 
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Thành viên' }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Thành viên') }));
     for (const member of guild.members) {
       const row = el('div', { className: 'list-item' });
       const info = el('div', { className: 'list-item-info' });
-      info.appendChild(el('h4', { text: `${member.username}${member.role === 'LEADER' ? ' · Bang chủ' : ''}` }));
-      info.appendChild(el('p', { text: `Cấp ${member.level} · ${formatNumber(member.glory)} vinh quang · góp ${formatNumber(member.contribution)} vàng` }));
+      info.appendChild(el('h4', { text: `${member.username}${member.role === 'LEADER' ? t(' · Bang chủ') : ''}` }));
+      info.appendChild(el('p', { text: t('Cấp {0} · {1} vinh quang · góp {2} vàng', member.level, formatNumber(member.glory), formatNumber(member.contribution)) }));
       row.appendChild(info);
       if (leader && member.role !== 'LEADER') {
         const action = el('div', { className: 'list-item-action' });
-        action.appendChild(this.confirmButton('Mời ra', () => guildApi.kick(member.playerId)));
+        action.appendChild(this.confirmButton(t('Mời ra'), () => guildApi.kick(member.playerId)));
         row.appendChild(action);
       }
       body.appendChild(row);
     }
 
-    body.appendChild(el('h4', { className: 'item-group-title', text: 'Sự kiện' }));
-    for (const event of guild.events) body.appendChild(el('p', { className: 'unit-subtitle', text: `${new Date(event.createdAt).toLocaleString('vi-VN')}: ${event.text}` }));
+    body.appendChild(el('h4', { className: 'item-group-title', text: t('Sự kiện') }));
+    for (const event of guild.events) body.appendChild(el('p', { className: 'unit-subtitle', text: `${new Date(event.createdAt).toLocaleString(locale())}: ${event.text}` }));
 
     const last = guild.members.length === 1;
-    body.appendChild(this.confirmButton(last ? 'Giải tán bang' : 'Rời bang', () => guildApi.leave()));
+    body.appendChild(this.confirmButton(last ? t('Giải tán bang') : t('Rời bang'), () => guildApi.leave()));
   }
 
   /** For what can't be undone: the first click only asks. */
@@ -146,7 +147,7 @@ export class GuildPanel {
     button.addEventListener('click', () => {
       if (!armed) {
         armed = true;
-        button.textContent = 'Bấm lần nữa để xác nhận';
+        button.textContent = t('Bấm lần nữa để xác nhận');
         return;
       }
       void this.act(button, action);
@@ -162,7 +163,7 @@ export class GuildPanel {
       eventBus.emit('progress:refresh', undefined);
       this.options.onChanged();
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể thực hiện', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể thực hiện'), 'error');
       control.disabled = false;
     }
     await this.refresh();

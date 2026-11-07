@@ -6,6 +6,7 @@ import { worldApi } from '../../services/api/world-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import type { NPCEnemySummary } from '../../types/api.types';
+import { t } from '../../i18n';
 
 export interface WorldPanelOptions {
   onClose: () => void;
@@ -25,7 +26,7 @@ export class WorldPanel {
 
   private buildHeader(): HTMLElement {
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: 'Thế Giới — NPC' }));
+    header.appendChild(el('h3', { text: t('Thế Giới — NPC') }));
     const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
     closeBtn.addEventListener('click', () => this.options.onClose());
     header.appendChild(closeBtn);
@@ -36,7 +37,7 @@ export class WorldPanel {
     this.element.innerHTML = '';
     this.element.appendChild(this.buildHeader());
     const body = el('div', { className: 'side-panel-body' });
-    body.appendChild(el('div', { className: 'empty-state', text: 'Đang tải...' }));
+    body.appendChild(el('div', { className: 'empty-state', text: t('Đang tải...') }));
     this.element.appendChild(body);
   }
 
@@ -47,7 +48,7 @@ export class WorldPanel {
       // Lairs live on the map: 35 more rows here would bury the camps.
       this.render(enemies.filter((npc) => npc.kind !== 'LAIR'), state);
     } catch (error) {
-      const message = error instanceof ApiRequestError ? error.message : 'Không thể tải danh sách NPC';
+      const message = error instanceof ApiRequestError ? error.message : t('Không thể tải danh sách NPC');
       showToast(message, 'error');
     }
   }
@@ -72,7 +73,7 @@ export class WorldPanel {
 
     const shown = enemies.filter((npc) => npc.age === this.activeAge);
     if (shown.length === 0) {
-      body.appendChild(el('div', { className: 'empty-state', text: 'Không có NPC nào' }));
+      body.appendChild(el('div', { className: 'empty-state', text: t('Không có NPC nào') }));
     }
 
     for (const npc of shown) {
@@ -82,14 +83,14 @@ export class WorldPanel {
 
       appendCampInfo(info, npc);
       if (npc.distance !== null && npc.secondsOneWay !== null) {
-        info.appendChild(el('p', { className: 'unit-subtitle', text: `Cách ${formatNumber(npc.distance)} ô · hành quân ${formatDuration(npc.secondsOneWay)} mỗi chiều` }));
+        info.appendChild(el('p', { className: 'unit-subtitle', text: t('Cách {0} ô · hành quân {1} mỗi chiều', formatNumber(npc.distance), formatDuration(npc.secondsOneWay)) }));
       }
 
       const action = el('div', { className: 'list-item-action' });
       const cooling = npc.cooldownRemainingSeconds > 0;
       const attackBtn = el('button', {
         className: 'small-btn primary',
-        text: cooling ? `Tập hợp lại: ${formatDuration(npc.cooldownRemainingSeconds)}` : 'Xem trên bản đồ',
+        text: cooling ? t('Tập hợp lại: {0}', formatDuration(npc.cooldownRemainingSeconds)) : t('Xem trên bản đồ'),
       }) as HTMLButtonElement;
       attackBtn.disabled = cooling;
       attackBtn.addEventListener('click', () => eventBus.emit('map:focus-camp', { campId: npc.id }));

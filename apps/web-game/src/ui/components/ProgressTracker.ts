@@ -3,6 +3,7 @@ import { progressionApi, type ProgressionState, type QueueEntry } from '../../se
 import { BUILDING_LABELS, UNIT_LABELS } from '../../types/game.types';
 import { eventBus } from '../../app/event-bus';
 import { showToast } from './Toast';
+import { t } from '../../i18n';
 
 const POLL_MS = 5000;
 
@@ -78,24 +79,24 @@ export class ProgressTracker {
       this.element.appendChild(row);
       this.rows.push({ entry, title, time, bar });
     };
-    add('Xây', queues.construction, (q) => `${BUILDING_LABELS[q.buildingCode ?? ''] ?? q.name} → cấp ${q.targetLevel}`);
-    add('Nghiên cứu', queues.research, (q) => `${q.name} → cấp ${q.targetLevel}`);
-    add('Huấn luyện', queues.training, (q) => `${q.quantity} ${UNIT_LABELS[q.unitCode ?? ''] ?? q.name}`);
+    add(t('Xây'), queues.construction, (q) => t('{0} → cấp {1}', BUILDING_LABELS[q.buildingCode ?? ''] ?? q.name, q.targetLevel));
+    add(t('Nghiên cứu'), queues.research, (q) => t('{0} → cấp {1}', q.name, q.targetLevel));
+    add(t('Huấn luyện'), queues.training, (q) => `${q.quantity} ${UNIT_LABELS[q.unitCode ?? ''] ?? q.name}`);
     for (const march of queues.marches) {
       if (march.phase === 'INCOMING') {
-        add('Bị tấn công', march, (q) => `từ ${q.name}`);
+        add(t('Bị tấn công'), march, (q) => t('từ {0}', q.name));
         this.element.lastElementChild?.classList.add('danger');
-        this.endings.set(march.id, 'Thành của bạn đã bị tấn công');
+        this.endings.set(march.id, t('Thành của bạn đã bị tấn công'));
         continue;
       }
       if (march.phase === 'RALLIED') {
-        add('Chờ chiến sự', march, (q) => `tại ${q.name}`);
-        this.endings.set(march.id, `Chiến sự tại ${march.name} đã diễn ra`);
+        add(t('Chờ chiến sự'), march, (q) => t('tại {0}', q.name));
+        this.endings.set(march.id, t('Chiến sự tại {0} đã diễn ra', march.name));
         continue;
       }
       const outbound = march.phase === 'MARCHING';
-      add(outbound ? 'Hành quân' : 'Trở về', march, (q) => (outbound ? `→ ${q.name}` : `từ ${q.name}`));
-      this.endings.set(march.id, outbound ? `Quân đã đến ${march.name}` : `Quân đã về từ ${march.name}`);
+      add(outbound ? t('Hành quân') : t('Trở về'), march, (q) => (outbound ? `→ ${q.name}` : t('từ {0}', q.name)));
+      this.endings.set(march.id, outbound ? t('Quân đã đến {0}', march.name) : t('Quân đã về từ {0}', march.name));
     }
     this.tick();
   }
@@ -107,7 +108,7 @@ export class ProgressTracker {
     if (!previous) return;
     const finished = [...previous].filter(([id]) => !this.running!.has(id));
     const started = [...this.running.keys()].some((id) => !previous.has(id));
-    for (const [id, title] of finished) showToast(this.endings.get(id) ?? `Đã xong: ${title}`, 'success');
+    for (const [id, title] of finished) showToast(this.endings.get(id) ?? t('Đã xong: {0}', title), 'success');
     if (finished.length) eventBus.emit('city:reload', undefined);
     if (finished.length || started) eventBus.emit('progress:changed', { finished: finished.length > 0 });
   }

@@ -4,6 +4,7 @@ import { requirementList } from '../components/requirements';
 import { RESOURCE_LABELS, BUILDING_LABELS, type ResourceCode } from '../../types/game.types';
 import { iconMarkup, type IconName } from '../icons';
 import { buildingPreview } from '../art';
+import { t } from '../../i18n';
 
 const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
   GOLD: 'resource-gold',
@@ -35,7 +36,7 @@ export class BuildMenuPanel {
     this.element.innerHTML = '';
 
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: 'Xây Dựng Công Trình' }));
+    header.appendChild(el('h3', { text: t('Xây Dựng Công Trình') }));
     const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
     closeBtn.addEventListener('click', () => this.options.onClose());
     header.appendChild(closeBtn);
@@ -43,8 +44,8 @@ export class BuildMenuPanel {
     const body = el('div', { className: 'side-panel-body' });
 
     const groups: [string, typeof state.buildings][] = [
-      ['Công trình', state.buildings.filter((building) => !building.instant)],
-      ['Phòng thủ: bấm hoặc kéo để xây theo ý bạn', state.buildings.filter((building) => building.instant)],
+      [t('Công trình'), state.buildings.filter((building) => !building.instant)],
+      [t('Phòng thủ: bấm hoặc kéo để xây theo ý bạn'), state.buildings.filter((building) => building.instant)],
     ];
     for (const [title, buildings] of groups) {
       if (buildings.length) body.appendChild(el('h4', { className: 'panel-group', text: title }));
@@ -75,13 +76,13 @@ export class BuildMenuPanel {
         costRow.appendChild(chip);
       }
       info.appendChild(costRow);
-      info.appendChild(el('p', { text: building.instant ? 'Xây ngay, không cần chờ' : `Thời gian: ${formatDuration(building.duration)}` }));
+      info.appendChild(el('p', { text: building.instant ? t('Xây ngay, không cần chờ') : t('Thời gian: {0}', formatDuration(building.duration)) }));
       if (!building.canBuild) {
         info.appendChild(requirementList(building.requirements, true));
       }
 
       const action = el('div', { className: 'list-item-action' });
-      const buildBtn = el('button', { className: 'small-btn primary', text: building.canBuild ? 'Chọn vị trí' : built ? 'Đã xây' : 'Khóa' }) as HTMLButtonElement;
+      const buildBtn = el('button', { className: 'small-btn primary', text: building.canBuild ? t('Chọn vị trí') : built ? t('Đã xây') : t('Khóa') }) as HTMLButtonElement;
       buildBtn.disabled = !building.canBuild || (!building.instant && state.queues.construction !== null);
       buildBtn.addEventListener('click', () => this.options.onSelectBuilding(building.code, building.instant));
       action.appendChild(buildBtn);

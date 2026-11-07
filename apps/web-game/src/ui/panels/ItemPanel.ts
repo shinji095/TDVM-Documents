@@ -6,13 +6,14 @@ import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
 import { RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
+import { t } from '../../i18n';
 
 export interface ItemPanelOptions {
   onClose: () => void;
   onUsed: () => void;
 }
 
-const QUEUE_LABELS = { construction: 'Xây dựng', research: 'Nghiên cứu', training: 'Huấn luyện' } as const;
+const QUEUE_LABELS = { construction: t('Xây dựng'), research: t('Nghiên cứu'), training: t('Huấn luyện') } as const;
 type QueueKey = keyof typeof QUEUE_LABELS;
 
 export class ItemPanel {
@@ -30,7 +31,7 @@ export class ItemPanel {
       // Equipment, potions and skill books belong to heroes and are used from the hero panel.
       this.render(items.filter((item) => item.kind === 'CHEST' || item.kind === 'SPEEDUP'), state);
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải túi đồ', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải túi đồ'), 'error');
     }
   }
 
@@ -38,7 +39,7 @@ export class ItemPanel {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: 'Túi Đồ' }));
+    header.appendChild(el('h3', { text: t('Túi Đồ') }));
     const close = el('button', { className: 'side-panel-close', text: '✕' });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
@@ -46,7 +47,7 @@ export class ItemPanel {
 
     const body = el('div', { className: 'side-panel-body' });
     if (items.length === 0) {
-      body.appendChild(el('div', { className: 'empty-state', text: 'Túi đồ trống. Đánh hang boss trên bản đồ để nhận vật phẩm.' }));
+      body.appendChild(el('div', { className: 'empty-state', text: t('Túi đồ trống. Đánh hang boss trên bản đồ để nhận vật phẩm.') }));
     }
     for (const item of items) body.appendChild(this.row(item, state));
     this.element.appendChild(body);
@@ -63,7 +64,7 @@ export class ItemPanel {
 
     const action = el('div', { className: 'list-item-action' });
     if (item.kind === 'CHEST') {
-      const open = el('button', { className: 'small-btn primary', text: 'Mở' }) as HTMLButtonElement;
+      const open = el('button', { className: 'small-btn primary', text: t('Mở') }) as HTMLButtonElement;
       open.addEventListener('click', () => void this.use(item, open));
       action.appendChild(open);
     } else {
@@ -89,14 +90,14 @@ export class ItemPanel {
           .filter(([, amount]) => amount > 0)
           .map(([code, amount]) => `${RESOURCE_LABELS[code as ResourceCode] ?? code} +${formatNumber(amount)}`)
           .join(', ');
-        showToast(`Nhận được: ${gained}`, 'success');
+        showToast(t('Nhận được: {0}', gained), 'success');
       } else {
-        showToast(`Đã tăng tốc ${target ? QUEUE_LABELS[target].toLowerCase() : ''}`, 'success');
+        showToast(t('Đã tăng tốc {0}', target ? QUEUE_LABELS[target].toLowerCase() : ''), 'success');
       }
       eventBus.emit('progress:refresh', undefined);
       this.options.onUsed();
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể dùng vật phẩm', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể dùng vật phẩm'), 'error');
     }
     await this.refresh();
   }

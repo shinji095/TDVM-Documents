@@ -79,11 +79,15 @@ const SKILL_ICONS: Record<string, string> = {
 };
 export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book');
 
-/** The same name always gets the same face. A player's main hero is the commander in the first picture. */
-export function personArt(kind: keyof typeof PEOPLE, name: string, main = false): string | null {
+/**
+ * The same name always gets the same face. A player's main hero is the commander in the first
+ * picture. `full` asks for the standing figure (heroes only, tools/blender/render_heroes.py).
+ */
+export function personArt(kind: keyof typeof PEOPLE, name: string, main = false, full = false): string | null {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return portraitUrl(`${kind}-${main ? 1 : (hash % PEOPLE[kind]) + 1}`);
+  const stem = `${kind}-${main ? 1 : (hash % PEOPLE[kind]) + 1}`;
+  return portraitUrl(full && kind === 'hero' ? `${stem}-full` : stem);
 }
 
 export interface ArtFrameOptions {

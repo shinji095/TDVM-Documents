@@ -557,6 +557,38 @@ trim_trailing_whitespace = true
 trim_trailing_whitespace = false
 ```
 
+### 4.7. Languages (Vietnamese / English)
+
+The game speaks Vietnamese (default) and English. Players switch from the login screen or from
+Manage → Language; the choice is kept in `localStorage` (`civ.lang`) and the page reloads.
+
+**Client text** goes through `t()` from `apps/web-game/src/i18n`. Write the Vietnamese sentence;
+it is also the key, and `{0}`, `{1}`... are filled from the extra arguments:
+
+```ts
+import { t } from '../../i18n';
+showToast(t('Đã lưu biên chế của {0}', hero.name));
+```
+
+Add the English to `src/i18n/en.ts` with the same placeholders. A missing entry shows the
+Vietnamese. Format numbers and dates with `formatNumber` or `locale()`, never a fixed `'vi-VN'`.
+World map place names in `public/assets/world/world.json` go through `placeName()`
+(`src/i18n/places.ts`). The admin and art-review pages are internal and stay Vietnamese.
+
+**Server text.** The client sends `X-Lang: vi|en` on every request. `TransformInterceptor`
+translates every string in the response by exact match (identifiers such as `id`, `code`,
+`type`, `username` and `*Id` fields are skipped), and `HttpExceptionFilter` translates the error
+message. The dictionaries are in `apps/game-api/src/common/i18n/`:
+
+| File | Holds |
+|---|---|
+| `vi-en.ts` | Vietnamese config data (names, descriptions) and service messages → English |
+| `en-vi.ts` | Text written in English (building names, quests, older errors) → Vietnamese |
+
+An entry with `{0}` is a pattern: `'Tiền đồn {0}': 'Outpost {0}'` also translates the filled-in
+part. When you add a message, config name or description, add its translation in the same
+change. Requests without `X-Lang` (admin tools, tests) get the text as written.
+
 ---
 
 ## 5. Git Workflow

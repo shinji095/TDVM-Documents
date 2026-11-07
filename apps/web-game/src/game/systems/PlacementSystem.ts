@@ -4,6 +4,7 @@ import { ApiRequestError } from '../../services/api/api-client';
 import type { IsoMap } from '../map/IsoMap';
 import { BUILDING_FOOTPRINTS } from '../textures/generateTextures';
 import { showToast } from '../../ui/components/Toast';
+import { t } from '../../i18n';
 
 export class PlacementSystem {
   private isoMap: IsoMap;
@@ -40,13 +41,13 @@ export class PlacementSystem {
     }
 
     if (!this.isoMap.isPlacementValid(x, y, footprint)) {
-      showToast('Vị trí không hợp lệ hoặc bị chồng lấn', 'error');
+      showToast(t('Vị trí không hợp lệ hoặc bị chồng lấn'), 'error');
       return;
     }
 
     try {
       await buildingApi.build(this.activeBuildingCode, x, y);
-      showToast('Đã bắt đầu xây dựng!', 'success');
+      showToast(t('Đã bắt đầu xây dựng!'), 'success');
       this.cancel();
       this.onComplete?.();
       eventBus.emit('city:reload', undefined);
@@ -55,7 +56,7 @@ export class PlacementSystem {
       if (error instanceof ApiRequestError) {
         showToast(error.message, 'error');
       } else {
-        showToast('Không thể xây dựng công trình', 'error');
+        showToast(t('Không thể xây dựng công trình'), 'error');
       }
     }
   }
@@ -73,7 +74,7 @@ export class PlacementSystem {
       // A drag can hit the same failure on every tile: out of stone, say.
       if (Date.now() - this.lastError > 1500) {
         this.lastError = Date.now();
-        showToast(error instanceof ApiRequestError ? error.message : 'Không thể xây', 'error');
+        showToast(error instanceof ApiRequestError ? error.message : t('Không thể xây'), 'error');
       }
     }
     this.inFlight.delete(key);

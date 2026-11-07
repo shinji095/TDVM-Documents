@@ -1,7 +1,8 @@
 import { apiGet, apiPost } from './api-client';
 import type { AgentOffer } from './trade-api';
+import { t } from '../../i18n';
 
-export const MISSIONARY_ATTRIBUTES = { pray: 'Cầu nguyện', missionize: 'Truyền giáo', defame: 'Phỉ báng', pious: 'Sùng đạo' } as const;
+export const MISSIONARY_ATTRIBUTES = { pray: t('Cầu nguyện'), missionize: t('Truyền giáo'), defame: t('Phỉ báng'), pious: t('Sùng đạo') } as const;
 export type MissionaryAttribute = keyof typeof MISSIONARY_ATTRIBUTES;
 
 export interface Missionary {

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import { requestLang, translateText } from '../i18n/translator';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -28,10 +29,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exception.message
         : 'Internal server error';
 
+    const lang = requestLang(request?.headers);
     const errorResponse = {
       error: {
         code: this.getErrorCode(exception),
-        message,
+        message: lang && typeof message === 'string' ? translateText(message, lang) : message,
         details: this.getErrorDetails(exception),
       },
       meta: {

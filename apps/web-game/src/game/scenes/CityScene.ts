@@ -14,6 +14,7 @@ import { tokenStorage } from '../../services/token-storage';
 import { playerApi } from '../../services/api/player-api';
 import type { CityMapTile } from '../../types/api.types';
 import { ensureEra, eraForAge, getCivArtKit, loadCivArtKit } from '../art/civ-art-kit';
+import { t } from '../../i18n';
 
 // The kit's environment image is sized to fill a 1080p viewport at MIN_ZOOM; sprites
 // are authored at 2x, which is what keeps them sharp up to MAX_ZOOM.
@@ -65,7 +66,7 @@ export class CityScene extends Phaser.Scene {
       document.body.setAttribute('data-civ', civilizationCode);
     }
 
-    const loadingLabel = this.add.text(width / 2, height / 2, 'Đang tải thành phố...', { fontSize: '18px', color: '#f1e6c8' }).setOrigin(0.5);
+    const loadingLabel = this.add.text(width / 2, height / 2, t('Đang tải thành phố...'), { fontSize: '18px', color: '#f1e6c8' }).setOrigin(0.5);
     await loadCivArtKit(this, civilizationCode);
 
     this.isoMap = new IsoMap(this, 10, 10, originX, originY, civilizationCode);
@@ -174,7 +175,7 @@ export class CityScene extends Phaser.Scene {
       if (kit) await ensureEra(this, kit, eraForAge(map.age));
       this.isoMap.render(map.tiles);
     } catch (error) {
-      const message = error instanceof ApiRequestError ? error.message : 'Không thể tải bản đồ thành phố';
+      const message = error instanceof ApiRequestError ? error.message : t('Không thể tải bản đồ thành phố');
       showToast(message, 'error');
     }
   }

@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   options: { className?: string; text?: string; html?: string; attrs?: Record<string, string> } = {},
@@ -22,7 +23,7 @@ export function getUiRoot(): HTMLElement {
 
 export function formatNumber(value: number | string): string {
   const num = typeof value === 'string' ? Number(value) : value;
-  return new Intl.NumberFormat('vi-VN').format(Math.floor(num));
+  return new Intl.NumberFormat(locale()).format(Math.floor(num));
 }
 
 export function formatDuration(seconds: number): string {

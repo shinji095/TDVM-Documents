@@ -4,6 +4,7 @@ import { tradeApi, type AgentOffer, type Merchant, type TradeOverview } from '..
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
+import { t } from '../../i18n';
 
 export interface TradePanelOptions {
   onClose: () => void;
@@ -28,7 +29,7 @@ export class TradePanel {
       if (!typing) this.render(data);
       this.schedule(data);
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải thương nhân', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải thương nhân'), 'error');
     }
   }
 
@@ -45,19 +46,19 @@ export class TradePanel {
     const previous = this.element.scrollTop;
     this.element.innerHTML = '';
     const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: `Thương Nhân (${data.merchants.length}/${data.slots})` }));
+    header.appendChild(el('h3', { text: t('Thương Nhân ({0}/{1})', data.merchants.length, data.slots) }));
     const close = el('button', { className: 'side-panel-close', text: '✕' });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
     this.element.appendChild(header);
     const body = el('div', { className: 'side-panel-body' });
     if (data.level === 0) {
-      body.appendChild(el('div', { className: 'empty-state', text: 'Xây Trạm Buôn (từ thời Phong Kiến) để thuê thương nhân.' }));
+      body.appendChild(el('div', { className: 'empty-state', text: t('Xây Trạm Buôn (từ thời Phong Kiến) để thuê thương nhân.') }));
     } else {
-      body.appendChild(el('p', { className: 'unit-subtitle', text: 'Mua hàng ở làng hoặc thành, bán ở thành nổi tiếng. Càng chở xa càng lời.' }));
+      body.appendChild(el('p', { className: 'unit-subtitle', text: t('Mua hàng ở làng hoặc thành, bán ở thành nổi tiếng. Càng chở xa càng lời.') }));
       for (const merchant of data.merchants) body.appendChild(this.card(merchant, data));
-      body.appendChild(el('h4', { className: 'item-group-title', text: 'Thuê thương nhân' }));
-      body.appendChild(el('p', { className: 'unit-subtitle', text: `Người mới sau ${formatDuration(data.nextOffersInSeconds)}, hoặc khi nâng cấp trạm.` }));
+      body.appendChild(el('h4', { className: 'item-group-title', text: t('Thuê thương nhân') }));
+      body.appendChild(el('p', { className: 'unit-subtitle', text: t('Người mới sau {0}, hoặc khi nâng cấp trạm.', formatDuration(data.nextOffersInSeconds)) }));
       const full = data.merchants.length >= data.slots;
       for (const offer of data.offers) body.appendChild(this.offer(offer, full));
     }
@@ -80,24 +81,24 @@ export class TradePanel {
     fill.style.width = `${Math.min(100, (merchant.exp / merchant.expToNext) * 100)}%`;
     bar.appendChild(fill);
     head.appendChild(bar);
-    head.appendChild(el('p', { text: `Vàng: ${formatNumber(merchant.gold)} · Tải: ${formatNumber(merchant.load)}/${formatNumber(merchant.capacity)}` }));
+    head.appendChild(el('p', { text: t('Vàng: {0} · Tải: {1}/{2}', formatNumber(merchant.gold), formatNumber(merchant.load), formatNumber(merchant.capacity)) }));
     top.appendChild(head);
     card.appendChild(top);
     for (const row of merchant.cargo) {
       const line = el('div', { className: 'art-slot-name' });
       line.appendChild(artFrame(goodArt(row.good), { size: 'small', badge: formatNumber(row.quantity) }));
-      line.appendChild(el('span', { className: 'unit-subtitle', text: `${row.name}${row.saleEach !== null ? `: bán ${formatNumber(row.saleEach)}/món (mua ${formatNumber(row.price)})` : ''}` }));
+      line.appendChild(el('span', { className: 'unit-subtitle', text: `${row.name}${row.saleEach !== null ? t(': bán {0}/món (mua {1})', formatNumber(row.saleEach), formatNumber(row.price)) : ''}` }));
       card.appendChild(line);
     }
     if (merchant.travelling) return card;
 
     if (!merchant.location) {
       const form = el('div', { className: 'guild-form' });
-      const amount = el('input', { attrs: { type: 'number', min: '1', placeholder: 'Số vàng' } }) as HTMLInputElement;
+      const amount = el('input', { attrs: { type: 'number', min: '1', placeholder: t('Số vàng') } }) as HTMLInputElement;
       const gold = () => Math.floor(Number(amount.value));
-      const load = el('button', { className: 'small-btn primary', text: 'Nạp' }) as HTMLButtonElement;
+      const load = el('button', { className: 'small-btn primary', text: t('Nạp') }) as HTMLButtonElement;
       load.addEventListener('click', () => void this.act(load, () => tradeApi.load(merchant.id, gold())));
-      const unload = el('button', { className: 'small-btn', text: 'Rút' }) as HTMLButtonElement;
+      const unload = el('button', { className: 'small-btn', text: t('Rút') }) as HTMLButtonElement;
       unload.addEventListener('click', () => void this.act(unload, () => tradeApi.unload(merchant.id, gold())));
       form.append(amount, load, unload);
       card.appendChild(form);
@@ -112,9 +113,9 @@ export class TradePanel {
         const row = el('div', { className: 'hero-slot' });
         const name = el('div', { className: 'art-slot-name' });
         name.appendChild(artFrame(goodArt(code), { size: 'small' }));
-        name.appendChild(el('span', { text: `${good.name}: ${formatNumber(good.price)} vàng, nặng ${good.weight}` }));
+        name.appendChild(el('span', { text: t('{0}: {1} vàng, nặng {2}', good.name, formatNumber(good.price), good.weight) }));
         row.appendChild(name);
-        const buy = el('button', { className: 'small-btn', text: `Mua ${formatNumber(afford)}` }) as HTMLButtonElement;
+        const buy = el('button', { className: 'small-btn', text: t('Mua {0}', formatNumber(afford)) }) as HTMLButtonElement;
         buy.disabled = afford <= 0;
         buy.addEventListener('click', () => void this.act(buy, () => tradeApi.buy(merchant.id, code, afford)));
         row.appendChild(buy);
@@ -122,10 +123,10 @@ export class TradePanel {
       }
     }
     if (merchant.cargo.length && merchant.canSell) {
-      const sell = el('button', { className: 'small-btn primary', text: 'Bán toàn bộ hàng' }) as HTMLButtonElement;
+      const sell = el('button', { className: 'small-btn primary', text: t('Bán toàn bộ hàng') }) as HTMLButtonElement;
       sell.addEventListener('click', () => void this.act(sell, async () => {
         const result = await tradeApi.sell(merchant.id);
-        showToast(`Thu ${formatNumber(result.revenue)} vàng, lời ${formatNumber(result.profit)}`, 'success');
+        showToast(t('Thu {0} vàng, lời {1}', formatNumber(result.revenue), formatNumber(result.profit)), 'success');
       }));
       card.appendChild(sell);
     }
@@ -134,10 +135,10 @@ export class TradePanel {
       const form = el('div', { className: 'guild-form hero-slot' });
       const select = el('select') as HTMLSelectElement;
       for (const destination of merchant.destinations) {
-        const label = destination.kind === 'CITY' ? ' (thành)' : '';
-        select.appendChild(el('option', { text: `${destination.name}${label} · ${destination.distance} ô · ${formatDuration(destination.seconds)}`, attrs: { value: destination.code } }));
+        const label = destination.kind === 'CITY' ? t(' (thành)') : '';
+        select.appendChild(el('option', { text: t('{0}{1} · {2} ô · {3}', destination.name, label, destination.distance, formatDuration(destination.seconds)), attrs: { value: destination.code } }));
       }
-      const go = el('button', { className: 'small-btn primary', text: 'Lên đường' }) as HTMLButtonElement;
+      const go = el('button', { className: 'small-btn primary', text: t('Lên đường') }) as HTMLButtonElement;
       go.addEventListener('click', () => void this.act(go, () => tradeApi.travel(merchant.id, select.value)));
       form.append(select, go);
       card.appendChild(form);
@@ -151,11 +152,11 @@ export class TradePanel {
     top.appendChild(artFrame(personArt('merchant', offer.name), { portrait: true, rarity: offer.rarity }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
-    head.appendChild(el('p', { className: 'hero-status', text: `Sức chở tăng x${offer.pointsPerLevel} mỗi cấp` }));
+    head.appendChild(el('p', { className: 'hero-status', text: t('Sức chở tăng x{0} mỗi cấp', offer.pointsPerLevel) }));
     top.appendChild(head);
     card.appendChild(top);
     const actions = el('div', { className: 'hero-card-actions' });
-    const hire = el('button', { className: 'small-btn primary', text: full ? 'Hết chỗ' : `Thuê · ${formatNumber(offer.gold)} vàng` }) as HTMLButtonElement;
+    const hire = el('button', { className: 'small-btn primary', text: full ? t('Hết chỗ') : t('Thuê · {0} vàng', formatNumber(offer.gold)) }) as HTMLButtonElement;
     hire.disabled = full;
     hire.addEventListener('click', () => void this.act(hire, () => tradeApi.hire(offer.offerKey)));
     actions.appendChild(hire);
@@ -171,7 +172,7 @@ export class TradePanel {
       eventBus.emit('progress:refresh', undefined);
       this.options.onChanged();
     } catch (error) {
-      showToast(error instanceof ApiRequestError ? error.message : 'Không thể thực hiện', 'error');
+      showToast(error instanceof ApiRequestError ? error.message : t('Không thể thực hiện'), 'error');
     }
     await this.refresh();
   }

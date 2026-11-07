@@ -3,6 +3,7 @@ import { authApi } from '../../services/api/auth-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { setAuthenticated } from '../../stores/auth.store';
 import { showToast } from '../components/Toast';
+import { getLang, LANGUAGES, setLang, t } from '../../i18n';
 
 export interface LoginScreenOptions {
   onSuccess: (hasCivilization: boolean) => void;
@@ -36,7 +37,7 @@ export class LoginScreen {
     const title = el('h1', { text: 'Project Civilization' });
     const subtitle = el('div', {
       className: 'subtitle',
-      text: this.mode === 'login' ? 'Đăng nhập để tiếp tục' : 'Tạo tài khoản mới',
+      text: this.mode === 'login' ? t('Đăng nhập để tiếp tục') : t('Tạo tài khoản mới'),
     });
 
     const errorBox = el('div', { className: 'form-error' });
@@ -48,14 +49,14 @@ export class LoginScreen {
     });
 
     if (this.mode === 'register') {
-      form.appendChild(this.buildField('username', 'Tên người dùng', 'text'));
+      form.appendChild(this.buildField('username', t('Tên người dùng'), 'text'));
     }
     form.appendChild(this.buildField('email', 'Email', 'email'));
-    form.appendChild(this.buildField('password', 'Mật khẩu', 'password'));
+    form.appendChild(this.buildField('password', t('Mật khẩu'), 'password'));
 
     const submitBtn = el('button', {
       className: 'btn',
-      text: this.mode === 'login' ? 'Đăng nhập' : 'Đăng ký',
+      text: this.mode === 'login' ? t('Đăng nhập') : t('Đăng ký'),
       attrs: { type: 'submit' },
     }) as HTMLButtonElement;
     form.appendChild(submitBtn);
@@ -63,14 +64,15 @@ export class LoginScreen {
     const switchLink = el('div', { className: 'switch-link' });
     switchLink.innerHTML =
       this.mode === 'login'
-        ? 'Chưa có tài khoản? <a id="switch-mode">Đăng ký ngay</a>'
-        : 'Đã có tài khoản? <a id="switch-mode">Đăng nhập</a>';
+        ? t('Chưa có tài khoản? <a id="switch-mode">Đăng ký ngay</a>')
+        : t('Đã có tài khoản? <a id="switch-mode">Đăng nhập</a>');
 
     card.appendChild(title);
     card.appendChild(subtitle);
     card.appendChild(errorBox);
     card.appendChild(form);
     card.appendChild(switchLink);
+    card.appendChild(this.buildLanguageSwitch());
     this.root.appendChild(card);
 
     const switchEl = card.querySelector('#switch-mode');
@@ -78,6 +80,24 @@ export class LoginScreen {
       this.mode = this.mode === 'login' ? 'register' : 'login';
       this.render();
     });
+  }
+
+  /** Language choice, so a new player can switch before logging in. */
+  private buildLanguageSwitch(): HTMLElement {
+    const row = el('div', { className: 'switch-link language-switch' });
+    for (const lang of LANGUAGES) {
+      if (lang.code === getLang()) {
+        row.appendChild(el('strong', { text: lang.label }));
+      } else {
+        const link = el('a', { text: lang.label, attrs: { href: '#', lang: lang.code } });
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          setLang(lang.code);
+        });
+        row.appendChild(link);
+      }
+    }
+    return row;
   }
 
   private buildField(name: string, labelText: string, type: string): HTMLElement {
@@ -101,7 +121,7 @@ export class LoginScreen {
 
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     submitBtn.disabled = true;
-    submitBtn.textContent = this.mode === 'login' ? 'Đang đăng nhập...' : 'Đang đăng ký...';
+    submitBtn.textContent = this.mode === 'login' ? t('Đang đăng nhập...') : t('Đang đăng ký...');
 
     try {
       const result =
@@ -115,18 +135,18 @@ export class LoginScreen {
         result.tokens.expiresIn,
       );
 
-      showToast(this.mode === 'login' ? 'Đăng nhập thành công!' : 'Tạo tài khoản thành công!', 'success');
+      showToast(this.mode === 'login' ? t('Đăng nhập thành công!') : t('Tạo tài khoản thành công!'), 'success');
       this.options.onSuccess(Boolean(result.player.civilizationId));
     } catch (error) {
       if (error instanceof ApiRequestError) {
         errorBox.textContent = error.message;
       } else {
-        errorBox.textContent = 'Không thể kết nối tới server';
+        errorBox.textContent = t('Không thể kết nối tới server');
       }
       errorBox.classList.add('visible');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = this.mode === 'login' ? 'Đăng nhập' : 'Đăng ký';
+      submitBtn.textContent = this.mode === 'login' ? t('Đăng nhập') : t('Đăng ký');
     }
   }
 }

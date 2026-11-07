@@ -21,7 +21,8 @@ export type IconName =
   | 'action-religion'
   | 'action-quest'
   | 'action-research'
-  | 'action-logout';
+  | 'action-logout'
+  | 'action-language';
 
 const FILES: Record<IconName, string> = {
   'resource-gold': 'hud_gold',
@@ -41,6 +42,7 @@ const FILES: Record<IconName, string> = {
   'action-quest': 'hud_quest',
   'action-research': 'hud_research',
   'action-logout': 'hud_logout',
+  'action-language': 'hud_world',
 };
 
 /** Markup for the given icon, sized by its `.icon` wrapper. */

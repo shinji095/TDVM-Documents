@@ -55,6 +55,7 @@ node apps/web-game/tools/audit-assets.mjs
 - **Quân đội**: bộ binh, giáo, cung, kỵ binh ở bốn bậc, quân đặc biệt và máy công thành; hành quân trên bản đồ thế giới, đánh trại NPC, cướp phá và công thành.
 - **Anh hùng**: trang bị 10 ô, HP/MP, túi thuốc, 18 kỹ năng theo bốn nhóm có cấp độ, chân dung riêng cho từng người.
 - **Thế giới**: bang hội, chiến tranh vùng, tiền đồn, thương nhân, tôn giáo và đền thờ, nghiên cứu, nhiệm vụ, vật phẩm.
+- **Ngôn ngữ**: tiếng Việt và tiếng Anh, đổi ở màn hình đăng nhập hoặc Quản lý → Ngôn ngữ (cách thêm câu mới: `docs/DEVELOPMENT_GUIDE.md` mục 4.7).
 
 ## Tài liệu
 
