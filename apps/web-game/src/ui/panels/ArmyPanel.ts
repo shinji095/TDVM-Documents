@@ -10,7 +10,7 @@ import { RESOURCE_LABELS, UNIT_LABELS, UNIT_LINES, UNIT_TIER_NAMES } from '../..
 import type { ArmyResponse, TrainingQueueEntry } from '../../types/api.types';
 
 /** The tab a training building opens on. */
-const BUILDING_LINES: Record<string, string> = { BARRACKS: 'foot', ARCHERY_RANGE: 'archer', STABLE: 'cavalry', CASTLE: 'special' };
+const BUILDING_LINES: Record<string, string> = { BARRACKS: 'foot', ARCHERY_RANGE: 'archer', STABLE: 'cavalry', CASTLE: 'special', ARSENAL: 'siege' };
 
 const TIER_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 const STAT_ROWS = [['HP', 'hp'], ['Công', 'attack'], ['Thủ', 'defense']] as const;
@@ -140,9 +140,10 @@ export class ArmyPanel {
 
     const info = el('div', { className: 'unit-info' });
     info.appendChild(el('h4', { className: 'unit-name', text: unit.name }));
-    const subtitle = el('p', { className: 'unit-subtitle', text: UNIT_TIER_NAMES[unit.tier - 1] });
+    // Siege engines aren't a soldier's rank; their tier only orders them.
+    const subtitle = el('p', { className: 'unit-subtitle', text: unit.line === 'siege' ? 'Máy công thành' : UNIT_TIER_NAMES[unit.tier - 1] });
     info.appendChild(subtitle);
-    void unitArtName(unit.art).then((name) => {
+    if (unit.line !== 'siege') void unitArtName(unit.art).then((name) => {
       if (name) subtitle.textContent = `${UNIT_TIER_NAMES[unit.tier - 1]} · ${name}`;
     });
 
@@ -170,6 +171,8 @@ export class ArmyPanel {
       );
     }
     costRow.appendChild(el('span', { className: 'cost-chip', text: `${formatDuration(unit.durationPerUnit)}/lính` }));
+    if (unit.buildingDamage) costRow.appendChild(el('span', { className: 'cost-chip siege-chip', text: `Phá thành: ${formatNumber(unit.buildingDamage)}` }));
+    if (unit.population > 1) costRow.appendChild(el('span', { className: 'cost-chip', text: `${unit.population} dân/lính` }));
     info.appendChild(costRow);
     item.appendChild(info);
     if (!unit.canTrain) return item;

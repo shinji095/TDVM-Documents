@@ -66,6 +66,8 @@ model Player {
   city         City?
   guildMember  GuildMember?
   territory    Int          @default(0)
+  /// The wiki's Carnage: points for soldiers of other players killed, which set the military rank.
+  carnage      Float        @default(0)
   quests       PlayerQuest[]
 
   @@map("players")
@@ -117,6 +119,10 @@ model City {
   marches            March[]
   items              PlayerItem[]
   heroes             Hero[]
+  /// The wiki's Loyalty (popularity), 0-100 as of `loyaltyAt`; it drifts down with time from there.
+  loyalty            Float               @default(100)
+  loyaltyAt          DateTime            @default(now()) @map("loyalty_at")
+  loyaltyDonatedAt   DateTime?           @map("loyalty_donated_at")
   outposts           Outpost[]
   agents             Agent[]
   temples            Temple[]
@@ -373,6 +379,7 @@ model Guild {
   members GuildMember[]
   events  GuildEvent[]
   zones   Zone[]
+  sieges  SiegeCity[]
   wars    ZoneWar[]
 
   @@map("guilds")
@@ -419,8 +426,24 @@ model Zone {
   @@map("zones")
 }
 
+/// A famous city or capital a guild has taken by siege. With no row, the city's own nation holds it.
+model SiegeCity {
+  code             String   @id
+  guildId          String   @map("guild_id")
+  civilizationCode String   @map("civilization_code")
+  capturedAt       DateTime @default(now()) @map("captured_at")
+  collectedAt      DateTime @default(now()) @map("collected_at")
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId])
+  @@map("siege_cities")
+}
+
 model ZoneWar {
   id              String   @id @default(uuid())
+  /// ZONE for a contested zone, SIEGE for a city; zoneCode is then the city's place code.
+  kind            String   @default("ZONE")
   zoneCode        String   @map("zone_code")
   attackerGuildId String   @map("attacker_guild_id")
   attackerCiv     String   @map("attacker_civ")
@@ -429,6 +452,8 @@ model ZoneWar {
   activeKey       String?  @unique @map("active_key")
   startsAt        DateTime @map("starts_at")
   result          String?
+  /// How the city's towers and centre stood at the end of a siege.
+  siegeReport     Json?    @map("siege_report")
   createdAt       DateTime @default(now()) @map("created_at")
 
   guild Guild @relation(fields: [attackerGuildId], references: [id], onDelete: Cascade)
@@ -478,6 +503,14 @@ model Hero {
   woundedUntil DateTime? @map("wounded_until")
   lairReadyAt  DateTime? @map("lair_ready_at")
   offerKey     String?   @map("offer_key")
+  /// Health and mana as of `vitalsAt`; both regenerate from there. Null means full.
+  hp           Float?
+  mp           Float?
+  vitalsAt     DateTime? @map("vitals_at")
+  /// Six skill slots: a skill code or null in each.
+  skills       Json      @default("[]")
+  /// Six potion slots carried into battle: { code, quantity } or null in each.
+  belt         Json      @default("[]")
   createdAt    DateTime  @default(now()) @map("created_at")
 
   city City @relation(fields: [cityId], references: [id], onDelete: Cascade)

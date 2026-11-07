@@ -2,13 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { BattleService, BattleSide } from '../battle/battle.service';
 import { HeroService } from '../hero/hero.service';
-import { killExp, marchSeconds, resolveWaves, tileDistance, warWave, WarWave, zoneGarrison } from '../progression/progression.rules';
+import { addCarnage, loseSoldiers, total } from '../city/civic';
+import {
+  engineStats, killExp, outbound, resolveSiege, resolveWaves, siegeCity, siegeGarrison, SiegeOutcome, SiegeWave, warWave, WarWave, zoneGarrison,
+} from '../progression/progression.rules';
 
-type Wave = WarWave & { side: BattleSide; march?: any };
+type Wave = SiegeWave & { side: BattleSide; march?: any };
 
 /**
- * Zone wars resolve lazily like every other queue, whoever looks first after the start time. The
- * wiki's 20 minute live battle isn't simulated: the armies that rallied meet in turn.
+ * Zone wars and city sieges resolve lazily like every other queue, whoever looks first after the
+ * start time. The wiki's 20 minute live battle isn't simulated: the armies that rallied meet in turn.
  */
 @Injectable()
 export class WarService {
@@ -32,35 +35,52 @@ export class WarService {
       orderBy: { departedAt: 'asc' },
       include: { city: { include: { research: true, player: { include: { civilization: true } } } } },
     });
-    const zone = await this.prisma.zone.findUnique({ where: { code: war.zoneCode }, include: { guild: true } });
-    const wave = async (march: any): Promise<Wave> => ({
-      ...warWave(march.units as Record<string, number>),
-      march,
-      side: {
-        units: {}, civilization: march.city.player.civilization, research: march.city.research,
-        heroes: await this.heroService.bonus((march.heroIds ?? []) as string[], config, march.cityId, true),
-      },
-    });
+    const siege = war.kind === 'SIEGE';
+    // The place fought over: a zone, or a city with its towers and centre.
+    const held = siege
+      ? await this.prisma.siegeCity.findUnique({ where: { code: war.zoneCode }, include: { guild: true } })
+      : await this.prisma.zone.findUnique({ where: { code: war.zoneCode }, include: { guild: true } });
+    const wave = async (march: any): Promise<Wave> => {
+      const civ = march.city.player.civilization;
+      const engines = Object.fromEntries(Object.keys(march.units as object).flatMap((code) => {
+        const unit = config.army.units.find((candidate) => candidate.code === code);
+        return siege && unit?.building_damage ? [[code, engineStats(config, unit, march.city.research, civ?.code)]] : [];
+      }));
+      return {
+        ...warWave(march.units as Record<string, number>),
+        engines,
+        march,
+        side: {
+          units: {}, civilization: civ, research: march.city.research,
+          heroes: await this.heroService.bonus((march.heroIds ?? []) as string[], config, march.cityId, true),
+        },
+      };
+    };
     const attackers = await Promise.all(marches.filter((march) => march.warSide === 'ATTACK').map(wave));
     const defenders: Wave[] = await Promise.all(marches.filter((march) => march.warSide === 'DEFEND').map(wave));
     // The players who came fight first; the garrison holds the last line.
-    defenders.push({ ...warWave(zoneGarrison(config, war.zoneCode, Boolean(zone))), side: { units: {}, npc: true } });
+    const garrison = siege ? siegeGarrison(config, war.zoneCode, Boolean(held)) : zoneGarrison(config, war.zoneCode, Boolean(held));
+    defenders.push({ ...warWave(garrison), engines: {}, side: { units: {}, npc: true } });
 
-    const zoneName = config.world.zones.definitions.find((definition) => definition.code === war.zoneCode).name;
+    const placeName = siege ? siegeCity(config, war.zoneCode).name : config.world.zones.definitions.find((definition) => definition.code === war.zoneCode).name;
     const rules = config.guilds;
+    const glory = siege ? config.sieges.win_glory : rules.win_glory;
 
     await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.zoneWar.updateMany({ where: { id: war.id, status: 'DECLARED' }, data: { status: 'DONE', activeKey: null } });
       if (claimed.count === 0) return;
 
-      const attackerWon = resolveWaves(attackers, defenders, (a, d) => {
+      const duel = (a: WarWave, d: WarWave) => {
         const { attackerLeft, defenderLeft } = this.battleService.fightPlayers(
           { ...(a as Wave).side, units: a.units },
           { ...(d as Wave).side, units: d.units },
           config,
         );
         return { attackerLeft, defenderLeft };
-      });
+      };
+      let walls: SiegeOutcome | null = null;
+      if (siege) walls = resolveSiege(config, war.zoneCode, attackers, defenders, duel);
+      const attackerWon = siege ? walls.won : resolveWaves(attackers, defenders, duel);
       const noShow = attackers.length === 0;
 
       for (const [waves, won] of [[attackers, attackerWon], [defenders, !attackerWon]] as [Wave[], boolean][]) {
@@ -70,8 +90,11 @@ export class WarService {
           const alive = Object.values(item.units).reduce((sum, quantity) => sum + quantity, 0);
           const heroes = await this.heroService.reward(tx, heroIds, killExp(config, item.killed), config, false);
           if (alive === 0) await this.heroService.wound(tx, heroIds, config);
+          // Kills in a Contested Zone count toward Carnage on the wiki, garrison included.
+          await addCarnage(tx, config, item.march.city.playerId, item.killed, false);
+          await loseSoldiers(tx, config, item.march.cityId, total(item.lost));
           const list = (units: Record<string, number>) => Object.entries(units).map(([unitCode, lost]) => ({ unitCode, lost }));
-          const oneWay = marchSeconds(config, tileDistance(item.march.fromX, item.march.fromY, item.march.toX, item.march.toY));
+          const oneWay = outbound(item.march);
           await tx.march.update({
             where: { id: item.march.id },
             data: {
@@ -79,14 +102,15 @@ export class WarService {
               survivors: item.units,
               returnsAt: new Date(war.startsAt.getTime() + oneWay * 1000),
               report: {
-                kind: 'ZONE_WAR',
-                title: `Chiến sự tại ${zoneName}`,
+                kind: siege ? 'SIEGE' : 'ZONE_WAR',
+                title: siege ? `Công thành ${placeName}` : `Chiến sự tại ${placeName}`,
                 result: won ? 'VICTORY' : 'DEFEAT',
                 totalRounds: 0,
-                npcEnemy: { name: zoneName, level: 0 },
+                npcEnemy: { name: placeName, level: 0 },
+                siege: walls,
                 casualties: { attacker: list(item.lost), defender: list(item.killed) },
                 reward: null,
-                glory: attackerWon && item.march.warSide === 'ATTACK' ? rules.win_glory : 0,
+                glory: attackerWon && item.march.warSide === 'ATTACK' ? glory : 0,
                 heroes,
               } as any,
             },
@@ -95,18 +119,17 @@ export class WarService {
       }
 
       if (attackerWon) {
-        await tx.zone.upsert({
-          where: { code: war.zoneCode },
-          update: { guildId: war.attackerGuildId, civilizationCode: war.attackerCiv, capturedAt: new Date(), collectedAt: new Date() },
-          create: { code: war.zoneCode, guildId: war.attackerGuildId, civilizationCode: war.attackerCiv },
-        });
-        await tx.player.updateMany({ where: { guildMember: { guildId: war.attackerGuildId } }, data: { glory: { increment: rules.win_glory } } });
+        const owner = { guildId: war.attackerGuildId, civilizationCode: war.attackerCiv, capturedAt: new Date(), collectedAt: new Date() };
+        const where = { code: war.zoneCode };
+        if (siege) await tx.siegeCity.upsert({ where, update: owner, create: { ...where, ...owner } });
+        else await tx.zone.upsert({ where, update: owner, create: { ...where, ...owner } });
+        await tx.player.updateMany({ where: { guildMember: { guildId: war.attackerGuildId } }, data: { glory: { increment: glory } } });
       }
-      await tx.zoneWar.update({ where: { id: war.id }, data: { result: noShow ? 'NO_SHOW' : attackerWon ? 'WON' : 'LOST' } });
-      const text = noShow ? `Không có quân đến ${zoneName}, chiến sự bị huỷ` : attackerWon ? `Đã chiếm ${zoneName}` : `Thất bại khi đánh ${zoneName}`;
+      await tx.zoneWar.update({ where: { id: war.id }, data: { result: noShow ? 'NO_SHOW' : attackerWon ? 'WON' : 'LOST', siegeReport: (walls ?? undefined) as any } });
+      const text = noShow ? `Không có quân đến ${placeName}, chiến sự bị huỷ` : attackerWon ? `Đã chiếm ${placeName}` : `Thất bại khi đánh ${placeName}`;
       await tx.guildEvent.create({ data: { guildId: war.attackerGuildId, text } });
-      if (zone && zone.guildId !== war.attackerGuildId && !noShow) {
-        await tx.guildEvent.create({ data: { guildId: zone.guildId, text: attackerWon ? `Đã mất ${zoneName}` : `Đã giữ được ${zoneName}` } });
+      if (held && held.guildId !== war.attackerGuildId && !noShow) {
+        await tx.guildEvent.create({ data: { guildId: held.guildId, text: attackerWon ? `Đã mất ${placeName}` : `Đã giữ được ${placeName}` } });
       }
     }, { timeout: 60000 });
   }

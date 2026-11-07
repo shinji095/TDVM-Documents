@@ -43,13 +43,7 @@ Every production building sprite must include:
 - shadow either baked consistently or supplied as a separate layer
 - source/license record
 
-Current production reference pack:
-
-- Screaming Brain Studios Isometric Town Pack.
-- Source: `https://screamingbrainstudios.itch.io/iso-town-pack`.
-- License: CC0/Public Domain; see `apps/web-game/public/assets/vendor/screaming-brain/town-pack/License.txt`.
-- Original sheets remain untouched; processed transparent sheets live under `public/assets/vendor/screaming-brain/processed/`.
-- Frame mappings live in `apps/web-game/src/game/data/town-pack-catalog.ts`.
+All shipped art is rendered by the project's own Blender scripts; see `docs/ASSET_PIPELINE.md`.
 
 Recommended production canvas:
 

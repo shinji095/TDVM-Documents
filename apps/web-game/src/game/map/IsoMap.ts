@@ -5,7 +5,6 @@ import type { CityMapTile } from '../../types/api.types';
 import { eventBus } from '../../app/event-bus';
 import { BUILDING_LABELS } from '../../types/game.types';
 import { getCivilizationTheme, themeTexturePrefix } from '../themes/civilization-theme';
-import { TOWN_PACK_BUILDINGS } from '../data/town-pack-catalog';
 import { constructionSprites, constructionTexture, getCivArtKit, type CivArtKit, type KitSprite } from '../art/civ-art-kit';
 
 /** A site being built or upgraded: redrawn every frame from its server timestamps. */
@@ -221,24 +220,15 @@ export class IsoMap {
       return;
     }
 
-    const townPackFrame = TOWN_PACK_BUILDINGS[building.buildingCode];
-    const textureKey = `${themeTexturePrefix(this.theme)}-building-${building.buildingCode}`;
-    const key = townPackFrame?.sheet && this.scene.textures.exists(townPackFrame.sheet)
-      ? townPackFrame.sheet
-      : this.textureExistsOrFallback(textureKey);
+    // Fallback when the civilization's rendered kit failed to load: a building drawn in code.
+    const key = this.textureExistsOrFallback(`${themeTexturePrefix(this.theme)}-building-${building.buildingCode}`);
 
     // The texture includes the whole footprint. Its bottom edge is aligned
     // with the footprint's south corner, so adjacent buildings no longer
     // share the same visual anchor.
     const container = this.scene.add.container(pos.x, pos.y + TILE_HEIGHT * 0.5);
     const sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
-    const tileScale = TILE_WIDTH / 80; // legacy art was tuned for an 80px tile
-    if (townPackFrame && key === townPackFrame.sheet) {
-      sprite.setFrame(townPackFrame.frame);
-      sprite.setScale(1.32 * tileScale);
-    } else {
-      sprite.setScale(tileScale);
-    }
+    sprite.setScale(TILE_WIDTH / 80); // the drawn buildings were sized for an 80px tile
     const label = this.scene.add
       .text(0, 6, `${BUILDING_LABELS[building.buildingCode] ?? building.buildingCode} Lv.${building.level}`, {
         fontSize: '11px',

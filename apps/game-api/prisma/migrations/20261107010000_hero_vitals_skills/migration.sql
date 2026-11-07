@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "heroes" ADD COLUMN     "belt" JSONB NOT NULL DEFAULT '[]',
+ADD COLUMN     "hp" DOUBLE PRECISION,
+ADD COLUMN     "mp" DOUBLE PRECISION,
+ADD COLUMN     "skills" JSONB NOT NULL DEFAULT '[]',
+ADD COLUMN     "vitals_at" TIMESTAMP(3);
+

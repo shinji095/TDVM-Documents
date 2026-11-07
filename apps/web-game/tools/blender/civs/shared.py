@@ -1199,6 +1199,46 @@ def tavern(ctx):
     props.banner(m, -0.38, -0.4, base, height=0.42, width=0.07, face="SE")
 
 
+def arsenal(ctx):
+    """Where siege engines are built, as on the wiki: a timber workshop, a trebuchet in the yard
+    and a giant crossbow by the door, with logs and stone shot waiting."""
+    from art_kit.siege import giant_crossbow, trebuchet
+    m = ctx.mats
+    base = pad(ctx, 0.92, material=m.cobble if ctx.at_least("castle") else m.dirt, curb=False, height=0.014)
+    h = {"dark": 0.3, "feudal": 0.36, "castle": 0.42, "empire": 0.46}[ctx.era]
+    x0, y0, x1, y1 = -0.85, 0.15, 0.1, 0.85
+    arch.walls(m, x0, y0, base, x1, y1, h)
+    arch.gable_roof(m, x0, y0, x1, y1, base + h, 0.24, "X", overhang=0.06)
+    arch.arch_opening(m, "SE", x1, 0.5, base, 0.26, min(h * 0.82, 0.32), fill=m.wood_dark)
+    trebuchet(m, 0.45, 0.35, base, 0.085, flag=m.cloth_primary)
+    giant_crossbow(m, -0.35, -0.5, base, 0.12, flag=m.cloth_primary)
+    props.log_pile(m, 0.55, -0.55, base, length=0.34, radius=0.03, rows=3, axis="Y")
+    props.stone_ball_pile(m, 0.2, -0.75, base, 0.035)
+    props.stone_ball_pile(m, 0.32, -0.8, base, 0.03)
+    props.banner(m, 0.85, -0.85, base, height=0.62, width=0.1, face="SE")
+
+
+def civilian_house(ctx):
+    """Homes for the people who work the city: a tall house with a yard, washing and a well."""
+    m = ctx.mats
+    base = pad(ctx, 0.46, material=m.cobble if ctx.at_least("castle") else m.dirt, curb=False, height=0.012)
+    h = {"dark": 0.26, "feudal": 0.32, "castle": 0.38, "empire": 0.42}[ctx.era]
+    x0, y0, x1, y1 = -0.36, -0.02, 0.2, 0.4
+    arch.walls(m, x0, y0, base, x1, y1, h, material=m.plaster if ctx.at_least("feudal") else None)
+    arch.gable_roof(m, x0, y0, x1, y1, base + h, 0.18, "Y", overhang=0.05)
+    arch.arch_opening(m, "SE", x1, 0.2, base, 0.11, min(h * 0.6, 0.18), fill=m.wood_dark)
+    arch.window(m, "SW", y0, -0.2, base + h * 0.62, 0.05, 0.08)
+    arch.window(m, "SW", y0, 0.02, base + h * 0.62, 0.05, 0.08)
+    if ctx.at_least("castle"):
+        chimney(ctx, -0.26, 0.3, base + h + 0.06, 0.13, 0.025)
+    # A well and a line of washing in the yard.
+    cylinder((0.24, -0.22, base), 0.07, 0.07, m.rubble if hasattr(m, "rubble") else m.wall, segments=14)
+    props.barrel(m, -0.3, -0.28, base, radius=0.035, height=0.08)
+    props.sack(m, -0.2, -0.32, base, 0.035)
+    props.fence(m, -0.42, -0.42, 0.1, -0.42, base, height=0.07)
+    props.urn_with_flowers(m, 0.33, 0.1, base, 0.8, seed=4)
+
+
 def trade_post(ctx):
     """A warehouse and yard where merchants load up: stalls, crates, a cart's worth of sacks."""
     m = ctx.mats
@@ -1458,6 +1498,8 @@ LAYOUTS = {
     "gate-x": ("GATE_X", (1, 1), (gate_x,) * 4),
     "gate-y": ("GATE_Y", (1, 1), (gate_y,) * 4),
     "trade-post": ("TRADE_POST", (1, 1), (trade_post,) * 4),
+    "civilian-house": ("CIVILIAN_HOUSE", (1, 1), (civilian_house,) * 4),
+    "arsenal": ("ARSENAL", (2, 2), (arsenal,) * 4),
     "holy-place": ("HOLY_PLACE", (1, 1), (holy_place,) * 4),
     # Unlocks in the Empire Age, so only that era is rendered: --only castle --eras empire.
     "castle": ("CASTLE", (2, 2), (castle,) * 4),

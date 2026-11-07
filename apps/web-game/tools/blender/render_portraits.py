@@ -27,6 +27,7 @@ from civs.units import unit_table  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CIVS = ("rome", "egypt", "persia", "zhongguo")
 WIDTH, HEIGHT = 480, 600
+SUPERSAMPLE = 2
 CLOSE = False  # --close frames a standing soldier's head, for checking the face
 
 # Each kind: the point looked at (metres), the height the frame covers, camera azimuth from the
@@ -50,18 +51,46 @@ def add_area_light(scene, location, target, power, color, size):
     obj.rotation_euler = (Vector(target) - Vector(location)).to_track_quat("-Z", "Y").to_euler()
 
 
-def add_lights(scene, focus, scale):
-    """Steep warm key that lets a helmet shadow the face, two strong rims behind, almost no
-    fill. The figures hold up as shapes and lit edges better than as faces in full light."""
-    f = Vector(focus)
-    add_area_light(scene, f + Vector((-1.2, -2.2, 2.2)) * scale, f, 190 * scale * scale, (1.0, 0.86, 0.7), 0.9 * scale)
-    add_area_light(scene, f + Vector((1.6, -2.4, 0.4)) * scale, f, 26 * scale * scale, (0.72, 0.8, 1.0), 1.6 * scale)
-    add_area_light(scene, f + Vector((2.2, 2.2, 1.3)) * scale, f, 520 * scale * scale, (0.62, 0.74, 1.0), 0.7 * scale)
-    add_area_light(scene, f + Vector((-2.6, 2.0, 0.9)) * scale, f, 380 * scale * scale, (1.0, 0.6, 0.38), 0.7 * scale)
+def add_environment(scene, strength=0.7):
+    """A dim studio around the figure: dark earth below, a warm horizon, cool sky above. The
+    camera never sees it (the film is transparent), but metal and wet skin reflect it, which is
+    what separates polished bronze from grey plastic."""
     scene.world.use_nodes = True
-    world = scene.world.node_tree.nodes["Background"]
-    world.inputs["Color"].default_value = (0.5, 0.56, 0.7, 1)
-    world.inputs["Strength"].default_value = 0.1
+    nodes, links = scene.world.node_tree.nodes, scene.world.node_tree.links
+    background = nodes["Background"]
+    coord = nodes.new("ShaderNodeTexCoord")
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(coord.outputs["Generated"], split.inputs[0])
+    height = nodes.new("ShaderNodeMapRange")
+    height.inputs["From Min"].default_value = -1
+    height.inputs["From Max"].default_value = 1
+    links.new(split.outputs["Z"], height.inputs["Value"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    stops = ramp.color_ramp.elements
+    stops[0].position, stops[0].color = 0.35, (0.05, 0.035, 0.022, 1)
+    stops[1].position, stops[1].color = 0.78, (0.42, 0.52, 0.7, 1)
+    horizon = stops.new(0.5)
+    horizon.color = (0.85, 0.68, 0.48, 1)
+    links.new(height.outputs["Result"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], background.inputs["Color"])
+    background.inputs["Strength"].default_value = strength
+
+
+def add_lights(scene, focus, scale):
+    """Cinematic low key: a warm key high on the left that lets a helmet shadow the eyes, a
+    faint cool fill, two strong rims behind and a broad softbox overhead that draws a long
+    highlight down every plate and blade."""
+    f = Vector(focus)
+    add_area_light(scene, f + Vector((-1.6, -2.0, 2.4)) * scale, f, 260 * scale * scale, (1.0, 0.84, 0.66), 1.2 * scale)
+    add_area_light(scene, f + Vector((1.8, -2.2, 0.6)) * scale, f, 30 * scale * scale, (0.7, 0.78, 1.0), 2.0 * scale)
+    add_area_light(scene, f + Vector((2.0, 2.4, 1.6)) * scale, f, 600 * scale * scale, (0.75, 0.82, 1.0), 0.6 * scale)
+    add_area_light(scene, f + Vector((-2.4, 2.2, 1.0)) * scale, f, 420 * scale * scale, (1.0, 0.62, 0.36), 0.6 * scale)
+    add_area_light(scene, f + Vector((0.0, -1.5, 3.2)) * scale, f, 60 * scale * scale, (1.0, 0.95, 0.88), 3.0 * scale)
+    add_environment(scene)
+    # AgX rolls highlights off like film instead of clipping them to flat white.
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Punchy"
+    scene.view_settings.exposure = 0.45
 
 
 def add_camera(scene, frame):
@@ -84,21 +113,55 @@ def add_camera(scene, frame):
     scene.render.resolution_percentage = 100
 
 
+def _blur(values, radius):
+    out = values
+    for axis in (0, 1):
+        pad = [(0, 0)] * values.ndim
+        pad[axis] = (radius + 1, radius)
+        total = np.cumsum(np.pad(out, pad, mode="edge"), axis=axis)
+        size = out.shape[axis]
+        out = (np.take(total, range(2 * radius + 1, 2 * radius + 1 + size), axis=axis) - np.take(total, range(0, size), axis=axis)) / (2 * radius + 1)
+    return out
+
+
+def shoot(scene, path):
+    """Renders at twice the size and grades back down: the averaged pixels keep rivets, mail and
+    hair crisp where a direct render at the final size smears them."""
+    scene.render.resolution_x *= SUPERSAMPLE
+    scene.render.resolution_y *= SUPERSAMPLE
+    rig.render_to(scene, path)
+    grade(path)
+
+
 def grade(path):
-    """Painted strokes, crushed shadows and a little less saturation."""
+    """Downsample, sharpen, and a slightly muted, warm finish. No paint filter: it smudged the
+    small detail that makes armour read as forged and cloth as woven."""
     image = bpy.data.images.load(path)
     width, height = image.size
     pixels = np.empty(width * height * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
-    # Kuwahara strokes lose the plastic CG gradient; a portrait reads as painted, not modelled.
-    pixels = (pixels.reshape(height, width, 4) * 0.45 + rig.painterly(pixels.reshape(height, width, 4), 1) * 0.55).reshape(-1, 4)
-    rgb = np.clip((pixels[:, :3] - 0.012) * 1.1, 0, 1)
-    rgb = rgb * rgb * (3 - 2 * rgb) * 0.55 + rgb * 0.45
-    luma = (rgb * np.array([0.2126, 0.7152, 0.0722])).sum(axis=1, keepdims=True)
-    pixels[:, :3] = luma + (rgb - luma) * 0.88
-    image.pixels.foreach_set(pixels.ravel())
-    image.save()
+    pixels = pixels.reshape(height, width, 4)
+    k = SUPERSAMPLE if width % SUPERSAMPLE == 0 and height % SUPERSAMPLE == 0 and width >= 2 * SUPERSAMPLE * 64 else 1
+    alpha = pixels[..., 3:4]
+    premultiplied = pixels[..., :3] * alpha
+    if k > 1:
+        height, width = height // k, width // k
+        premultiplied = premultiplied.reshape(height, k, width, k, 3).mean(axis=(1, 3))
+        alpha = alpha.reshape(height, k, width, k, 1).mean(axis=(1, 3))
+    rgb = premultiplied / np.maximum(alpha, 1e-4)
+    soft = _blur(premultiplied, 2) / np.maximum(_blur(alpha, 2), 1e-4)
+    rgb = np.clip(rgb + (rgb - soft) * 0.55 * (alpha > 0.3), 0, 1)
+    luma = (rgb * np.array([0.2126, 0.7152, 0.0722])).sum(axis=2, keepdims=True)
+    rgb = luma + (rgb - luma) * 0.9
+    rgb = rgb * np.array([1.02, 1.0, 0.96])
+    out = np.concatenate([np.clip(rgb, 0, 1), alpha], axis=2).astype(np.float32)
     bpy.data.images.remove(image)
+    result = bpy.data.images.new("graded", width, height, alpha=True)
+    result.pixels.foreach_set(out.ravel())
+    result.filepath_raw = path
+    result.file_format = "PNG"
+    result.save()
+    bpy.data.images.remove(result)
 
 
 def render_portrait(civ, row, out_dir, samples):
@@ -112,8 +175,7 @@ def render_portrait(civ, row, out_dir, samples):
     add_camera(scene, frame)
     add_lights(scene, frame["focus"], frame["span"] / 1.18)
     path = os.path.join(out_dir, f"{stem}.png")
-    rig.render_to(scene, path)
-    grade(path)
+    shoot(scene, path)
 
 
 def main():

@@ -21,7 +21,8 @@ export interface MyGuild {
   myRole: 'LEADER' | 'MEMBER';
   members: GuildMemberRow[];
   zones: { code: string; name: string }[];
-  wars: { id: string; zoneCode: string; name: string; startsInSeconds: number }[];
+  cities: { code: string; name: string; size: 'FAMOUS' | 'CAPITAL' }[];
+  wars: { id: string; kind: 'ZONE' | 'SIEGE'; zoneCode: string; name: string; startsInSeconds: number }[];
   events: { id: string; text: string; createdAt: string }[];
 }
 
@@ -60,6 +61,40 @@ export interface OutpostInfo {
   attackBlock: string | null;
 }
 
+/** How a siege ended: what was left of the city's towers and centre. */
+export interface SiegeResult {
+  won: boolean;
+  cause: 'DEFENDERS' | 'CENTER' | null;
+  towers: number;
+  towersLeft: number;
+  centerHp: number;
+  centerLeft: number;
+  damage: number;
+}
+
+export interface SiegeCityInfo {
+  code: string;
+  name: string;
+  x: number;
+  y: number;
+  size: 'FAMOUS' | 'CAPITAL';
+  label: string;
+  civilization: string;
+  holder: { civilization: string; guildId: string | null; guildName: string | null; since: string | null };
+  garrison: Record<string, number>;
+  towers: { count: number; hp: number; attack: number };
+  centerHp: number;
+  treasuryPerHour: number;
+  war: { id: string; attackerGuild: string; attackerCiv: string; startsInSeconds: number; mySide: 'ATTACK' | 'DEFEND' | null } | null;
+  last: { result: 'WON' | 'LOST'; at: string; attackerGuild: string; attackerCiv: string; siege: SiegeResult | null } | null;
+  declareBlock: string | null;
+}
+
+export interface SiegeOverview {
+  cities: SiegeCityInfo[];
+  rules: { declareGold: number; prepSeconds: number; winGlory: number; capitalRequiresHeld: number };
+}
+
 export interface ZonesOverview {
   zones: ZoneInfo[];
   outposts: OutpostInfo[];
@@ -77,6 +112,8 @@ export const guildApi = {
   upgrade: () => apiPost<{ ok: boolean }>('/guilds/upgrade', {}),
   zones: () => apiGet<ZonesOverview>('/zones'),
   declare: (code: string) => apiPost<{ id: string }>(`/zones/${code}/declare`, {}),
+  sieges: () => apiGet<SiegeOverview>('/sieges'),
+  declareSiege: (code: string) => apiPost<{ id: string }>(`/sieges/${encodeURIComponent(code)}/declare`, {}),
   buildOutpost: (zoneCode: string) => apiPost<{ id: string }>('/outposts', { zoneCode }),
   collect: (id: string) => apiPost<{ granted: Record<string, number> }>(`/outposts/${id}/collect`, {}),
   reinforce: (id: string, amount: number) => apiPost<{ loyalty: number }>(`/outposts/${id}/reinforce`, { amount }),

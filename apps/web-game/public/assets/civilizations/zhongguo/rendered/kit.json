@@ -525,6 +525,52 @@
             "bottom": 415
           },
           "smoke": []
+        },
+        "CIVILIAN_HOUSE": {
+          "file": "dark/civilian-house.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 265,
+            "right": 361,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "ARSENAL": {
+          "file": "dark/arsenal.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 407,
+            "right": 683,
+            "bottom": 709
+          },
+          "smoke": []
         }
       },
       "environment": {
@@ -1056,6 +1102,52 @@
             "top": 209,
             "right": 359,
             "bottom": 429
+          },
+          "smoke": []
+        },
+        "CIVILIAN_HOUSE": {
+          "file": "feudal/civilian-house.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 242,
+            "right": 361,
+            "bottom": 434
+          },
+          "smoke": []
+        },
+        "ARSENAL": {
+          "file": "feudal/arsenal.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 380,
+            "right": 683,
+            "bottom": 709
           },
           "smoke": []
         }
@@ -1604,6 +1696,57 @@
             "top": 178,
             "right": 359,
             "bottom": 429
+          },
+          "smoke": []
+        },
+        "CIVILIAN_HOUSE": {
+          "file": "castle/civilian-house.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 232,
+            "right": 361,
+            "bottom": 434
+          },
+          "smoke": [
+            {
+              "x": 5.1,
+              "y": -128.6
+            }
+          ]
+        },
+        "ARSENAL": {
+          "file": "castle/arsenal.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 370,
+            "right": 683,
+            "bottom": 709
           },
           "smoke": []
         }
@@ -2170,6 +2313,57 @@
             "top": 165,
             "right": 359,
             "bottom": 429
+          },
+          "smoke": []
+        },
+        "CIVILIAN_HOUSE": {
+          "file": "empire/civilian-house.png",
+          "footprint": {
+            "width": 1,
+            "height": 1
+          },
+          "size": {
+            "width": 448,
+            "height": 480
+          },
+          "anchor": {
+            "x": 224.0,
+            "y": 376.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 106,
+            "top": 226,
+            "right": 361,
+            "bottom": 434
+          },
+          "smoke": [
+            {
+              "x": 5.1,
+              "y": -134.9
+            }
+          ]
+        },
+        "ARSENAL": {
+          "file": "empire/arsenal.png",
+          "footprint": {
+            "width": 2,
+            "height": 2
+          },
+          "size": {
+            "width": 896,
+            "height": 760
+          },
+          "anchor": {
+            "x": 448.0,
+            "y": 592.0
+          },
+          "scale": 0.5,
+          "bounds": {
+            "left": 213,
+            "top": 364,
+            "right": 683,
+            "bottom": 709
           },
           "smoke": []
         }

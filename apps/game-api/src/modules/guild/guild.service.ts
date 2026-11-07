@@ -5,8 +5,10 @@ import { MarchService } from '../army/march.service';
 import { WarService } from '../army/war.service';
 import { PLOTS, provincesTouching, zoneCenter } from '../army/zones';
 import { PrerequisiteNotMetException } from '../../common/exceptions/game.exceptions';
-import { guildCapacity, guildUpgradeCost, zoneGarrison } from '../progression/progression.rules';
+import { guildCapacity, guildUpgradeCost, siegeCity, zoneGarrison } from '../progression/progression.rules';
 import { OutpostService } from './outpost.service';
+import { SiegeService } from './siege.service';
+import { guildWarBlock } from './war-block';
 
 const HOUR = 3600 * 1000;
 
@@ -18,6 +20,7 @@ export class GuildService {
     private marchService: MarchService,
     private warService: WarService,
     private outposts: OutpostService,
+    private sieges: SiegeService,
   ) {}
 
   /** The player's guild if any; otherwise the guilds of their civilization they could join. */
@@ -43,10 +46,11 @@ export class GuildService {
         members: { include: { player: { select: { id: true, username: true, glory: true, level: true } } } },
         events: { orderBy: { createdAt: 'desc' }, take: 15 },
         zones: true,
+        sieges: true,
         wars: { where: { status: 'DECLARED' } },
       },
     });
-    const zoneName = (code: string) => config.world.zones.definitions.find((definition) => definition.code === code)?.name ?? code;
+    const zoneName = (code: string) => config.world.zones.definitions.find((definition) => definition.code === code)?.name ?? siegeCity(config, code)?.name ?? code;
     return {
       rules,
       guilds: [],
@@ -64,7 +68,8 @@ export class GuildService {
           .map((row) => ({ playerId: row.player.id, username: row.player.username, level: row.player.level, glory: row.player.glory, role: row.role, contribution: row.contribution }))
           .sort((a, b) => b.contribution - a.contribution),
         zones: guild.zones.map((zone) => ({ code: zone.code, name: zoneName(zone.code) })),
-        wars: guild.wars.map((war) => ({ id: war.id, zoneCode: war.zoneCode, name: zoneName(war.zoneCode), startsInSeconds: Math.max(0, Math.ceil((war.startsAt.getTime() - Date.now()) / 1000)) })),
+        cities: guild.sieges.map((city) => ({ code: city.code, name: zoneName(city.code), size: siegeCity(config, city.code)?.size })),
+        wars: guild.wars.map((war) => ({ id: war.id, kind: war.kind, zoneCode: war.zoneCode, name: zoneName(war.zoneCode), startsInSeconds: Math.max(0, Math.ceil((war.startsAt.getTime() - Date.now()) / 1000)) })),
         events: guild.events.map((event) => ({ id: event.id, text: event.text, createdAt: event.createdAt })),
       },
     };
@@ -121,8 +126,12 @@ export class GuildService {
 
   /** A closing guild's zones go neutral, which would pull the ground from under a war over them. */
   private async checkNoOpenWars(guildId: string) {
-    const held = await this.prisma.zone.findMany({ where: { guildId }, select: { code: true } });
-    const open = await this.prisma.zoneWar.count({ where: { status: 'DECLARED', OR: [{ attackerGuildId: guildId }, { zoneCode: { in: held.map((zone) => zone.code) } }] } });
+    const [zones, cities] = await Promise.all([
+      this.prisma.zone.findMany({ where: { guildId }, select: { code: true } }),
+      this.prisma.siegeCity.findMany({ where: { guildId }, select: { code: true } }),
+    ]);
+    const held = [...zones, ...cities].map((place) => place.code);
+    const open = await this.prisma.zoneWar.count({ where: { status: 'DECLARED', OR: [{ attackerGuildId: guildId }, { zoneCode: { in: held } }] } });
     if (open > 0) throw new PrerequisiteNotMetException('Không thể giải tán bang khi đang có chiến sự');
   }
 
@@ -205,18 +214,11 @@ export class GuildService {
   }
 
   private declareBlock(config: any, code: string, state: any): string | null {
-    const { member, guild, civ, zones, war, usedToday, openWar } = state;
-    const rules = config.guilds;
-    if (!member) return 'Cần ở trong một bang hội';
-    if (member.role !== 'LEADER') return 'Chỉ bang chủ mới được tuyên chiến';
+    const { member, civ, zones, war } = state;
     if (war) return 'Vùng này đang có chiến sự';
-    if (zones.find((zone) => zone.code === code)?.civilizationCode === civ) return 'Nước của bạn đã giữ vùng này';
-    if (openWar) return 'Bang đang có một chiến sự khác';
-    if (usedToday >= rules.declarations_per_day) return 'Hôm nay bang đã tuyên chiến rồi';
-    if (guild.members.length < rules.min_members) return `Bang cần ít nhất ${rules.min_members} thành viên`;
-    const glory = guild.members.reduce((sum, row) => sum + row.player.glory, 0);
-    if (glory < rules.min_glory) return `Bang cần ${rules.min_glory} vinh quang`;
-    if (guild.treasury < rules.declare_gold) return `Ngân khố cần ${rules.declare_gold} vàng`;
+    if (member && zones.find((zone) => zone.code === code)?.civilizationCode === civ) return 'Nước của bạn đã giữ vùng này';
+    const block = guildWarBlock(config, state, config.guilds.declare_gold);
+    if (block) return block;
     const touching = provincesTouching(code, config.world.zones.touch_tiles);
     const ours = touching.some((other) => PLOTS.provinces[other].owner === civ || zones.find((zone) => zone.code === other)?.civilizationCode === civ);
     if (!ours) return 'Vùng này phải giáp đất của nước bạn';
@@ -265,8 +267,9 @@ export class GuildService {
     return this.prisma.zoneWar.count({ where: { attackerGuildId: guildId, createdAt: { gte: midnight } } });
   }
 
-  /** Each held zone pays the treasury by the hour, whenever someone next looks. */
+  /** Each held zone and city pays the treasury by the hour, whenever someone next looks. */
   private async collectTreasury(guildId: string, config: any) {
+    await this.sieges.collect(guildId, config);
     const zones = await this.prisma.zone.findMany({ where: { guildId } });
     for (const zone of zones) {
       const hours = Math.floor((Date.now() - zone.collectedAt.getTime()) / HOUR);

@@ -296,16 +296,15 @@ A march on another player's city, from the map or the War Room (nearest cities f
 
 ## Compared with the wiki: not built yet
 
-- **Siege units:** Giant Crossbow and Trebuchet, with their Arsenal and research. No art yet.
-- **Buildings:** Civic Center, Hero Academy, Arsenal, Hero Monument, War College, Tavern,
+- **Buildings:** Civic Center, Hero Academy, Hero Monument, War College, Tavern,
   Market, Trade Center, Civilian House, Holy Place, walls, gates, towers.
 - **World map:** heroes leading marches, walls and towers defending a city, Carnage, scouting, taking regions, outposts, temples, villages, collection points.
 - **Systems:** heroes, merchants, missionaries, population.
-- **Technologies** that need those systems: Pallets, Lockstep, siege.
+- **Technologies** that need those systems: Pallets, Lockstep.
 
 ## Heroes
 
-Armies need heroes to lead them. Values are in `heroes` in the game config. From the wiki: grades by colour and their points per level (White 1, Green 1.5, Blue 2, Purple 2.5), the four attributes, a main hero named after the player, tavern guests changing hourly and on upgrade, tavern slots by level, the 15 minute lair rest per hero, and one march per hero. Chosen for this game, not from the wiki: capacity, the army bonuses, the experience curve, gold prices, grade odds, wounds, and equipment (four slots rather than ten, no durability or repair).
+Armies need heroes to lead them. Values are in `heroes` in the game config. From the wiki: grades by colour and their points per level (White 1, Green 1.5, Blue 2, Purple 2.5), the four attributes, a main hero named after the player, tavern guests changing hourly and on upgrade, tavern slots by level, the 15 minute lair rest per hero, and one march per hero. Chosen for this game, not from the wiki: capacity, the army bonuses, the experience curve, gold prices, grade odds, wounds, equipment (ten slots, no durability or repair), and the numbers behind HP, mana, potions and skills.
 
 - **Main hero**: every city gets one (Green, named after the player). It can't be dismissed.
 - **Tavern** (`TAVERN`, from the Savage Age): lists guests to hire for gold. The list is fixed per city, hour and tavern level. Slots include the main hero: 1 without a tavern, then 3, 4, 5, 6, 7 at tavern levels 1, 5, 9, 13, 17.
@@ -317,7 +316,15 @@ Armies need heroes to lead them. Values are in `heroes` in the game config. From
 - **Wounds**: an army wiped out sends its heroes home at once, unavailable for `wound_seconds`.
 - **Defence**: up to `max_per_march` of the highest level heroes at home add their bonus to the garrison.
 - **Troops (biên chế)**: each hero can keep a default list of soldiers, up to what they can lead. It's only a plan: the soldiers stay home, defending, and picking that hero on the map fills the march form with them, as far as the city has them. Changing equipment can leave a plan over capacity; the march still checks.
-- **Equipment**: lairs of level 20+ can drop weapons, armour, helms and rings in Green, Blue and Purple. Each adds one attribute and needs a minimum hero level. Dismissing a hero returns their equipment to the bag.
+- **Equipment**: ten slots (`heroes.slots`): helm, armour, belt, pants, boots, earring, necklace, ring, gloves, weapon. Lairs of level 20+ drop them in Green, Blue and Purple. Each adds one attribute and needs a minimum hero level. Dismissing a hero returns their equipment and belt potions to the bag.
+- **HP and mana** (`heroes.vitals`): max HP from level and Physique, max mana from level and Intelligence. Both come back at `regen_per_hour` of the maximum per hour. Each battle costs `battle_hp_cost` of max HP; a wiped-out army leaves its heroes at 0 HP. A hero below `min_hp_to_march` can't march. A hurt hero's attributes count for less, down to `strength_at_zero_hp` at 0 HP.
+- **Potions**: HP and mana potions, small (lairs under level 60) and large (60+). Six belt slots of up to 50 each. At the start of a battle a hero drinks from the belt while below `auto_potion_below` HP, or while short of the mana their skills need. Potions can also be drunk by hand.
+- **Skills**: 18 skills in four groups (`heroes.skills`, `skill_groups`), each with 5 levels (`skill_max_level`). Six slots open at hero levels `skill_slots`.
+  - Reading a skill book puts an unknown skill in an empty open slot at level 1; reading a book of a skill the hero knows raises it one level, in place. The book is used up. Level n needs hero level `level` + (n − 1) × `skill_level_step`.
+  - Each level adds the skill's `effect` again; mana per battle grows by `skill_mp_per_level` of the base per level. Forgetting a skill loses its levels.
+  - **Tấn công** and **Phòng thủ** (active): the whole army's attack, defence or HP. **Binh chủng** (active): one troop type of the army only (`troop`). Active skills are cast at the start of each battle (each wave of a siege) in slot order while mana lasts, on top of the attribute bonus (which alone is capped at `max_army_bonus`).
+  - **Hậu cần** (passive, no mana, always on): march speed (the way home takes as long as the way out), food discount (within `max_food_discount`), loot carried per soldier, and soldiers led. Capped by `passive_caps`.
+  - Books drop from lairs of level 10 and up whose level reaches the skill's, 2% each (3% from level 50).
 
 ## Guilds
 
@@ -337,6 +344,23 @@ The 18 contested provinces in `world.zones.definitions` can be held. Holding one
 - **After**: each army's survivors march home and each hero earns experience for kills. If the attacker wins, its guild takes the zone and each member gains `win_glory`.
 
 Simplified from the wiki: there's no live 20 minute 3v3 battle, flags, towers or steeples, and wars can be fought at any hour rather than in set weekly windows.
+
+## Sieges of famous cities
+
+From the wiki's Contested Zone battles over cities such as Alexandria and Milan, and its Arsenal. The 17 cities of `trade.places` listed in `sieges.cities` can be taken by guilds. Each belongs to a nation; the four capitals (Roma, Cairo, Persepolis, Trường An) are `CAPITAL`, the rest `FAMOUS`. A city no guild holds is held by its own nation.
+
+- **Siege engines** come from the **Arsenal** (Castle Age, needs a Barracks and a Military Center): the Giant Crossbow at level 1 with Siege Vigor 1, the Trebuchet at level 2 with Siege Vigor 2, as on the wiki. Each takes 3 population. They carry `building_damage`, raised by Siege Assault research like their attack, and by 10% for Egypt (`civ_building_damage`). Siege Vigor, Siege Assault and Siege Armor at the Military Center raise their HP, attack and defence.
+- **Defences** by size (`sieges.sizes`): a garrison of Imperial troops, a number of arrow towers (`sieges.tower`: HP, attack, volleys) and the centre's HP. A city a guild holds keeps `owned_garrison_share` of its garrison; towers and centre are whole again for every siege.
+- **Declaring**: the guild leader, on a city their nation doesn't hold, with the same guild limits as a zone war (members, glory, one war at a time, wars per day) and `sieges.declare_gold` from the treasury. A capital can be besieged only once the guild holds `capital_requires_held` other cities of that nation, unless it is taking back its own.
+- **Preparing**: as for zones. The attacking nation rallies to the city; the holding nation sends defenders. Marches must arrive before `prep_seconds` are up.
+- **Fighting**: each attacking army in turn, in order of departure:
+  1. the towers still standing shoot its siege engines: `towers × attack × volleys` damage, shared over the engines by number and reduced by their defence as in battle;
+  2. the engines left strike for `count × building_damage`, first on the towers, then on the centre;
+  3. its other troops fight the next defending army as in a zone war. If they all fall while defenders remain, the engines are overrun and lost too. An army of engines alone is overrun.
+- **Winning**: the city falls when the centre's HP reaches 0 or every defender is dead, as on the wiki; otherwise the defence holds. The guild takes the city, its flag shows on the world map, each member gains `sieges.win_glory`, and the treasury draws the city's `treasury_gold_per_hour`.
+- **Reports**: every army's report shows the towers and centre left; the city keeps the last siege for the map.
+
+Simplified from the wiki: no live 20 minute battle with 15 heroes a side; engines don't target towers by choice; normal troops don't strike the centre.
 
 ## Outposts
 
@@ -388,3 +412,28 @@ The wiki lists these as Dark Age buildings needing Town Center 5, at 240 wood, 3
 - **Limits**: 200 wall pieces, 30 towers, 4 gates.
 - **Effect**: when raided, walls and gates add to the defenders' defence and towers to their attack, each up to `buildings.defense.max_bonus`.
 - **Pulling down**: a piece can be removed for `refund_share` of its cost, to change the layout.
+
+## Population
+
+Values are in `population`. From the wiki: soldiers and buildings both use population, Civilian Houses raise the limit, ten houses at most, and the house table (56, 144, 264 ... up to 2,000 per house from level 10).
+
+Chosen for this game: a base of 300, 50 more per Town Hall level, 2 people per level of each working building, and 1 per soldier.
+
+- Soldiers count wherever they are: at home, marching, waiting at a war, stationed in outposts, and in training.
+- Building or upgrading anything but a Civilian House or the Town Hall needs room for 2 more. Training needs room for every soldier ordered. Both show as a requirement.
+- Walls, towers and gates use no population.
+- Cities already over the limit keep everything. They build Civilian Houses until there's room again.
+
+## Loyalty
+
+Values are in `loyalty`. From the wiki: below 90 production falls, at 40 it stops; new buildings and research raise loyalty, Military Center research and over-recruiting lower it, as does losing soldiers; it falls about 3 a day; gold can be donated at 10,000 for a point, once a day.
+
+Chosen for this game: +1 per building or research completed, -1 per Military Center research, -1 per 100 soldiers lost (camps, raids, defence, zone wars, outposts), -2 for training past 90% of the population limit, and a straight line from 40 to 90 for production.
+
+Loyalty is stored per city with the time it was set, and the daily fall is worked out whenever it's read.
+
+## Military rank (Carnage)
+
+Values are in `carnage`. From the wiki: Carnage comes from killing other players' troops and anything in a Contested Zone, by tier (about 0.1 for tier 1 up to about 1 for tier 5), at a third against one's own civilization. The ranks run Recruit, Private, Sergeant, Master Sergeant, Captain, Cavalier and on to Commander in Chief.
+
+Chosen for this game: the thresholds are the wiki's divided by 100 (Private at 240 rather than 24,000), since armies here are far smaller. The wiki gives no thresholds above Cavalier, so those are extrapolated. The wiki's talents unlocked by rank aren't built: the rank is a title shown on the avatar and profile.

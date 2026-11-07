@@ -468,8 +468,8 @@ export class BattleService {
     const defenderPower = this.calculateTotalPower(defender.units);
 
     // Apply counter system and calculate damage
-    const attackerDamage = this.calculateDamage(attacker.units, defender.units, seed, roundNumber, 'attacker', gameConfig);
-    const defenderDamage = this.calculateDamage(defender.units, attacker.units, seed, roundNumber, 'defender', gameConfig);
+    const attackerDamage = this.calculateDamage(attacker.units, defender.units, gameConfig);
+    const defenderDamage = this.calculateDamage(defender.units, attacker.units, gameConfig);
 
     // Random factor (±10%)
     const attackerRandomFactor = this.getRandomFactor(seed, roundNumber, 'attacker');
@@ -511,7 +511,7 @@ export class BattleService {
     }, 0);
   }
 
-  private calculateDamage(attackingUnits: any[], defendingUnits: any[], seed: string, round: number, side: string, gameConfig: any) {
+  private calculateDamage(attackingUnits: any[], defendingUnits: any[], gameConfig: any) {
     let totalDamage = 0;
 
     for (const attacker of attackingUnits) {
@@ -609,18 +609,5 @@ export class BattleService {
     }
 
     return { level, remainingExp };
-  }
-
-  private async loadGameConfig() {
-    const configVersion = await this.prisma.gameConfigVersion.findFirst({
-      where: { status: 'ACTIVE' },
-      orderBy: { version: 'desc' },
-    });
-
-    if (!configVersion) {
-      throw new Error('No active game configuration found');
-    }
-
-    return configVersion.config as any;
   }
 }

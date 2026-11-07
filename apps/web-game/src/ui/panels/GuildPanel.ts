@@ -98,7 +98,7 @@ export class GuildPanel {
 
     body.appendChild(el('h4', { className: 'item-group-title', text: 'Vùng tranh chấp' }));
     if (guild.wars.length) {
-      for (const war of guild.wars) body.appendChild(el('p', { text: `Đang đánh ${war.name}: bắt đầu sau ${formatDuration(war.startsInSeconds)}. Gửi quân từ bản đồ.` }));
+      for (const war of guild.wars) body.appendChild(el('p', { text: `${war.kind === 'SIEGE' ? 'Đang vây thành' : 'Đang đánh'} ${war.name}: bắt đầu sau ${formatDuration(war.startsInSeconds)}. Gửi quân từ bản đồ.` }));
     }
     body.appendChild(el('p', {
       className: 'unit-subtitle',
@@ -107,6 +107,14 @@ export class GuildPanel {
         : leader
           ? `Chưa giữ vùng nào. Mở Bản đồ, bấm một vùng tranh chấp giáp nước bạn để tuyên chiến (${formatNumber(data.rules.declareGold)} vàng ngân khố, cần ${data.rules.minMembers} thành viên).`
           : 'Chưa giữ vùng nào. Bang chủ tuyên chiến từ bản đồ.',
+    }));
+
+    body.appendChild(el('h4', { className: 'item-group-title', text: 'Thành trì đã chiếm' }));
+    body.appendChild(el('p', {
+      className: 'unit-subtitle',
+      text: guild.cities.length
+        ? guild.cities.map((city) => `${city.name}${city.size === 'CAPITAL' ? ' (Kinh đô)' : ''}`).join(', ')
+        : 'Chưa chiếm thành nào. Bấm một thành nổi tiếng trên Bản đồ để xem phòng thủ và tuyên chiến công thành; cần máy công thành từ Xưởng Công Thành.',
     }));
 
     body.appendChild(el('h4', { className: 'item-group-title', text: 'Thành viên' }));

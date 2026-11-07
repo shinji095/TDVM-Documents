@@ -27,8 +27,8 @@ export class ItemPanel {
   async refresh() {
     try {
       const [{ items }, state] = await Promise.all([itemApi.list(), progressionApi.getState()]);
-      // Equipment is worn, from the hero panel; it isn't used up from here.
-      this.render(items.filter((item) => item.kind !== 'EQUIPMENT'), state);
+      // Equipment, potions and skill books belong to heroes and are used from the hero panel.
+      this.render(items.filter((item) => item.kind === 'CHEST' || item.kind === 'SPEEDUP'), state);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải túi đồ', 'error');
     }

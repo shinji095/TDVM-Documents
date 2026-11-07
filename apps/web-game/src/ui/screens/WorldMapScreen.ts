@@ -8,7 +8,7 @@ import { marchApi, type IncomingMarch, type March, type HeroRules, MarchRules, t
 import { heroApi, type Hero } from '../../services/api/hero-api';
 import { religionApi, type ReligionOverview, type WorldTemple } from '../../services/api/religion-api';
 import { tradeApi, type TradeOverview, type TradePlace } from '../../services/api/trade-api';
-import { guildApi, type OutpostInfo, type ZoneInfo, type ZonesOverview } from '../../services/api/guild-api';
+import { guildApi, type OutpostInfo, type SiegeCityInfo, type SiegeOverview, type ZoneInfo, type ZonesOverview } from '../../services/api/guild-api';
 import { progressionApi } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { eventBus } from '../../app/event-bus';
@@ -129,6 +129,8 @@ export class WorldMapScreen {
   private selectedCamp: string | null = null;
   private selectedOutpost: string | null = null;
   private selectedTemple: string | null = null;
+  private selectedPlace: string | null = null;
+  private sieges: SiegeOverview | null = null;
   private religion: ReligionOverview | null = null;
   private trade: TradeOverview | null = null;
   private pinnedTile: { x: number; y: number } | null = null;
@@ -426,7 +428,7 @@ export class WorldMapScreen {
   /** Camps come from the server: they hold cooldowns, and the player's Age colours them. */
   private async refreshCamps() {
     try {
-      const [{ enemies, lairs }, state, army, overview, heroes, zones, religion, trade] = await Promise.all([worldApi.listNpcs(), progressionApi.getState(), armyApi.getAll(), marchApi.overview(), heroApi.overview(), guildApi.zones(), religionApi.overview(), tradeApi.overview()]);
+      const [{ enemies, lairs }, state, army, overview, heroes, zones, religion, trade, sieges] = await Promise.all([worldApi.listNpcs(), progressionApi.getState(), armyApi.getAll(), marchApi.overview(), heroApi.overview(), guildApi.zones(), religionApi.overview(), tradeApi.overview(), guildApi.sieges()]);
       this.camps = enemies;
       this.lairStatus = lairs;
       this.ageOrder = state.ages.map((age) => age.code);
@@ -440,6 +442,7 @@ export class WorldMapScreen {
       this.applyZones(zones);
       this.religion = religion;
       this.trade = trade;
+      this.sieges = sieges;
       this.marches = overview.marches.filter((march) => march.status !== 'DONE' && march.status !== 'RALLIED');
       this.incoming = overview.incoming;
       this.plunderRules = overview.plunder;
@@ -450,13 +453,14 @@ export class WorldMapScreen {
       else if (this.selectedCity) await this.reopenCity(this.selectedCity);
       else if (this.selectedOutpost) this.reopenOutpost();
       else if (this.selectedTemple) this.reopenTemple();
+      else if (this.selectedPlace && !(document.activeElement instanceof HTMLInputElement)) this.reopenPlace();
       else if (this.pinnedRegion && !(document.activeElement instanceof HTMLInputElement)) this.pin(this.pinnedRegion);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : 'Không thể tải các trại', 'error');
     }
     if (this.campTimer !== null) window.clearTimeout(this.campTimer);
     // Marches report through the progress tracker's event; only cooldowns need polling here.
-    this.campTimer = this.camps.some((camp) => camp.cooldownRemainingSeconds > 0) || this.zones.some((zone) => zone.war) || this.religion?.temples.some((temple) => temple.worshipSeconds > 0) || this.trade?.merchants.some((merchant) => merchant.travelling)
+    this.campTimer = this.camps.some((camp) => camp.cooldownRemainingSeconds > 0) || this.zones.some((zone) => zone.war) || this.sieges?.cities.some((city) => city.war) || this.religion?.temples.some((temple) => temple.worshipSeconds > 0) || this.trade?.merchants.some((merchant) => merchant.travelling)
       ? window.setTimeout(() => void this.refreshCamps(), 5000)
       : null;
   }
@@ -487,6 +491,7 @@ export class WorldMapScreen {
     this.selectedCity = null;
     this.selectedOutpost = null;
     this.selectedTemple = null;
+    this.selectedPlace = null;
     if (this.selectedCamp !== id) {
       this.selectedCamp = id;
       this.drawCamps();
@@ -735,6 +740,7 @@ export class WorldMapScreen {
     this.selectedCity = null;
     this.selectedOutpost = null;
     this.selectedTemple = null;
+    this.selectedPlace = null;
     this.drawCamps();
     this.details.innerHTML = '';
     this.details.classList.add('visible');
@@ -917,6 +923,7 @@ export class WorldMapScreen {
     this.selectedCity = city;
     this.selectedOutpost = null;
     this.selectedTemple = null;
+    this.selectedPlace = null;
     this.pinnedRegion = null;
     this.selectedCamp = null;
     this.drawCamps();
@@ -1060,19 +1067,37 @@ export class WorldMapScreen {
   /** Famous cities are already on the map's art; these markers are what makes them, and villages, clickable. */
   private drawPlaces() {
     for (const place of this.trade?.places ?? []) {
+      const siege = this.sieges?.cities.find((city) => city.code === place.code);
       const marker = el('button', { className: `world-place ${place.kind.toLowerCase()}`, attrs: { title: place.name } });
+      if (siege) {
+        // A city flies its holder's colours; a guild's flag and a siege under way show on the marker.
+        const holder = OWNERS[siege.holder.civilization];
+        marker.classList.add('siege-city', siege.size.toLowerCase());
+        marker.classList.toggle('taken', Boolean(siege.holder.guildId));
+        marker.classList.toggle('besieged', Boolean(siege.war));
+        if (holder) marker.style.setProperty('--civ-color', `rgb(${holder.color.join(',')})`);
+        marker.title = `${place.name} · ${siege.label}${siege.holder.guildName ? ` · ${siege.holder.guildName}` : ''}${siege.war ? ' · đang bị vây' : ''}`;
+      }
       marker.addEventListener('click', () => this.showPlace(place));
       this.placeAtTile(marker, place.x, place.y);
       this.cityLayer.appendChild(marker);
     }
   }
 
+  private reopenPlace() {
+    const place = this.trade?.places.find((candidate) => candidate.code === this.selectedPlace);
+    if (place) this.showPlace(place);
+  }
+
   private showPlace(place: TradePlace) {
     this.pin(null);
+    this.selectedPlace = place.code;
     this.details.innerHTML = '';
     this.details.classList.add('visible');
     this.details.appendChild(el('h3', { text: place.name }));
     this.details.appendChild(el('p', { text: `${place.kind === 'CITY' ? 'Thành nổi tiếng: mua và bán hàng' : 'Làng: chỉ mua được hàng'} · Tọa độ ${place.x}:${place.y}` }));
+    const siege = this.sieges?.cities.find((city) => city.code === place.code);
+    if (siege) this.appendSiege(siege);
     for (const code of place.goods) {
       const good = this.trade?.goods.find((candidate) => candidate.code === code);
       if (!good) continue;
@@ -1084,6 +1109,84 @@ export class WorldMapScreen {
     const here = (this.trade?.merchants ?? []).filter((merchant) => merchant.location === place.code);
     if (here.length) this.details.appendChild(el('p', { text: `Thương nhân của bạn ở đây: ${here.map((merchant) => merchant.name).join(', ')}` }));
     this.details.appendChild(el('p', { className: 'unit-subtitle', text: 'Điều khiển thương nhân ở bảng Thương nhân.' }));
+  }
+
+  /**
+   * A famous city or capital under the wiki's siege rules: who holds it, what defends it, and the
+   * declare or rally controls. Siege engines batter the towers and then the centre while the
+   * other troops fight the defenders; the city falls with its centre or its last defender.
+   */
+  private appendSiege(city: SiegeCityInfo) {
+    const add = (text: string, className = '') => this.details.appendChild(el('p', { className, text }));
+    const holder = OWNERS[city.holder.civilization];
+    const card = el('div', { className: 'siege-card' });
+    if (holder) card.style.setProperty('--civ-color', `rgb(${holder.color.join(',')})`);
+    const head = el('div', { className: 'siege-head' });
+    head.appendChild(el('span', { className: `siege-badge ${city.size.toLowerCase()}`, text: city.label }));
+    head.appendChild(el('span', { className: 'siege-holder', text: city.holder.guildName ? `${city.holder.guildName} · ${holder?.name ?? ''}` : `Thuộc ${holder?.name ?? ''}` }));
+    card.appendChild(head);
+    const troops = Object.values(city.garrison).reduce((sum, quantity) => sum + quantity, 0);
+    const stats = el('div', { className: 'siege-stats' });
+    for (const [label, value] of [
+      ['Quân trấn thủ', formatNumber(troops)],
+      ['Tháp tên', `${city.towers.count} × ${formatNumber(city.towers.hp)} HP`],
+      ['Trung tâm', `${formatNumber(city.centerHp)} HP`],
+      ['Cống nạp', `${formatNumber(city.treasuryPerHour)} vàng/giờ`],
+    ]) {
+      const cell = el('div', { className: 'siege-stat' });
+      cell.appendChild(el('span', { className: 'siege-stat-label', text: label }));
+      cell.appendChild(el('strong', { text: value }));
+      stats.appendChild(cell);
+    }
+    card.appendChild(stats);
+    if (city.last?.siege) {
+      const last = city.last.siege;
+      const gauge = (label: string, left: number, full: number) => {
+        const row = el('div', { className: 'siege-gauge' });
+        row.appendChild(el('span', { className: 'siege-stat-label', text: label }));
+        const track = el('span', { className: 'siege-track' });
+        const fill = el('span', { className: 'siege-fill' });
+        fill.style.width = `${full > 0 ? (left / full) * 100 : 0}%`;
+        track.appendChild(fill);
+        row.appendChild(track);
+        return row;
+      };
+      card.appendChild(el('p', { className: 'unit-subtitle', text: `Trận gần nhất: ${city.last.attackerGuild} ${city.last.result === 'WON' ? 'chiếm được thành' : 'bị đẩy lui'}` }));
+      card.appendChild(gauge(`Tháp còn ${last.towersLeft}/${last.towers}`, last.towersLeft, last.towers));
+      card.appendChild(gauge(`Trung tâm còn ${formatNumber(last.centerLeft)}`, last.centerLeft, last.centerHp));
+    }
+    this.details.appendChild(card);
+
+    if (city.war) {
+      const war = city.war;
+      add(`${war.attackerGuild} (${OWNERS[war.attackerCiv]?.name ?? ''}) vây thành. Giao tranh sau ${formatDuration(war.startsInSeconds)}.`);
+      if (!war.mySide) return;
+      const distance = this.distanceTo(city.x, city.y);
+      const seconds = this.secondsFor(distance);
+      add(war.mySide === 'ATTACK'
+        ? 'Nước bạn công thành: máy công thành phá tháp rồi trung tâm, quân khác phải hộ tống, mất hộ tống thì mất máy.'
+        : 'Nước bạn giữ thành: gửi quân đến giữ trước giờ giao tranh.', 'unit-subtitle');
+      this.appendMarchForm({
+        distance,
+        secondsOneWay: seconds,
+        cooldownSeconds: 0,
+        cooldownLabel: '',
+        blocked: seconds > war.startsInSeconds ? 'Không kịp đến nơi' : undefined,
+        underway: false,
+        spent: false,
+        verb: war.mySide === 'ATTACK' ? 'Công thành' : 'Giữ thành',
+        send: (units, heroIds) => marchApi.rally(war.id, units, heroIds),
+      });
+      return;
+    }
+    if (city.declareBlock) {
+      add(`Công thành: ${city.declareBlock}.`, 'unit-subtitle');
+      return;
+    }
+    const rules = this.sieges!.rules;
+    const declare = el('button', { className: 'small-btn primary world-attack', text: `Tuyên chiến công thành · ${formatNumber(rules.declareGold)} vàng ngân khố` }) as HTMLButtonElement;
+    declare.addEventListener('click', () => void this.zoneAction(declare, () => guildApi.declareSiege(city.code), `Đã tuyên chiến với ${city.name}. Giao tranh sau ${formatDuration(rules.prepSeconds)}`));
+    this.details.appendChild(declare);
   }
 
   /** Each temple's land as a diamond. Where rival temples overlap the server decides who holds each tile. */
@@ -1112,6 +1215,7 @@ export class WorldMapScreen {
     if (temple) this.showTemple(temple);
     else {
       this.selectedTemple = null;
+      this.selectedPlace = null;
       this.details.classList.remove('visible');
     }
   }
@@ -1244,6 +1348,7 @@ export class WorldMapScreen {
     this.selectedCity = null;
     this.selectedOutpost = null;
     this.selectedTemple = null;
+    this.selectedPlace = null;
     this.drawCamps();
     this.pinned = region?.code ?? 0;
     this.paintTint();

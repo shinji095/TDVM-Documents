@@ -5,3 +5,4 @@ node_modules/
 .playwright/
 .playwright-mcp/
 .cleanup-backup-*.tgz
+apps/web-game/tools/blender/vendor/

@@ -1,3 +1,4 @@
+import { loyaltyNow, loyaltyProduction } from '../progression/progression.rules';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { InsufficientResourcesException } from '../../common/exceptions/game.exceptions';
@@ -40,13 +41,14 @@ export class ResourceService {
 
     // Calculate production rates and storage capacity
     const resourcesWithDetails = updatedResources.map(resource => {
+      // Shown as it's actually earned: low loyalty cuts production.
       const productionPerHour = this.calculateProductionRate(
         city.buildings,
         resource.resourceCode,
         city.player.civilization,
         gameConfig,
         city.research,
-      );
+      ) * loyaltyProduction(gameConfig, loyaltyNow(gameConfig, city.loyalty, city.loyaltyAt));
       const storageCapacity = this.calculateStorageCapacity(city.buildings, gameConfig);
 
       return {
@@ -101,7 +103,7 @@ export class ResourceService {
           city.player.civilization,
           gameConfig,
           city.research,
-        );
+        ) * loyaltyProduction(gameConfig, loyaltyNow(gameConfig, city.loyalty, city.loyaltyAt));
 
         const productionPerSecond = productionPerHour / 3600;
         const rawProduction = productionPerSecond * effectiveElapsedSeconds + Number(resource.productionRemainder);

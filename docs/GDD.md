@@ -10,7 +10,7 @@
 - **Frontend:** Phaser 3 + TypeScript
 - **Backend:** NestJS + TypeScript
 - **Database:** PostgreSQL + Prisma
-- **Related documents:** `BRD.md`, `ARCHITECTURE.md`, `DATABASE.md`
+- **Related documents:** `ARCHITECTURE.md`, `DATABASE.md`, `PROGRESSION_RULES.md`
 
 ---
 
@@ -1367,7 +1367,7 @@ Không triển khai những hệ thống này trong MVP nếu chưa có requirem
 
 Khi triển khai Project Civilization, AI Coding Agent phải tuân thủ:
 
-1. Đọc `BRD.md`, `ARCHITECTURE.md`, `DATABASE.md` và tài liệu này trước khi code.
+1. Đọc `ARCHITECTURE.md`, `DATABASE.md`, `PROGRESSION_RULES.md` và tài liệu này trước khi code.
 2. GDD là nguồn chuẩn cho các con số và luật gameplay MVP.
 3. Không tự thay đổi cost, production, duration, combat formula hoặc giới hạn.
 4. Không hardcode gameplay values vào controller hoặc frontend.

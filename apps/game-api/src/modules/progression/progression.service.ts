@@ -1,3 +1,4 @@
+import { adjustLoyalty, population } from '../city/civic';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -7,8 +8,7 @@ import { BuildingService } from '../building/building.service';
 import { PrerequisiteNotMetException, QueueFullException } from '../../common/exceptions/game.exceptions';
 import {
   CityState, ageIndex, ages, allMet, availableTo, buildingRequirements, gloryForTech, nextAgeRequirements,
-  techCost, techDefinition, techDuration, techLevel, techRequirements, trainingDuration, unitRequirements, unitStats, unmetLabels, nationBonus, buildingLimit,
-} from './progression.rules';
+  techCost, techDefinition, techDuration, techLevel, techRequirements, trainingDuration, unitRequirements, unitStats, unmetLabels, nationBonus, buildingLimit, engineStats, techMaxLevel } from './progression.rules';
 
 @Injectable()
 export class ProgressionService {
@@ -69,6 +69,8 @@ export class ProgressionService {
           stats: unitStats(config, unit, state.research, civilization),
           cost: Object.fromEntries(Object.entries(unit.training_cost).filter(([, amount]) => amount)),
           durationPerUnit: trainingDuration(config, unit, 1, state),
+          population: unit.population ?? 1,
+          buildingDamage: unit.building_damage ? Math.round(engineStats(config, unit, state.research, civilization).damage) : null,
           requirements: reqs,
           canTrain: allMet(reqs),
         };
@@ -95,7 +97,7 @@ export class ProgressionService {
       technologies: availableTo<any>(config.research.technologies, city.player.civilization?.code).map((tech) => {
         const level = techLevel(state, tech.code);
         const target = level + 1;
-        const maxed = level >= config.research.max_level;
+        const maxed = level >= techMaxLevel(config, tech);
         const reqs = maxed ? [] : techRequirements(config, tech, target, state);
         return {
           code: tech.code,
@@ -103,7 +105,7 @@ export class ProgressionService {
           building: tech.building,
           description: tech.description,
           level,
-          maxLevel: config.research.max_level,
+          maxLevel: techMaxLevel(config, tech),
           bonusPerLevel: tech.effect?.per_level ?? 0,
           // A technology for one soldier shows that soldier.
           art: config.army.units.find((unit) => unit.code === tech.effect?.units?.[0])?.art ?? null,
@@ -122,7 +124,7 @@ export class ProgressionService {
     const tech = availableTo<any>(config.research.technologies, city.player.civilization?.code).find((t) => t.code === techCode);
     if (!tech) throw new NotFoundException('Technology not found');
     const target = techLevel(state, techCode) + 1;
-    if (target > config.research.max_level) throw new PrerequisiteNotMetException('Công nghệ đã đạt cấp tối đa');
+    if (target > techMaxLevel(config, tech)) throw new PrerequisiteNotMetException('Công nghệ đã đạt cấp tối đa');
     const requirements = techRequirements(config, tech, target, state);
     if (!allMet(requirements)) {
       throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
@@ -164,6 +166,9 @@ export class ProgressionService {
       });
       const city = await tx.city.findUnique({ where: { id: cityId } });
       await tx.player.update({ where: { id: city.playerId }, data: { glory: { increment: gloryForTech(config, queue.targetLevel) } } });
+      // The wiki: research pleases the people, except the Military Center's, which they dislike.
+      const military = techDefinition(config, queue.techCode)?.building === 'MILITARY_CENTER';
+      await adjustLoyalty(tx, config, cityId, military ? -config.loyalty.military_research_loss : config.loyalty.research_gain);
     });
   }
 
@@ -203,7 +208,7 @@ export class ProgressionService {
       include: { buildings: true, research: true, player: { include: { civilization: true } } },
     });
     const stateConfig = await this.buildingService.loadGameConfig();
-    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research, researchSpeed: nationBonus(stateConfig, city.player, 'EGYPT') };
+    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research, researchSpeed: nationBonus(stateConfig, city.player, 'EGYPT'), population: await population(this.prisma, stateConfig, city.id, city.buildings) };
     return { city, config, state };
   }
 }

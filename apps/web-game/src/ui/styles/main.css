@@ -19,11 +19,6 @@ body[data-civ='EGYPT'] { --hud-accent: #3fb6c4; --hud-accent-soft: #2f8c9b; }
 body[data-civ='PERSIA'] { --hud-accent: #3fa3ac; --hud-accent-soft: #2e7d86; }
 body[data-civ='ZHONGGUO'] { --hud-accent: #c4453f; --hud-accent-soft: #9d302c; }
 
-.hud-display-font {
-  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
-  letter-spacing: 0.03em;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -152,25 +147,6 @@ body {
   font-size: 14px;
   cursor: pointer;
   transition: background 0.15s;
-}
-
-.btn:hover {
-  background: #ffd84d;
-}
-
-.btn:disabled {
-  background: #666;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: transparent;
-  color: #ccc;
-  border: 1px solid #555;
-}
-
-.btn-secondary:hover {
-  background: #2a2a2a;
 }
 
 .switch-link {
@@ -1405,10 +1381,6 @@ body {
   border-left-color: #e6c02e;
 }
 
-.world-room-row.inactive {
-  border-left-color: #d43a2a;
-}
-
 .world-room-row.blocked {
   opacity: 0.55;
 }
@@ -1463,10 +1435,6 @@ body {
 /* The wiki's diamonds: green seen lately, yellow away, red gone a week. */
 .world-player.away {
   border-color: #e6c02e;
-}
-
-.world-player.inactive {
-  border-color: #d43a2a;
 }
 
 .world-player.own {
@@ -1562,10 +1530,6 @@ body {
 
 .world-activity.away {
   color: #e6c02e;
-}
-
-.world-activity.inactive {
-  color: #ff8d7a;
 }
 
 .world-tooltip,
@@ -1682,11 +1646,6 @@ body {
   flex-wrap: wrap;
   gap: 4px;
   justify-content: flex-end;
-}
-
-.item-count {
-  color: #ffe08a;
-  font-weight: 700;
 }
 
 .battle-drops {
@@ -1835,7 +1794,6 @@ body {
   cursor: not-allowed;
 }
 
-
 /* Heroes */
 .hero-card {
   border: 1px solid rgba(232, 200, 120, 0.22);
@@ -1850,15 +1808,12 @@ body {
 .hero-card.rarity-blue, .hero-pick.rarity-blue { --rarity: #5c9ceb; }
 .hero-card.rarity-purple, .hero-pick.rarity-purple { --rarity: #bd7cec; }
 .hero-card { border-left-color: var(--rarity); }
-.hero-card-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.hero-card-title h4 { margin: 0; color: var(--rarity); }
 .hero-status { font-size: 12px; opacity: 0.8; }
 .hero-exp { height: 5px; margin: 6px 0; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
 .hero-exp > div { height: 100%; background: var(--rarity); }
 .hero-attributes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0; font-size: 13px; }
 .hero-attribute { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .hero-attribute button { padding: 0 7px; line-height: 18px; }
-.hero-slots { display: grid; gap: 4px; margin-top: 6px; font-size: 13px; }
 .hero-slot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .hero-slot select {
   max-width: 62%;
@@ -2080,7 +2035,7 @@ body {
 .art-frame.rarity-purple { --frame: #bd7cec; --glow: rgba(189, 124, 236, 0.5); }
 .art-frame.rarity-gold { --frame: #e3b23c; --glow: rgba(240, 186, 58, 0.5); }
 .art-frame img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 4px; box-sizing: border-box; user-select: none; }
-.art-frame.portrait img { object-fit: cover; object-position: 50% 0; padding: 0; }
+.art-frame.portrait img { object-fit: cover; object-position: 50% 38%; padding: 0; }
 .art-frame.dim img { opacity: 0.32; filter: grayscale(1); }
 .art-frame.large { width: 84px; height: 105px; }
 .art-frame.small { width: 34px; height: 34px; }

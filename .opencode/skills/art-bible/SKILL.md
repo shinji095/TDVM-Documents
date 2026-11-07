@@ -8,7 +8,7 @@ description: Creates or updates the Civilization visual art bible. Use when defi
 Use `docs/ART_BIBLE.md` as the source of truth.
 
 Before editing:
-- Read `docs/GDD.md`, `docs/ARCHITECURE.md`, and the current frontend renderer.
+- Read `docs/GDD.md`, `docs/ARCHITECTURE.md`, and the current frontend renderer.
 - Preserve the ancient strategy/MMORTS direction.
 - Separate inspiration from copied proprietary assets.
 

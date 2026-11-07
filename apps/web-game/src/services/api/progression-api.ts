@@ -31,6 +31,10 @@ export interface TrainableUnit {
   stats: { hp: number; attack: number; defense: number };
   cost: Record<string, number>;
   durationPerUnit: number;
+  /** People each one takes: siege engines take several. */
+  population: number;
+  /** Damage each does to towers and a city's centre, for siege engines. */
+  buildingDamage: number | null;
   requirements: Requirement[];
   canTrain: boolean;
 }

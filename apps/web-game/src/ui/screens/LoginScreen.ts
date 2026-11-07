@@ -11,7 +11,7 @@ export interface LoginScreenOptions {
 /**
  * Renders a login/register card over the Phaser canvas. Only one of
  * login/register form is visible at a time; switching is done in-place
- * without reloading the scene, per ARCHITECURE.md "HTML/CSS handles forms".
+ * without reloading the scene, per ARCHITECTURE.md "HTML/CSS handles forms".
  */
 export class LoginScreen {
   private root: HTMLElement;

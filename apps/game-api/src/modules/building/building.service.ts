@@ -9,6 +9,7 @@ import {
   BuildingLimitReachedException,
   BuildingMaxLevelException,
 } from '../../common/exceptions/game.exceptions';
+import { adjustLoyalty, population } from '../city/civic';
 import { CreateBuildingDto } from './dto/create-building.dto';
 import { CityState, allMet, buildingRequirements, gloryForBuilding, speedUp, techBonus, unmetLabels, nationBonus, BUILDING_NAMES, buildingLimit, inDefenseArea } from '../progression/progression.rules';
 
@@ -477,6 +478,8 @@ export class BuildingService {
 
       const config = await this.loadGameConfig();
       const city = await tx.city.findUnique({ where: { id: queue.cityId } });
+      // The wiki: new buildings please the people.
+      await adjustLoyalty(tx, config, city.id, config.loyalty.building_gain);
       await tx.player.update({
         where: { id: city.playerId },
         data: { glory: { increment: gloryForBuilding(config, queue.buildingCode, queue.targetLevel) } },
@@ -588,7 +591,8 @@ export class BuildingService {
       where: { playerId },
       include: { buildings: true, research: true, player: { include: { civilization: true } } },
     });
-    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research };
+    const config = await this.loadGameConfig();
+    const state: CityState = { age: city.player.age, buildings: city.buildings, research: city.research, population: await population(this.prisma, config, city.id, city.buildings) };
     return { state, civilization: city.player.civilization };
   }
 

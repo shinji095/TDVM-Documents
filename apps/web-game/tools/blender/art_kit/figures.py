@@ -20,6 +20,11 @@ from .geometry import _color_mesh, _new_object, block, box, cylinder, from_bmesh
 from .materials import _new_material, _ramp, srgb, weather
 
 
+# Set by render_people.py: close-up portraits get skin that lets light through and wet eyes.
+# Sprites are seen too small for either to show, and both cost render time.
+PORTRAIT = False
+
+
 # ---- mesh helpers -----------------------------------------------------------
 
 def limb(a, b, ra, rb, material, segments=14, name="limb"):
@@ -213,10 +218,12 @@ def face_tone(x, z):
     r *= 1.0 - lips * 0.12
     g *= 1.0 - lips * 0.42
     b *= 1.0 - lips * 0.4
-    socket = near(0.036, 0.009, 0.024, 0.014) * 0.3
+    socket = near(0.036, 0.009, 0.024, 0.014) * 0.38
     # Shaved beard shadow: jaw and upper lip, stopping short of the cheekbones and the lips.
-    stubble = max(0.0, min(1.0, (-0.04 - z) / 0.022)) * (1 - lips) * 0.34
-    stubble = max(stubble, math.exp(-((x / 0.024) ** 2 + ((z + 0.054) / 0.006) ** 2)) * 0.22)
+    stubble = max(0.0, min(1.0, (-0.04 - z) / 0.022)) * (1 - lips) * 0.48
+    stubble = max(stubble, math.exp(-((x / 0.024) ** 2 + ((z + 0.054) / 0.006) ** 2)) * 0.36)
+    # Weathered skin: darker and warmer at the temples and under the cheekbones.
+    socket = socket + near(0.07, 0.0, 0.02, 0.05) * 0.12 + near(0.05, -0.05, 0.02, 0.02) * 0.1
     shade = (1 - socket) * (1 - stubble)
     return (r * shade, g * shade, b * shade)
 
@@ -334,6 +341,7 @@ class Look:
     shield: str = ""  # scutum | round | hide | rect
     shield_color: str = "#8c1a17"
     shield_trim: str = "#c9962f"
+    shield_motif: str = ""  # a painted rosette on a round shield, in this colour
     weapon: str = "sword"  # sword | axe | khopesh | dao | spear | pike | halberd | bow | crossbow | repeater | trident
     weapon_metal: str = "#8e8a80"
     gilded: bool = False
@@ -358,7 +366,7 @@ def _mute(color, saturation=0.62, value=0.82):
     return "#%02x%02x%02x" % tuple(min(255, int(c * 255)) for c in channels)
 
 
-def _aged(m, name, color, dark, scale, bump, rough, metallic=0.0, occlusion=0.72, grime=0.4, ground=0.35, scratch=1.0):
+def _aged(m, name, color, dark, scale, bump, rough, metallic=0.0, occlusion=0.72, grime=0.4, ground=0.35, scratch=1.0, spread=0.34):
     """Shared worn-surface shader: colour drifts in patches, crevices fill with dirt and
     roughness varies, so light breaks up instead of sliding off like it does on plastic."""
 
@@ -387,7 +395,7 @@ def _aged(m, name, color, dark, scale, bump, rough, metallic=0.0, occlusion=0.72
 
         lo = nodes.new("ShaderNodeMapRange")
         lo.inputs["To Min"].default_value = rough
-        lo.inputs["To Max"].default_value = min(1.0, rough + 0.34)
+        lo.inputs["To Max"].default_value = min(1.0, rough + spread)
         links.new(noise(scale * 0.7), lo.inputs["Value"])
         links.new(lo.outputs["Result"], bsdf.inputs["Roughness"])
         bsdf.inputs["Metallic"].default_value = metallic
@@ -444,6 +452,38 @@ def _skin(m, color):
         bsdf.inputs["Subsurface Weight"].default_value = 0.14
         bsdf.inputs["Subsurface Radius"].default_value = (0.03, 0.012, 0.008)
         bsdf.inputs["Subsurface Scale"].default_value = 0.5
+        if PORTRAIT:
+            # Real skin up close: light scatters well into it (reddest deepest), the surface is
+            # oilier on the nose and brow than the cheeks, and fine down catches grazing light.
+            bsdf.inputs["Subsurface Weight"].default_value = 0.22
+            bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.36, 0.2)
+            bsdf.inputs["Subsurface Scale"].default_value = 0.006
+            oil = nodes.new("ShaderNodeTexNoise")
+            oil.inputs["Scale"].default_value = 26.0
+            oil.inputs["Detail"].default_value = 6.0
+            links.new(coord.outputs["Object"], oil.inputs["Vector"])
+            shine = nodes.new("ShaderNodeMapRange")
+            shine.inputs["To Min"].default_value = 0.36
+            shine.inputs["To Max"].default_value = 0.62
+            links.new(oil.outputs["Fac"], shine.inputs["Value"])
+            links.new(shine.outputs["Result"], bsdf.inputs["Roughness"])
+            bsdf.inputs["Specular IOR Level"].default_value = 0.42
+            bsdf.inputs["Sheen Weight"].default_value = 0.12
+            bsdf.inputs["Sheen Roughness"].default_value = 0.45
+            # Fine creases and weathering on top of the pores, and blotchier colour: sun, wind, scars.
+            creases = nodes.new("ShaderNodeTexWave")
+            creases.inputs["Scale"].default_value = 150.0
+            creases.inputs["Distortion"].default_value = 22.0
+            creases.inputs["Detail"].default_value = 6.0
+            links.new(coord.outputs["Object"], creases.inputs["Vector"])
+            both = nodes.new("ShaderNodeMath")
+            both.operation = "MULTIPLY_ADD"
+            both.inputs[1].default_value = 0.1
+            links.new(creases.outputs["Fac"], both.inputs[0])
+            links.new(pores.outputs["Fac"], both.inputs[2])
+            links.new(both.outputs[0], relief.inputs["Height"])
+            relief.inputs["Strength"].default_value = 0.2
+            patch.inputs["Scale"].default_value = 11.0
         return mat
 
     return m._cached(f"skin_{color}", build)
@@ -472,11 +512,23 @@ def _face_skin(m, color):
     return m._cached(f"face_skin_{color}", build)
 
 
+def _cornea(m):
+    def build(key):
+        mat, bsdf = _new_material(key)
+        bsdf.inputs["Base Color"].default_value = (1, 1, 1, 1)
+        bsdf.inputs["Roughness"].default_value = 0.02
+        bsdf.inputs["IOR"].default_value = 1.376
+        bsdf.inputs["Transmission Weight"].default_value = 1.0
+        return mat
+
+    return m._cached("cornea", build)
+
+
 def _metal(m, color, rough=0.3):
     """Campaign-worn metal: soft tarnish and scratches, dirt only in the seams. Keep the patch
     contrast low; hard blotches break up under the paint filter and read as a mosaic."""
     tint = _mute(color, 0.78, 0.94)
-    return _aged(m, f"metal_{color}_{rough}", tint, _shade(tint, 0.78), 6.0, 0.22, max(rough, 0.26) + 0.04, metallic=0.9, occlusion=0.78, grime=0.16, ground=0.0, scratch=0.12)
+    return _aged(m, f"metal_{color}_{rough}", tint, _shade(tint, 0.78), 6.0, 0.22, max(rough, 0.22), metallic=0.95, occlusion=0.78, grime=0.16, ground=0.0, scratch=0.12, spread=0.16)
 
 
 def _leather(m, color="#3a2412"):
@@ -801,6 +853,8 @@ class Figure:
     def head_parts(self):
         """The neck stays in the body and runs up inside the sculpted head."""
         skin = self.skin
+        if PORTRAIT and self.look.extras.get("mpfb"):
+            return  # the MakeHuman head brings its own neck
         with transformed(self.head):
             self.flesh.append(limb((0, -0.005, 1.44), (0, -0.012, 1.58), 0.062, 0.05, skin, name="neck"))
             for side in (-1, 1):
@@ -809,6 +863,13 @@ class Figure:
     def face_details(self):
         look, m = self.look, self.m
         z = 1.615
+        if PORTRAIT and look.extras.get("mpfb"):
+            # A real face from MakeHuman in place of the sculpt; see mpfb_heads.
+            from art_kit import mpfb_heads
+            mpfb_heads.build_head(self, z)
+            with transformed(self.head):
+                self._helmet(z + 0.03)
+            return
         hair = m.flat(f"hair_{look.hair}", look.hair, 0.72)
         white = m.flat("eye_white", "#a89d8d", 0.2)
         iris = m.flat(f"iris_{look.extras.get('eyes', '#3a2614')}", look.extras.get("eyes", "#3a2614"), 0.14)
@@ -826,6 +887,9 @@ class Figure:
                 icosphere((side * 0.036, eye_y, z + 0.0085), radius, white, subdivisions=4, name="eye")
                 icosphere((side * 0.0345, eye_y - radius + 0.0028, z + 0.0085), 0.0072, iris, subdivisions=3, name="iris")
                 icosphere((side * 0.0345, eye_y - radius + 0.0006, z + 0.0085), 0.0034, m.dark, subdivisions=2, name="pupil")
+                if PORTRAIT:
+                    # A clear, wet cornea over the eye: the catchlight that makes it look alive.
+                    icosphere((side * 0.036, eye_y - 0.0004, z + 0.0085), radius * 1.06, _cornea(m), subdivisions=4, name="cornea")
                 # Brows: short hairs laid along the ridge, angled down toward the nose.
                 roots = []
                 for k in range(22):
@@ -942,7 +1006,9 @@ class Figure:
                     z = 0.985 + i * 0.058
                     w = 0.188 + 0.068 * (i / 6)
                     d = 0.147 + 0.02 * (i / 6)
-                    loft([(0, 0, z, w, d), (0, 0, z + 0.05, w + 0.003, d + 0.003)], band, name="lorica_band")
+                    # Each hoop flares a little at its lower edge and laps over the next, like
+                    # shingles, so the stack reads as hammered plate rather than stacked tubes.
+                    loft([(0, 0, z - 0.004, w - 0.016, d - 0.014), (0, 0, z + 0.034, w - 0.002, d - 0.001), (0, 0, z + 0.058, w + 0.01, d + 0.01), (0, 0, z + 0.062, w + 0.006, d + 0.006)], band, caps=False, name="lorica_band")
                 loft([(0, 0, 1.385, 0.256, 0.17), (0, 0, 1.46, 0.2, 0.13)], band, name="lorica_collar")
                 brass = _metal(m, GOLD, 0.35)
                 for side in (-1, 1):
@@ -1202,6 +1268,21 @@ class Figure:
                 angle = 2 * math.pi * i / 12
                 icosphere((x + math.cos(angle) * 0.27, y - 0.03, z + math.sin(angle) * 0.27), 0.011, rim, subdivisions=1, name="shield_rivet")
             blob((x, y - 0.04, z), 0.072, rim, squash=0.75, name="boss")
+            if look.shield_motif:
+                # Rosette: petals between the ring and the rim, dots between them.
+                paint = _painted(m, look.shield_motif)
+                for i in range(8):
+                    angle = 2 * math.pi * (i + 0.5) / 8
+                    petal = icosphere((0, 0, 0), 0.05, paint, subdivisions=2, squash=1.0, name="shield_petal")
+                    petal.scale = (0.45, 0.12, 1.0)
+                    petal.rotation_euler = (0, -angle + math.pi / 2, 0)
+                    petal.location = (x + math.cos(angle) * 0.205, y - 0.033, z + math.sin(angle) * 0.205)
+                    bpy.context.view_layer.update()  # so the swing below moves it from here
+                    dot = 2 * math.pi * i / 8
+                    icosphere((x + math.cos(dot) * 0.2, y - 0.033, z + math.sin(dot) * 0.2), 0.014, rim, subdivisions=1, name="shield_dot")
+                for i in range(6):
+                    angle = 2 * math.pi * i / 6
+                    limb((x + math.cos(angle) * 0.075, y - 0.035, z + math.sin(angle) * 0.075), (x + math.cos(angle) * 0.135, y - 0.035, z + math.sin(angle) * 0.135), 0.014, 0.004, paint, segments=6, name="shield_ray")
         elif look.shield == "hide":
             points = [(x - 0.2, y, z - 0.42), (x + 0.2, y, z - 0.42), (x + 0.2, y, z + 0.24)]
             for i in range(1, 12):

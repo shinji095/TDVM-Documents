@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ageIndexForLevel, buildingLimit, defenseBonus, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
+  ageIndexForLevel, carnageFor, techMaxLevel, engineStats, resolveSiege, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, defenseBonus, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
+  heroMaxVitals, heroVitals, heroSkillSlots, drinkPotion, heroAutoDrink, heroCastSkills, heroStrength, sixSlots, heroSkillList, skillEffect, skillMp, skillLevelNeed, heroPassives, sumBonus,
 } from './progression.rules';
 
 const config = JSON.parse(readFileSync(join(__dirname, '../../../../../docs/GAME_CONFIG.seed.json'), 'utf8'));
@@ -132,7 +133,8 @@ describe('recruitment', () => {
     for (const civ of ['ROME', 'EGYPT', 'PERSIA', 'ZHONGGUO']) {
       const units = availableTo<any>(config.army.units, civ);
       expect(units.filter((u) => u.tier === 5)).toHaveLength(2);
-      expect(units.filter((u) => u.tier <= 4)).toHaveLength(16);
+      expect(units.filter((u) => u.tier <= 4 && u.class !== 'SIEGE')).toHaveLength(16);
+      expect(units.filter((u) => u.class === 'SIEGE').map((u) => u.code)).toEqual(['GIANT_CROSSBOW', 'TREBUCHET']);
     }
     const knight = unit('ARMORED_KNIGHT');
     const research = { MELEE_ARMOR: 20, ARMORED_KNIGHT_REFINEMENT: 1 };
@@ -523,7 +525,8 @@ describe('building limits and defences', () => {
   const definition = (code) => config.buildings.definitions.find((candidate) => candidate.code === code);
 
   it('allows one of each ordinary building, as on the wiki', () => {
-    for (const candidate of config.buildings.definitions.filter((item) => !item.instant)) {
+    // Civilian Houses are the wiki's one exception, at ten.
+    for (const candidate of config.buildings.definitions.filter((item) => !item.instant && item.code !== 'CIVILIAN_HOUSE')) {
       expect(buildingLimit(config, candidate), candidate.code).toBe(1);
     }
   });
@@ -553,5 +556,210 @@ describe('building limits and defences', () => {
     expect(defenseBonus(config, pieces('WATCH_TOWER', 10)).attack).toBeCloseTo(10 * rules.attack_per_tower);
     expect(defenseBonus(config, pieces('WALL', 100000)).defense).toBe(rules.max_bonus);
     expect(defenseBonus(config, pieces('FARM', 5))).toEqual({ attack: 0, defense: 0, hp: 0 });
+  });
+});
+
+describe('population, loyalty and military rank', () => {
+  const b = (buildingCode, level) => ({ buildingCode, level });
+
+  it('makes room with the Town Hall and Civilian Houses, by the wiki\'s house table', () => {
+    const base = populationCap(config, []);
+    expect(populationCap(config, [b('TOWN_HALL', 2)])).toBe(base + 2 * config.population.per_town_hall_level);
+    expect(populationCap(config, [b('CIVILIAN_HOUSE', 1)])).toBe(base + 56);
+    expect(populationCap(config, [b('CIVILIAN_HOUSE', 10), b('CIVILIAN_HOUSE', 20)])).toBe(base + 4000);
+    expect(populationCap(config, [b('CIVILIAN_HOUSE', 0)])).toBe(base);
+  });
+
+  it('allows ten Civilian Houses, as on the wiki', () => {
+    expect(config.buildings.definitions.find((d) => d.code === 'CIVILIAN_HOUSE').max_count).toBe(10);
+  });
+
+  it('uses people for building levels and soldiers, but not for houses or walls', () => {
+    const per = config.population.per_building_level;
+    expect(populationUsed(config, [b('FARM', 3), b('CIVILIAN_HOUSE', 5), b('WALL', 1)], 10)).toBe(3 * per + 10 * config.population.per_soldier);
+  });
+
+  it('asks for room before a building goes up', () => {
+    const farm = config.buildings.definitions.find((d) => d.code === 'FARM');
+    const state = (used, cap) => ({ age: 'SAVAGE', buildings: [b('TOWN_HALL', 1)], research: [], population: { used, cap } });
+    const room = (used, cap) => buildingRequirements(config, farm, 1, state(used, cap)).find((r) => r.type === 'POPULATION');
+    expect(room(0, 100).met).toBe(true);
+    expect(room(100, 100).met).toBe(false);
+    const house = config.buildings.definitions.find((d) => d.code === 'CIVILIAN_HOUSE');
+    expect(buildingRequirements(config, house, 1, state(100, 100)).some((r) => r.type === 'POPULATION')).toBe(false);
+  });
+
+  it('drifts loyalty down a few points a day, never below zero', () => {
+    const since = new Date('2026-01-01T00:00:00Z');
+    expect(loyaltyNow(config, 100, since, new Date('2026-01-02T00:00:00Z'))).toBeCloseTo(100 - config.loyalty.decay_per_day);
+    expect(loyaltyNow(config, 5, since, new Date('2027-01-01T00:00:00Z'))).toBe(0);
+  });
+
+  it('cuts production below 90 loyalty and stops it at 40, as on the wiki', () => {
+    expect(loyaltyProduction(config, 100)).toBe(1);
+    expect(loyaltyProduction(config, 90)).toBe(1);
+    expect(loyaltyProduction(config, 65)).toBeCloseTo(0.5);
+    expect(loyaltyProduction(config, 40)).toBe(0);
+    expect(loyaltyProduction(config, 10)).toBe(0);
+  });
+
+  it('scores Carnage by tier, a third within one\'s own civilization', () => {
+    const killed = { INFANTRY: 10, INFANTRY_IMPERIAL: 10 };
+    const points = carnageFor(config, killed, false);
+    expect(points).toBeCloseTo(10 * config.carnage.per_tier['1'] + 10 * config.carnage.per_tier['4']);
+    expect(carnageFor(config, killed, true)).toBeCloseTo(points * config.carnage.same_civilization_share);
+  });
+
+  it('names the rank Carnage has reached', () => {
+    expect(carnageRank(config, 0).name).toBe('Tân Binh');
+    const second = config.carnage.ranks[1];
+    expect(carnageRank(config, second[0]).name).toBe(second[1]);
+    expect(carnageRank(config, 1e9).next).toBeNull();
+  });
+});
+
+describe('city sieges', () => {
+  // Each side's units kill each other one for one, so the outcome is easy to read.
+  const duel = (attacker, defender) => {
+    const a = Object.values<number>(attacker.units).reduce((sum, n) => sum + n, 0);
+    const d = Object.values<number>(defender.units).reduce((sum, n) => sum + n, 0);
+    const shrink = (units, by) => {
+      let left = by;
+      return Object.fromEntries(Object.entries<number>(units).map(([code, n]) => { const cut = Math.min(n, left); left -= cut; return [code, n - cut]; }));
+    };
+    return { attackerLeft: shrink(attacker.units, Math.min(a, d)), defenderLeft: shrink(defender.units, Math.min(a, d)) };
+  };
+  const trebuchet = config.army.units.find((u) => u.code === 'TREBUCHET');
+  const engines = { TREBUCHET: engineStats(config, trebuchet, [], 'ROME') };
+  const army = (units: Record<string, number>) => ({ ...warWave(units), engines });
+  const famous = siegeCity(config, 'C_LONDINIUM');
+  const tower = config.sieges.tower;
+
+  it('describes every famous city and capital from the trade map', () => {
+    expect(config.sieges.cities).toHaveLength(17);
+    expect(famous).toMatchObject({ name: 'Londinium', civilization: 'ROME', size: 'FAMOUS' });
+    expect(siegeCity(config, 'C_ROMA').size).toBe('CAPITAL');
+    expect(siegeCity(config, 'NOWHERE')).toBeNull();
+    expect(siegeHolder(config, 'C_CAIRO', null)).toBe('EGYPT');
+    expect(siegeHolder(config, 'C_CAIRO', { civilizationCode: 'PERSIA' })).toBe('PERSIA');
+    const full = siegeGarrison(config, 'C_ROMA', false);
+    const held = siegeGarrison(config, 'C_ROMA', true);
+    expect(held.INFANTRY_IMPERIAL).toBe(Math.ceil(full.INFANTRY_IMPERIAL * config.sieges.owned_garrison_share));
+  });
+
+  it('counts siege engines as several people', () => {
+    expect(unitPopulation(config, 'TREBUCHET')).toBe(3);
+    expect(unitPopulation(config, 'INFANTRY')).toBe(1);
+    const state = { ...city('CASTLE', { ARSENAL: 2 }, { SIEGE_VIGOR: 2 }), population: { used: 98, cap: 100 } };
+    expect(allMet(unitRequirements(config, trebuchet, state))).toBe(false);
+    expect(allMet(unitRequirements(config, trebuchet, { ...state, population: { used: 97, cap: 100 } }))).toBe(true);
+  });
+
+  it('makes siege engines hit harder with research and for Egypt', () => {
+    const plain = engineStats(config, trebuchet, [], 'ROME').damage;
+    expect(plain).toBe(trebuchet.building_damage);
+    expect(engineStats(config, trebuchet, [{ techCode: 'SIEGE_ASSAULT', level: 10 }] as any, 'ROME').damage).toBeCloseTo(plain * 1.1);
+    expect(engineStats(config, trebuchet, [], 'EGYPT').damage).toBeCloseTo(plain * config.sieges.civ_building_damage.EGYPT);
+  });
+
+  it('lets the towers shoot engines before they fire, then knocks towers down before the centre', () => {
+    const volley = famous.towers * tower.attack * tower.volleys;
+    const killed = Math.floor((volley * 100) / (100 + engines.TREBUCHET.defense) / engines.TREBUCHET.hp);
+    const wave = army({ TREBUCHET: killed + 10, X: 1 });
+    const outcome = resolveSiege(config, 'C_LONDINIUM', [wave], [warWave({ Y: 5 })], duel);
+    expect(wave.lost.TREBUCHET).toBe(killed + 10);
+    expect(outcome.damage).toBe(Math.round(10 * engines.TREBUCHET.damage));
+    expect(outcome.centerLeft).toBe(famous.center_hp);
+    expect(outcome.won).toBe(false);
+  });
+
+  it('takes the city when the engines bring the centre down, whatever defenders are left', () => {
+    const needed = Math.ceil((famous.towers * tower.hp + famous.center_hp) / engines.TREBUCHET.damage) + 400;
+    const outcome = resolveSiege(config, 'C_LONDINIUM', [army({ TREBUCHET: needed, X: 1 })], [warWave({ Y: 1000 })], duel);
+    expect(outcome).toMatchObject({ won: true, cause: 'CENTER', towersLeft: 0, centerLeft: 0 });
+  });
+
+  it('takes the city when every defender falls, and loses engines whose escort fell', () => {
+    const outcome = resolveSiege(config, 'C_LONDINIUM', [army({ X: 10 })], [warWave({ Y: 4 }), warWave({ Y: 3 })], duel);
+    expect(outcome).toMatchObject({ won: true, cause: 'DEFENDERS' });
+    const exposed = army({ TREBUCHET: 200, X: 1 });
+    const lost = resolveSiege(config, 'C_LONDINIUM', [exposed], [warWave({ Y: 5 })], duel);
+    expect(lost.won).toBe(false);
+    expect(exposed.units.TREBUCHET).toBe(0);
+    const alone = army({ TREBUCHET: 200 });
+    resolveSiege(config, 'C_LONDINIUM', [alone], [warWave({ Y: 5 })], duel);
+    expect(alone.units.TREBUCHET).toBe(0);
+    expect(resolveSiege(config, 'C_LONDINIUM', [], [warWave({ Y: 1 })], duel).won).toBe(false);
+  });
+});
+
+describe('technology caps', () => {
+  it('uses a technology\'s own max level before the research-wide one', () => {
+    const proselytize = config.research.technologies.find((t) => t.code === 'PROSELYTIZE');
+    const plow = config.research.technologies.find((t) => t.code === 'HEAVY_PLOW');
+    expect(techMaxLevel(config, proselytize)).toBe(5);
+    expect(techMaxLevel(config, plow)).toBe(config.research.max_level);
+  });
+});
+
+describe('hero vitals, potions and skills', () => {
+  const hero = { level: 10, physique: 5, intelligence: 5, power: 0, command: 0, equipment: {} };
+  it('fills HP and MP from level and attributes, and regains them over time', () => {
+    const { maxHp, maxMp } = heroMaxVitals(config, hero);
+    expect(maxHp).toBeGreaterThan(config.heroes.vitals.hp_base);
+    expect(maxMp).toBeGreaterThan(config.heroes.vitals.mp_base);
+    expect(heroVitals(config, hero).hp).toBe(maxHp);
+    const hurt = { ...hero, hp: 0, mp: 0, vitalsAt: new Date(0) };
+    expect(heroVitals(config, hurt, new Date(3600000)).hp).toBeCloseTo(maxHp * config.heroes.vitals.regen_per_hour);
+  });
+  it('opens skill slots by level', () => {
+    expect(heroSkillSlots(config, 1)).toBe(1);
+    expect(heroSkillSlots(config, 20)).toBe(3);
+    expect(heroSkillSlots(config, 70)).toBe(6);
+  });
+  it('drinks from the belt when hurt, and casts skills while mana lasts', () => {
+    const vitals = { hp: 10, mp: 0, maxHp: 1000, maxMp: 200 };
+    const belt = sixSlots<any>([{ code: 'HP_POTION_S', quantity: 5 }, { code: 'MP_POTION_S', quantity: 1 }]);
+    const learned = heroSkillList([{ code: 'CHARGE', level: 1 }, 'IRON_WALL']);
+    const drunk = heroAutoDrink(config, vitals, belt, learned);
+    expect(drunk.vitals.hp).toBeGreaterThanOrEqual(500);
+    expect(drunk.vitals.mp).toBe(100);
+    expect(drunk.belt[1]).toBeNull();
+    const cast = heroCastSkills(config, drunk.vitals.mp, learned);
+    expect(cast.cast).toEqual(['CHARGE', 'IRON_WALL']);
+    expect(cast.mp).toBe(20);
+    expect(cast.bonus.attack).toBeCloseTo(0.03);
+    expect(drinkPotion(config, vitals, 'HP_POTION_L').hp).toBe(1000);
+  });
+  it('makes higher skill levels stronger, dearer, and later to reach', () => {
+    const charge = config.heroes.skills.find((skill) => skill.code === 'CHARGE');
+    expect(skillEffect(charge, 5).attack).toBeCloseTo(0.15);
+    expect(skillMp(config, charge, 1)).toBe(40);
+    expect(skillMp(config, charge, 5)).toBe(80);
+    expect(skillLevelNeed(config, charge, 5)).toBe(41);
+    expect(config.heroes.skills).toHaveLength(18);
+  });
+  it('gives troop skills to that troop type only', () => {
+    const cast = heroCastSkills(config, 500, heroSkillList([{ code: 'CAVALRY_RAID', level: 2 }]));
+    expect(cast.bonus.attack).toBe(0);
+    expect(cast.bonus.troops.CAVALRY.attack).toBeCloseTo(0.1);
+    const horse = config.army.units.find((unit) => unit.troop_type === 'CAVALRY');
+    const foot = config.army.units.find((unit) => unit.troop_type === 'FOOT');
+    expect(unitStats(config, horse, [], null, cast.bonus).attack).toBeGreaterThan(unitStats(config, horse, []).attack);
+    expect(unitStats(config, foot, [], null, cast.bonus).attack).toBe(unitStats(config, foot, []).attack);
+    expect(sumBonus(cast.bonus, cast.bonus).troops.CAVALRY.attack).toBeCloseTo(0.2);
+  });
+  it('applies passive skills without mana: faster marches, more soldiers, less food', () => {
+    const hero = { level: 50, power: 10, command: 10, physique: 10, intelligence: 0, equipment: {}, skills: [{ code: 'FORCED_MARCH', level: 5 }, { code: 'LEADERSHIP', level: 3 }, { code: 'SUPPLY', level: 2 }] };
+    const passives = heroPassives(config, [hero]);
+    expect(passives.march_speed).toBeCloseTo(0.2);
+    expect(heroCastSkills(config, 0, heroSkillList(hero.skills)).cast).toEqual([]);
+    expect(heroCapacity(config, [hero])).toBe(Math.floor(heroCapacity(config, [{ ...hero, skills: [] }]) * 1.09));
+    expect(heroFoodDiscount(config, [hero])).toBeCloseTo(0.08);
+    expect(marchSeconds(config, 100, passives.march_speed)).toBeLessThan(marchSeconds(config, 100));
+  });
+  it('weakens a hero with no health left', () => {
+    expect(heroStrength(config, { hp: 0, mp: 0, maxHp: 100, maxMp: 1 })).toBe(config.heroes.vitals.strength_at_zero_hp);
+    expect(heroStrength(config, { hp: 100, mp: 0, maxHp: 100, maxMp: 1 })).toBe(1);
   });
 });

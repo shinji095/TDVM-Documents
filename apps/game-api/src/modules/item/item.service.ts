@@ -49,6 +49,7 @@ export class ItemService {
       }
 
       if (item.kind === 'EQUIPMENT') throw new BadRequestException('Trang bị được mặc ở bảng Anh hùng');
+      if (item.kind === 'POTION' || item.kind === 'SKILL') throw new BadRequestException('Bình thuốc và sách kỹ năng dùng ở bảng Anh hùng');
 
       const model = SPEEDUP_QUEUES[target as keyof typeof SPEEDUP_QUEUES];
       if (!model) throw new BadRequestException('Chọn việc cần tăng tốc');

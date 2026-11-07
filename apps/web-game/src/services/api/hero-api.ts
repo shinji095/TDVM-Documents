@@ -24,6 +24,47 @@ export interface Hero {
   busy: boolean;
   woundedSeconds: number;
   lairRestSeconds: number;
+  vitals: { hp: number; mp: number; maxHp: number; maxMp: number };
+  regenPerHour: number;
+  /** Six skill slots, null when empty; only the first skillSlotsOpen can be filled. */
+  skills: ({ code: string; level: number } | null)[];
+  /** What the hero's Hậu cần skills add, always on. */
+  passives: { march_speed: number; food: number; loot: number; capacity: number };
+  skillSlotsOpen: number;
+  belt: ({ code: string; quantity: number } | null)[];
+}
+
+export type SkillGroup = 'ATTACK' | 'DEFENSE' | 'TROOP' | 'LOGISTICS';
+
+export interface HeroSkill {
+  code: string;
+  name: string;
+  group: SkillGroup;
+  /** Hero level needed for skill level 1. */
+  level: number;
+  /** Mana per battle at skill level 1; 0 for passive skills. */
+  mp: number;
+  passive: boolean;
+  /** Only this troop type gets the effect. */
+  troop?: string;
+  /** Added once per skill level. */
+  effect: Record<string, number>;
+  description: string;
+}
+
+/** Something in the city's store a hero can use. */
+export interface HeroKit {
+  code: string;
+  name: string;
+  kind: 'EQUIPMENT' | 'POTION' | 'SKILL';
+  slot: string | null;
+  level: number | null;
+  rarity: string | null;
+  skill: string | null;
+  restore: { hp?: number; mp?: number } | null;
+  description: string;
+  bonus: Record<string, number>;
+  quantity: number;
 }
 
 export interface HeroOffer {
@@ -55,6 +96,14 @@ export interface HeroOverview {
   equipment: OwnedEquipment[];
   slots: Record<string, string>;
   items: Record<string, { name: string; level: number; rarity: string; bonus: Record<string, number> }>;
+  inventory: HeroKit[];
+  skills: Record<string, HeroSkill>;
+  skillSlots: number[];
+  skillGroups: Record<SkillGroup, string>;
+  skillRules: { maxLevel: number; levelStep: number; mpPerLevel: number };
+  beltSize: number;
+  beltStack: number;
+  potions: Record<string, { name: string; restore: { hp?: number; mp?: number } }>;
   rules: { pointsPerLevel: Record<string, number>; capacityPerCommand: number; baseCapacity: number; maxPerMarch: number };
 }
 
@@ -76,6 +125,24 @@ export const heroApi = {
   },
   troops(id: string, troops: Record<string, number>) {
     return apiPost<Hero>(`/heroes/${id}/troops`, { troops });
+  },
+  rename(id: string, name: string) {
+    return apiPost<Hero>(`/heroes/${id}/rename`, { name });
+  },
+  learn(id: string, itemCode: string, slot?: number) {
+    return apiPost<Hero>(`/heroes/${id}/skills`, { itemCode, slot });
+  },
+  forget(id: string, slot: number) {
+    return apiPost<Hero>(`/heroes/${id}/skills/${slot}/forget`, {});
+  },
+  loadBelt(id: string, itemCode: string, slot: number, quantity: number) {
+    return apiPost<Hero>(`/heroes/${id}/belt`, { itemCode, slot, quantity });
+  },
+  unloadBelt(id: string, slot: number) {
+    return apiPost<Hero>(`/heroes/${id}/belt/${slot}/unload`, {});
+  },
+  drink(id: string, source: { slot?: number; itemCode?: string }) {
+    return apiPost<Hero>(`/heroes/${id}/drink`, source);
   },
   dismiss(id: string) {
     return apiDelete<{ ok: boolean }>(`/heroes/${id}`);

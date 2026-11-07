@@ -1,6 +1,6 @@
 /**
  * Lightweight typed event bus shared between Phaser scenes and the HTML/CSS
- * UI layer (per ARCHITECURE.md 5.2: Phaser renders the world, HTML handles
+ * UI layer (per ARCHITECTURE.md 5.2: Phaser renders the world, HTML handles
  * forms/menus/dialogs, and they must stay decoupled).
  */
 export type GameEventMap = {

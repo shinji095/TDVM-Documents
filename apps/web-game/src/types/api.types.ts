@@ -2,11 +2,6 @@
 // Common envelope types
 // ============================================================
 
-export interface ApiSuccess<T> {
-  data: T;
-  meta: { requestId: string; timestamp: string };
-}
-
 export interface ApiErrorBody {
   error: {
     code: string;
@@ -347,51 +342,6 @@ export interface NPCDetailsResponse {
 // ============================================================
 // Battle
 // ============================================================
-
-export interface BattleArmyEntry {
-  side: 'ATTACKER' | 'DEFENDER';
-  unitCode: string;
-  initialQuantity: number;
-  casualties: number;
-  remainingQuantity: number;
-}
-
-export interface BattleRewardEntry {
-  wood: string;
-  stone: string;
-  food: string;
-  gold: string;
-  exp: string;
-  claimedAt?: string;
-}
-
-export interface BattleSummary {
-  id: string;
-  npcEnemy: { id: string; code: string; name: string; level: number };
-  result: 'VICTORY' | 'DEFEAT' | 'DRAW';
-  totalRounds: number;
-  startedAt: string;
-  completedAt: string;
-  armies: BattleArmyEntry[];
-  reward: BattleRewardEntry | null;
-}
-
-export interface BattleHistoryResponse {
-  battles: BattleSummary[];
-}
-
-export interface BattleRoundDetail {
-  roundNumber: number;
-  attackerState: { totalUnits: number; totalPower: number; units: { code: string; quantity: number }[] };
-  defenderState: { totalUnits: number; totalPower: number; units: { code: string; quantity: number }[] };
-  damageDetails: Record<string, unknown>;
-}
-
-export interface BattleDetailsResponse extends Omit<BattleSummary, 'npcEnemy'> {
-  npcEnemy: { id: string; code: string; name: string; level: number; composition: Record<string, number> };
-  status: string;
-  rounds: BattleRoundDetail[];
-}
 
 export interface InitiateBattleResponse {
   battleId: string;

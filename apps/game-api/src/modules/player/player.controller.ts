@@ -8,6 +8,16 @@ import { SelectCivilizationDto } from './dto/select-civilization.dto';
 export class PlayerController {
   constructor(private readonly playerService: PlayerService) {}
 
+  @Post('me/loyalty/donate')
+  async donate(@Req() req) {
+    return this.playerService.donateLoyalty(req.user.playerId);
+  }
+
+  @Get('me/overview')
+  async getOverview(@Req() req) {
+    return this.playerService.getOverview(req.user.playerId);
+  }
+
   @Get('me')
   async getProfile(@Req() req) {
     return this.playerService.getProfile(req.user.playerId);

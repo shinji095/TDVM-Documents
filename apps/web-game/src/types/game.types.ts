@@ -30,7 +30,9 @@ export const BUILDING_LABELS: Record<string, string> = {
   PRODUCTION_CENTER: 'Trung Tâm Sản Xuất',
   MILITARY_CENTER: 'Trung Tâm Quân Sự',
   CASTLE: 'Lâu Đài',
+  ARSENAL: 'Xưởng Công Thành',
   TAVERN: 'Quán Rượu',
+  CIVILIAN_HOUSE: 'Nhà Dân',
   TRADE_POST: 'Trạm Buôn',
   HOLY_PLACE: 'Thánh Đường',
   WALL: 'Tường Thành',
@@ -44,6 +46,7 @@ export const UNIT_LINES: Record<string, string> = {
   archer: 'Cung Thủ',
   cavalry: 'Kỵ Binh',
   special: 'Đặc Biệt',
+  siege: 'Công Thành',
 };
 
 export const UNIT_TIER_NAMES = ['Thường', 'Tinh Nhuệ', 'Cận Vệ', 'Hoàng Gia', 'Đặc Biệt'];
@@ -66,6 +69,8 @@ export const UNIT_LABELS: Record<string, string> = {
   MUSLIM_CAVALIER: 'Kỵ Sĩ Hồi Giáo',
   CHU_KO_NU: 'Liên Nỏ Gia Cát',
   MANGUDAI: 'Kỵ Xạ Mangudai',
+  GIANT_CROSSBOW: 'Nỏ Khổng Lồ',
+  TREBUCHET: 'Máy Bắn Đá',
   SMALL_BOAR: 'Heo Rừng Nhỏ',
   WILD_BOAR: 'Heo Rừng',
   WILD_WOLF: 'Sói Hoang',
@@ -80,3 +85,6 @@ export const UNIT_LABELS: Record<string, string> = {
   ELDERLY_POLITICIAN: 'Lão Chính Khách',
   TRIBAL_CHIEF: 'Tù Trưởng',
 };
+
+/** The database keeps some civilization names in English; the player reads these. */
+export const CIVILIZATION_LABELS: Record<string, string> = { ROME: 'La Mã', EGYPT: 'Ai Cập', PERSIA: 'Ba Tư', ZHONGGUO: 'Trung Thổ' };

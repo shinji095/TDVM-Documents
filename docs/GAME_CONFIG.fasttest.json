@@ -42,7 +42,8 @@
           "Mỏ Đá",
           "Mỏ Vàng",
           "Bộ Binh",
-          "Quán Rượu"
+          "Quán Rượu",
+          "Nhà Dân"
         ]
       },
       {
@@ -382,6 +383,14 @@
       "GATE": {
         "width": 1,
         "height": 1
+      },
+      "CIVILIAN_HOUSE": {
+        "width": 1,
+        "height": 1
+      },
+      "ARSENAL": {
+        "width": 2,
+        "height": 2
       }
     },
     "definitions": [
@@ -710,6 +719,46 @@
         "unlock_age": "DARK",
         "instant": true,
         "max_count": 4
+      },
+      {
+        "code": "CIVILIAN_HOUSE",
+        "name": "Civilian House",
+        "category": "ECONOMY",
+        "base_cost": {
+          "WOOD": 40,
+          "STONE": 80,
+          "FOOD": 0,
+          "GOLD": 40
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "unlock_age": "SAVAGE",
+        "max_count": 10
+      },
+      {
+        "code": "ARSENAL",
+        "name": "Arsenal",
+        "category": "MILITARY",
+        "base_cost": {
+          "WOOD": 1200,
+          "STONE": 800,
+          "FOOD": 300,
+          "GOLD": 600
+        },
+        "base_duration_seconds": 2,
+        "max_level": 20,
+        "buildable": true,
+        "prerequisites": {},
+        "trains": [
+          "SIEGE"
+        ],
+        "unlock_age": "CASTLE",
+        "floor_buildings": [
+          "BARRACKS",
+          "MILITARY_CENTER"
+        ]
       }
     ],
     "defense": {
@@ -1332,6 +1381,60 @@
           "MELEE_ARMOR": 20,
           "MANGUDAI_REFINEMENT": 1
         }
+      },
+      {
+        "code": "GIANT_CROSSBOW",
+        "name": "Nỏ Khổng Lồ",
+        "wiki_name": "Giant Crossbow",
+        "class": "SIEGE",
+        "troop_type": "SIEGE",
+        "line": "siege",
+        "tier": 3,
+        "art": "siege-1",
+        "hp": 180,
+        "attack": 40,
+        "defense": 8,
+        "population": 3,
+        "building_damage": 30,
+        "training_building": "ARSENAL",
+        "training_building_level": 1,
+        "training_cost": {
+          "WOOD": 120,
+          "STONE": 0,
+          "FOOD": 40,
+          "GOLD": 60
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "SIEGE_VIGOR": 1
+        }
+      },
+      {
+        "code": "TREBUCHET",
+        "name": "Máy Bắn Đá",
+        "wiki_name": "Trebuchet",
+        "class": "SIEGE",
+        "troop_type": "SIEGE",
+        "line": "siege",
+        "tier": 4,
+        "art": "siege-2",
+        "hp": 260,
+        "attack": 30,
+        "defense": 15,
+        "population": 3,
+        "building_damage": 150,
+        "training_building": "ARSENAL",
+        "training_building_level": 2,
+        "training_cost": {
+          "WOOD": 260,
+          "STONE": 80,
+          "FOOD": 60,
+          "GOLD": 120
+        },
+        "training_duration_seconds_per_unit": 0.05,
+        "requires_tech": {
+          "SIEGE_VIGOR": 2
+        }
       }
     ],
     "training_formula": {
@@ -1467,25 +1570,36 @@
         "FOOT": 1,
         "PIKE": 1.25,
         "ARCHER": 0.8,
-        "CAVALRY": 0.8
+        "CAVALRY": 0.8,
+        "SIEGE": 1.25
       },
       "PIKE": {
         "FOOT": 0.8,
         "PIKE": 1,
         "ARCHER": 1,
-        "CAVALRY": 1.25
+        "CAVALRY": 1.25,
+        "SIEGE": 1
       },
       "ARCHER": {
         "FOOT": 1.25,
         "PIKE": 1,
         "ARCHER": 1,
-        "CAVALRY": 0.8
+        "CAVALRY": 0.8,
+        "SIEGE": 0.8
       },
       "CAVALRY": {
         "FOOT": 1.25,
         "PIKE": 0.8,
         "ARCHER": 1.25,
-        "CAVALRY": 1
+        "CAVALRY": 1,
+        "SIEGE": 1.5
+      },
+      "SIEGE": {
+        "FOOT": 0.8,
+        "PIKE": 0.8,
+        "ARCHER": 0.8,
+        "CAVALRY": 0.8,
+        "SIEGE": 1
       }
     },
     "damage_formula": {
@@ -2332,6 +2446,42 @@
           {
             "item": "SPEED_15M",
             "chance": 0.25
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2385,6 +2535,82 @@
           {
             "item": "RING_G",
             "chance": 0.05
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2442,6 +2668,98 @@
           {
             "item": "RING_G",
             "chance": 0.075
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2521,6 +2839,126 @@
           {
             "item": "RING_B",
             "chance": 0.02
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.02
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.02
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.02
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2596,6 +3034,134 @@
           {
             "item": "RING_B",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -2636,6 +3202,42 @@
           {
             "item": "SPEED_15M",
             "chance": 0.25
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2689,6 +3291,82 @@
           {
             "item": "RING_G",
             "chance": 0.05
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2746,6 +3424,98 @@
           {
             "item": "RING_G",
             "chance": 0.075
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2825,6 +3595,126 @@
           {
             "item": "RING_B",
             "chance": 0.02
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.02
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.02
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.02
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2900,6 +3790,134 @@
           {
             "item": "RING_B",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -2940,6 +3958,42 @@
           {
             "item": "SPEED_15M",
             "chance": 0.25
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -2993,6 +4047,82 @@
           {
             "item": "RING_G",
             "chance": 0.05
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3050,6 +4180,98 @@
           {
             "item": "RING_G",
             "chance": 0.075
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3129,6 +4351,126 @@
           {
             "item": "RING_B",
             "chance": 0.02
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.02
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.02
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.02
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3204,6 +4546,134 @@
           {
             "item": "RING_B",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3244,6 +4714,42 @@
           {
             "item": "SPEED_15M",
             "chance": 0.25
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3297,6 +4803,82 @@
           {
             "item": "RING_G",
             "chance": 0.05
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3354,6 +4936,98 @@
           {
             "item": "RING_G",
             "chance": 0.075
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3433,6 +5107,126 @@
           {
             "item": "RING_B",
             "chance": 0.02
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.02
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.02
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.02
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.02
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.02
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.02
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.02
           }
         ],
         "is_active": true,
@@ -3508,6 +5302,134 @@
           {
             "item": "RING_B",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_G",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_G",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_G",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_G",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_G",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_S",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_S",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3564,6 +5486,110 @@
           {
             "item": "RING_B",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3640,6 +5666,134 @@
           {
             "item": "RING_P",
             "chance": 0.01
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.01
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.01
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.01
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3720,6 +5874,134 @@
           {
             "item": "RING_P",
             "chance": 0.025
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.025
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.025
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.025
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3796,6 +6078,134 @@
           {
             "item": "RING_P",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3856,6 +6266,110 @@
           {
             "item": "RING_P",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3912,6 +6426,110 @@
           {
             "item": "RING_B",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -3988,6 +6606,134 @@
           {
             "item": "RING_P",
             "chance": 0.01
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.01
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.01
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.01
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4068,6 +6814,134 @@
           {
             "item": "RING_P",
             "chance": 0.025
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.025
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.025
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.025
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4144,6 +7018,134 @@
           {
             "item": "RING_P",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4204,6 +7206,110 @@
           {
             "item": "RING_P",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4260,6 +7366,110 @@
           {
             "item": "RING_B",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4336,6 +7546,134 @@
           {
             "item": "RING_P",
             "chance": 0.01
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.075
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.075
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.075
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.075
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.075
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.01
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.01
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.01
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.01
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.01
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4416,6 +7754,134 @@
           {
             "item": "RING_P",
             "chance": 0.025
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.025
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.025
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.025
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.025
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.025
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4492,6 +7958,134 @@
           {
             "item": "RING_P",
             "chance": 0.04
+          },
+          {
+            "item": "BELT_B",
+            "chance": 0.05
+          },
+          {
+            "item": "PANTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BOOTS_B",
+            "chance": 0.05
+          },
+          {
+            "item": "EARRING_B",
+            "chance": 0.05
+          },
+          {
+            "item": "NECKLACE_B",
+            "chance": 0.05
+          },
+          {
+            "item": "GLOVES_B",
+            "chance": 0.05
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.04
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.04
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.04
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.04
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.04
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -4552,6 +8146,110 @@
           {
             "item": "RING_P",
             "chance": 0.06
+          },
+          {
+            "item": "BELT_P",
+            "chance": 0.06
+          },
+          {
+            "item": "PANTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "BOOTS_P",
+            "chance": 0.06
+          },
+          {
+            "item": "EARRING_P",
+            "chance": 0.06
+          },
+          {
+            "item": "NECKLACE_P",
+            "chance": 0.06
+          },
+          {
+            "item": "GLOVES_P",
+            "chance": 0.06
+          },
+          {
+            "item": "HP_POTION_L",
+            "chance": 0.4
+          },
+          {
+            "item": "MP_POTION_L",
+            "chance": 0.3
+          },
+          {
+            "item": "SKILL_CHARGE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_WAR_DRUM",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIRE_ARROWS",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BERSERK",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_IRON_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_RALLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SHIELD_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FIELD_MEDIC",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_BANNER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SWORD_DANCE",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SPEAR_WALL",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_VOLLEY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_CAVALRY_RAID",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SIEGE_CRAFT",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_FORCED_MARCH",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_SUPPLY",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_PLUNDER",
+            "chance": 0.03
+          },
+          {
+            "item": "SKILL_LEADERSHIP",
+            "chance": 0.03
           }
         ],
         "is_active": true,
@@ -5588,6 +9286,72 @@
         "base_duration_seconds": 5,
         "max_level": 5,
         "min_building_level": 1
+      },
+      {
+        "code": "SIEGE_VIGOR",
+        "name": "Sức Bền Công Thành",
+        "building": "MILITARY_CENTER",
+        "description": "+1% HP máy công thành mỗi cấp",
+        "effect": {
+          "type": "unit_hp",
+          "targets": [
+            "SIEGE"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 160,
+          "FOOD": 80,
+          "GOLD": 120
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "SIEGE_ASSAULT",
+        "name": "Công Kích Công Thành",
+        "building": "MILITARY_CENTER",
+        "description": "+1% tấn công và sát thương công trình của máy công thành mỗi cấp",
+        "effect": {
+          "type": "unit_attack",
+          "targets": [
+            "SIEGE"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 160,
+          "FOOD": 80,
+          "GOLD": 120
+        },
+        "requires": {
+          "SIEGE_VIGOR": 1
+        },
+        "base_duration_seconds": 2
+      },
+      {
+        "code": "SIEGE_ARMOR",
+        "name": "Giáp Công Thành",
+        "building": "MILITARY_CENTER",
+        "description": "+1% phòng thủ máy công thành mỗi cấp",
+        "effect": {
+          "type": "unit_defense",
+          "targets": [
+            "SIEGE"
+          ],
+          "per_level": 0.01
+        },
+        "base_cost": {
+          "WOOD": 200,
+          "STONE": 160,
+          "FOOD": 80,
+          "GOLD": 120
+        },
+        "requires": {
+          "SIEGE_ASSAULT": 3
+        },
+        "base_duration_seconds": 2
       }
     ]
   },
@@ -5931,6 +9695,402 @@
           "intelligence": 40
         },
         "description": "+40 Trí tuệ, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "BELT_G",
+        "name": "Đai Lưng Thường",
+        "kind": "EQUIPMENT",
+        "slot": "BELT",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "physique": 5
+        },
+        "description": "+5 Thể chất, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "BELT_B",
+        "name": "Đai Lưng Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "BELT",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "physique": 15
+        },
+        "description": "+15 Thể chất, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "BELT_P",
+        "name": "Đai Lưng Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "BELT",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "physique": 40
+        },
+        "description": "+40 Thể chất, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "PANTS_G",
+        "name": "Giáp Đùi Thường",
+        "kind": "EQUIPMENT",
+        "slot": "PANTS",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "physique": 5
+        },
+        "description": "+5 Thể chất, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "PANTS_B",
+        "name": "Giáp Đùi Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "PANTS",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "physique": 15
+        },
+        "description": "+15 Thể chất, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "PANTS_P",
+        "name": "Giáp Đùi Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "PANTS",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "physique": 40
+        },
+        "description": "+40 Thể chất, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "BOOTS_G",
+        "name": "Giày Trận Thường",
+        "kind": "EQUIPMENT",
+        "slot": "BOOTS",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "command": 5
+        },
+        "description": "+5 Chỉ huy, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "BOOTS_B",
+        "name": "Giày Trận Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "BOOTS",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "command": 15
+        },
+        "description": "+15 Chỉ huy, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "BOOTS_P",
+        "name": "Giày Trận Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "BOOTS",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "command": 40
+        },
+        "description": "+40 Chỉ huy, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "EARRING_G",
+        "name": "Khuyên Tai Thường",
+        "kind": "EQUIPMENT",
+        "slot": "EARRING",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "intelligence": 5
+        },
+        "description": "+5 Trí tuệ, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "EARRING_B",
+        "name": "Khuyên Tai Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "EARRING",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "intelligence": 15
+        },
+        "description": "+15 Trí tuệ, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "EARRING_P",
+        "name": "Khuyên Tai Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "EARRING",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "intelligence": 40
+        },
+        "description": "+40 Trí tuệ, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "NECKLACE_G",
+        "name": "Dây Chuyền Thường",
+        "kind": "EQUIPMENT",
+        "slot": "NECKLACE",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "intelligence": 5
+        },
+        "description": "+5 Trí tuệ, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "NECKLACE_B",
+        "name": "Dây Chuyền Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "NECKLACE",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "intelligence": 15
+        },
+        "description": "+15 Trí tuệ, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "NECKLACE_P",
+        "name": "Dây Chuyền Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "NECKLACE",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "intelligence": 40
+        },
+        "description": "+40 Trí tuệ, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "GLOVES_G",
+        "name": "Găng Tay Thường",
+        "kind": "EQUIPMENT",
+        "slot": "GLOVES",
+        "level": 10,
+        "rarity": "GREEN",
+        "bonus": {
+          "power": 5
+        },
+        "description": "+5 Sức mạnh, yêu cầu anh hùng cấp 10"
+      },
+      {
+        "code": "GLOVES_B",
+        "name": "Găng Tay Tinh Xảo",
+        "kind": "EQUIPMENT",
+        "slot": "GLOVES",
+        "level": 30,
+        "rarity": "BLUE",
+        "bonus": {
+          "power": 15
+        },
+        "description": "+15 Sức mạnh, yêu cầu anh hùng cấp 30"
+      },
+      {
+        "code": "GLOVES_P",
+        "name": "Găng Tay Huyền Thoại",
+        "kind": "EQUIPMENT",
+        "slot": "GLOVES",
+        "level": 60,
+        "rarity": "PURPLE",
+        "bonus": {
+          "power": 40
+        },
+        "description": "+40 Sức mạnh, yêu cầu anh hùng cấp 60"
+      },
+      {
+        "code": "HP_POTION_S",
+        "name": "Bình Máu Nhỏ",
+        "kind": "POTION",
+        "restore": {
+          "hp": 300
+        },
+        "description": "Hồi 300 máu cho anh hùng"
+      },
+      {
+        "code": "HP_POTION_L",
+        "name": "Bình Máu Lớn",
+        "kind": "POTION",
+        "restore": {
+          "hp": 1500
+        },
+        "description": "Hồi 1.500 máu cho anh hùng"
+      },
+      {
+        "code": "MP_POTION_S",
+        "name": "Bình Mana Nhỏ",
+        "kind": "POTION",
+        "restore": {
+          "mp": 100
+        },
+        "description": "Hồi 100 mana cho anh hùng"
+      },
+      {
+        "code": "MP_POTION_L",
+        "name": "Bình Mana Lớn",
+        "kind": "POTION",
+        "restore": {
+          "mp": 500
+        },
+        "description": "Hồi 500 mana cho anh hùng"
+      },
+      {
+        "code": "SKILL_CHARGE",
+        "name": "Sách Xung Phong",
+        "kind": "SKILL",
+        "skill": "CHARGE",
+        "level": 1,
+        "description": "Dạy kỹ năng Xung Phong (Tấn công). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 1"
+      },
+      {
+        "code": "SKILL_WAR_DRUM",
+        "name": "Sách Chiến Cổ",
+        "kind": "SKILL",
+        "skill": "WAR_DRUM",
+        "level": 20,
+        "description": "Dạy kỹ năng Chiến Cổ (Tấn công). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 20"
+      },
+      {
+        "code": "SKILL_FIRE_ARROWS",
+        "name": "Sách Hỏa Tiễn",
+        "kind": "SKILL",
+        "skill": "FIRE_ARROWS",
+        "level": 30,
+        "description": "Dạy kỹ năng Hỏa Tiễn (Tấn công). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 30"
+      },
+      {
+        "code": "SKILL_BERSERK",
+        "name": "Sách Cuồng Chiến",
+        "kind": "SKILL",
+        "skill": "BERSERK",
+        "level": 45,
+        "description": "Dạy kỹ năng Cuồng Chiến (Tấn công). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 45"
+      },
+      {
+        "code": "SKILL_IRON_WALL",
+        "name": "Sách Thiết Bích",
+        "kind": "SKILL",
+        "skill": "IRON_WALL",
+        "level": 1,
+        "description": "Dạy kỹ năng Thiết Bích (Phòng thủ). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 1"
+      },
+      {
+        "code": "SKILL_RALLY",
+        "name": "Sách Hồi Sức",
+        "kind": "SKILL",
+        "skill": "RALLY",
+        "level": 10,
+        "description": "Dạy kỹ năng Hồi Sức (Phòng thủ). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 10"
+      },
+      {
+        "code": "SKILL_SHIELD_WALL",
+        "name": "Sách Khiên Trận",
+        "kind": "SKILL",
+        "skill": "SHIELD_WALL",
+        "level": 25,
+        "description": "Dạy kỹ năng Khiên Trận (Phòng thủ). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 25"
+      },
+      {
+        "code": "SKILL_FIELD_MEDIC",
+        "name": "Sách Quân Y",
+        "kind": "SKILL",
+        "skill": "FIELD_MEDIC",
+        "level": 40,
+        "description": "Dạy kỹ năng Quân Y (Phòng thủ). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 40"
+      },
+      {
+        "code": "SKILL_BANNER",
+        "name": "Sách Quân Kỳ",
+        "kind": "SKILL",
+        "skill": "BANNER",
+        "level": 50,
+        "description": "Dạy kỹ năng Quân Kỳ (Phòng thủ). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 50"
+      },
+      {
+        "code": "SKILL_SWORD_DANCE",
+        "name": "Sách Kiếm Trận",
+        "kind": "SKILL",
+        "skill": "SWORD_DANCE",
+        "level": 5,
+        "description": "Dạy kỹ năng Kiếm Trận (Binh chủng). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 5"
+      },
+      {
+        "code": "SKILL_SPEAR_WALL",
+        "name": "Sách Rừng Giáo",
+        "kind": "SKILL",
+        "skill": "SPEAR_WALL",
+        "level": 5,
+        "description": "Dạy kỹ năng Rừng Giáo (Binh chủng). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 5"
+      },
+      {
+        "code": "SKILL_VOLLEY",
+        "name": "Sách Mưa Tên",
+        "kind": "SKILL",
+        "skill": "VOLLEY",
+        "level": 15,
+        "description": "Dạy kỹ năng Mưa Tên (Binh chủng). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 15"
+      },
+      {
+        "code": "SKILL_CAVALRY_RAID",
+        "name": "Sách Thiết Kỵ",
+        "kind": "SKILL",
+        "skill": "CAVALRY_RAID",
+        "level": 15,
+        "description": "Dạy kỹ năng Thiết Kỵ (Binh chủng). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 15"
+      },
+      {
+        "code": "SKILL_SIEGE_CRAFT",
+        "name": "Sách Công Thành",
+        "kind": "SKILL",
+        "skill": "SIEGE_CRAFT",
+        "level": 25,
+        "description": "Dạy kỹ năng Công Thành (Binh chủng). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 25"
+      },
+      {
+        "code": "SKILL_FORCED_MARCH",
+        "name": "Sách Thần Tốc",
+        "kind": "SKILL",
+        "skill": "FORCED_MARCH",
+        "level": 1,
+        "description": "Dạy kỹ năng Thần Tốc (Hậu cần). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 1"
+      },
+      {
+        "code": "SKILL_SUPPLY",
+        "name": "Sách Quân Lương",
+        "kind": "SKILL",
+        "skill": "SUPPLY",
+        "level": 5,
+        "description": "Dạy kỹ năng Quân Lương (Hậu cần). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 5"
+      },
+      {
+        "code": "SKILL_PLUNDER",
+        "name": "Sách Cướp Bóc",
+        "kind": "SKILL",
+        "skill": "PLUNDER",
+        "level": 20,
+        "description": "Dạy kỹ năng Cướp Bóc (Hậu cần). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 20"
+      },
+      {
+        "code": "SKILL_LEADERSHIP",
+        "name": "Sách Thống Lĩnh",
+        "kind": "SKILL",
+        "skill": "LEADERSHIP",
+        "level": 30,
+        "description": "Dạy kỹ năng Thống Lĩnh (Hậu cần). Đọc thêm sách khi đã biết để lên cấp. Cần anh hùng cấp 30"
       }
     ]
   },
@@ -6077,6 +10237,287 @@
         "Bạch Khởi",
         "Mông Điềm"
       ]
+    },
+    "slots": {
+      "HELM": "Mũ",
+      "ARMOR": "Giáp",
+      "BELT": "Đai lưng",
+      "PANTS": "Giáp đùi",
+      "BOOTS": "Giày",
+      "EARRING": "Khuyên tai",
+      "NECKLACE": "Dây chuyền",
+      "RING": "Nhẫn",
+      "GLOVES": "Găng tay",
+      "WEAPON": "Vũ khí"
+    },
+    "skills": [
+      {
+        "code": "CHARGE",
+        "name": "Xung Phong",
+        "group": "ATTACK",
+        "level": 1,
+        "mp": 40,
+        "passive": false,
+        "effect": {
+          "attack": 0.03
+        },
+        "description": "Dẫn đầu mũi xung kích, cả đạo quân đánh mạnh hơn."
+      },
+      {
+        "code": "WAR_DRUM",
+        "name": "Chiến Cổ",
+        "group": "ATTACK",
+        "level": 20,
+        "mp": 70,
+        "passive": false,
+        "effect": {
+          "attack": 0.02,
+          "defense": 0.02
+        },
+        "description": "Tiếng trống trận giữ nhịp cho cả công lẫn thủ."
+      },
+      {
+        "code": "FIRE_ARROWS",
+        "name": "Hỏa Tiễn",
+        "group": "ATTACK",
+        "level": 30,
+        "mp": 90,
+        "passive": false,
+        "effect": {
+          "attack": 0.05
+        },
+        "description": "Loạt tên lửa mở màn làm rối hàng ngũ địch."
+      },
+      {
+        "code": "BERSERK",
+        "name": "Cuồng Chiến",
+        "group": "ATTACK",
+        "level": 45,
+        "mp": 110,
+        "passive": false,
+        "effect": {
+          "attack": 0.07,
+          "defense": -0.02
+        },
+        "description": "Liều mạng xông lên: công tăng mạnh nhưng hở thủ."
+      },
+      {
+        "code": "IRON_WALL",
+        "name": "Thiết Bích",
+        "group": "DEFENSE",
+        "level": 1,
+        "mp": 40,
+        "passive": false,
+        "effect": {
+          "defense": 0.03
+        },
+        "description": "Giữ vững đội hình như tường sắt."
+      },
+      {
+        "code": "RALLY",
+        "name": "Hồi Sức",
+        "group": "DEFENSE",
+        "level": 10,
+        "mp": 40,
+        "passive": false,
+        "effect": {
+          "hp": 0.03
+        },
+        "description": "Khích lệ binh sĩ, ai cũng trụ được lâu hơn."
+      },
+      {
+        "code": "SHIELD_WALL",
+        "name": "Khiên Trận",
+        "group": "DEFENSE",
+        "level": 25,
+        "mp": 80,
+        "passive": false,
+        "effect": {
+          "defense": 0.05
+        },
+        "description": "Khiên chồng khiên, mũi tên khó lọt."
+      },
+      {
+        "code": "FIELD_MEDIC",
+        "name": "Quân Y",
+        "group": "DEFENSE",
+        "level": 40,
+        "mp": 100,
+        "passive": false,
+        "effect": {
+          "hp": 0.05
+        },
+        "description": "Thầy thuốc theo quân băng bó ngay giữa trận."
+      },
+      {
+        "code": "BANNER",
+        "name": "Quân Kỳ",
+        "group": "DEFENSE",
+        "level": 50,
+        "mp": 120,
+        "passive": false,
+        "effect": {
+          "attack": 0.015,
+          "defense": 0.015,
+          "hp": 0.015
+        },
+        "description": "Quân kỳ tung bay, sĩ khí toàn quân dâng cao."
+      },
+      {
+        "code": "SWORD_DANCE",
+        "name": "Kiếm Trận",
+        "group": "TROOP",
+        "level": 5,
+        "mp": 50,
+        "passive": false,
+        "effect": {
+          "attack": 0.04,
+          "defense": 0.02
+        },
+        "description": "Bộ binh cầm kiếm đánh theo trận pháp.",
+        "troop": "FOOT"
+      },
+      {
+        "code": "SPEAR_WALL",
+        "name": "Rừng Giáo",
+        "group": "TROOP",
+        "level": 5,
+        "mp": 50,
+        "passive": false,
+        "effect": {
+          "defense": 0.04,
+          "attack": 0.02
+        },
+        "description": "Giáo binh dựng rừng giáo chặn kỵ.",
+        "troop": "PIKE"
+      },
+      {
+        "code": "VOLLEY",
+        "name": "Mưa Tên",
+        "group": "TROOP",
+        "level": 15,
+        "mp": 60,
+        "passive": false,
+        "effect": {
+          "attack": 0.06
+        },
+        "description": "Cung thủ bắn đồng loạt theo hiệu lệnh.",
+        "troop": "ARCHER"
+      },
+      {
+        "code": "CAVALRY_RAID",
+        "name": "Thiết Kỵ",
+        "group": "TROOP",
+        "level": 15,
+        "mp": 60,
+        "passive": false,
+        "effect": {
+          "attack": 0.05,
+          "hp": 0.02
+        },
+        "description": "Kỵ binh thúc ngựa đột kích sườn địch.",
+        "troop": "CAVALRY"
+      },
+      {
+        "code": "SIEGE_CRAFT",
+        "name": "Công Thành",
+        "group": "TROOP",
+        "level": 25,
+        "mp": 70,
+        "passive": false,
+        "effect": {
+          "attack": 0.08
+        },
+        "description": "Thợ công thành ngắm bắn chuẩn hơn.",
+        "troop": "SIEGE"
+      },
+      {
+        "code": "FORCED_MARCH",
+        "name": "Thần Tốc",
+        "group": "LOGISTICS",
+        "level": 1,
+        "mp": 0,
+        "passive": true,
+        "effect": {
+          "march_speed": 0.04
+        },
+        "description": "Hành quân cấp tốc, đến nơi sớm hơn."
+      },
+      {
+        "code": "SUPPLY",
+        "name": "Quân Lương",
+        "group": "LOGISTICS",
+        "level": 5,
+        "mp": 0,
+        "passive": true,
+        "effect": {
+          "food": 0.04
+        },
+        "description": "Tính toán lương thảo, quân ăn ít hơn khi đi xa."
+      },
+      {
+        "code": "PLUNDER",
+        "name": "Cướp Bóc",
+        "group": "LOGISTICS",
+        "level": 20,
+        "mp": 0,
+        "passive": true,
+        "effect": {
+          "loot": 0.06
+        },
+        "description": "Mỗi lính chở về được nhiều chiến lợi phẩm hơn."
+      },
+      {
+        "code": "LEADERSHIP",
+        "name": "Thống Lĩnh",
+        "group": "LOGISTICS",
+        "level": 30,
+        "mp": 0,
+        "passive": true,
+        "effect": {
+          "capacity": 0.03
+        },
+        "description": "Uy tín chỉ huy, dẫn được nhiều lính hơn."
+      }
+    ],
+    "skill_slots": [
+      1,
+      10,
+      20,
+      35,
+      50,
+      70
+    ],
+    "belt": {
+      "slots": 6,
+      "stack": 50
+    },
+    "vitals": {
+      "hp_base": 500,
+      "hp_per_level": 40,
+      "hp_per_physique": 20,
+      "mp_base": 100,
+      "mp_per_level": 4,
+      "mp_per_intelligence": 6,
+      "regen_per_hour": 0.25,
+      "battle_hp_cost": 0.1,
+      "auto_potion_below": 0.5,
+      "min_hp_to_march": 0.1,
+      "strength_at_zero_hp": 0.5
+    },
+    "skill_groups": {
+      "ATTACK": "Tấn công",
+      "DEFENSE": "Phòng thủ",
+      "TROOP": "Binh chủng",
+      "LOGISTICS": "Hậu cần"
+    },
+    "skill_max_level": 5,
+    "skill_level_step": 10,
+    "skill_mp_per_level": 0.25,
+    "passive_caps": {
+      "march_speed": 0.5,
+      "loot": 1.0,
+      "capacity": 0.5
     }
   },
   "guilds": {
@@ -6707,5 +11148,237 @@
     "defame_reach": 3,
     "tax_gold": 200,
     "tax_cooldown_seconds": 10
+  },
+  "population": {
+    "base": 300,
+    "per_town_hall_level": 50,
+    "per_building_level": 2,
+    "per_soldier": 1,
+    "house_capacity": [
+      56,
+      144,
+      264,
+      416,
+      600,
+      816,
+      1064,
+      1344,
+      1656,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000,
+      2000
+    ]
+  },
+  "loyalty": {
+    "max": 100,
+    "decay_per_day": 3,
+    "building_gain": 1,
+    "research_gain": 1,
+    "military_research_loss": 1,
+    "soldiers_lost_per_point": 100,
+    "over_recruit_share": 0.9,
+    "over_recruit_loss": 2,
+    "production_full_at": 90,
+    "production_zero_at": 40,
+    "donate_gold": 100,
+    "donate_points": 1,
+    "donate_cooldown_seconds": 10
+  },
+  "carnage": {
+    "per_tier": {
+      "1": 0.1,
+      "2": 0.25,
+      "3": 0.45,
+      "4": 0.55,
+      "5": 1.0
+    },
+    "same_civilization_share": 0.3333,
+    "ranks": [
+      [
+        0,
+        "Tân Binh"
+      ],
+      [
+        240,
+        "Binh Nhì"
+      ],
+      [
+        400,
+        "Trung Sĩ"
+      ],
+      [
+        960,
+        "Thượng Sĩ"
+      ],
+      [
+        1750,
+        "Đại Úy"
+      ],
+      [
+        3840,
+        "Kỵ Sĩ"
+      ],
+      [
+        6000,
+        "Đội Trưởng Kỵ Sĩ"
+      ],
+      [
+        8500,
+        "Chuẩn Tướng"
+      ],
+      [
+        12000,
+        "Trung Tướng"
+      ],
+      [
+        16000,
+        "Đại Tướng"
+      ],
+      [
+        22000,
+        "Tư Lệnh Tối Cao"
+      ],
+      [
+        30000,
+        "Tổng Tư Lệnh"
+      ]
+    ]
+  },
+  "sieges": {
+    "cities": [
+      {
+        "code": "C_ROMA",
+        "civilization": "ROME",
+        "size": "CAPITAL"
+      },
+      {
+        "code": "C_LONDINIUM",
+        "civilization": "ROME",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_LUTETIA",
+        "civilization": "ROME",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_NOVGOROD",
+        "civilization": "ROME",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_CAIRO",
+        "civilization": "EGYPT",
+        "size": "CAPITAL"
+      },
+      {
+        "code": "C_THEBES",
+        "civilization": "EGYPT",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_MEROE",
+        "civilization": "EGYPT",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_ZANZIBAR",
+        "civilization": "EGYPT",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_PERSEPOLIS",
+        "civilization": "PERSIA",
+        "size": "CAPITAL"
+      },
+      {
+        "code": "C_BABYLON",
+        "civilization": "PERSIA",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_SAMARKAND",
+        "civilization": "PERSIA",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_PATALIPUTRA",
+        "civilization": "PERSIA",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_TRƯỜNGAN",
+        "civilization": "ZHONGGUO",
+        "size": "CAPITAL"
+      },
+      {
+        "code": "C_TÂYNINH",
+        "civilization": "ZHONGGUO",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_THÁINGUYÊN",
+        "civilization": "ZHONGGUO",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_ĐẠILÝ",
+        "civilization": "ZHONGGUO",
+        "size": "FAMOUS"
+      },
+      {
+        "code": "C_TRƯỜNGSA",
+        "civilization": "ZHONGGUO",
+        "size": "FAMOUS"
+      }
+    ],
+    "sizes": {
+      "FAMOUS": {
+        "label": "Thành danh tiếng",
+        "garrison": {
+          "INFANTRY_IMPERIAL": 60,
+          "PIKE_IMPERIAL": 60,
+          "ARCHER_IMPERIAL": 60,
+          "CAVALRY_IMPERIAL": 60
+        },
+        "towers": 2,
+        "center_hp": 3000,
+        "treasury_gold_per_hour": 200
+      },
+      "CAPITAL": {
+        "label": "Kinh đô",
+        "garrison": {
+          "INFANTRY_IMPERIAL": 120,
+          "PIKE_IMPERIAL": 120,
+          "ARCHER_IMPERIAL": 120,
+          "CAVALRY_IMPERIAL": 120
+        },
+        "towers": 4,
+        "center_hp": 8000,
+        "treasury_gold_per_hour": 500
+      }
+    },
+    "tower": {
+      "hp": 1000,
+      "attack": 200,
+      "volleys": 5
+    },
+    "unit_building_damage": 1,
+    "civ_building_damage": {
+      "EGYPT": 1.1
+    },
+    "owned_garrison_share": 0.5,
+    "capital_requires_held": 1,
+    "declare_gold": 200,
+    "prep_seconds": 30,
+    "win_glory": 100
   }
 }

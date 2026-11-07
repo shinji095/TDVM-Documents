@@ -1,3 +1,4 @@
+import { adjustLoyalty, population } from '../city/civic';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -108,7 +109,7 @@ export class ArmyService {
       }
 
       // 3. Check training building exists and is active
-      const state = { age: city.player.age, buildings: city.buildings, research: city.research };
+      const state = { age: city.player.age, buildings: city.buildings, research: city.research, population: await population(tx, gameConfig, city.id, city.buildings) };
       const requirements = unitRequirements(gameConfig, unitDef, state);
       if (!allMet(requirements)) {
         throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
@@ -130,6 +131,16 @@ export class ArmyService {
 
       if (currentArmySize + trainingSize + dto.quantity > maxArmySize) {
         throw new ArmySizeExceededException(`Army size would exceed ${maxArmySize} units`);
+      }
+      // Soldiers are people too, as on the wiki.
+      const people = state.population;
+      const afterTraining = people.used + dto.quantity * gameConfig.population.per_soldier * (unitDef.population ?? 1);
+      if (afterTraining > people.cap) {
+        throw new ArmySizeExceededException(`Không đủ dân số: ${people.used}/${people.cap}. Hãy xây hoặc nâng cấp Nhà Dân.`);
+      }
+      // Filling the city with soldiers costs loyalty, the wiki's over-recruitment.
+      if (afterTraining > people.cap * gameConfig.loyalty.over_recruit_share) {
+        await adjustLoyalty(tx, gameConfig, city.id, -gameConfig.loyalty.over_recruit_loss);
       }
 
       // 5. Calculate cost and duration

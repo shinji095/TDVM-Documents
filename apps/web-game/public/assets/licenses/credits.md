@@ -18,21 +18,12 @@ The Age progression design references the community Ministry of War Wiki
 (https://mow.fandom.com/wiki/Ministry_of_war_wiki) for game-design facts only.
 No text, image or asset from it is included in this project.
 
-## Screaming Brain Studios — Isometric Town Pack
+## MakeHuman — faces in the hero, merchant and missionary portraits
 
-Source: https://screamingbrainstudios.itch.io/iso-town-pack
-
-Included under `public/assets/vendor/screaming-brain/town-pack/`.
-
-The processed PNGs under `public/assets/vendor/screaming-brain/processed/` are
-transparency-cleaned copies of the original building sheets. The original
-archive remains in the repository for provenance.
-
-The contact sheets under `public/assets/vendor/screaming-brain/contact-sheets/`
-are review-only derivatives made from the processed sheets.
-
-The author states that the pack is released under CC0 / Public Domain. The
-original `License.txt` from the archive is kept next to the PNG files.
+The faces in `civilizations/*/units/portraits/{hero,merchant,missionary}-*.png` are renders of
+heads built from the MakeHuman system assets (CC0 1.0, https://static.makehumancommunity.org/)
+with the MPFB add-on for Blender (GPLv3). Neither is bundled with the game: both live only in
+the render tools' gitignored `tools/blender/vendor/` folder (see `tools/blender/README.md`).
 
 ## Third-party assets
 

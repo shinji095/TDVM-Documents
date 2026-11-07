@@ -3,7 +3,7 @@ import type { GridPosition, ScreenPosition } from '../../types/game.types';
 /**
  * Converts between grid (game logic) coordinates and screen (render)
  * coordinates for a 2D isometric diamond-tile map, following the formulas
- * defined in docs/ARCHITECURE.md section 5.3.
+ * defined in docs/ARCHITECTURE.md section 5.3.
  */
 export class CoordinateConverter {
   constructor(

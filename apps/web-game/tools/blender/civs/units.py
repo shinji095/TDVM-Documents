@@ -10,7 +10,9 @@ four tiers, plus two tier-5 specials per civ.
 import bpy
 from mathutils import Matrix
 
+from art_kit import cavalry
 from art_kit import figures as fig
+from art_kit.cavalry import Barding
 from art_kit.figures import Look
 from civs.unit_stats import UNIT_STATS
 
@@ -126,14 +128,50 @@ def build_standing(m, civ, line, tier):
     fig.soldier(m, LOOKS[civ](line, tier))
 
 
+# Each civ's horse furniture, tier by tier: a saddle cloth, then a full caparison, then a
+# metal coat with a face plate, then gilded armour under a half caparison with a plume.
+CAVALRY = {
+    "rome": (
+        Barding(coat="#6b3f22", blanket="#7a5c36", blanket_trim="#5e3a1f"),
+        Barding(coat="#5a3520", blanket="#8c1a17", blanket_trim=GOLD, caparison="#8c1a17", caparison_trim=GOLD, phalerae=True),
+        Barding(coat="#4a2c1a", blanket="#8c1a17", armor="mail", armor_color="#b4b0a6", caparison="#8c1a17", caparison_trim=GOLD, chamfron=True, plume="#8c1a17"),
+        Barding(coat="#2a1d14", mane="#120c08", blanket="#a81f1b", armor="scale", armor_color=GOLD, caparison="#a81f1b", caparison_trim=GOLD, chamfron=True, plume="#c21f1a", tassels=GOLD, gilded=True),
+    ),
+    "egypt": (
+        Barding(coat="#a06a38", blanket="#d8d0ba", blanket_trim="#1f5a94"),
+        Barding(coat="#c9b08a", mane="#4a3a28", blanket="#1f5a94", blanket_trim=GOLD, caparison="#1f5a94", caparison_stripe="#d8c48a", caparison_trim=GOLD),
+        Barding(coat="#8a5a30", blanket="#1f5a94", armor="scale", armor_color="#b08d4a", caparison="#1f5a94", caparison_stripe="#d8c48a", caparison_trim=GOLD, chamfron=True, plume="#e8e0cc"),
+        Barding(coat="#e0d6c4", mane="#8a7a62", blanket="#1f5a94", armor="scale", armor_color=GOLD, caparison="#1f5a94", caparison_stripe=GOLD, caparison_trim="#1f8a9a", chamfron=True, plume="#f2ece0", tassels="#1f8a9a", gilded=True),
+    ),
+    "persia": (
+        Barding(coat="#b08c5a", blanket="#8a6a3e", blanket_trim="#5e2a1c"),
+        Barding(coat="#a88050", blanket="#1f6f7d", blanket_trim=GOLD, caparison_stripe="#8c2a54", tassels="#c9a24a"),
+        Barding(coat="#c9c4b8", mane="#7e796f", blanket="#8c2a54", armor="scale", armor_color="#9a968c", caparison="#1f6f7d", caparison_trim=GOLD, chamfron=True, plume="#1f97a3"),
+        Barding(coat="#d8d2c6", mane="#8e887c", blanket="#8c2a54", armor="scale", armor_color=GOLD, caparison="#8c2a54", caparison_trim="#1f97a3", chamfron=True, plume="#1f97a3", tassels="#1f97a3", gilded=True),
+    ),
+    "zhongguo": (
+        Barding(coat="#2f2219", blanket="#46423a", blanket_trim="#2b2a26"),
+        Barding(coat="#3a2a1e", blanket="#8c1d18", blanket_trim="#2b2a26", caparison="#8c1d18", caparison_trim="#1b1712", tassels="#a81f1b"),
+        Barding(coat="#1e1712", mane="#0d0a08", blanket="#8c1d18", armor="lamellar", armor_color="#6b635a", armor_metal=False, chamfron=True, plume="#a81f1b", tassels="#a81f1b"),
+        Barding(coat="#d8d2c6", mane="#3a3630", blanket="#a81f1b", armor="lamellar", armor_color=GOLD, caparison="#a81f1b", caparison_trim="#1b1712", chamfron=True, plume="#c21f1a", tassels="#c21f1a", gilded=True),
+    ),
+}
+
+
 def build_cavalry(m, civ, tier):
     look = LOOKS[civ]("cavalry", tier)
-    if civ == "persia":
-        seat = fig.camel(m, coat=COATS[civ], blanket=BLANKETS[civ][tier], gilded=tier == 3)
-        seat_y = 0.12
+    # Every rider carries a round cavalry shield on the bridle arm, painted in the civ's colours.
+    if look.shield in ("", "hide") and civ != "egypt":
+        look.shield = "round"
+    if tier:
+        look.shield_motif = {"rome": GOLD, "egypt": "#d8c48a", "persia": "#d8c48a", "zhongguo": "#1b1712"}[civ]
+    kit = CAVALRY[civ][tier]
+    if civ == "persia" and tier < 2:
+        # The light Persian horse is a camel; the armoured lancers above it are clibanarii on barded horses.
+        seat = cavalry.camel(m, kit)
+        seat_y = 0.1
     else:
-        barding = "#8a8378" if tier >= 2 else ""
-        seat = fig.horse(m, coat=COATS[civ], barding=barding, blanket=BLANKETS[civ][tier], gilded=tier == 3)
+        seat = cavalry.horse(m, kit)
         seat_y = 0.03
     fig.rider(m, look, seat, seat_y)
 
@@ -143,7 +181,7 @@ def build_special(m, civ, index):
         # Armored Knight: full plate on a fully barded horse.
         look = Look(skin="#c99a72", tunic="#a81f1b", armor="muscle", armor_color="#b4b0a6", armor_metal=True, pauldrons=True, greaves=True, bracers=True,
                     helmet="galea", helmet_color="#b4b0a6", crest="#c21f1a", cape="#a81f1b", shield="scutum", shield_color="#a81f1b", shield_trim=GOLD, weapon="spear", weapon_metal="#c0bdb2", pteruges="#8c1a17", boots="#3a2412")
-        seat = fig.horse(m, coat="#2f2219", barding="#b4b0a6", blanket="#a81f1b")
+        seat = cavalry.horse(m, Barding(coat="#2f2219", mane="#120c08", blanket="#a81f1b", armor="mail", armor_color="#b4b0a6", caparison="#a81f1b", caparison_trim=GOLD, chamfron=True, plume="#c21f1a"))
         fig.rider(m, look, seat, 0.03)
     elif civ == "rome":
         # Gladiator: bare-chested, broad-brimmed helm, trident. The wiki rates it ranged (1-6).
@@ -172,7 +210,7 @@ def build_special(m, civ, index):
         # Muslim Cavalier: turban over mail, curved sabre and round shield on a grey horse.
         look = Look(skin="#bd8e63", hair="#16100b", extras={"beard": True}, tunic="#8c2a54", trousers="#a88a4c", helmet="turban", helmet_color="#ece7d4", helmet_metal=False, armor="mail", armor_color="#b4b0a6", armor_metal=True, bracers=True,
                     cape="#1f97a3", weapon="dao", shield="round", shield_color="#1f97a3", shield_trim=GOLD, boots="#3c2614")
-        seat = fig.horse(m, coat="#c9c4b8", mane="#7e796f", barding="#b4b0a6", blanket="#8c2a54")
+        seat = cavalry.horse(m, Barding(coat="#c9c4b8", mane="#7e796f", blanket="#8c2a54", armor="mail", armor_color="#b4b0a6", caparison="#8c2a54", caparison_trim=GOLD, chamfron=True, tassels=GOLD))
         fig.rider(m, look, seat, 0.03)
     elif civ == "zhongguo" and index == 0:
         # Chu-Ko-Nu: the repeating crossbow with its box magazine is the whole silhouette.
@@ -183,7 +221,7 @@ def build_special(m, civ, index):
         # Mangudai: fur-hatted steppe horse archer on a stocky pony.
         look = Look(skin="#c79868", hair="#0f0b08", tunic="#7a4a26", trousers="#3a2a1a", trim="#d2a02d", helmet="fur_hat", helmet_color="#8c1d18", helmet_metal=False, armor="lamellar", armor_color="#5e4326", bracers=True,
                     weapon="bow", boots="#1b1712")
-        seat = fig.horse(m, coat="#8a6a3e", mane="#2a1d12", blanket="#8c1d18")
+        seat = cavalry.horse(m, Barding(coat="#8a6a3e", mane="#2a1d12", blanket="#8c1d18", blanket_trim=GOLD, tassels="#8c1d18"))
         fig.rider(m, look, seat, 0.03)
 
 

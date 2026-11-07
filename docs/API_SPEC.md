@@ -2058,7 +2058,13 @@ All require authentication.
 | POST | `/heroes/:id/troops` | `{ troops }` | The hero's default soldiers, up to their capacity; `{}` clears them |
 | POST | `/heroes/:id/equip` | `{ itemCode }` | Swaps out what's in that slot; not while marching |
 | POST | `/heroes/:id/unequip/:slot` | | Not while marching |
-| DELETE | `/heroes/:id` | | Not the main hero or while marching; returns equipment |
+| POST | `/heroes/:id/rename` | `{ name }` | 2 to 20 characters; not the main hero |
+| POST | `/heroes/:id/skills` | `{ itemCode, slot? }` | Reads a skill book: a new skill goes into `slot` (an open, empty one) at level 1; a known skill goes up one level (max 5) and `slot` is ignored. The book is used up |
+| POST | `/heroes/:id/skills/:slot/forget` | | Empties a skill slot |
+| POST | `/heroes/:id/belt` | `{ itemCode, slot, quantity }` | Moves potions from the store to one of 6 belt slots, 50 per slot |
+| POST | `/heroes/:id/belt/:slot/unload` | | Returns a belt slot's potions to the store |
+| POST | `/heroes/:id/drink` | `{ slot }` or `{ itemCode }` | Drinks one potion now, from the belt or the store |
+| DELETE | `/heroes/:id` | | Not the main hero or while marching; returns equipment and belt potions |
 
 `POST /world/marches` now requires `heroIds`: 1 to 3 free heroes of this city, able to lead the soldiers sent.
 
@@ -2077,13 +2083,15 @@ All require authentication.
 | POST | `/guilds/upgrade` | | Leader, paid from the treasury |
 | GET | `/zones` | | Every zone and outpost, with what the player can do about each |
 | POST | `/zones/:code/declare` | | Leader, paid from the treasury |
+| GET | `/sieges` | | Every famous city and capital: holder, garrison, towers, centre HP, tribute, any siege, the last result, `declareBlock` |
+| POST | `/sieges/:code/declare` | | Leader, paid from the treasury; `code` is the trade place code |
 | POST | `/outposts` | `{ zoneCode }` | Takes the free plot nearest home |
 | POST | `/outposts/:id/collect` | | |
 | POST | `/outposts/:id/reinforce` | `{ amount }` | Loyalty points, paid in gold |
 | POST | `/outposts/:id/garrison` | `{ units }` | From the city |
 | POST | `/outposts/:id/recall` | `{ units }` | Back to the city |
 
-`POST /world/marches` also takes `zoneWarId` to join a war or `outpostId` to attack an outpost. `GET /world/marches` adds `launchPoints`, and a march may have status `RALLIED` while it waits for a war to start.
+`POST /world/marches` also takes `zoneWarId` to join a war (a zone war or a siege) or `outpostId` to attack an outpost. `GET /world/marches` adds `launchPoints`, and a march may have status `RALLIED` while it waits for a war to start.
 
 ## Trade
 
@@ -2123,3 +2131,12 @@ All require authentication.
 | DELETE | `/buildings/:id` | | Defence pieces only; refunds part of the cost |
 
 `GET /city/map` now includes the ring's tiles, marked `outer`.
+
+## Player overview
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/players/me/overview` | The profile behind the HUD's avatar: level and experience, glory and rank among all players, age, guild, territory, the city's buildings, defences, outposts and temples, soldiers at home, marching and stationed, heroes, and the record of camps, raids and defences won and lost |
+| POST | `/players/me/loyalty/donate` | Gold for loyalty, once per `loyalty.donate_cooldown_seconds` |
+
+`GET /players/me/overview` also returns `population`, `loyalty` and `title` (military rank and Carnage).

@@ -73,31 +73,16 @@ Server will start at: `http://localhost:3000`
 
 API base URL: `http://localhost:3000/api/v1`
 
-## 📡 API Endpoints
+## 📡 API
 
-### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login
-- `POST /auth/refresh` - Refresh access token
-- `POST /auth/logout` - Logout
+All routes live under `/api/v1` and are documented in [API_SPEC.md](../../docs/API_SPEC.md).
+Feature modules: `auth`, `player`, `civilization`, `city`, `resource`, `building`, `army`
+(training, marches, wars), `battle`, `hero`, `item`, `quest`, `progression` (ages, research,
+the game rules in `progression.rules.ts`), `world`, `guild`, `trade`, `religion`, `admin`,
+`game-config`. Health check: `GET /api/v1/health`.
 
-### Player
-- `GET /players/me` - Get player profile
-- `POST /players/civilization` - Select civilization
-
-### Civilization
-- `GET /civilizations` - List all civilizations
-- `GET /civilizations/:id` - Get civilization details
-
-### City
-- `GET /city` - Get city overview
-- `GET /city/map` - Get city map with buildings
-
-### Resources
-- `GET /resources` - Get resources with production rates
-
-### Health
-- `GET /health` - Health check
+Game numbers come from the active row of `game_config_versions`, copied from
+`docs/GAME_CONFIG.*.json` by `node scripts/sync-game-config.mjs`.
 
 ## 🧪 Testing
 
@@ -138,11 +123,9 @@ src/
 ├── config/           # Configuration
 ├── database/         # Prisma setup
 ├── modules/          # Feature modules
-│   ├── auth/
-│   ├── player/
-│   ├── civilization/
-│   ├── city/
-│   └── resource/
+│   ├── auth/ player/ civilization/ city/ resource/ building/
+│   ├── army/ battle/ hero/ item/ quest/ progression/ world/
+│   └── guild/ trade/ religion/ admin/ game-config/
 ├── health/           # Health check
 ├── app.module.ts
 └── main.ts
@@ -186,26 +169,6 @@ npx prisma studio
 ## 🐛 Debugging
 
 VS Code debug configuration is available. Press F5 to start debugging.
-
-## 📊 Progress
-
-**Current Status:** Phase 2 Complete (62%)
-
-**Completed Modules:**
-- ✅ Auth (Register, Login, JWT)
-- ✅ Player (Profile, Civilization Selection)
-- ✅ Civilization (List, Details)
-- ✅ City (Overview, Map)
-- ✅ Resource (Production, Storage)
-
-**Pending Modules:**
-- ⏳ Building (Construction, Upgrades)
-- ⏳ Army (Training)
-- ⏳ Battle (Combat Engine)
-- ⏳ Quest (Progression)
-- ⏳ World (NPCs)
-
-See [BACKEND_PROGRESS.md](../../docs/BACKEND_PROGRESS.md) for detailed progress.
 
 ## 🤝 Contributing
 

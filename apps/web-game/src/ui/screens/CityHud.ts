@@ -18,6 +18,8 @@ import { WorldMapScreen } from './WorldMapScreen';
 import { AgePanel } from '../panels/AgePanel';
 import { ProgressTracker } from '../components/ProgressTracker';
 import { QuickMenu } from '../components/QuickMenu';
+import { ProfilePanel } from '../panels/ProfilePanel';
+import { artFrame, personArt } from '../art';
 import { BuildingCard } from '../components/BuildingCard';
 import { BattleResultModal } from '../modals/BattleResultModal';
 import { eventBus } from '../../app/event-bus';
@@ -25,7 +27,7 @@ import { marchApi } from '../../services/api/march-api';
 import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
 
-type PanelKey = 'build' | 'research' | 'army' | 'world' | 'quests' | 'age' | 'items' | 'heroes' | 'guild' | 'trade' | 'religion';
+type PanelKey = 'build' | 'research' | 'army' | 'world' | 'quests' | 'age' | 'items' | 'heroes' | 'guild' | 'trade' | 'religion' | 'profile';
 
 /** The panel a building opens by itself when clicked, if it has one. */
 const BUILDING_PANELS: Record<string, PanelKey> = {
@@ -33,6 +35,7 @@ const BUILDING_PANELS: Record<string, PanelKey> = {
   BARRACKS: 'army',
   ARCHERY_RANGE: 'army',
   STABLE: 'army',
+  ARSENAL: 'army',
   CASTLE: 'army',
   PRODUCTION_CENTER: 'research',
   MILITARY_CENTER: 'research',
@@ -57,6 +60,7 @@ export class CityHud {
   private root: HTMLElement;
   private resourceBar: HTMLElement;
   private playerChip: HTMLElement;
+  private realmChip: HTMLElement;
   private placementBanner: HTMLElement;
   private placementText!: HTMLElement;
   private placementCancel!: HTMLElement;
@@ -85,11 +89,15 @@ export class CityHud {
 
     const topBar = el('div', { className: 'hud-top' });
     this.resourceBar = el('div', { className: 'resource-bar' });
-    this.playerChip = el('div', { className: 'player-chip' });
+    this.playerChip = el('button', { className: 'player-chip lord-avatar', attrs: { title: 'Hồ sơ chủ thành' } });
+    this.playerChip.addEventListener('click', () => this.togglePanel('profile'));
+    this.realmChip = el('button', { className: 'age-chip realm-chip', attrs: { title: 'Dân số và độ trung thành' } });
+    this.realmChip.addEventListener('click', () => this.togglePanel('profile'));
     topBar.appendChild(this.resourceBar);
     this.ageChip = el('button', { className: 'age-chip', text: '...' }) as HTMLButtonElement;
     this.ageChip.addEventListener('click', () => this.togglePanel('age'));
     const topRight = el('div', { className: 'hud-top-right' });
+    topRight.appendChild(this.realmChip);
     topRight.appendChild(this.ageChip);
     topRight.appendChild(this.playerChip);
     topBar.appendChild(topRight);
@@ -118,7 +126,7 @@ export class CityHud {
       {
         title: 'Trong thành',
         entries: [
-          { icon: 'action-army', label: 'Quân đội', hint: 'Doanh Trại, Trường Bắn, Chuồng Ngựa', onSelect: () => this.openPanel('army') },
+          { icon: 'action-army', label: 'Quân đội', hint: 'Doanh Trại, Trường Bắn, Chuồng Ngựa, Xưởng Công Thành', onSelect: () => this.openPanel('army') },
           { icon: 'action-research', label: 'Nghiên cứu', hint: 'Trung Tâm Sản Xuất, Quân Sự', onSelect: () => this.openPanel('research') },
           { icon: 'action-heroes', label: 'Anh hùng', hint: 'Quán Rượu', onSelect: () => this.openPanel('heroes') },
           { icon: 'action-trade', label: 'Thương nhân', hint: 'Trạm Buôn', onSelect: () => this.openPanel('trade') },
@@ -182,6 +190,10 @@ export class CityHud {
       onClose: () => this.hidePanel('religion'),
       onChanged: () => void this.refreshResources(),
     });
+    const profilePanel = new ProfilePanel({
+      onClose: () => this.hidePanel('profile'),
+      onOpen: (panel) => this.openPanel(panel),
+    });
     const researchPanel = new ResearchPanel({ onClose: () => this.hidePanel('research') });
     const agePanel = new AgePanel({ onClose: () => this.hidePanel('age') });
     this.tracker = new ProgressTracker((glory, ageName) => {
@@ -200,6 +212,7 @@ export class CityHud {
       army: armyPanel,
       world: worldPanel,
       quests: questPanel,
+      profile: profilePanel,
     };
 
     this.root.appendChild(topBar);
@@ -215,6 +228,7 @@ export class CityHud {
     this.root.appendChild(itemPanel.element);
     this.root.appendChild(heroPanel.element);
     this.root.appendChild(guildPanel.element);
+    this.root.appendChild(profilePanel.element);
     this.root.appendChild(tradePanel.element);
     this.root.appendChild(religionPanel.element);
     this.root.appendChild(agePanel.element);
@@ -362,22 +376,46 @@ export class CityHud {
 
   private async loadPlayerInfo() {
     try {
-      const profile = await playerApi.getProfile();
-      this.renderPlayerChip(profile.level, Number(profile.exp), profile.expRequired, profile.civilization?.name ?? '');
+      this.renderPlayerChip(await playerApi.getOverview());
     } catch {
       // Silent fail — HUD can still function without profile chip.
     }
   }
 
-  private renderPlayerChip(level: number, exp: number, expRequired: number, civName: string) {
+  /** The lord's corner: portrait, level, name, rank and how far to the next level. Opens the profile. */
+  private renderPlayerChip(data: Awaited<ReturnType<typeof playerApi.getOverview>>) {
     this.playerChip.innerHTML = '';
-    const badge = el('div', { className: 'level-badge', text: String(level) });
-    const text = el('div');
-    const civSpan = el('span', { className: 'civ-name', text: civName });
-    text.appendChild(civSpan);
-    text.appendChild(document.createTextNode(` · ${formatNumber(exp)}/${formatNumber(expRequired)} EXP`));
-    this.playerChip.appendChild(badge);
+    const portrait = el('span', { className: 'lord-portrait' });
+    portrait.appendChild(artFrame(personArt('hero', data.name, true), { size: 'small', portrait: true, rarity: 'gold' }));
+    portrait.appendChild(el('span', { className: 'level-badge', text: String(data.level) }));
+    this.playerChip.appendChild(portrait);
+    const text = el('span', { className: 'lord-text' });
+    const name = el('span', { className: 'lord-name' });
+    name.appendChild(el('span', { className: 'civ-name', text: data.name }));
+    text.appendChild(name);
+    text.appendChild(el('span', { className: 'lord-meta', text: `${data.title.name} · Hạng #${formatNumber(data.rank.position)}` }));
+    const bar = el('span', { className: 'lord-exp', attrs: { title: `${formatNumber(data.exp)}/${formatNumber(data.expRequired)} kinh nghiệm` } });
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (data.exp / Math.max(1, data.expRequired)) * 100)}%`;
+    bar.appendChild(fill);
+    text.appendChild(bar);
     this.playerChip.appendChild(text);
+    this.renderRealmChip(data);
+  }
+
+  /** Population and loyalty, which every build and training order now depends on. */
+  private renderRealmChip(data: Awaited<ReturnType<typeof playerApi.getOverview>>) {
+    this.realmChip.innerHTML = '';
+    const people = el('span', { className: 'realm-part', attrs: { title: 'Dân số đang dùng / sức chứa' } });
+    people.appendChild(el('span', { className: 'realm-icon', text: '👥' }));
+    people.appendChild(el('span', { text: `${formatNumber(data.population.used)}/${formatNumber(data.population.cap)}` }));
+    people.classList.toggle('warn', data.population.used >= data.population.cap * 0.9);
+    const loyalty = el('span', { className: 'realm-part', attrs: { title: `Độ trung thành: sản lượng ${Math.round(data.loyalty.production * 100)}%` } });
+    loyalty.appendChild(el('span', { className: 'realm-icon', text: '♥' }));
+    loyalty.appendChild(el('span', { text: String(Math.floor(data.loyalty.value)) }));
+    loyalty.classList.toggle('warn', data.loyalty.value < data.loyalty.fullAt);
+    loyalty.classList.toggle('bad', data.loyalty.value < (data.loyalty.fullAt + data.loyalty.zeroAt) / 2);
+    this.realmChip.append(people, loyalty);
   }
 
   private async refreshResources() {

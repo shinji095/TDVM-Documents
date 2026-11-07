@@ -6,7 +6,7 @@
  */
 
 export interface Requirement {
-  type: 'AGE' | 'TOWN_HALL' | 'BUILDING_LEVEL' | 'TECH_LEVEL' | 'GLORY' | 'PLAYER_LEVEL' | 'RESEARCH_TOTAL';
+  type: 'AGE' | 'TOWN_HALL' | 'BUILDING_LEVEL' | 'TECH_LEVEL' | 'GLORY' | 'PLAYER_LEVEL' | 'RESEARCH_TOTAL' | 'POPULATION';
   label: string;
   current: number | string;
   required: number | string;
@@ -19,6 +19,8 @@ export interface CityState {
   research: Array<{ techCode: string; level: number }>;
   /** A share off research time, from a nation's territory bonus. */
   researchSpeed?: number;
+  /** People living in the city and room for them; work that needs more people waits for houses. */
+  population?: { used: number; cap: number };
 }
 
 export const BUILDING_NAMES: Record<string, string> = {
@@ -34,7 +36,9 @@ export const BUILDING_NAMES: Record<string, string> = {
   PRODUCTION_CENTER: 'Trung Tâm Sản Xuất',
   MILITARY_CENTER: 'Trung Tâm Quân Sự',
   CASTLE: 'Lâu Đài',
+  ARSENAL: 'Xưởng Công Thành',
   TAVERN: 'Quán Rượu',
+  CIVILIAN_HOUSE: 'Nhà Dân',
   TRADE_POST: 'Trạm Buôn',
   HOLY_PLACE: 'Thánh Đường',
   WALL: 'Tường Thành',
@@ -50,10 +54,6 @@ export function ages(config: any): any[] {
 
 export function ageIndex(config: any, code: string): number {
   return Math.max(0, ages(config).findIndex((age) => age.code === code));
-}
-
-export function ageName(config: any, code: string): string {
-  return ages(config)[ageIndex(config, code)].name;
 }
 
 export function buildingDefinition(config: any, code: string) {
@@ -118,6 +118,18 @@ export function buildingRequirements(config: any, definition: any, targetLevel: 
     });
   }
 
+  // Buildings take people to run, as on the wiki. Houses and the Town Hall make room, so they never wait.
+  if (state.population && definition.code !== 'CIVILIAN_HOUSE' && definition.code !== 'TOWN_HALL' && !definition.instant) {
+    const needed = state.population.used + config.population.per_building_level;
+    requirements.push({
+      type: 'POPULATION',
+      label: `Dân số còn chỗ (cần ${config.population.per_building_level})`,
+      current: `${state.population.used}/${state.population.cap}`,
+      required: state.population.cap,
+      met: needed <= state.population.cap,
+    });
+  }
+
   for (const code of definition.floor_buildings ?? []) {
     const level = builtLevel(state, code);
     requirements.push({
@@ -174,6 +186,15 @@ export function unitRequirements(config: any, unit: any, state: CityState): Requ
       met: current >= level,
     });
   }
+  if (state.population) {
+    requirements.push({
+      type: 'POPULATION',
+      label: 'Dân số còn chỗ',
+      current: `${state.population.used}/${state.population.cap}`,
+      required: state.population.cap,
+      met: state.population.used + config.population.per_soldier * (unit.population ?? 1) <= state.population.cap,
+    });
+  }
   return requirements;
 }
 
@@ -208,6 +229,11 @@ export function availableTo<T extends { civilization?: string }>(items: T[], civ
  * `targets` match a class or resource; `units` restrict an effect to named units, as tier 5
  * refinements do.
  */
+/** The highest level a technology can reach: its own cap if it has one, else the research-wide one. */
+export function techMaxLevel(config: any, tech: { max_level?: number }): number {
+  return tech.max_level ?? config.research.max_level;
+}
+
 export function techBonus(config: any, research: CityState['research'], effect: string, target?: string, unitCode?: string): number {
   let bonus = 0;
   for (const tech of config.research.technologies) {
@@ -229,6 +255,8 @@ export interface HeroBonus {
   attack: number;
   hp: number;
   defense: number;
+  /** Extra for one troop type only (FOOT, PIKE, ARCHER, CAVALRY, SIEGE), from skills. */
+  troops?: Record<string, { attack: number; hp: number; defense: number }>;
 }
 
 const NO_HEROES: HeroBonus = { attack: 0, hp: 0, defense: 0 };
@@ -246,7 +274,9 @@ export function heroAttributes(config: any, hero: any) {
 /** How many soldiers some heroes can lead together. */
 export function heroCapacity(config: any, heroes: any[]): number {
   const rules = config.heroes;
-  return heroes.reduce((sum, hero) => sum + rules.base_capacity + heroAttributes(config, hero).command * rules.capacity_per_command, 0);
+  return heroes.reduce((sum, hero) => sum + Math.floor(
+    (rules.base_capacity + heroAttributes(config, hero).command * rules.capacity_per_command) * (1 + heroPassives(config, [hero]).capacity),
+  ), 0);
 }
 
 /** What heroes add to their whole army, as fractions, added together and capped. */
@@ -254,7 +284,7 @@ export function heroBonus(config: any, heroes: any[]): HeroBonus {
   const rules = config.heroes;
   const sum = (per: number, attribute: string) => Math.min(
     rules.max_army_bonus,
-    heroes.reduce((total, hero) => total + heroAttributes(config, hero)[attribute] * per, 0),
+    heroes.reduce((total, hero) => total + heroAttributes(config, hero)[attribute] * per * (hero.strength ?? 1), 0),
   );
   return { attack: sum(rules.attack_per_power, 'power'), hp: sum(rules.hp_per_physique, 'physique'), defense: sum(rules.defense_per_physique, 'physique') };
 }
@@ -262,7 +292,155 @@ export function heroBonus(config: any, heroes: any[]): HeroBonus {
 export function heroFoodDiscount(config: any, heroes: any[]): number {
   const rules = config.heroes;
   const total = heroes.reduce((sum, hero) => sum + heroAttributes(config, hero).intelligence * rules.food_discount_per_intelligence, 0);
-  return Math.min(rules.max_food_discount, total);
+  return Math.min(rules.max_food_discount, total + heroPassives(config, heroes).food);
+}
+
+// ---- hero health, mana, skills and potions ----------------------------------------------
+
+export interface HeroVitals {
+  hp: number;
+  mp: number;
+  maxHp: number;
+  maxMp: number;
+}
+
+export interface BeltSlot {
+  code: string;
+  quantity: number;
+}
+
+/** Health grows with level and physique, mana with level and intelligence; equipment counts. */
+export function heroMaxVitals(config: any, hero: any): { maxHp: number; maxMp: number } {
+  const rules = config.heroes.vitals;
+  const attributes = heroAttributes(config, hero);
+  return {
+    maxHp: Math.round(rules.hp_base + hero.level * rules.hp_per_level + attributes.physique * rules.hp_per_physique),
+    maxMp: Math.round(rules.mp_base + hero.level * rules.mp_per_level + attributes.intelligence * rules.mp_per_intelligence),
+  };
+}
+
+/** Health and mana now: what was stored, plus a share of the maximum back for every hour since. */
+export function heroVitals(config: any, hero: { hp?: number | null; mp?: number | null; vitalsAt?: Date | null } & Record<string, any>, now = new Date()): HeroVitals {
+  const { maxHp, maxMp } = heroMaxVitals(config, hero);
+  const hours = hero.vitalsAt ? Math.max(0, (now.getTime() - new Date(hero.vitalsAt).getTime()) / 3600000) : 0;
+  const regen = config.heroes.vitals.regen_per_hour * hours;
+  const hp = hero.hp == null ? maxHp : Math.min(maxHp, hero.hp + maxHp * regen);
+  const mp = hero.mp == null ? maxMp : Math.min(maxMp, hero.mp + maxMp * regen);
+  return { hp: Math.max(0, hp), mp: Math.max(0, mp), maxHp, maxMp };
+}
+
+/** How many of the six skill slots a hero of this level has opened. */
+export function heroSkillSlots(config: any, level: number): number {
+  return config.heroes.skill_slots.filter((needed: number) => level >= needed).length;
+}
+
+export function heroSkill(config: any, code: string) {
+  return config.heroes.skills.find((skill: any) => skill.code === code);
+}
+
+export interface SkillSlot {
+  code: string;
+  level: number;
+}
+
+/** A hero's six skill slots. Skills learned before levels existed were stored as bare codes, at level 1. */
+export function heroSkillList(stored: unknown): (SkillSlot | null)[] {
+  return sixSlots<string | SkillSlot>(stored).map((entry) => (entry == null ? null : typeof entry === 'string' ? { code: entry, level: 1 } : entry));
+}
+
+/** A skill's effect at a level: each level adds the listed amount again. */
+export function skillEffect(skill: any, level: number): Record<string, number> {
+  return Object.fromEntries(Object.entries<number>(skill.effect).map(([key, value]) => [key, Math.round(value * level * 10000) / 10000]));
+}
+
+/** Mana a skill costs per battle; passive skills cost none. */
+export function skillMp(config: any, skill: any, level: number): number {
+  return skill.passive ? 0 : Math.round(skill.mp * (1 + config.heroes.skill_mp_per_level * (level - 1)));
+}
+
+/** The hero level needed to raise a skill to a level. */
+export function skillLevelNeed(config: any, skill: any, level: number): number {
+  return skill.level + (level - 1) * config.heroes.skill_level_step;
+}
+
+/** What the passive (Hậu cần) skills of some heroes add together, each capped. */
+export function heroPassives(config: any, heroes: any[]) {
+  const total = { march_speed: 0, food: 0, loot: 0, capacity: 0 };
+  for (const hero of heroes) {
+    for (const slot of heroSkillList(hero.skills)) {
+      const skill = slot ? heroSkill(config, slot.code) : null;
+      if (!skill?.passive) continue;
+      for (const [key, value] of Object.entries(skillEffect(skill, slot.level))) if (key in total) total[key] += value;
+    }
+  }
+  const caps = config.heroes.passive_caps ?? {};
+  for (const key of Object.keys(total)) if (caps[key] != null) total[key] = Math.min(caps[key], total[key]);
+  return total;
+}
+
+/** Six slots, padded, whatever was stored. */
+export function sixSlots<T>(stored: unknown, count = 6): (T | null)[] {
+  const list = Array.isArray(stored) ? stored : [];
+  return Array.from({ length: count }, (_, index) => (list[index] ?? null) as T | null);
+}
+
+/** What one potion gives back, capped at the maximum. */
+export function drinkPotion(config: any, vitals: HeroVitals, code: string): HeroVitals {
+  const potion = config.items.definitions.find((item: any) => item.code === code && item.kind === 'POTION');
+  if (!potion) return vitals;
+  return {
+    ...vitals,
+    hp: Math.min(vitals.maxHp, vitals.hp + (potion.restore.hp ?? 0)),
+    mp: Math.min(vitals.maxMp, vitals.mp + (potion.restore.mp ?? 0)),
+  };
+}
+
+/**
+ * Before a battle a hero drinks from the belt, as on the wiki: health potions while below the
+ * threshold, mana potions while the equipped skills cost more than the mana left.
+ */
+export function heroAutoDrink(config: any, vitals: HeroVitals, belt: (BeltSlot | null)[], skills: (SkillSlot | null)[]) {
+  const slots = belt.map((slot) => (slot ? { ...slot } : null));
+  let current = vitals;
+  const drunk: string[] = [];
+  const restoring = (kind: 'hp' | 'mp') => slots.find((slot) => slot && slot.quantity > 0 && config.items.definitions.find((item: any) => item.code === slot.code)?.restore?.[kind]);
+  const need = skills.filter(Boolean).reduce((sum, slot) => {
+    const skill = heroSkill(config, slot.code);
+    return sum + (skill ? skillMp(config, skill, slot.level) : 0);
+  }, 0);
+  for (let guard = 0; guard < 100; guard++) {
+    const slot = current.hp < current.maxHp * config.heroes.vitals.auto_potion_below ? restoring('hp') : current.mp < need && current.mp < current.maxMp ? restoring('mp') : null;
+    if (!slot) break;
+    current = drinkPotion(config, current, slot.code);
+    slot.quantity -= 1;
+    drunk.push(slot.code);
+  }
+  return { vitals: current, belt: slots.map((slot) => (slot && slot.quantity > 0 ? slot : null)), drunk };
+}
+
+/** The skills a hero casts at the start of a battle, in slot order, while the mana lasts. */
+export function heroCastSkills(config: any, mp: number, skills: (SkillSlot | null)[]) {
+  const bonus: HeroBonus = { attack: 0, hp: 0, defense: 0, troops: {} };
+  const cast: string[] = [];
+  let left = mp;
+  for (const slot of skills) {
+    const skill = slot ? heroSkill(config, slot.code) : null;
+    if (!skill || skill.passive) continue;
+    const cost = skillMp(config, skill, slot.level);
+    if (cost > left) continue;
+    left -= cost;
+    cast.push(skill.code);
+    const effect = skillEffect(skill, slot.level);
+    const target = skill.troop ? (bonus.troops[skill.troop] ??= { attack: 0, hp: 0, defense: 0 }) : bonus;
+    for (const key of ['attack', 'hp', 'defense'] as const) target[key] += effect[key] ?? 0;
+  }
+  return { bonus, mp: left, cast };
+}
+
+/** A hurt hero leads less well: their attributes count fully at full health, half at none. */
+export function heroStrength(config: any, vitals: HeroVitals): number {
+  const floor = config.heroes.vitals.strength_at_zero_hp;
+  return floor + (1 - floor) * (vitals.maxHp > 0 ? vitals.hp / vitals.maxHp : 1);
 }
 
 /** Experience to go from `level` to the next. */
@@ -374,6 +552,58 @@ export function nearestPoint<T extends { x: number; y: number }>(points: T[], x:
   return points.reduce((best, point) => (tileDistance(point.x, point.y, x, y) < tileDistance(best.x, best.y, x, y) ? point : best));
 }
 
+/** Room for people: a base, more with the Town Hall, and the most from Civilian Houses, by the wiki's table. */
+export function populationCap(config: any, buildings: { buildingCode: string; level: number }[]): number {
+  const rules = config.population;
+  const townHall = buildings.filter((b) => b.buildingCode === 'TOWN_HALL').reduce((max, b) => Math.max(max, b.level), 0);
+  const houses = buildings
+    .filter((b) => b.buildingCode === 'CIVILIAN_HOUSE' && b.level > 0)
+    .reduce((sum, b) => sum + rules.house_capacity[Math.min(b.level, rules.house_capacity.length) - 1], 0);
+  return rules.base + rules.per_town_hall_level * townHall + houses;
+}
+
+/** People in use: each building level and each soldier, wherever they are. Houses and defences take none. */
+export function populationUsed(config: any, buildings: { buildingCode: string; level: number }[], soldiers: number): number {
+  const rules = config.population;
+  const working = buildings
+    .filter((b) => !['CIVILIAN_HOUSE', 'WALL', 'WATCH_TOWER', 'GATE'].includes(b.buildingCode))
+    .reduce((sum, b) => sum + b.level, 0);
+  return working * rules.per_building_level + soldiers * rules.per_soldier;
+}
+
+/** Loyalty now: what was stored, less the wiki's few points a day since. */
+export function loyaltyNow(config: any, stored: number, since: Date, now = new Date()): number {
+  const days = Math.max(0, (now.getTime() - since.getTime()) / 86400000);
+  return Math.max(0, Math.min(config.loyalty.max, stored - config.loyalty.decay_per_day * days));
+}
+
+/** The wiki: below 90 loyalty production drops, and at 40 it stops. Straight between the two. */
+export function loyaltyProduction(config: any, loyalty: number): number {
+  const { production_full_at: full, production_zero_at: zero } = config.loyalty;
+  return Math.max(0, Math.min(1, (loyalty - zero) / (full - zero)));
+}
+
+/** Carnage for soldiers killed: the wiki's points by tier, a third for one's own civilization. */
+export function carnageFor(config: any, killed: Record<string, number>, sameCivilization: boolean): number {
+  const rules = config.carnage;
+  const points = Object.entries(killed).reduce((sum, [code, count]) => {
+    const unit = [...config.army.units, ...(config.army.monsters ?? [])].find((candidate) => candidate.code === code);
+    return sum + (count || 0) * (rules.per_tier[String(unit?.tier ?? 1)] ?? 0);
+  }, 0);
+  return points * (sameCivilization ? rules.same_civilization_share : 1);
+}
+
+/** The military rank Carnage has earned, and the next one. */
+export function carnageRank(config: any, carnage: number) {
+  const ranks: [number, string][] = config.carnage.ranks;
+  let index = 0;
+  ranks.forEach(([from], position) => {
+    if (carnage >= from) index = position;
+  });
+  const next = ranks[index + 1];
+  return { index, name: ranks[index][1], from: ranks[index][0], next: next ? { name: next[1], at: next[0] } : null };
+}
+
 /** How many of a building a city may have: one of most, as on the wiki; many pieces of wall. */
 export function buildingLimit(config: any, definition: any): number {
   return definition.max_count ?? config.city.limits.max_same_building_type;
@@ -387,7 +617,16 @@ export function inDefenseArea(config: any, x: number, y: number): boolean {
 }
 
 export function sumBonus(a: HeroBonus, b: HeroBonus): HeroBonus {
-  return { attack: a.attack + b.attack, hp: a.hp + b.hp, defense: a.defense + b.defense };
+  const troops: HeroBonus['troops'] = {};
+  for (const side of [a.troops, b.troops]) {
+    for (const [type, part] of Object.entries(side ?? {})) {
+      const into = (troops[type] ??= { attack: 0, hp: 0, defense: 0 });
+      into.attack += part.attack;
+      into.hp += part.hp;
+      into.defense += part.defense;
+    }
+  }
+  return { attack: a.attack + b.attack, hp: a.hp + b.hp, defense: a.defense + b.defense, ...(Object.keys(troops).length ? { troops } : {}) };
 }
 
 /** What a city's own walls, gates and towers add to the soldiers defending it. */
@@ -484,6 +723,7 @@ export function templeLimit(config: any, glory: number): number {
 export function withTerritory(config: any, bonus: HeroBonus, player: { territory?: number; civilization?: { code: string } | null }, war = false): HeroBonus {
   const share = territoryBonus(config, player.territory ?? 0);
   return {
+    ...bonus,
     attack: bonus.attack + (war ? share : 0),
     defense: bonus.defense + (war ? share : 0),
     hp: bonus.hp + share * (player.civilization?.code === 'ROME' ? 2 : 1),
@@ -497,7 +737,8 @@ export function nationBonus(config: any, player: { territory?: number; civilizat
 
 /** A unit's fighting stats after this city's research, its civilization's bonus and any heroes. */
 export function unitStats(config: any, unit: any, research: CityState['research'], civilizationCode?: string | null, heroes: HeroBonus = NO_HEROES) {
-  const heroPart = { unit_hp: heroes.hp, unit_attack: heroes.attack, unit_defense: heroes.defense };
+  const own = heroes.troops?.[unit.troop_type];
+  const heroPart = { unit_hp: heroes.hp + (own?.hp ?? 0), unit_attack: heroes.attack + (own?.attack ?? 0), unit_defense: heroes.defense + (own?.defense ?? 0) };
   const boosted = (value: number, effect: string) =>
     value * (1 + techBonus(config, research, effect, unit.class, unit.code) + heroPart[effect]);
   const civilization = config.civilizations.find((civ) => civ.code === civilizationCode);
@@ -521,12 +762,17 @@ export function tileDistance(x0: number, y0: number, x1: number, y1: number): nu
 }
 
 /** One-way marching time. Speed doesn't vary by unit: on the wiki only siege weapons slow a march. */
-export function marchSeconds(config: any, distance: number): number {
+export function marchSeconds(config: any, distance: number, speed = 0): number {
   const march = config.world.march;
-  return Math.ceil(Math.max(march.min_seconds, distance * march.seconds_per_tile));
+  return Math.ceil(Math.max(march.min_seconds, distance * march.seconds_per_tile * (1 - speed)));
 }
 
 /** Food for the round trip, paid on departure, as on the wiki's world map. */
+/** The way home takes as long as the way out, which already counts the heroes' marching skills. */
+export function outbound(march: { departedAt: Date; arrivesAt: Date }): number {
+  return Math.max(1, Math.round((march.arrivesAt.getTime() - march.departedAt.getTime()) / 1000));
+}
+
 export function marchFood(config: any, headcount: number, distance: number, discount = 0): number {
   return Math.ceil(headcount * distance * 2 * config.world.march.food_per_unit_tile * (1 - discount));
 }
@@ -587,4 +833,133 @@ export function techCost(config: any, tech: any, level: number): Record<string, 
 export function techDuration(config: any, tech: any, level: number, state: CityState): number {
   const base = Math.ceil(tech.base_duration_seconds * Math.pow(config.research.duration_multiplier, level - 1));
   return speedUp(base, builtLevel(state, tech.building) * config.research.building_speed_per_level + (state.researchSpeed ?? 0));
+}
+
+/** People a soldier takes up: siege engines take several, as on the wiki. */
+export function unitPopulation(config: any, unitCode: string): number {
+  return config.army.units.find((unit) => unit.code === unitCode)?.population ?? 1;
+}
+
+/** A famous city or capital that guilds can besiege, with its size's numbers and its map place. */
+export function siegeCity(config: any, code: string) {
+  const city = config.sieges?.cities.find((candidate) => candidate.code === code);
+  if (!city) return null;
+  const place = config.trade.places.find((candidate) => candidate.code === code);
+  return { ...city, ...config.sieges.sizes[city.size], name: place.name, x: place.x, y: place.y };
+}
+
+/** The nation that holds a city: the guild's that took it, or else its own. */
+export function siegeHolder(config: any, code: string, held?: { civilizationCode: string } | null): string {
+  return held?.civilizationCode ?? siegeCity(config, code).civilization;
+}
+
+/** The city's own garrison, halved once a guild holds it, as zones are. */
+export function siegeGarrison(config: any, code: string, held: boolean): Record<string, number> {
+  const share = held ? config.sieges.owned_garrison_share : 1;
+  return Object.fromEntries(Object.entries<number>(siegeCity(config, code).garrison).map(([unit, quantity]) => [unit, Math.ceil(quantity * share)]));
+}
+
+/** What one siege engine of an attacking army does: its toughness against towers and its blow against walls. */
+export interface EngineStats {
+  hp: number;
+  defense: number;
+  damage: number;
+}
+
+export function engineStats(config: any, unit: any, research: CityState['research'], civilizationCode?: string | null): EngineStats {
+  const stats = unitStats(config, unit, research, civilizationCode);
+  const assault = 1 + techBonus(config, research, 'unit_attack', unit.class, unit.code);
+  const nation = config.sieges.civ_building_damage?.[civilizationCode ?? ''] ?? 1;
+  return { hp: stats.hp, defense: stats.defense, damage: unit.building_damage * assault * nation };
+}
+
+export type SiegeWave = WarWave & { engines: Record<string, EngineStats> };
+
+export interface SiegeOutcome {
+  won: boolean;
+  /** DEFENDERS when every defender fell, CENTER when the centre was knocked down. */
+  cause: 'DEFENDERS' | 'CENTER' | null;
+  towers: number;
+  towersLeft: number;
+  centerHp: number;
+  centerLeft: number;
+  damage: number;
+}
+
+/**
+ * A siege, from the wiki's Contested Zone battle: the attacker wins by destroying the centre or by
+ * killing every defender, and a time-out goes to the defence. Each attacking army in turn:
+ * the towers still standing shoot at its siege engines; the engines left batter the towers, then the
+ * centre; its other troops fight the next defending army as in resolveWaves. If those troops fall
+ * while defenders remain, the engines are overrun and lost.
+ */
+export function resolveSiege(
+  config: any,
+  code: string,
+  attackers: SiegeWave[],
+  defenders: WarWave[],
+  duel: (attacker: WarWave, defender: WarWave) => { attackerLeft: Record<string, number>; defenderLeft: Record<string, number> },
+): SiegeOutcome {
+  const city = siegeCity(config, code);
+  const tower = config.sieges.tower;
+  let towerHp = city.towers * tower.hp;
+  let centerHp = city.center_hp;
+  let damage = 0;
+  const towersUp = () => Math.ceil(towerHp / tower.hp);
+  const lose = (wave: WarWave, unitCode: string, count: number, foe?: WarWave) => {
+    if (count <= 0) return;
+    wave.units[unitCode] -= count;
+    wave.lost[unitCode] = (wave.lost[unitCode] ?? 0) + count;
+    if (foe) foe.killed[unitCode] = (foe.killed[unitCode] ?? 0) + count;
+  };
+  const engineCodes = (wave: SiegeWave) => Object.keys(wave.engines).filter((unit) => (wave.units[unit] ?? 0) > 0);
+  const result = (won: boolean, cause: SiegeOutcome['cause']): SiegeOutcome => ({
+    won, cause, towers: city.towers, towersLeft: towersUp(), centerHp: city.center_hp, centerLeft: Math.max(0, Math.ceil(centerHp)), damage: Math.round(damage),
+  });
+
+  let d = 0;
+  const fired = new Set<SiegeWave>();
+  for (let a = 0; a < attackers.length;) {
+    while (d < defenders.length && headcount(defenders[d].units) === 0) d++;
+    if (d >= defenders.length) return result(true, 'DEFENDERS');
+    const wave = attackers[a];
+    if (!fired.has(wave)) {
+      fired.add(wave);
+      // The towers' volleys, shared over the engines by number.
+      const engines = engineCodes(wave);
+      const crews = engines.reduce((sum, unit) => sum + wave.units[unit], 0);
+      const volley = towersUp() * tower.attack * tower.volleys;
+      for (const unit of engines) {
+        const stats = wave.engines[unit];
+        const share = (volley * wave.units[unit]) / crews;
+        lose(wave, unit, Math.min(wave.units[unit], Math.floor((share * 100) / (100 + stats.defense) / stats.hp)));
+      }
+      // What's left of them strikes the towers first, then the centre.
+      const blow = engineCodes(wave).reduce((sum, unit) => sum + wave.units[unit] * wave.engines[unit].damage, 0);
+      damage += blow;
+      const onTowers = Math.min(towerHp, blow);
+      towerHp -= onTowers;
+      centerHp -= blow - onTowers;
+      if (centerHp <= 0) return result(true, 'CENTER');
+    }
+    const defender = defenders[d];
+    const escort = Object.fromEntries(Object.entries(wave.units).filter(([unit, quantity]) => !wave.engines[unit] && quantity > 0));
+    if (headcount(escort) === 0) {
+      // Engines with nobody to guard them are taken.
+      for (const unit of engineCodes(wave)) lose(wave, unit, wave.units[unit], defender);
+      a++;
+      continue;
+    }
+    const outcome = duel({ ...wave, units: escort }, defender);
+    for (const [unit, before] of Object.entries(escort)) lose(wave, unit, before - (outcome.attackerLeft[unit] ?? 0), defender);
+    for (const [unit, before] of Object.entries({ ...defender.units })) lose(defender, unit, before - (outcome.defenderLeft[unit] ?? 0), wave);
+    const escortLeft = Object.keys(escort).reduce((sum, unit) => sum + wave.units[unit], 0);
+    const brokeThrough = headcount(defender.units) === 0;
+    if (escortLeft === 0 && !brokeThrough) {
+      for (const unit of engineCodes(wave)) lose(wave, unit, wave.units[unit], defender);
+    }
+    if (!brokeThrough || escortLeft === 0) a++;
+  }
+  while (d < defenders.length && headcount(defenders[d].units) === 0) d++;
+  return d >= defenders.length && attackers.length > 0 ? result(true, 'DEFENDERS') : result(false, null);
 }

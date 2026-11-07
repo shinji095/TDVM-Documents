@@ -44,7 +44,8 @@ describe('unit balance at equal budget', () => {
   });
 
   it('prices tier 5 above every Imperial unit', () => {
-    const imperial = Math.max(...config.army.units.filter((u) => u.tier === 4).map(price));
+    // Siege engines are priced for walls, not for the field.
+    const imperial = Math.max(...config.army.units.filter((u) => u.tier === 4 && u.class !== 'SIEGE').map(price));
     for (const special of config.army.units.filter((u) => u.tier === 5)) expect(price(special)).toBeGreaterThan(imperial);
   });
 });

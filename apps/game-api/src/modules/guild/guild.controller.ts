@@ -3,6 +3,7 @@ import { IsInt, IsObject, IsString, Length, Min } from 'class-validator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GuildService } from './guild.service';
 import { OutpostService } from './outpost.service';
+import { SiegeService } from './siege.service';
 
 export class CreateGuildDto {
   @IsString()
@@ -32,7 +33,19 @@ export class GuildController {
   constructor(
     private readonly guilds: GuildService,
     private readonly outposts: OutpostService,
+    private readonly sieges: SiegeService,
   ) {}
+
+  @Get('sieges')
+  siegeCities(@Req() req: any) {
+    return this.sieges.list(req.user.playerId);
+  }
+
+  @Post('sieges/:code/declare')
+  @HttpCode(HttpStatus.CREATED)
+  declareSiege(@Req() req: any, @Param('code') code: string) {
+    return this.sieges.declare(req.user.playerId, code);
+  }
 
   @Get('guilds')
   overview(@Req() req: any) {

@@ -3,7 +3,7 @@ import { apiGet, apiPost } from './api-client';
 export interface InventoryItem {
   code: string;
   name: string;
-  kind: 'CHEST' | 'SPEEDUP' | 'EQUIPMENT';
+  kind: 'CHEST' | 'SPEEDUP' | 'EQUIPMENT' | 'POTION' | 'SKILL';
   description: string;
   seconds: number | null;
   quantity: number;

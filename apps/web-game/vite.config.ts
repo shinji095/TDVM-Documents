@@ -13,7 +13,6 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         admin: resolve(__dirname, 'admin.html'),
-        assetsPreview: resolve(__dirname, 'assets-preview.html'),
         artReview: resolve(__dirname, 'art-review.html'),
       },
     },

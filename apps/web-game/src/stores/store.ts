@@ -4,7 +4,7 @@ type Listener<T> = (state: T) => void;
  * Minimal observable store. Keeps a single state object and notifies
  * subscribers whenever `setState` is called. Used instead of a framework
  * (Redux/Zustand) to keep the frontend dependency-light, as required by
- * ARCHITECURE.md ("No Redis/extra infra unless proven necessary").
+ * ARCHITECTURE.md ("No Redis/extra infra unless proven necessary").
  */
 export class Store<T> {
   private state: T;

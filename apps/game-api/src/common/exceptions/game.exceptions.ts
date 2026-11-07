@@ -191,15 +191,3 @@ export class InvalidTokenException extends HttpException {
     );
   }
 }
-
-export class TokenRevokedException extends HttpException {
-  constructor(message = 'Token has been revoked') {
-    super(
-      {
-        code: 'TOKEN_REVOKED',
-        message,
-      },
-      HttpStatus.UNAUTHORIZED,
-    );
-  }
-}

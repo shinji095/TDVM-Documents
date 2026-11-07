@@ -87,7 +87,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const response = exception.getResponse();
       if (typeof response === 'object') {
-        const { message, ...details } = response as any;
+        const { message: _message, ...details } = response as any;
         return Object.keys(details).length > 0 ? details : {};
       }
     }

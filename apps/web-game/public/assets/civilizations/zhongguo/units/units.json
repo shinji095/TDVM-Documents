@@ -13,10 +13,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 362,
-        "top": 327,
+        "left": 288,
+        "top": 317,
         "right": 639,
-        "bottom": 774
+        "bottom": 778
       },
       "stats": {
         "hp": 70,
@@ -38,10 +38,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 362,
-        "top": 327,
+        "left": 288,
+        "top": 312,
         "right": 628,
-        "bottom": 774
+        "bottom": 778
       },
       "stats": {
         "hp": 110,
@@ -63,10 +63,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 362,
-        "top": 276,
+        "left": 288,
+        "top": 256,
         "right": 628,
-        "bottom": 774
+        "bottom": 778
       },
       "stats": {
         "hp": 170,
@@ -88,10 +88,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 362,
-        "top": 276,
-        "right": 638,
-        "bottom": 774
+        "left": 288,
+        "top": 256,
+        "right": 640,
+        "bottom": 778
       },
       "stats": {
         "hp": 250,
@@ -116,7 +116,7 @@
         "left": 375,
         "top": 182,
         "right": 633,
-        "bottom": 769
+        "bottom": 772
       },
       "stats": {
         "hp": 70,
@@ -141,7 +141,7 @@
         "left": 375,
         "top": 182,
         "right": 633,
-        "bottom": 769
+        "bottom": 772
       },
       "stats": {
         "hp": 110,
@@ -166,7 +166,7 @@
         "left": 375,
         "top": 182,
         "right": 633,
-        "bottom": 769
+        "bottom": 772
       },
       "stats": {
         "hp": 170,
@@ -190,8 +190,8 @@
       "bounds": {
         "left": 375,
         "top": 182,
-        "right": 637,
-        "bottom": 769
+        "right": 638,
+        "bottom": 772
       },
       "stats": {
         "hp": 250,
@@ -213,10 +213,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 430,
+        "left": 417,
         "top": 273,
-        "right": 559,
-        "bottom": 771
+        "right": 573,
+        "bottom": 775
       },
       "stats": {
         "hp": 45,
@@ -238,10 +238,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 430,
+        "left": 417,
         "top": 273,
-        "right": 559,
-        "bottom": 771
+        "right": 573,
+        "bottom": 775
       },
       "stats": {
         "hp": 60,
@@ -263,10 +263,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 430,
-        "top": 269,
-        "right": 559,
-        "bottom": 771
+        "left": 417,
+        "top": 250,
+        "right": 573,
+        "bottom": 775
       },
       "stats": {
         "hp": 90,
@@ -288,10 +288,10 @@
         "height": 820
       },
       "bounds": {
-        "left": 430,
-        "top": 269,
-        "right": 637,
-        "bottom": 771
+        "left": 416,
+        "top": 250,
+        "right": 636,
+        "bottom": 775
       },
       "stats": {
         "hp": 150,
@@ -313,10 +313,10 @@
         "height": 940
       },
       "bounds": {
-        "left": 306,
-        "top": 231,
-        "right": 908,
-        "bottom": 859
+        "left": 365,
+        "top": 232,
+        "right": 844,
+        "bottom": 880
       },
       "stats": {
         "hp": 80,
@@ -338,10 +338,10 @@
         "height": 940
       },
       "bounds": {
-        "left": 306,
+        "left": 365,
         "top": 231,
-        "right": 908,
-        "bottom": 859
+        "right": 844,
+        "bottom": 880
       },
       "stats": {
         "hp": 120,
@@ -363,10 +363,10 @@
         "height": 940
       },
       "bounds": {
-        "left": 306,
+        "left": 364,
         "top": 231,
-        "right": 908,
-        "bottom": 859
+        "right": 844,
+        "bottom": 880
       },
       "stats": {
         "hp": 180,
@@ -388,10 +388,10 @@
         "height": 940
       },
       "bounds": {
-        "left": 306,
-        "top": 231,
-        "right": 908,
-        "bottom": 859
+        "left": 364,
+        "top": 232,
+        "right": 844,
+        "bottom": 880
       },
       "stats": {
         "hp": 260,
@@ -414,9 +414,9 @@
       },
       "bounds": {
         "left": 349,
-        "top": 276,
-        "right": 566,
-        "bottom": 774
+        "top": 257,
+        "right": 575,
+        "bottom": 778
       },
       "stats": {
         "hp": 400,
@@ -438,10 +438,10 @@
         "height": 940
       },
       "bounds": {
-        "left": 306,
+        "left": 364,
         "top": 298,
-        "right": 908,
-        "bottom": 859
+        "right": 840,
+        "bottom": 880
       },
       "stats": {
         "hp": 600,

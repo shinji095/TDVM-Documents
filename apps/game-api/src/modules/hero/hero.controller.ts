@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { IsInt, IsObject, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { HeroService } from './hero.service';
 
@@ -23,6 +23,39 @@ export class TroopsDto {
 export class EquipDto {
   @IsString()
   itemCode: string;
+}
+
+export class RenameDto {
+  @IsString()
+  name: string;
+}
+
+export class LearnDto {
+  @IsString()
+  itemCode: string;
+
+  /** Where a new skill goes; left out when the book raises a skill the hero knows. */
+  @IsOptional() @IsInt() @Min(0) @Max(5)
+  slot?: number;
+}
+
+export class BeltDto {
+  @IsString()
+  itemCode: string;
+
+  @IsInt() @Min(0) @Max(5)
+  slot: number;
+
+  @IsInt() @Min(1)
+  quantity: number;
+}
+
+export class DrinkDto {
+  @IsOptional() @IsInt() @Min(0) @Max(5)
+  slot?: number;
+
+  @IsOptional() @IsString()
+  itemCode?: string;
 }
 
 @Controller('heroes')
@@ -63,6 +96,42 @@ export class HeroController {
   @HttpCode(HttpStatus.OK)
   async unequip(@Req() req: any, @Param('id') id: string, @Param('slot') slot: string) {
     return this.heroService.unequip(req.user.playerId, id, slot);
+  }
+
+  @Post(':id/rename')
+  @HttpCode(HttpStatus.OK)
+  async rename(@Req() req: any, @Param('id') id: string, @Body() dto: RenameDto) {
+    return this.heroService.rename(req.user.playerId, id, dto.name);
+  }
+
+  @Post(':id/skills')
+  @HttpCode(HttpStatus.OK)
+  async learn(@Req() req: any, @Param('id') id: string, @Body() dto: LearnDto) {
+    return this.heroService.learn(req.user.playerId, id, dto.itemCode, dto.slot);
+  }
+
+  @Post(':id/skills/:slot/forget')
+  @HttpCode(HttpStatus.OK)
+  async forget(@Req() req: any, @Param('id') id: string, @Param('slot') slot: string) {
+    return this.heroService.forget(req.user.playerId, id, Number(slot));
+  }
+
+  @Post(':id/belt')
+  @HttpCode(HttpStatus.OK)
+  async loadBelt(@Req() req: any, @Param('id') id: string, @Body() dto: BeltDto) {
+    return this.heroService.loadBelt(req.user.playerId, id, dto.itemCode, dto.slot, dto.quantity);
+  }
+
+  @Post(':id/belt/:slot/unload')
+  @HttpCode(HttpStatus.OK)
+  async unloadBelt(@Req() req: any, @Param('id') id: string, @Param('slot') slot: string) {
+    return this.heroService.unloadBelt(req.user.playerId, id, Number(slot));
+  }
+
+  @Post(':id/drink')
+  @HttpCode(HttpStatus.OK)
+  async drink(@Req() req: any, @Param('id') id: string, @Body() dto: DrinkDto) {
+    return this.heroService.drink(req.user.playerId, id, dto);
   }
 
   @Delete(':id')

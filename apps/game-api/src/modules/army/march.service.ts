@@ -5,9 +5,10 @@ import { BattleService } from '../battle/battle.service';
 import { ArmyService } from './army.service';
 import { HeroService } from '../hero/hero.service';
 import { WarService } from './war.service';
+import { addCarnage, asCounts, loseSoldiers, total } from '../city/civic';
 import { PLOTS, zoneCenter } from './zones';
 import { PrerequisiteNotMetException, InsufficientArmyException } from '../../common/exceptions/game.exceptions';
-import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, tileDistance } from '../progression/progression.rules';
+import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, heroPassives, outbound, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, siegeCity, siegeHolder, tileDistance } from '../progression/progression.rules';
 
 @Injectable()
 export class MarchService {
@@ -75,6 +76,7 @@ export class MarchService {
     for (const hero of heroes) {
       if (hero.marchId) throw new PrerequisiteNotMetException(`${hero.name} đang đi đánh trận`);
       if (hero.woundedUntil && hero.woundedUntil > now) throw new PrerequisiteNotMetException(`${hero.name} đang bị thương`);
+      if (this.heroService.tooWeak(hero, config)) throw new PrerequisiteNotMetException(`${hero.name} còn quá ít máu, hãy cho uống thuốc hoặc nghỉ hồi sức`);
       if (forLair && hero.lairReadyAt && hero.lairReadyAt > now) throw new PrerequisiteNotMetException(`${hero.name} cần nghỉ trước khi đánh hang tiếp`);
     }
     const heads = units.reduce((sum, [, quantity]) => sum + quantity, 0);
@@ -158,19 +160,24 @@ export class MarchService {
     const war = await this.prisma.zoneWar.findUnique({ where: { id: warId } });
     if (!war || war.status !== 'DECLARED') throw new NotFoundException('Chiến sự không còn nữa');
     const civ = city.player.civilization?.code;
-    const zone = await this.prisma.zone.findUnique({ where: { code: war.zoneCode } });
-    const side = civ === war.attackerCiv ? 'ATTACK' : zone?.civilizationCode === civ ? 'DEFEND' : null;
+    const siege = war.kind === 'SIEGE';
+    // A city with no guild in it is held by its own nation, whose players may come to its defence.
+    const holder = siege
+      ? siegeHolder(config, war.zoneCode, await this.prisma.siegeCity.findUnique({ where: { code: war.zoneCode } }))
+      : (await this.prisma.zone.findUnique({ where: { code: war.zoneCode } }))?.civilizationCode;
+    const side = civ === war.attackerCiv ? 'ATTACK' : holder === civ ? 'DEFEND' : null;
     if (!side) throw new PrerequisiteNotMetException('Nước của bạn không tham gia trận này');
 
     const units = Object.entries(requested).filter(([, quantity]) => quantity > 0);
     const heroes = await this.checkHeroes(city.id, heroIds, units, config, false);
-    const to = zoneCenter(war.zoneCode);
+    const target = siege ? siegeCity(config, war.zoneCode) : null;
+    const to = target ? { x: target.x, y: target.y } : zoneCenter(war.zoneCode);
     const from = await this.launchFrom(city.id, to);
-    const seconds = marchSeconds(config, tileDistance(from.x, from.y, to.x, to.y));
+    const seconds = marchSeconds(config, tileDistance(from.x, from.y, to.x, to.y), heroPassives(config, heroes).march_speed);
     if (Date.now() + seconds * 1000 > war.startsAt.getTime()) {
       throw new PrerequisiteNotMetException('Quân không kịp đến trước khi chiến sự bắt đầu');
     }
-    const name = config.world.zones.definitions.find((definition) => definition.code === war.zoneCode).name;
+    const name = target?.name ?? config.world.zones.definitions.find((definition) => definition.code === war.zoneCode).name;
     return this.depart(city.id, from, to, units, heroes, { kind: 'WAR', zoneWarId: war.id, warSide: side, targetName: name }, name, config);
   }
 
@@ -280,7 +287,7 @@ export class MarchService {
     if (food > maxFood) {
       throw new PrerequisiteNotMetException(`Cần ${food} lương thực, các anh hùng này mang được ${maxFood}. Hãy gửi ít lính hơn.`);
     }
-    const seconds = marchSeconds(config, distance);
+    const seconds = marchSeconds(config, distance, heroPassives(config, heroes).march_speed);
 
     return this.prisma.$transaction(async (tx) => {
       for (const [unitCode, quantity] of units) {
@@ -308,7 +315,7 @@ export class MarchService {
       // Conditional: a hero can't be sent out twice by two orders at once.
       const claimed = await tx.hero.updateMany({ where: { id: { in: heroes.map((hero) => hero.id) }, marchId: null }, data: { marchId: march.id } });
       if (claimed.count !== heroes.length) throw new PrerequisiteNotMetException('Anh hùng vừa được giao việc khác');
-      return this.describe(march, targetName, config);
+      return this.describe(march, targetName);
     });
   }
 
@@ -346,7 +353,8 @@ export class MarchService {
       const won = (summary as any).result === 'VICTORY';
       (summary as any).heroes = await this.heroService.reward(tx, heroIds, won ? camp?.rewards?.EXP ?? 0 : 0, config, camp?.kind === 'LAIR');
       if (alive === 0) await this.heroService.wound(tx, heroIds, config);
-      const seconds = marchSeconds(config, tileDistance(march.fromX, march.fromY, march.toX, march.toY));
+      await loseSoldiers(tx, config, march.cityId, total(asCounts((summary as any).casualties?.attacker)));
+      const seconds = outbound(march);
       await tx.march.update({
         where: { id: march.id },
         data: {
@@ -374,7 +382,7 @@ export class MarchService {
       // Heroes at home lead the defence, the best few of them.
       this.prisma.hero.findMany({ where: { cityId: defender.id, marchId: null }, orderBy: { level: 'desc' }, take: config.heroes.max_per_march }),
     ]);
-    const oneWay = marchSeconds(config, tileDistance(march.fromX, march.fromY, march.toX, march.toY));
+    const oneWay = outbound(march);
     const returnsAt = new Date(march.arrivesAt.getTime() + oneWay * 1000);
 
     await this.prisma.$transaction(async (tx) => {
@@ -396,7 +404,7 @@ export class MarchService {
       let loot: Record<string, number> = {};
       if (won) {
         const stock = await tx.playerResource.findMany({ where: { cityId: defender.id } });
-        loot = plunderLoot(config, Object.fromEntries(stock.map((row) => [row.resourceCode, Number(row.amount)])), carriers);
+        loot = plunderLoot(config, Object.fromEntries(stock.map((row) => [row.resourceCode, Number(row.amount)])), carriers * (1 + heroPassives(config, await tx.hero.findMany({ where: { id: { in: heroIds } } })).loot));
         for (const row of stock) {
           const taken = loot[row.resourceCode] ?? 0;
           if (taken > 0) await tx.playerResource.update({ where: { id: row.id }, data: { amount: { decrement: taken } } });
@@ -407,6 +415,11 @@ export class MarchService {
       const raidHeroes = await this.heroService.reward(tx, heroIds, killScore(fight.defenderLost), config, false);
       const guardHeroes = await this.heroService.reward(tx, guards.map((hero) => hero.id), killScore(fight.attackerLost), config, false);
       if (carriers === 0) await this.heroService.wound(tx, heroIds, config);
+      const sameCivilization = attacker.player.civilization?.code === defender.player.civilization?.code;
+      await addCarnage(tx, config, attacker.playerId, asCounts(fight.defenderLost), sameCivilization);
+      await addCarnage(tx, config, defender.playerId, asCounts(fight.attackerLost), sameCivilization);
+      await loseSoldiers(tx, config, attacker.id, total(asCounts(fight.attackerLost)));
+      await loseSoldiers(tx, config, defender.id, total(asCounts(fight.defenderLost)));
       await tx.player.update({ where: { id: won ? attacker.playerId : defender.playerId }, data: { glory: { increment: fight.result === 'DRAW' ? 0 : glory } } });
 
       const lowered = Object.fromEntries(Object.entries(loot).map(([code, amount]) => [code.toLowerCase(), String(amount)]));
@@ -441,7 +454,7 @@ export class MarchService {
     const attacker = await load(march.cityId);
     const outpost = await this.prisma.outpost.findUnique({ where: { id: march.outpostId } });
     const defender = outpost ? await load(outpost.cityId) : null;
-    const oneWay = marchSeconds(config, tileDistance(march.fromX, march.fromY, march.toX, march.toY));
+    const oneWay = outbound(march);
     const returnsAt = new Date(march.arrivesAt.getTime() + oneWay * 1000);
     const heroIds = (march.heroIds ?? []) as string[];
     const bonus = await this.heroService.bonus(heroIds, config, march.cityId);
@@ -487,6 +500,10 @@ export class MarchService {
       const asRecord = (losses: { unitCode: string; lost: number }[]) => Object.fromEntries(losses.map((loss) => [loss.unitCode, loss.lost]));
       const heroes = await this.heroService.reward(tx, heroIds, killExp(config, asRecord(fight.defenderLost)), config, false);
       if (alive === 0) await this.heroService.wound(tx, heroIds, config);
+      await addCarnage(tx, config, attacker.playerId, asCounts(fight.defenderLost), false);
+      await addCarnage(tx, config, defender.playerId, asCounts(fight.attackerLost), false);
+      await loseSoldiers(tx, config, attacker.id, total(asCounts(fight.attackerLost)));
+      await loseSoldiers(tx, config, defender.id, total(asCounts(fight.defenderLost)));
       await tx.march.update({
         where: { id: march.id },
         data: {
@@ -551,7 +568,7 @@ export class MarchService {
       params: { ...config.world.march },
       plunder: { ...config.world.plunder },
       heroRules: { base_capacity: config.heroes.base_capacity, capacity_per_command: config.heroes.capacity_per_command, max_per_march: config.heroes.max_per_march, food_discount_per_intelligence: config.heroes.food_discount_per_intelligence, max_food_discount: config.heroes.max_food_discount },
-      marches: marches.map((march) => this.describe(march, march.targetName ?? names.get(march.npcEnemyId), config)),
+      marches: marches.map((march) => this.describe(march, march.targetName ?? names.get(march.npcEnemyId))),
       defenses: defenses.map((march) => ({ id: march.id, report: march.defenderReport })),
       incoming: incoming.map((march) => ({ id: march.id, from: { x: march.fromX, y: march.fromY }, to: { x: march.toX, y: march.toY }, departedAt: march.departedAt, arrivesAt: march.arrivesAt })),
     };
@@ -600,7 +617,7 @@ export class MarchService {
     return new Map(camps.map((camp) => [camp.id, camp.name]));
   }
 
-  private describe(march: any, campName: string, config: any) {
+  private describe(march: any, campName: string) {
     const seenReport = march.report ?? null;
     return {
       id: march.id,
@@ -620,7 +637,7 @@ export class MarchService {
       arrivesAt: march.arrivesAt,
       returnsAt: march.returnsAt,
       report: march.reportSeen ? null : seenReport,
-      secondsOneWay: marchSeconds(config, tileDistance(march.fromX, march.fromY, march.toX, march.toY)),
+      secondsOneWay: outbound(march),
     };
   }
 

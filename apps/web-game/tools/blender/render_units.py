@@ -28,10 +28,10 @@ CIVS = ("rome", "egypt", "persia", "zhongguo")
 # 1 world unit = 1 metre here, so the tile-based density is only a zoom factor.
 DENSITY = {"foot": 2.9, "cavalry": 2.3, "chariot": 2.1, "heavy": 1.9}
 FRONT_MARGIN = {"foot": 90, "cavalry": 130, "chariot": 190, "heavy": 180}
-PAINT_RADIUS = 2
+PAINT_RADIUS = 0  # crisp: the paint filter smudged rivets and mail into a cartoon
 # How far each figure is turned from facing -Y. A camera-facing soldier shows the face and
 # chest; mounts read best closer to profile.
-FACING = {"foot": 26, "cavalry": -22, "chariot": -22, "heavy": -22}
+FACING = {"foot": 26, "cavalry": 2, "chariot": -22, "heavy": -22}
 
 
 def add_reflection_sky(scene):

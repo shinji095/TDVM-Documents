@@ -22,7 +22,10 @@ const TECH_ICONS: Record<string, string> = {
   PROSELYTIZE: 'censer',
 };
 
-const SLOT_ICONS: Record<string, string> = { WEAPON: 'sword', ARMOR: 'breastplate', HELM: 'helm', RING: 'ring' };
+const SLOT_ICONS: Record<string, string> = {
+  WEAPON: 'sword', ARMOR: 'breastplate', HELM: 'helm', RING: 'ring',
+  BELT: 'belt', PANTS: 'greaves', BOOTS: 'boots', EARRING: 'earring', NECKLACE: 'necklace', GLOVES: 'gauntlets',
+};
 
 const GOOD_ICONS: Record<string, string> = {
   POEM: 'scroll',
@@ -59,10 +62,22 @@ export function equipmentRarity(code: string): string {
 export function itemArt(item: { code: string; kind: string; slot?: string | null }): string {
   if (item.kind === 'CHEST') return icon('chest');
   if (item.kind === 'SPEEDUP') return icon('hourglass');
+  if (item.kind === 'POTION') return potionArt(item.code);
+  if (item.kind === 'SKILL') return 'skill' in item && item.skill ? skillArt(String(item.skill)) : icon('skill_book');
   return slotArt(item.slot ?? item.code.split('_')[0]);
 }
 
 export const censerArt = () => icon('censer');
+export const potionArt = (code: string) => icon(code.startsWith('MP') ? 'potion_blue' : 'potion_red');
+
+/** Each skill shows the picture closest to what it does. */
+const SKILL_ICONS: Record<string, string> = {
+  CHARGE: 'skill_charge', WAR_DRUM: 'skill_drum', FIRE_ARROWS: 'skill_fire', BERSERK: 'skill_berserk',
+  IRON_WALL: 'skill_wall', RALLY: 'skill_rally', SHIELD_WALL: 'skill_shield_wall', FIELD_MEDIC: 'skill_medic', BANNER: 'skill_banner',
+  SWORD_DANCE: 'skill_sword_dance', SPEAR_WALL: 'skill_spear_wall', VOLLEY: 'skill_volley', CAVALRY_RAID: 'skill_cavalry', SIEGE_CRAFT: 'skill_siege',
+  FORCED_MARCH: 'skill_march', SUPPLY: 'skill_supply', PLUNDER: 'skill_plunder', LEADERSHIP: 'skill_leadership',
+};
+export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book');
 
 /** The same name always gets the same face. A player's main hero is the commander in the first picture. */
 export function personArt(kind: keyof typeof PEOPLE, name: string, main = false): string | null {
