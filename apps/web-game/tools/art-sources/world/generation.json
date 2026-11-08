@@ -1,0 +1,7 @@
+{
+  "generator": "built-in image_gen",
+  "prompt": "Use case: style-transfer. Edit the provided world terrain map into a rich realistic ancient strategy game world terrain painting. Preserve EXACT projection, framing, every continent coastline and island position: source is a 2400 by 1240 equirectangular custom map, and invisible interactive province masks must continue to line up pixel for pixel. North America left, South America bottom left, Europe center top, Africa center lower, Asia right upper, Australia lower right. Change only rendering style/materials. Deep dark teal ocean with subtle wave currents and turquoise coastal shallows, warm limestone/sand arid land in Sahara/Arabia, muted olive forest/grassland Europe/Asia, detailed miniature relief Alps, Himalayas and other ranges with ivory snow caps. A beautiful realistic hand painted military campaign atlas matching antique bronze/gold, ivory and deep teal game UI. Terrain must remain readable under translucent territory boundaries. Top-down orthographic, no perspective camera. Fill full canvas edge to edge. No border, no labels, no typography, no UI, no compass, no ribbon, no markers, no equator, no graticule. Keep same coastline outlines and geometry, no relocated land.",
+  "reference": "public/assets/world/terrain.webp",
+  "source": "terrain-generated.png",
+  "normalization": "tools/normalize-world-art.py"
+}

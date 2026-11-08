@@ -1,32 +1,33 @@
-# Project Civilization Art Credits
+# Project Civilization art provenance
 
-## Original project assets
+## City and world artwork
 
-The files under `public/assets/civilizations/` are original vector assets created for
-this project. They are not extracted from Terra Militaris, Ministry of War, or
-any other commercial game.
+City building kits, terrain, decorations, construction sprites and world map artwork are
+original project artwork authored by the procedural Blender pipeline. No sprites or textures
+were extracted from a commercial game. Community game references informed unit/age structure
+and reference statistics, rather than supplying shipped image or text assets.
 
-They are distributed with this repository for use by Project Civilization.
+## Aurelia realistic interface family
 
-The Blender-rendered Rome kit under `public/assets/civilizations/rome/rendered/`
-is generated from procedural geometry and shaders by `tools/blender/render.py`
-and is original project artwork. A commercial game screenshot was used only as a
-style reference for massing, palette and lighting; no pixels, textures or models
-were taken from it.
+Hero, soldier and interface illustrations were generated with the built-in image generation
+tool using the user-approved Aurelia preview as a visual/material reference. Source paintings,
+exact prompts and deterministic normalization scripts are retained in `tools/art-sources/`.
+The ornamental frame is sliced from the generated approved preview, not from the user's
+commercial-game screenshot. Normalized images have source/crop/checksum records in the three
+art manifests. UI text, numbers, badges and controls are rendered by the application.
 
-The Age progression design references the community Ministry of War Wiki
-(https://mow.fandom.com/wiki/Ministry_of_war_wiki) for game-design facts only.
-No text, image or asset from it is included in this project.
+Superseded MakeHuman-based portrait PNGs are no longer shipped. Optional MakeHuman/MPFB source
+helpers remain only in authoring tools; their local vendor models/add-on are not bundled in
+the game. Historical source attribution: MakeHuman system assets CC0 1.0
+(https://static.makehumancommunity.org/), MPFB add-on GPLv3.
 
-## MakeHuman — faces in the hero, merchant and missionary portraits
+## Typography
 
-The faces in `civilizations/*/units/portraits/{hero,merchant,missionary}-*.png` are renders of
-heads built from the MakeHuman system assets (CC0 1.0, https://static.makehumancommunity.org/)
-with the MPFB add-on for Blender (GPLv3). Neither is bundled with the game: both live only in
-the render tools' gitignored `tools/blender/vendor/` folder (see `tools/blender/README.md`).
+The campaign world terrain is a built-in image-generation edit of the project's original
+terrain painting. Its source and exact prompt are in `tools/art-sources/world`; normalization
+conforms land/water materials to the existing world geometry. Shipping provenance and hashes
+are in `world-art-manifest.json`. All labels, borders and game markers remain application code.
 
-## Third-party assets
-
-No third-party art assets are currently bundled. When a future asset pack is
-added, record its author, source URL, license, and any attribution requirement
-in this file before committing it.
+The interface requests Alegreya SC and Be Vietnam Pro through Google Fonts. Font binaries
+are not copied into the repository. Existing civilization/map source data and source-art
+provenance remain documented in `docs/ART_BIBLE.md` and `docs/ASSET_PIPELINE.md`.

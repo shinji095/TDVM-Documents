@@ -1,0 +1,1377 @@
+{
+  "family": "Aurelia realistic soldiers",
+  "generator": "built-in image_gen",
+  "reference": "tools/art-sources/heroes/approved-roman-preview.png",
+  "usage": "Opaque portraits for training, research, troop assignment and art review. Map sprites are separate.",
+  "normalization": "Inspected regular atlas grids; 2px seam inset; 320x320 WebP",
+  "assets": [
+    {
+      "civilization": "rome",
+      "art": "foot-t1",
+      "file": "civilizations/rome/units/portraits/foot-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        2,
+        2,
+        312,
+        312
+      ],
+      "sha256": "c90c823c4b91e9dfefc0438008b197488224bef9eaaf6ebc355ab08c19c551eb"
+    },
+    {
+      "civilization": "rome",
+      "art": "foot-t2",
+      "file": "civilizations/rome/units/portraits/foot-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        316,
+        2,
+        625,
+        312
+      ],
+      "sha256": "e7b3615171ac0c20774fb9810ce34ffb50989cbf77432229fa85278b826de62e"
+    },
+    {
+      "civilization": "rome",
+      "art": "foot-t3",
+      "file": "civilizations/rome/units/portraits/foot-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        629,
+        2,
+        938,
+        312
+      ],
+      "sha256": "eb4851ca48a3710f39b609a2b104b9228a43acc5dfa52ae5beda05ed7c10cfbb"
+    },
+    {
+      "civilization": "rome",
+      "art": "foot-t4",
+      "file": "civilizations/rome/units/portraits/foot-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        942,
+        2,
+        1252,
+        312
+      ],
+      "sha256": "d43a013f76691851feb2b9a711d2bef8052580dc3e201d8cd57006d94073f375"
+    },
+    {
+      "civilization": "rome",
+      "art": "pike-t1",
+      "file": "civilizations/rome/units/portraits/pike-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        2,
+        316,
+        312,
+        625
+      ],
+      "sha256": "b7a5317225d8e312b88dd30b5324df663b69150289ad529e23e0d8ed6e3c7cf9"
+    },
+    {
+      "civilization": "rome",
+      "art": "pike-t2",
+      "file": "civilizations/rome/units/portraits/pike-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        316,
+        316,
+        625,
+        625
+      ],
+      "sha256": "82fb4ca64caf8030ce62601e009ab671a21b663bacd3f03c5c495886873ceeaf"
+    },
+    {
+      "civilization": "rome",
+      "art": "pike-t3",
+      "file": "civilizations/rome/units/portraits/pike-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        629,
+        316,
+        938,
+        625
+      ],
+      "sha256": "696d545c862ef6becc17584c20d39f3e06c0c40f8a6c9f83544fbaba6f50c1dc"
+    },
+    {
+      "civilization": "rome",
+      "art": "pike-t4",
+      "file": "civilizations/rome/units/portraits/pike-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        942,
+        316,
+        1252,
+        625
+      ],
+      "sha256": "9c2d27ac186f2f882904dd34601e494156a82caa7dc596f2e41fb0c0100f9275"
+    },
+    {
+      "civilization": "rome",
+      "art": "archer-t1",
+      "file": "civilizations/rome/units/portraits/archer-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        2,
+        629,
+        312,
+        938
+      ],
+      "sha256": "513e986cb50763601cfde89feb6f3ef3d9e85d34746b4d6fd41c057887bfed87"
+    },
+    {
+      "civilization": "rome",
+      "art": "archer-t2",
+      "file": "civilizations/rome/units/portraits/archer-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        316,
+        629,
+        625,
+        938
+      ],
+      "sha256": "66eb735c5c13746eb9d9fc539a329447b7bb76d96cfa8d033499b2c21a1483c2"
+    },
+    {
+      "civilization": "rome",
+      "art": "archer-t3",
+      "file": "civilizations/rome/units/portraits/archer-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        629,
+        629,
+        938,
+        938
+      ],
+      "sha256": "53a5adfeea5bb3b42033165a0b5d627afc9c97c16537452a05f98681b1d3fb4a"
+    },
+    {
+      "civilization": "rome",
+      "art": "archer-t4",
+      "file": "civilizations/rome/units/portraits/archer-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        942,
+        629,
+        1252,
+        938
+      ],
+      "sha256": "4a6ef4c4e8e4bc4a1bec011fac1ffb58364e229e16e1806db934d9dfeac8c644"
+    },
+    {
+      "civilization": "rome",
+      "art": "cavalry-t1",
+      "file": "civilizations/rome/units/portraits/cavalry-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        2,
+        942,
+        312,
+        1252
+      ],
+      "sha256": "f08516dc8ace203694b81cabb90a62d3ca6f468048008dee4c176808c5cb4463"
+    },
+    {
+      "civilization": "rome",
+      "art": "cavalry-t2",
+      "file": "civilizations/rome/units/portraits/cavalry-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        316,
+        942,
+        625,
+        1252
+      ],
+      "sha256": "9894c5dab90f40bde21c861ddf96b3bb7540ae233d2c10db1957e7815aa2c617"
+    },
+    {
+      "civilization": "rome",
+      "art": "cavalry-t3",
+      "file": "civilizations/rome/units/portraits/cavalry-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        629,
+        942,
+        938,
+        1252
+      ],
+      "sha256": "a2988cc83b7c15c0f83623a5290cb943104e2e6c1278f2e2388a41bb09f4b67d"
+    },
+    {
+      "civilization": "rome",
+      "art": "cavalry-t4",
+      "file": "civilizations/rome/units/portraits/cavalry-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/rome.png",
+      "crop": [
+        942,
+        942,
+        1252,
+        1252
+      ],
+      "sha256": "d2b79506b60dbf9034722ca2e47059e7cc45a87419344ecb71e61637665573b9"
+    },
+    {
+      "civilization": "egypt",
+      "art": "foot-t1",
+      "file": "civilizations/egypt/units/portraits/foot-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        2,
+        2,
+        312,
+        312
+      ],
+      "sha256": "96926046a7e1f3c39b5c5f3ec2bb9d46ff329a675fc956790f63dc029a81e10d"
+    },
+    {
+      "civilization": "egypt",
+      "art": "foot-t2",
+      "file": "civilizations/egypt/units/portraits/foot-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        316,
+        2,
+        625,
+        312
+      ],
+      "sha256": "176b53a5dc41db330cab4bcf82a0fd2cf7279a28cf04ea57c17fd728bce96637"
+    },
+    {
+      "civilization": "egypt",
+      "art": "foot-t3",
+      "file": "civilizations/egypt/units/portraits/foot-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        629,
+        2,
+        938,
+        312
+      ],
+      "sha256": "0ed251c704b9ea2e4e92c4c8ef67edbbc00a898eb7b397d0fd6817a984a4fb07"
+    },
+    {
+      "civilization": "egypt",
+      "art": "foot-t4",
+      "file": "civilizations/egypt/units/portraits/foot-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        942,
+        2,
+        1252,
+        312
+      ],
+      "sha256": "c22815978c8cf95fc9c17a8da2f152a7066b84c31670cf51bff76d9f4512c067"
+    },
+    {
+      "civilization": "egypt",
+      "art": "pike-t1",
+      "file": "civilizations/egypt/units/portraits/pike-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        2,
+        316,
+        312,
+        625
+      ],
+      "sha256": "e1fa1c5939ef7e3b1ad39cefa945f7c48c875911e9dfc51b70c94fae3f2cef82"
+    },
+    {
+      "civilization": "egypt",
+      "art": "pike-t2",
+      "file": "civilizations/egypt/units/portraits/pike-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        316,
+        316,
+        625,
+        625
+      ],
+      "sha256": "5dd95c18102c54483d46d37acfa745d2442b441c9146a9c672bdd40c7e63997b"
+    },
+    {
+      "civilization": "egypt",
+      "art": "pike-t3",
+      "file": "civilizations/egypt/units/portraits/pike-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        629,
+        316,
+        938,
+        625
+      ],
+      "sha256": "8b9a82dab2d8f710837937605a637eb8f6ffe21da681e8b92dfd3cf5d0b85ee5"
+    },
+    {
+      "civilization": "egypt",
+      "art": "pike-t4",
+      "file": "civilizations/egypt/units/portraits/pike-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        942,
+        316,
+        1252,
+        625
+      ],
+      "sha256": "29da46252d726e02fc5e16f1cf68ebf1d8bb13d2afdc989753426b87432951a8"
+    },
+    {
+      "civilization": "egypt",
+      "art": "archer-t1",
+      "file": "civilizations/egypt/units/portraits/archer-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        2,
+        629,
+        312,
+        938
+      ],
+      "sha256": "38b5a10e381862e96ac2155fdb0aba6e29ce7b077f7fca1680ac68b93076bf5a"
+    },
+    {
+      "civilization": "egypt",
+      "art": "archer-t2",
+      "file": "civilizations/egypt/units/portraits/archer-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        316,
+        629,
+        625,
+        938
+      ],
+      "sha256": "cb36bb09fd6bdbeb2d745e07fe3d5e5489e70dd810f9f00e92a828c0b5ed101d"
+    },
+    {
+      "civilization": "egypt",
+      "art": "archer-t3",
+      "file": "civilizations/egypt/units/portraits/archer-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        629,
+        629,
+        938,
+        938
+      ],
+      "sha256": "034403f8edcdf205ace2b1b61c9cbcf64578b2989a5c43114ebee90b5034a6ab"
+    },
+    {
+      "civilization": "egypt",
+      "art": "archer-t4",
+      "file": "civilizations/egypt/units/portraits/archer-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        942,
+        629,
+        1252,
+        938
+      ],
+      "sha256": "a4c9298a78e1015a010f4a480fef30847689a77262fb4a3e6a79a52a5c55b908"
+    },
+    {
+      "civilization": "egypt",
+      "art": "cavalry-t1",
+      "file": "civilizations/egypt/units/portraits/cavalry-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        2,
+        942,
+        312,
+        1252
+      ],
+      "sha256": "a9480930182706e8204301afdfff81c3195bbbcca7c313a51838e1ff58cdbf25"
+    },
+    {
+      "civilization": "egypt",
+      "art": "cavalry-t2",
+      "file": "civilizations/egypt/units/portraits/cavalry-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        316,
+        942,
+        625,
+        1252
+      ],
+      "sha256": "6b6783641e27e9dffdf1eeb62113085858f80c366fc054982db160c2866f4801"
+    },
+    {
+      "civilization": "egypt",
+      "art": "cavalry-t3",
+      "file": "civilizations/egypt/units/portraits/cavalry-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        629,
+        942,
+        938,
+        1252
+      ],
+      "sha256": "5ac6c06fe6829c0bacf6d5b05e3f2e0cef4838fad5e9aebde72672a2958f124e"
+    },
+    {
+      "civilization": "egypt",
+      "art": "cavalry-t4",
+      "file": "civilizations/egypt/units/portraits/cavalry-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/egypt.png",
+      "crop": [
+        942,
+        942,
+        1252,
+        1252
+      ],
+      "sha256": "292fd79844987158bdb1f3ea717963b55c354bcdf3b2cfac93451587c3f0f0f5"
+    },
+    {
+      "civilization": "persia",
+      "art": "foot-t1",
+      "file": "civilizations/persia/units/portraits/foot-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        2,
+        2,
+        312,
+        312
+      ],
+      "sha256": "e7491907a181b654c65ea45f85371380a6c6b0cce670268db7bbc5686c127d25"
+    },
+    {
+      "civilization": "persia",
+      "art": "foot-t2",
+      "file": "civilizations/persia/units/portraits/foot-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        316,
+        2,
+        625,
+        312
+      ],
+      "sha256": "5de78f72323452453eb4e7fac33349047d8167b0f909f9938e2b2631c56293db"
+    },
+    {
+      "civilization": "persia",
+      "art": "foot-t3",
+      "file": "civilizations/persia/units/portraits/foot-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        629,
+        2,
+        938,
+        312
+      ],
+      "sha256": "19f99ec80bd910d6a54ac7cc14eb11f528d777f271b2abc63f59176b5fc88171"
+    },
+    {
+      "civilization": "persia",
+      "art": "foot-t4",
+      "file": "civilizations/persia/units/portraits/foot-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        942,
+        2,
+        1252,
+        312
+      ],
+      "sha256": "b54047cdcd102747a88f74f1dcff13a42c3732f4d9d55f90b88c405527346d2e"
+    },
+    {
+      "civilization": "persia",
+      "art": "pike-t1",
+      "file": "civilizations/persia/units/portraits/pike-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        2,
+        316,
+        312,
+        625
+      ],
+      "sha256": "4c3a845284d60ae0aca707820c43eb1bdae827c0c9a6159ff770cc6e7e2acfff"
+    },
+    {
+      "civilization": "persia",
+      "art": "pike-t2",
+      "file": "civilizations/persia/units/portraits/pike-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        316,
+        316,
+        625,
+        625
+      ],
+      "sha256": "52646bc33f49dba38c96980e7669ad0bec3ebafc9d89109676985c836a50d028"
+    },
+    {
+      "civilization": "persia",
+      "art": "pike-t3",
+      "file": "civilizations/persia/units/portraits/pike-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        629,
+        316,
+        938,
+        625
+      ],
+      "sha256": "8c247829916769377b035d74c04a66ec9a7d850156a69e8067d6123285f525ea"
+    },
+    {
+      "civilization": "persia",
+      "art": "pike-t4",
+      "file": "civilizations/persia/units/portraits/pike-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        942,
+        316,
+        1252,
+        625
+      ],
+      "sha256": "17c0a983e57d83976e56f77f954f92725f58720f0380d585f5aec3647ea37ad0"
+    },
+    {
+      "civilization": "persia",
+      "art": "archer-t1",
+      "file": "civilizations/persia/units/portraits/archer-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        2,
+        629,
+        312,
+        938
+      ],
+      "sha256": "3fe6b3da4de62f232c9d9aaf2bc49a8127cfe0ba1e87a4a17fcb895849f9620c"
+    },
+    {
+      "civilization": "persia",
+      "art": "archer-t2",
+      "file": "civilizations/persia/units/portraits/archer-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        316,
+        629,
+        625,
+        938
+      ],
+      "sha256": "892447f322ebfbc27b412cbc7008508a0ed03b23e0bffedf2456e9a908a0811e"
+    },
+    {
+      "civilization": "persia",
+      "art": "archer-t3",
+      "file": "civilizations/persia/units/portraits/archer-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        629,
+        629,
+        938,
+        938
+      ],
+      "sha256": "4067bf1fdb1d2a135ddb030ad30a3d3941d75bb8bb54816937134a16dbaf3e35"
+    },
+    {
+      "civilization": "persia",
+      "art": "archer-t4",
+      "file": "civilizations/persia/units/portraits/archer-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        942,
+        629,
+        1252,
+        938
+      ],
+      "sha256": "6945163edb66718b31fd255ad3a475d80de883165eb1553379e8cbfc855b0bd1"
+    },
+    {
+      "civilization": "persia",
+      "art": "cavalry-t1",
+      "file": "civilizations/persia/units/portraits/cavalry-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        2,
+        942,
+        312,
+        1252
+      ],
+      "sha256": "91fa17196d336c64412d0c725fa07ec12b01258131436af6b7ea44cec5ee07c9"
+    },
+    {
+      "civilization": "persia",
+      "art": "cavalry-t2",
+      "file": "civilizations/persia/units/portraits/cavalry-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        316,
+        942,
+        625,
+        1252
+      ],
+      "sha256": "cf27830fb88ad52b61c7b853549c09b20f1fc7783f8241b97fc33cadc99140b0"
+    },
+    {
+      "civilization": "persia",
+      "art": "cavalry-t3",
+      "file": "civilizations/persia/units/portraits/cavalry-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        629,
+        942,
+        938,
+        1252
+      ],
+      "sha256": "9484bcba175e9272740fdd6181faf2f004c0793e6cb60a33717524a34b49e624"
+    },
+    {
+      "civilization": "persia",
+      "art": "cavalry-t4",
+      "file": "civilizations/persia/units/portraits/cavalry-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/persia.png",
+      "crop": [
+        942,
+        942,
+        1252,
+        1252
+      ],
+      "sha256": "0fbbb87ec40eef6552421ea2f43a08d7dadb71cd0ad6be43501c61e6b04b0e79"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "foot-t1",
+      "file": "civilizations/zhongguo/units/portraits/foot-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        2,
+        2,
+        312,
+        312
+      ],
+      "sha256": "1015e1b957a13c398090ab94e34e5489e43267be511872aabf3081c44d53eee0"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "foot-t2",
+      "file": "civilizations/zhongguo/units/portraits/foot-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        316,
+        2,
+        625,
+        312
+      ],
+      "sha256": "096624ccc1df51bedac8b0dde08713dc5a1a9604aaa5bc93f96286c6be4d9e3b"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "foot-t3",
+      "file": "civilizations/zhongguo/units/portraits/foot-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        629,
+        2,
+        938,
+        312
+      ],
+      "sha256": "28fa4f3b9324ee157a749cfb5334b52b80ea92b4a1d97009a64606a3747f30b3"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "foot-t4",
+      "file": "civilizations/zhongguo/units/portraits/foot-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        942,
+        2,
+        1252,
+        312
+      ],
+      "sha256": "1bdb67907840e9582116a52b150a953bd958f283f1ac1c6420a613623106bf67"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "pike-t1",
+      "file": "civilizations/zhongguo/units/portraits/pike-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        2,
+        316,
+        312,
+        625
+      ],
+      "sha256": "78a9ce9de0f2d8b934a635bf530cfcc3b7c3b3435bf895ffdf59a6eb00b722c0"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "pike-t2",
+      "file": "civilizations/zhongguo/units/portraits/pike-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        316,
+        316,
+        625,
+        625
+      ],
+      "sha256": "e856e67665872e656c04cd28ad8d2b5b64b9908c856b362118994f540e43f185"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "pike-t3",
+      "file": "civilizations/zhongguo/units/portraits/pike-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        629,
+        316,
+        938,
+        625
+      ],
+      "sha256": "32fe6eda7453136679eeda65db09e7807815db2e4dc4011bbff6533b511bc80e"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "pike-t4",
+      "file": "civilizations/zhongguo/units/portraits/pike-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        942,
+        316,
+        1252,
+        625
+      ],
+      "sha256": "f71d3ce96d448f57f57bc4deb78941807cb1e1b9f7061efb31b903081d50ccf1"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "archer-t1",
+      "file": "civilizations/zhongguo/units/portraits/archer-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        2,
+        629,
+        312,
+        938
+      ],
+      "sha256": "757e8ee91b46ab84fba9cce86a79aa99d42d6d1c69c857d7325c1f0614a17c56"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "archer-t2",
+      "file": "civilizations/zhongguo/units/portraits/archer-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        316,
+        629,
+        625,
+        938
+      ],
+      "sha256": "2237281d692b7d30bd5928a347c72f71c80a8ccb5beee6a0da155f5209b0dd9a"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "archer-t3",
+      "file": "civilizations/zhongguo/units/portraits/archer-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        629,
+        629,
+        938,
+        938
+      ],
+      "sha256": "ce0d4ef78370254714c3ff4ee5ecfd249d3593b0bb111095f33f5c1ed5b88bd6"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "archer-t4",
+      "file": "civilizations/zhongguo/units/portraits/archer-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        942,
+        629,
+        1252,
+        938
+      ],
+      "sha256": "755326f4b0b4e384e1b5b59155fe040b27fa158e466995308cc60e70773c9322"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "cavalry-t1",
+      "file": "civilizations/zhongguo/units/portraits/cavalry-t1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        2,
+        942,
+        312,
+        1252
+      ],
+      "sha256": "a57360032dbf13318d6a8a1fa55b809873c9f692ea199410a1ccf1c88b6ef218"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "cavalry-t2",
+      "file": "civilizations/zhongguo/units/portraits/cavalry-t2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        316,
+        942,
+        625,
+        1252
+      ],
+      "sha256": "c0a59bc5a0de170706c9e1245b97775fe108c97d81525f71a577c2bb9cb5372b"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "cavalry-t3",
+      "file": "civilizations/zhongguo/units/portraits/cavalry-t3-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        629,
+        942,
+        938,
+        1252
+      ],
+      "sha256": "29002b330cbae4c7829fe626bf7fdbed255d2397b66b8bc6da33d81d44f085c7"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "cavalry-t4",
+      "file": "civilizations/zhongguo/units/portraits/cavalry-t4-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/zhongguo.png",
+      "crop": [
+        942,
+        942,
+        1252,
+        1252
+      ],
+      "sha256": "99cca8a5f51e945bbfdb6041913869307ab81e08e7a3528d9ce67ad6d88c068e"
+    },
+    {
+      "civilization": "rome",
+      "art": "special-1",
+      "file": "civilizations/rome/units/portraits/special-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special.png",
+      "crop": [
+        2,
+        2,
+        510,
+        510
+      ],
+      "sha256": "60f525546bc7362726ffcb2d5d445d631b52f4ae279249d751ff74a8990a3e2f"
+    },
+    {
+      "civilization": "persia",
+      "art": "special-1",
+      "file": "civilizations/persia/units/portraits/special-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special.png",
+      "crop": [
+        514,
+        2,
+        1022,
+        510
+      ],
+      "sha256": "0341eab385374bca75de4f731a7557e6df1a72be3ab91d2453a0ef636e8c7527"
+    },
+    {
+      "civilization": "persia",
+      "art": "special-2",
+      "file": "civilizations/persia/units/portraits/special-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special.png",
+      "crop": [
+        1026,
+        2,
+        1534,
+        510
+      ],
+      "sha256": "3df92510ef194efa1e32deec7452c8ee6eb751bec5d410f509adea6c88c62d0d"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "special-1",
+      "file": "civilizations/zhongguo/units/portraits/special-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special.png",
+      "crop": [
+        2,
+        514,
+        510,
+        1022
+      ],
+      "sha256": "74ba657012e3189e4e7032ff638b12ccf29d22e19fdd99f23dc6a5d0cd257a51"
+    },
+    {
+      "civilization": "zhongguo",
+      "art": "special-2",
+      "file": "civilizations/zhongguo/units/portraits/special-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special.png",
+      "crop": [
+        514,
+        514,
+        1022,
+        1022
+      ],
+      "sha256": "b602b791d61be49409d7d34e200c5a8672b9b2d415de85f26afaa658308065d1"
+    },
+    {
+      "civilization": "rome",
+      "art": "special-2",
+      "file": "civilizations/rome/units/portraits/special-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special-extra.png",
+      "crop": [
+        2,
+        2,
+        625,
+        625
+      ],
+      "sha256": "c8e01942555a321dcc5d824d973936f372f680ec80657626fc4fb52c49412ba7"
+    },
+    {
+      "civilization": "egypt",
+      "art": "special-1",
+      "file": "civilizations/egypt/units/portraits/special-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special-extra.png",
+      "crop": [
+        629,
+        2,
+        1252,
+        625
+      ],
+      "sha256": "857da3e65ff81b36ca45c3389d136103832255ace5edd28fdeaae035e17ca2d9"
+    },
+    {
+      "civilization": "egypt",
+      "art": "special-2",
+      "file": "civilizations/egypt/units/portraits/special-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "role": "UI soldier portrait",
+      "source": "tools/art-sources/soldiers/special-extra.png",
+      "crop": [
+        2,
+        629,
+        625,
+        1252
+      ],
+      "sha256": "2b085e9d149acdef21a5a4b94c95c481c3155b97bd6bde0099f23b40caf3ce96"
+    }
+  ]
+}

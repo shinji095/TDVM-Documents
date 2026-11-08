@@ -78,7 +78,7 @@ export class BuildingCard {
     title.appendChild(buildingPreview(code, { rarity: 'gold' }));
     title.appendChild(el('h3', { text: DEFENSES.has(code) ? BUILDING_LABELS[code] ?? code : `${BUILDING_LABELS[code] ?? code} · Lv.${level}` }));
     header.appendChild(title);
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
+    const close = el('button', { className: 'side-panel-close', text: '✕', attrs: { 'aria-label': t('Đóng') } });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
     this.element.appendChild(header);

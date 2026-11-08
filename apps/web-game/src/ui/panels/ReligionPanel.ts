@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, censerArt, personArt } from '../art';
 import { MISSIONARY_ATTRIBUTES, religionApi, type Missionary, type MissionaryAttribute, type OwnTemple, type ReligionOverview } from '../../services/api/religion-api';
@@ -19,16 +20,18 @@ export class ReligionPanel {
 
   constructor(options: ReligionPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel religion-panel', attrs: { 'data-panel': 'religion' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const data = await religionApi.overview();
       if (!(document.activeElement instanceof HTMLSelectElement && this.element.contains(document.activeElement))) this.render(data);
       this.schedule(data);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải tôn giáo'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải tôn giáo'), () => void this.refresh());
     }
   }
 
@@ -44,11 +47,7 @@ export class ReligionPanel {
   private render(data: ReligionOverview) {
     const previous = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Tôn Giáo') }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
-    close.addEventListener('click', () => this.options.onClose());
-    header.appendChild(close);
+    const header = panelHeader(t('Tôn Giáo'), () => this.options.onClose(), 'action-religion');
     this.element.appendChild(header);
     const body = el('div', { className: 'side-panel-body' });
     if (data.level === 0) {
@@ -108,7 +107,7 @@ export class ReligionPanel {
 
     const row = el('div', { className: 'hero-slot' });
     row.appendChild(el('span', { text: t('Giáo sĩ') }));
-    const select = el('select') as HTMLSelectElement;
+    const select = el('select', { attrs: { 'aria-label': t('Giáo sĩ') } }) as HTMLSelectElement;
     select.appendChild(el('option', { text: t('Không có'), attrs: { value: '' } }));
     for (const missionary of data.missionaries) {
       if (missionary.templeId !== temple.id && (missionary.templeId || missionary.busySeconds > 0)) continue;
@@ -206,8 +205,7 @@ export class ReligionPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

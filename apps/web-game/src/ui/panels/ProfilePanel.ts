@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { CIVILIZATION_LABELS } from '../../types/game.types';
 import { el, formatNumber } from '../dom';
 import { artFrame, personArt } from '../art';
@@ -19,25 +20,23 @@ export class ProfilePanel {
 
   constructor(options: ProfilePanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel profile-panel' });
+    this.element = el('div', { className: 'side-panel profile-panel', attrs: { 'data-panel': 'profile' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       this.render(await playerApi.getOverview());
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải hồ sơ'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải hồ sơ'), () => void this.refresh());
     }
   }
 
   private render(data: PlayerOverview) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Hồ Sơ Chủ Thành') }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
-    close.addEventListener('click', () => this.options.onClose());
-    header.appendChild(close);
+    const header = panelHeader(t('Hồ Sơ Chủ Thành'), () => this.options.onClose(), 'action-heroes');
     this.element.appendChild(header);
 
     const body = el('div', { className: 'side-panel-body' });
@@ -184,8 +183,7 @@ export class ProfilePanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

@@ -72,3 +72,11 @@ node apps/web-game/tools/audit-assets.mjs
 | [apps/web-game/tools/blender/README.md](apps/web-game/tools/blender/README.md) | Render đồ hoạ bằng Blender |
 | [apps/game-api/SETUP.md](apps/game-api/SETUP.md) | Cài đặt API chi tiết |
 | `docs/GAME_CONFIG.seed.json`, `docs/GAME_CONFIG.fasttest.json` | Cấu hình game (bản thường và bản test nhanh) |
+
+## Giao diện mới và kiểm thử hình ảnh
+
+- Game thật: `http://localhost:5173/`.
+- Toàn bộ giao diện với dữ liệu mẫu, không cần tài khoản: `http://localhost:5173/interface-review.html`.
+- Hero: `/hero-review.html`; binh lính: `/soldier-review.html`; công trình: `/art-review.html`.
+- Bộ phong cách, nguồn hình và kiểm tra: [docs/UI_REDESIGN.md](docs/UI_REDESIGN.md).
+- Tài nguyên cũ đã dọn: [docs/ART_CLEANUP_REPORT.json](docs/ART_CLEANUP_REPORT.json).

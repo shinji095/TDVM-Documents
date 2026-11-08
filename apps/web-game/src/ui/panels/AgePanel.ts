@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatNumber } from '../dom';
 import { progressionApi, type ProgressionState } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -16,25 +17,23 @@ export class AgePanel {
 
   constructor(options: AgePanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel age-panel', attrs: { 'data-panel': 'age' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       this.render(await progressionApi.getState());
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải thời kỳ'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải thời kỳ'), () => void this.refresh());
     }
   }
 
   private render(state: ProgressionState) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Thời Kỳ') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Thời Kỳ'), () => this.options.onClose(), 'action-world');
     const body = el('div', { className: 'side-panel-body' });
 
     const ladder = el('ol', { className: 'age-ladder' });
@@ -78,8 +77,7 @@ export class AgePanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

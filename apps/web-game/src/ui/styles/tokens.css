@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+/* One material, color and spacing system for the entire game. */
+:root {
+  --font-display: 'Alegreya SC', Georgia, serif;
+  --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+  --step-small: 11px;
+  --step-body: 13px;
+  --step-label: 16px;
+  --step-title: 20px;
+  --step-heading: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --surface: #142424;
+  --surface-deep: #0b1515;
+  --surface-raised: #1c3130;
+  --ink: #f0dbad;
+  --ink-dim: #c5b68f;
+  --ink-faint: #b4a984;
+  --gilt: #c39b56;
+  --gilt-bright: #f4d68c;
+  --gilt-line: #826536;
+  --gilt-hair: #514a31;
+  --wood-0: #120c08;
+  --wood-1: #20140e;
+  --wood-2: #342215;
+  --wood-3: #49301d;
+  --well: var(--surface-deep);
+  --card: linear-gradient(135deg, var(--surface), var(--surface-deep));
+  --good: #9acb8a;
+  --bad: #f09380;
+  --radius: 2px;
+  --radius-small: 2px;
+  --duration: 150ms;
+  --shadow-panel: 0 0 0 1px #080e0d, 0 12px 32px #0009;
+  --frame-image: url('/assets/ui/hero-bronze-frame.webp');
+  --hud-wood-dark: var(--wood-1);
+  --hud-wood-mid: var(--wood-2);
+  --hud-wood-light: var(--wood-3);
+  --hud-bronze: var(--gilt);
+  --hud-bronze-bright: var(--gilt-bright);
+  --hud-parchment: var(--ink);
+  --hud-gold: var(--gilt);
+  --hud-accent: var(--gilt);
+  --hud-accent-soft: var(--gilt-line);
+}

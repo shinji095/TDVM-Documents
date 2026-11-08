@@ -1,0 +1,1735 @@
+{
+  "family": "Aurelia interface art",
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "icons/helm.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        2,
+        2,
+        278,
+        278
+      ],
+      "replaces": "icons/helm.png",
+      "sha256": "14aa3ca2694f0b6e1b3024d15e1c905445d9f2868850cbec0d2be56f90d5de29"
+    },
+    {
+      "file": "icons/breastplate.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        282,
+        2,
+        559,
+        278
+      ],
+      "replaces": "icons/breastplate.png",
+      "sha256": "6d07acb0c34cbcf0b57d90ad7a11c3e4c20cd09f84e6ed988c6d07538d13c5db"
+    },
+    {
+      "file": "icons/belt.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        563,
+        2,
+        840,
+        278
+      ],
+      "replaces": "icons/belt.png",
+      "sha256": "7f4bedc90f02ccd9a5d8785e05b577126a3aa31296638c8085de3f5b7ba2566e"
+    },
+    {
+      "file": "icons/greaves.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        844,
+        2,
+        1120,
+        278
+      ],
+      "replaces": "icons/greaves.png",
+      "sha256": "0e2992aa667cd7426b380cb40e8e366ab20d5ffcbd6be18ca32dc0deff6c8ba1"
+    },
+    {
+      "file": "icons/boots.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        2,
+        282,
+        278,
+        559
+      ],
+      "replaces": "icons/boots.png",
+      "sha256": "34ed5eea26871b63351d2c8fa07fcd587756df22a4af3d6a040aebc1da522c6f"
+    },
+    {
+      "file": "icons/earring.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        282,
+        282,
+        559,
+        559
+      ],
+      "replaces": "icons/earring.png",
+      "sha256": "872f208fdb82c104f2a815613e450703d7272a9fc872b8e5fa5648ee1a310bc0"
+    },
+    {
+      "file": "icons/necklace.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        563,
+        282,
+        840,
+        559
+      ],
+      "replaces": "icons/necklace.png",
+      "sha256": "e0b69827ad281dfe8832aa08de9d3fccb541937385f7f58ca75a29228fae0a41"
+    },
+    {
+      "file": "icons/ring.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        844,
+        282,
+        1120,
+        559
+      ],
+      "replaces": "icons/ring.png",
+      "sha256": "1c3668fd2d854f6577441606c31978b6b404b3f8e5d3eb68c5e17f21537fd234"
+    },
+    {
+      "file": "icons/gauntlets.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        2,
+        563,
+        278,
+        839
+      ],
+      "replaces": "icons/gauntlets.png",
+      "sha256": "955193eb3616dab96de313d4976104c36cf55815ca5af85ae7b7c3bedff75317"
+    },
+    {
+      "file": "icons/sword.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        282,
+        563,
+        559,
+        839
+      ],
+      "replaces": "icons/sword.png",
+      "sha256": "9e8ed7633e2eaaabaaa05fd02019c015ed250d04c46c2ed79ea85ebf646d8e56"
+    },
+    {
+      "file": "icons/leather_helm.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        563,
+        563,
+        840,
+        839
+      ],
+      "replaces": "icons/leather_helm.png",
+      "sha256": "3502563358138de6aed0284cfcb7dd89804e17ff6c5afc818e219eae52def67b"
+    },
+    {
+      "file": "icons/bow.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        844,
+        563,
+        1120,
+        839
+      ],
+      "replaces": "icons/bow.png",
+      "sha256": "593a1099fe7fb40c75a9d2b8f81272a39feb4aa3f6064aa5f99cf204d7014579"
+    },
+    {
+      "file": "icons/arrows.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        2,
+        843,
+        278,
+        1120
+      ],
+      "replaces": "icons/arrows.png",
+      "sha256": "4acab3b9093582fe8ca0bb9c188b0798978f42550a5d87af6997020a8a585dc3"
+    },
+    {
+      "file": "icons/potion_red.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        282,
+        843,
+        559,
+        1120
+      ],
+      "replaces": "icons/potion_red.png",
+      "sha256": "e0d475bbbdeb38019862c1b4e9ea572ce1ef9546c99cf6f958673acad6c63d55"
+    },
+    {
+      "file": "icons/potion_blue.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        563,
+        843,
+        840,
+        1120
+      ],
+      "replaces": "icons/potion_blue.png",
+      "sha256": "a5bff03a718c5fd1a7f516702ca8829c07753c48995172bfd9b7829cf227e265"
+    },
+    {
+      "file": "icons/potion_green.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        844,
+        843,
+        1120,
+        1120
+      ],
+      "replaces": "icons/potion_green.png",
+      "sha256": "7dd91ba7dd1dde5600f01c54dce073e3438f0928a40a0f152bfde1b8ba48522a"
+    },
+    {
+      "file": "icons/chest.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        2,
+        1124,
+        278,
+        1400
+      ],
+      "replaces": "icons/chest.png",
+      "sha256": "369f3b444e7251ee20bdffb3494b93b53dc95abfd1c2684e7a4ad2eeb5d14e5f"
+    },
+    {
+      "file": "icons/crown.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        282,
+        1124,
+        559,
+        1400
+      ],
+      "replaces": "icons/crown.png",
+      "sha256": "e92de09aa27eebbb533eacfaf1c85b0e1ca32d47f0b8d58f73a984a58ef3de5c"
+    },
+    {
+      "file": "icons/hourglass.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        563,
+        1124,
+        840,
+        1400
+      ],
+      "replaces": "icons/hourglass.png",
+      "sha256": "979b935f1c8b761957285150d6f9efe34d91d4f526b586119cd3df918bf8b1e5"
+    },
+    {
+      "file": "icons/censer.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/equipment.png",
+      "crop": [
+        844,
+        1124,
+        1120,
+        1400
+      ],
+      "replaces": "icons/censer.png",
+      "sha256": "9219b7b6e5abba0a93ca1911a47a8e9b67dd7078e2ea43a73ac3dd55ceb220ec"
+    },
+    {
+      "file": "icons/agate.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        2,
+        2,
+        278,
+        278
+      ],
+      "replaces": "icons/agate.png",
+      "sha256": "c333c78fcea9effefe0403381dcfcec1407d6f0d088446e002fe497258304d41"
+    },
+    {
+      "file": "icons/amber.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        282,
+        2,
+        559,
+        278
+      ],
+      "replaces": "icons/amber.png",
+      "sha256": "84fd99104028b3d2f4a2f8bf97ad88dfc9dd1ab71b0b37ebf1c7c25205714d00"
+    },
+    {
+      "file": "icons/anvil.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        563,
+        2,
+        840,
+        278
+      ],
+      "replaces": "icons/anvil.png",
+      "sha256": "e489a8e9e88ab6a263ba1d1e5c47b8c44043060714a7a4d8882ecf1de9230578"
+    },
+    {
+      "file": "icons/coral.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        844,
+        2,
+        1120,
+        278
+      ],
+      "replaces": "icons/coral.png",
+      "sha256": "cc3f9163c452de99669135fc4a14eb77f0bdf409a18ea741ece1cc92f106a4a0"
+    },
+    {
+      "file": "icons/hammer.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        2,
+        282,
+        278,
+        559
+      ],
+      "replaces": "icons/hammer.png",
+      "sha256": "7bd4290e8e1efc552de418cfff2969dea65c67bb85406e6e58d7c5758dfa9263"
+    },
+    {
+      "file": "icons/herb.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        282,
+        282,
+        559,
+        559
+      ],
+      "replaces": "icons/herb.png",
+      "sha256": "532f111453aa6b0968a6da8c1a7e52cc35e409a91a92cda3157cc4368de72a58"
+    },
+    {
+      "file": "icons/ingots.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        563,
+        282,
+        840,
+        559
+      ],
+      "replaces": "icons/ingots.png",
+      "sha256": "9cd70af44a2b81bae18c35fa178be13ae3df409bb6689e5720aca5105f932c49"
+    },
+    {
+      "file": "icons/jug.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        844,
+        282,
+        1120,
+        559
+      ],
+      "replaces": "icons/jug.png",
+      "sha256": "4f710b46767ff1cd3d15d977be6c8fc6dd5c2714f5d343db1405c92a287ff450"
+    },
+    {
+      "file": "icons/linen.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        2,
+        563,
+        278,
+        839
+      ],
+      "replaces": "icons/linen.png",
+      "sha256": "810d401c1e5cff16b218788c6d67dd5cbf2e37412790a4f1772e2012e532dae8"
+    },
+    {
+      "file": "icons/lute.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        282,
+        563,
+        559,
+        839
+      ],
+      "replaces": "icons/lute.png",
+      "sha256": "174e5521ce6b2b95ef7fb6528fbc2c041390e9e4754c99736cba2e212de3b186"
+    },
+    {
+      "file": "icons/pickaxe.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        563,
+        563,
+        840,
+        839
+      ],
+      "replaces": "icons/pickaxe.png",
+      "sha256": "1d3fbed495c0b33158d368bae0015f7f43ee49b096332e4c06bae839235c05f8"
+    },
+    {
+      "file": "icons/plow.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        844,
+        563,
+        1120,
+        839
+      ],
+      "replaces": "icons/plow.png",
+      "sha256": "1304fe2282cba72514f18398e9f842e06cfe42db53f4a5edb64893a4c4aa7492"
+    },
+    {
+      "file": "icons/saw.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        2,
+        843,
+        278,
+        1120
+      ],
+      "replaces": "icons/saw.png",
+      "sha256": "5dde73123ad9fd9111465970f760b7bb234bec5fc4a5a03895866c277724ef2c"
+    },
+    {
+      "file": "icons/scroll.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        282,
+        843,
+        559,
+        1120
+      ],
+      "replaces": "icons/scroll.png",
+      "sha256": "3d5a4100e8d80776098a41c48a0addf4a6bfdd94e930edff707012925c87c3a6"
+    },
+    {
+      "file": "icons/silver.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        563,
+        843,
+        840,
+        1120
+      ],
+      "replaces": "icons/silver.png",
+      "sha256": "9046ca57105420cc0e509de629f7e495f5e186b8412f7215710aba21f02d4a2d"
+    },
+    {
+      "file": "icons/statue.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        844,
+        843,
+        1120,
+        1120
+      ],
+      "replaces": "icons/statue.png",
+      "sha256": "164a1ef066f95c2e799242aeee086c28779d6615f11e6572352abca67de77083"
+    },
+    {
+      "file": "icons/walnut.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/goods.png",
+      "crop": [
+        2,
+        1124,
+        278,
+        1400
+      ],
+      "replaces": "icons/walnut.png",
+      "sha256": "962764800557b368dc68ccaec80c3d67feda4f3ba5d4b8d434c9223bd13378d4"
+    },
+    {
+      "file": "icons/skill_banner.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        2,
+        2,
+        278,
+        278
+      ],
+      "replaces": "icons/skill_banner.png",
+      "sha256": "725d8c18149cf15aaf4a7690ac34bcdf4e8c88c039b941b5d049524c6caa5655"
+    },
+    {
+      "file": "icons/skill_berserk.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        282,
+        2,
+        559,
+        278
+      ],
+      "replaces": "icons/skill_berserk.png",
+      "sha256": "1490c4f0fd4ad3f911ca02f00600ce418efdd819ebd4d600cc24c814e8ef1bcb"
+    },
+    {
+      "file": "icons/skill_book.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        563,
+        2,
+        840,
+        278
+      ],
+      "replaces": "icons/skill_book.png",
+      "sha256": "e6021c199138e355731d25e9d2116ffca308cf6ab9bf66c1a4584032861999a9"
+    },
+    {
+      "file": "icons/skill_cavalry.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        844,
+        2,
+        1120,
+        278
+      ],
+      "replaces": "icons/skill_cavalry.png",
+      "sha256": "bf94dac4427df22436a9e85a32164c341031457027ee7cb7b717c1635607b7f7"
+    },
+    {
+      "file": "icons/skill_charge.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        2,
+        282,
+        278,
+        559
+      ],
+      "replaces": "icons/skill_charge.png",
+      "sha256": "5c682ef916714b74a4aa676378fd0059e075352c45ce21adfd47ecda7edfd2c4"
+    },
+    {
+      "file": "icons/skill_drum.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        282,
+        282,
+        559,
+        559
+      ],
+      "replaces": "icons/skill_drum.png",
+      "sha256": "3dd530d544e598816fbd45ad37aa04acf8436f7121012cf58e7e0143137825d4"
+    },
+    {
+      "file": "icons/skill_fire.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        563,
+        282,
+        840,
+        559
+      ],
+      "replaces": "icons/skill_fire.png",
+      "sha256": "b3cb13841a4077c21e46b20e57aa01be2a04825de338aff2da78d3a93cf282fe"
+    },
+    {
+      "file": "icons/skill_leadership.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        844,
+        282,
+        1120,
+        559
+      ],
+      "replaces": "icons/skill_leadership.png",
+      "sha256": "cc61c0ad822227209e2df60801f2a0caa92af9bd3a5986e2ba786b5aea3d518d"
+    },
+    {
+      "file": "icons/skill_march.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        2,
+        563,
+        278,
+        839
+      ],
+      "replaces": "icons/skill_march.png",
+      "sha256": "75f0860a7f5791909f166d212dd8ba2a024bfcc9bed76c065b0d3d01dddfbaca"
+    },
+    {
+      "file": "icons/skill_medic.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        282,
+        563,
+        559,
+        839
+      ],
+      "replaces": "icons/skill_medic.png",
+      "sha256": "3e2b6867b6c5cb5e6ce6005412c193d9713863313e074d2e1e942a4505dbfae5"
+    },
+    {
+      "file": "icons/skill_plunder.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        563,
+        563,
+        840,
+        839
+      ],
+      "replaces": "icons/skill_plunder.png",
+      "sha256": "20ea8e7b711866d2e7b1a188c39ab49f2101c06b107aab9e9cb997657c387eee"
+    },
+    {
+      "file": "icons/skill_rally.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        844,
+        563,
+        1120,
+        839
+      ],
+      "replaces": "icons/skill_rally.png",
+      "sha256": "b55cb86464bb491390e437f3159fc7d57a5dc7438004e57e1e2d7ce7e19b60ac"
+    },
+    {
+      "file": "icons/skill_shield_wall.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        2,
+        843,
+        278,
+        1120
+      ],
+      "replaces": "icons/skill_shield_wall.png",
+      "sha256": "fd56a380d1ded1e1a772a0a0d9794091d75df66d13d6fc174ec652feb4f7d10f"
+    },
+    {
+      "file": "icons/skill_siege.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        282,
+        843,
+        559,
+        1120
+      ],
+      "replaces": "icons/skill_siege.png",
+      "sha256": "b1eeeec772b86afe8ffa3fb848a048d0f0cab8bcc877a6f6767e0600f6f2e19b"
+    },
+    {
+      "file": "icons/skill_spear_wall.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        563,
+        843,
+        840,
+        1120
+      ],
+      "replaces": "icons/skill_spear_wall.png",
+      "sha256": "21ff6ec2f4092e50fd4bc7db8cdbd2efbd75d3b72f6df7970ce8bd3ff194ee8c"
+    },
+    {
+      "file": "icons/skill_supply.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        844,
+        843,
+        1120,
+        1120
+      ],
+      "replaces": "icons/skill_supply.png",
+      "sha256": "d7c60114ff6b1332fe993c389ba51ee5ed4a0e69642e814543af8d3f0a8c2c11"
+    },
+    {
+      "file": "icons/skill_sword_dance.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        2,
+        1124,
+        278,
+        1400
+      ],
+      "replaces": "icons/skill_sword_dance.png",
+      "sha256": "9a66ed68b31cf869538db5d5c3509485c5a8a2efbc819cf0d1ca6d885a92fcca"
+    },
+    {
+      "file": "icons/skill_volley.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        282,
+        1124,
+        559,
+        1400
+      ],
+      "replaces": "icons/skill_volley.png",
+      "sha256": "c9f744fd548a0b10e31f6ba3c61ef09c7145a3789180dac8f8e0e1791b33de16"
+    },
+    {
+      "file": "icons/skill_wall.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/skills.png",
+      "crop": [
+        563,
+        1124,
+        840,
+        1400
+      ],
+      "replaces": "icons/skill_wall.png",
+      "sha256": "abee6fd05a904cb11261010fc2e69035c1619ea394ab90787bbb0bb7ec21d3aa"
+    },
+    {
+      "file": "icons/hud_army.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        2,
+        2,
+        278,
+        278
+      ],
+      "replaces": "icons/hud_army.png",
+      "sha256": "4b97d5068c044c611e0e1a4dc048fd7a64f0b5dcdf3cfce3a1799aceabca95c3"
+    },
+    {
+      "file": "icons/hud_build.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        282,
+        2,
+        559,
+        278
+      ],
+      "replaces": "icons/hud_build.png",
+      "sha256": "55cfb6bd9cb99101fb8fd9b4bd0539ef94fc54399522db0dd8f15add176b7c5e"
+    },
+    {
+      "file": "icons/hud_food.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        563,
+        2,
+        840,
+        278
+      ],
+      "replaces": "icons/hud_food.png",
+      "sha256": "a369ef97e098c9d938326afb8d128d07952b67660399fffe547cf30f479e30e8"
+    },
+    {
+      "file": "icons/hud_gold.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        844,
+        2,
+        1120,
+        278
+      ],
+      "replaces": "icons/hud_gold.png",
+      "sha256": "51f5e0a0e888ff26f925c92608def8ae5f3d19e2e4eab249ac44cce6dd89c0a1"
+    },
+    {
+      "file": "icons/hud_guild.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        2,
+        282,
+        278,
+        559
+      ],
+      "replaces": "icons/hud_guild.png",
+      "sha256": "5e2b217c44800e3b18d7ff769562d0a77bbf17128619bef59c4edfb016821000"
+    },
+    {
+      "file": "icons/hud_heroes.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        282,
+        282,
+        559,
+        559
+      ],
+      "replaces": "icons/hud_heroes.png",
+      "sha256": "07ac74205bd53ac0eeacd1558255590799408477adf34984892053ed9fdc20aa"
+    },
+    {
+      "file": "icons/hud_items.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        563,
+        282,
+        840,
+        559
+      ],
+      "replaces": "icons/hud_items.png",
+      "sha256": "cf2b8e797b9154bf49b89b0106c55fe8ce7f3c8c885378b0ebe21eb962bde7cf"
+    },
+    {
+      "file": "icons/hud_logout.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        844,
+        282,
+        1120,
+        559
+      ],
+      "replaces": "icons/hud_logout.png",
+      "sha256": "81c41d4ed2ae8f5ce0839cc42e2250f499d9fd93b8b3641130e4b841895b41ff"
+    },
+    {
+      "file": "icons/hud_map.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        2,
+        563,
+        278,
+        839
+      ],
+      "replaces": "icons/hud_map.png",
+      "sha256": "fb61559de4b3f819516c9875dccf029fda562d6a9bd1a629839e5daa4dabbdc3"
+    },
+    {
+      "file": "icons/hud_menu.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        282,
+        563,
+        559,
+        839
+      ],
+      "replaces": "icons/hud_menu.png",
+      "sha256": "6fc14777a7e60d35660e2a8fdd12484b02a7101b9e86f45001495abd894c61e6"
+    },
+    {
+      "file": "icons/hud_quest.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        563,
+        563,
+        840,
+        839
+      ],
+      "replaces": "icons/hud_quest.png",
+      "sha256": "1f844cc4d6d280569575d08fda2bcd01ac6a84aeed049dde262ebb6413518d99"
+    },
+    {
+      "file": "icons/hud_religion.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        844,
+        563,
+        1120,
+        839
+      ],
+      "replaces": "icons/hud_religion.png",
+      "sha256": "b3a7285b7669c17a5eba4fe605721bf2efe7545e4234f88581112d7adc06afdd"
+    },
+    {
+      "file": "icons/hud_research.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        2,
+        843,
+        278,
+        1120
+      ],
+      "replaces": "icons/hud_research.png",
+      "sha256": "d186103a8f7b1ee1b74698ac49651b94992593061500e8d477a41284c4ccd61b"
+    },
+    {
+      "file": "icons/hud_stone.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        282,
+        843,
+        559,
+        1120
+      ],
+      "replaces": "icons/hud_stone.png",
+      "sha256": "ab82bf8bedc51853c7d36153c8cccd9f08d38c3522cc045d19633e6f98f3ecdf"
+    },
+    {
+      "file": "icons/hud_trade.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        563,
+        843,
+        840,
+        1120
+      ],
+      "replaces": "icons/hud_trade.png",
+      "sha256": "6c3e0dde1b6c43b075b345476f1d02b945a6795d9468f822113e5be513b63530"
+    },
+    {
+      "file": "icons/hud_wood.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        844,
+        843,
+        1120,
+        1120
+      ],
+      "replaces": "icons/hud_wood.png",
+      "sha256": "2f75c6a72384cfb60f3e63139b9bcb9a75e4d690600e157e4f0ebb9a6251a89f"
+    },
+    {
+      "file": "icons/hud_world.webp",
+      "size": [
+        192,
+        192
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/navigation.png",
+      "crop": [
+        2,
+        1124,
+        278,
+        1400
+      ],
+      "replaces": "icons/hud_world.png",
+      "sha256": "c1859bcf7070b8fcd3f716d6f7254a5278ca4b6dd5626c18da86c4e8fae9a8c1"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/merchant-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        2,
+        2,
+        312,
+        312
+      ],
+      "replaces": "civilizations/rome/units/portraits/merchant-1.png",
+      "sha256": "fc8521a7f9f160b7cf8217b25f81ef38813a3088460c9ed806dfdfc093688a19"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/merchant-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        316,
+        2,
+        625,
+        312
+      ],
+      "replaces": "civilizations/rome/units/portraits/merchant-2.png",
+      "sha256": "d37036a468720d8d4921fdf8ac43c95f2be2f4cad326e3d44aebf529527537a3"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/missionary-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        629,
+        2,
+        938,
+        312
+      ],
+      "replaces": "civilizations/rome/units/portraits/missionary-1.png",
+      "sha256": "3072bd2b4dd361103bd715107ade2691f63bc330695e59a5cb68c9a6ffa3e223"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/missionary-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        942,
+        2,
+        1252,
+        312
+      ],
+      "replaces": "civilizations/rome/units/portraits/missionary-2.png",
+      "sha256": "a4abbbe2b3292664edbae6ddc4604b1d70a888a24caae55a505725420353d124"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/siege-1-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        2,
+        2,
+        442,
+        442
+      ],
+      "replaces": "civilizations/rome/units/portraits/siege-1.png",
+      "sha256": "62867c04fd11e3c1f03e16eecaaa34911756b1b520b50a9cba0b2b97dae08084"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/siege-2-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        2,
+        446,
+        442,
+        885
+      ],
+      "replaces": "civilizations/rome/units/portraits/siege-2.png",
+      "sha256": "e3cc8f6a17abde7dd207aa3275c647e94fa285f8b230e0ea6d5c4bc793d4e0c0"
+    },
+    {
+      "file": "ui/civilization-rome.webp",
+      "size": [
+        512,
+        512
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/civilizations.png",
+      "crop": [
+        2,
+        2,
+        625,
+        625
+      ],
+      "replaces": null,
+      "sha256": "3278e39bfc8e49b5c97341ff1260b661e58d4ee51fb581bda8bde0e44f954e96"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/merchant-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        2,
+        316,
+        312,
+        625
+      ],
+      "replaces": "civilizations/egypt/units/portraits/merchant-1.png",
+      "sha256": "8a8424fc1c48394e43cc81ac91820d6755e222e73f6cdf46005f8361d5027f17"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/merchant-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        316,
+        316,
+        625,
+        625
+      ],
+      "replaces": "civilizations/egypt/units/portraits/merchant-2.png",
+      "sha256": "e82bf3dc32ac580ea44a2a0edc8ae4ec3d7684301c11fedcf217b18cb84ac2bb"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/missionary-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        629,
+        316,
+        938,
+        625
+      ],
+      "replaces": "civilizations/egypt/units/portraits/missionary-1.png",
+      "sha256": "55043657a484117ecdee97bf3e2ab694ab525e7845f5e4b83a9251e9d1f8ac9a"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/missionary-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        942,
+        316,
+        1252,
+        625
+      ],
+      "replaces": "civilizations/egypt/units/portraits/missionary-2.png",
+      "sha256": "0e50ef9dd98be36cdeaa4375752460c998e759300ad4bac026367c485360c0de"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/siege-1-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        446,
+        2,
+        885,
+        442
+      ],
+      "replaces": "civilizations/egypt/units/portraits/siege-1.png",
+      "sha256": "ecd939efb5df780f7596d39df8b8db4419bc47545895aee7e80b6861200cdd9a"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/siege-2-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        446,
+        446,
+        885,
+        885
+      ],
+      "replaces": "civilizations/egypt/units/portraits/siege-2.png",
+      "sha256": "05f27b014811fccf6dec95c138f743ccf4e84141d74eb814b37023b07a063a51"
+    },
+    {
+      "file": "ui/civilization-egypt.webp",
+      "size": [
+        512,
+        512
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/civilizations.png",
+      "crop": [
+        629,
+        2,
+        1252,
+        625
+      ],
+      "replaces": null,
+      "sha256": "82f9402de43fc429a56c2d0e5b7bb58c9eaff626dd41e25fdba20373b5882991"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/merchant-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        2,
+        629,
+        312,
+        938
+      ],
+      "replaces": "civilizations/persia/units/portraits/merchant-1.png",
+      "sha256": "f030c84e1c72cc2520016433f8a4f18e29ec532a122d233f7772b47fa66a26dd"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/merchant-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        316,
+        629,
+        625,
+        938
+      ],
+      "replaces": "civilizations/persia/units/portraits/merchant-2.png",
+      "sha256": "5f414d585c02a3d08b62c2a43c66467da6b2aae57bb5d841d9fc2f7e30881c2e"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/missionary-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        629,
+        629,
+        938,
+        938
+      ],
+      "replaces": "civilizations/persia/units/portraits/missionary-1.png",
+      "sha256": "8d914773edeae0e6de9bed7dc635e311956c787edec4e967ca6158cc980db5e8"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/missionary-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        942,
+        629,
+        1252,
+        938
+      ],
+      "replaces": "civilizations/persia/units/portraits/missionary-2.png",
+      "sha256": "a68b3f46152211216e84778c881cc3c7996d986550452de239b81fed81d5761e"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/siege-1-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        889,
+        2,
+        1328,
+        442
+      ],
+      "replaces": "civilizations/persia/units/portraits/siege-1.png",
+      "sha256": "7cbde5fa427d8fed0398d3da9928b16c501386aefc16226338d799e21fcece9f"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/siege-2-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        889,
+        446,
+        1328,
+        885
+      ],
+      "replaces": "civilizations/persia/units/portraits/siege-2.png",
+      "sha256": "5538f31315e8b42667a15fca095491dc721a14337d1cbc38132ee4d79d76c8f1"
+    },
+    {
+      "file": "ui/civilization-persia.webp",
+      "size": [
+        512,
+        512
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/civilizations.png",
+      "crop": [
+        2,
+        629,
+        625,
+        1252
+      ],
+      "replaces": null,
+      "sha256": "8970bd0b6b30a7604e87f6ede9c6dfaf159b36704591135707366d752b0ab898"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/merchant-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        2,
+        942,
+        312,
+        1252
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/merchant-1.png",
+      "sha256": "b0c07d14bbc7f2b68527ad487a2a278ce3e2259f2b813bc91152cd206a8dce5a"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/merchant-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        316,
+        942,
+        625,
+        1252
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/merchant-2.png",
+      "sha256": "8700ba9cb7c817456618916e009b7b650e8f7df97182ba71c21a640a18052efd"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/missionary-1-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        629,
+        942,
+        938,
+        1252
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/missionary-1.png",
+      "sha256": "3645ecb5fba6cf5b6fcf7a1ae114863f82964019068d38a6be5caf00c38b6628"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/missionary-2-realistic.webp",
+      "size": [
+        320,
+        320
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/people.png",
+      "crop": [
+        942,
+        942,
+        1252,
+        1252
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/missionary-2.png",
+      "sha256": "c991b8dff18d8ca3399166115ecf95475e631fc62beb5dc7e149e50d545ecc37"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/siege-1-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        1332,
+        2,
+        1772,
+        442
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/siege-1.png",
+      "sha256": "d7bdebedaefbc8214b9d78e5994872cdabb681414fad8d5931307993943c48f9"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/siege-2-realistic.webp",
+      "size": [
+        384,
+        384
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/siege.png",
+      "crop": [
+        1332,
+        446,
+        1772,
+        885
+      ],
+      "replaces": "civilizations/zhongguo/units/portraits/siege-2.png",
+      "sha256": "d44e2391183fbad705149e199c7e303ffcf710798021148952b2d95c8609fe5c"
+    },
+    {
+      "file": "ui/civilization-zhongguo.webp",
+      "size": [
+        512,
+        512
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/civilizations.png",
+      "crop": [
+        629,
+        629,
+        1252,
+        1252
+      ],
+      "replaces": null,
+      "sha256": "576eb88e7e7f25ad1286c0e3714933f8b21a8f61e34d56b64b0698f77a5e406d"
+    },
+    {
+      "file": "ui/auth-background.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "opaque": true,
+      "source": "tools/art-sources/interface/auth-background.png",
+      "crop": null,
+      "replaces": null,
+      "sha256": "545b2665dbd1372b48dd488563597d76c28f341b279e39edd34bcf8a77bdccac"
+    }
+  ]
+}

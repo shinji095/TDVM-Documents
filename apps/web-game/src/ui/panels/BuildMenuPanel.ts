@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration } from '../dom';
 import { progressionApi, type ProgressionState } from '../../services/api/progression-api';
 import { requirementList } from '../components/requirements';
@@ -24,22 +25,19 @@ export class BuildMenuPanel {
 
   constructor(options: BuildMenuPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel build-panel', attrs: { 'data-panel': 'build' } });
   }
 
   async refresh() {
-    this.render(await progressionApi.getState());
+    panelLoading(this.element);
+    try { this.render(await progressionApi.getState()); } catch { panelError(this.element, t('Không thể tải công trình'), () => void this.refresh()); }
   }
 
   private render(state: ProgressionState) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
 
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Xây Dựng Công Trình') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Xây Dựng Công Trình'), () => this.options.onClose(), 'action-build');
 
     const body = el('div', { className: 'side-panel-body' });
 
@@ -93,8 +91,7 @@ export class BuildMenuPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

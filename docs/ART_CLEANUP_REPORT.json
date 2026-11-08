@@ -1,0 +1,1471 @@
+{
+  "removedFiles": 293,
+  "removedBytes": 106185490,
+  "files": [
+    {
+      "file": "apps/web-game/public/assets/icons/helm.png",
+      "replacement": "icons/helm.webp",
+      "bytes": 23777
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/breastplate.png",
+      "replacement": "icons/breastplate.webp",
+      "bytes": 32158
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/belt.png",
+      "replacement": "icons/belt.webp",
+      "bytes": 23122
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/greaves.png",
+      "replacement": "icons/greaves.webp",
+      "bytes": 24685
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/boots.png",
+      "replacement": "icons/boots.webp",
+      "bytes": 28276
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/earring.png",
+      "replacement": "icons/earring.webp",
+      "bytes": 12523
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/necklace.png",
+      "replacement": "icons/necklace.webp",
+      "bytes": 16451
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/ring.png",
+      "replacement": "icons/ring.webp",
+      "bytes": 18712
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/gauntlets.png",
+      "replacement": "icons/gauntlets.webp",
+      "bytes": 27609
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/sword.png",
+      "replacement": "icons/sword.webp",
+      "bytes": 9305
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/leather_helm.png",
+      "replacement": "icons/leather_helm.webp",
+      "bytes": 24661
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/bow.png",
+      "replacement": "icons/bow.webp",
+      "bytes": 12859
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/arrows.png",
+      "replacement": "icons/arrows.webp",
+      "bytes": 12410
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/potion_red.png",
+      "replacement": "icons/potion_red.webp",
+      "bytes": 19728
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/potion_blue.png",
+      "replacement": "icons/potion_blue.webp",
+      "bytes": 19597
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/potion_green.png",
+      "replacement": "icons/potion_green.webp",
+      "bytes": 19641
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/chest.png",
+      "replacement": "icons/chest.webp",
+      "bytes": 29928
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/crown.png",
+      "replacement": "icons/crown.webp",
+      "bytes": 22893
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hourglass.png",
+      "replacement": "icons/hourglass.webp",
+      "bytes": 27831
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/censer.png",
+      "replacement": "icons/censer.webp",
+      "bytes": 19913
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/agate.png",
+      "replacement": "icons/agate.webp",
+      "bytes": 17767
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/amber.png",
+      "replacement": "icons/amber.webp",
+      "bytes": 18784
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/anvil.png",
+      "replacement": "icons/anvil.webp",
+      "bytes": 15605
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/coral.png",
+      "replacement": "icons/coral.webp",
+      "bytes": 14794
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hammer.png",
+      "replacement": "icons/hammer.webp",
+      "bytes": 16525
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/herb.png",
+      "replacement": "icons/herb.webp",
+      "bytes": 17238
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/ingots.png",
+      "replacement": "icons/ingots.webp",
+      "bytes": 23591
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/jug.png",
+      "replacement": "icons/jug.webp",
+      "bytes": 23519
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/linen.png",
+      "replacement": "icons/linen.webp",
+      "bytes": 24077
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/lute.png",
+      "replacement": "icons/lute.webp",
+      "bytes": 19002
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/pickaxe.png",
+      "replacement": "icons/pickaxe.webp",
+      "bytes": 9952
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/plow.png",
+      "replacement": "icons/plow.webp",
+      "bytes": 12693
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/saw.png",
+      "replacement": "icons/saw.webp",
+      "bytes": 16782
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/scroll.png",
+      "replacement": "icons/scroll.webp",
+      "bytes": 25174
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/silver.png",
+      "replacement": "icons/silver.webp",
+      "bytes": 16837
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/statue.png",
+      "replacement": "icons/statue.webp",
+      "bytes": 22396
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/walnut.png",
+      "replacement": "icons/walnut.webp",
+      "bytes": 22595
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_banner.png",
+      "replacement": "icons/skill_banner.webp",
+      "bytes": 19673
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_berserk.png",
+      "replacement": "icons/skill_berserk.webp",
+      "bytes": 19036
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_book.png",
+      "replacement": "icons/skill_book.webp",
+      "bytes": 41023
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_cavalry.png",
+      "replacement": "icons/skill_cavalry.webp",
+      "bytes": 25486
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_charge.png",
+      "replacement": "icons/skill_charge.webp",
+      "bytes": 15106
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_drum.png",
+      "replacement": "icons/skill_drum.webp",
+      "bytes": 31173
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_fire.png",
+      "replacement": "icons/skill_fire.webp",
+      "bytes": 11754
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_leadership.png",
+      "replacement": "icons/skill_leadership.webp",
+      "bytes": 29433
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_march.png",
+      "replacement": "icons/skill_march.webp",
+      "bytes": 32391
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_medic.png",
+      "replacement": "icons/skill_medic.webp",
+      "bytes": 24052
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_plunder.png",
+      "replacement": "icons/skill_plunder.webp",
+      "bytes": 27807
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_rally.png",
+      "replacement": "icons/skill_rally.webp",
+      "bytes": 20191
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_shield_wall.png",
+      "replacement": "icons/skill_shield_wall.webp",
+      "bytes": 34597
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_siege.png",
+      "replacement": "icons/skill_siege.webp",
+      "bytes": 32932
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_spear_wall.png",
+      "replacement": "icons/skill_spear_wall.webp",
+      "bytes": 25696
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_supply.png",
+      "replacement": "icons/skill_supply.webp",
+      "bytes": 24518
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_sword_dance.png",
+      "replacement": "icons/skill_sword_dance.webp",
+      "bytes": 17465
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_volley.png",
+      "replacement": "icons/skill_volley.webp",
+      "bytes": 23994
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/skill_wall.png",
+      "replacement": "icons/skill_wall.webp",
+      "bytes": 31815
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_army.png",
+      "replacement": "icons/hud_army.webp",
+      "bytes": 35306
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_build.png",
+      "replacement": "icons/hud_build.webp",
+      "bytes": 32418
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_food.png",
+      "replacement": "icons/hud_food.webp",
+      "bytes": 38058
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_gold.png",
+      "replacement": "icons/hud_gold.webp",
+      "bytes": 31464
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_guild.png",
+      "replacement": "icons/hud_guild.webp",
+      "bytes": 24583
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_heroes.png",
+      "replacement": "icons/hud_heroes.webp",
+      "bytes": 20747
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_items.png",
+      "replacement": "icons/hud_items.webp",
+      "bytes": 36092
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_logout.png",
+      "replacement": "icons/hud_logout.webp",
+      "bytes": 55464
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_map.png",
+      "replacement": "icons/hud_map.webp",
+      "bytes": 41398
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_menu.png",
+      "replacement": "icons/hud_menu.webp",
+      "bytes": 27416
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_quest.png",
+      "replacement": "icons/hud_quest.webp",
+      "bytes": 20546
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_religion.png",
+      "replacement": "icons/hud_religion.webp",
+      "bytes": 23588
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_research.png",
+      "replacement": "icons/hud_research.webp",
+      "bytes": 21464
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_stone.png",
+      "replacement": "icons/hud_stone.webp",
+      "bytes": 32433
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_trade.png",
+      "replacement": "icons/hud_trade.webp",
+      "bytes": 28047
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_wood.png",
+      "replacement": "icons/hud_wood.webp",
+      "bytes": 36062
+    },
+    {
+      "file": "apps/web-game/public/assets/icons/hud_world.png",
+      "replacement": "icons/hud_world.webp",
+      "bytes": 25898
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/merchant-1.png",
+      "replacement": "civilizations/rome/units/portraits/merchant-1-realistic.webp",
+      "bytes": 519307
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/merchant-2.png",
+      "replacement": "civilizations/rome/units/portraits/merchant-2-realistic.webp",
+      "bytes": 513894
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/missionary-1.png",
+      "replacement": "civilizations/rome/units/portraits/missionary-1-realistic.webp",
+      "bytes": 518314
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/missionary-2.png",
+      "replacement": "civilizations/rome/units/portraits/missionary-2-realistic.webp",
+      "bytes": 513103
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/siege-1.png",
+      "replacement": "civilizations/rome/units/portraits/siege-1-realistic.webp",
+      "bytes": 118340
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/siege-2.png",
+      "replacement": "civilizations/rome/units/portraits/siege-2-realistic.webp",
+      "bytes": 137049
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/merchant-1.png",
+      "replacement": "civilizations/egypt/units/portraits/merchant-1-realistic.webp",
+      "bytes": 504811
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/merchant-2.png",
+      "replacement": "civilizations/egypt/units/portraits/merchant-2-realistic.webp",
+      "bytes": 517184
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/missionary-1.png",
+      "replacement": "civilizations/egypt/units/portraits/missionary-1-realistic.webp",
+      "bytes": 505923
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/missionary-2.png",
+      "replacement": "civilizations/egypt/units/portraits/missionary-2-realistic.webp",
+      "bytes": 513954
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/siege-1.png",
+      "replacement": "civilizations/egypt/units/portraits/siege-1-realistic.webp",
+      "bytes": 120627
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/siege-2.png",
+      "replacement": "civilizations/egypt/units/portraits/siege-2-realistic.webp",
+      "bytes": 138323
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/merchant-1.png",
+      "replacement": "civilizations/persia/units/portraits/merchant-1-realistic.webp",
+      "bytes": 514768
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/merchant-2.png",
+      "replacement": "civilizations/persia/units/portraits/merchant-2-realistic.webp",
+      "bytes": 515618
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/missionary-1.png",
+      "replacement": "civilizations/persia/units/portraits/missionary-1-realistic.webp",
+      "bytes": 518651
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/missionary-2.png",
+      "replacement": "civilizations/persia/units/portraits/missionary-2-realistic.webp",
+      "bytes": 516920
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/siege-1.png",
+      "replacement": "civilizations/persia/units/portraits/siege-1-realistic.webp",
+      "bytes": 119182
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/siege-2.png",
+      "replacement": "civilizations/persia/units/portraits/siege-2-realistic.webp",
+      "bytes": 137620
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/merchant-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/merchant-1-realistic.webp",
+      "bytes": 496772
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/merchant-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/merchant-2-realistic.webp",
+      "bytes": 496421
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/missionary-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/missionary-1-realistic.webp",
+      "bytes": 499182
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/missionary-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/missionary-2-realistic.webp",
+      "bytes": 500229
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/siege-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/siege-1-realistic.webp",
+      "bytes": 116996
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/siege-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/siege-2-realistic.webp",
+      "bytes": 137118
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-1.png",
+      "replacement": "civilizations/rome/units/portraits/hero-1-realistic.webp",
+      "bytes": 453391
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-1-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-1-realistic-full.webp",
+      "bytes": 853934
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-2.png",
+      "replacement": "civilizations/rome/units/portraits/hero-2-realistic.webp",
+      "bytes": 450955
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-2-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-2-realistic-full.webp",
+      "bytes": 852672
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-3.png",
+      "replacement": "civilizations/rome/units/portraits/hero-3-realistic.webp",
+      "bytes": 455471
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-3-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-3-realistic-full.webp",
+      "bytes": 856853
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-4.png",
+      "replacement": "civilizations/rome/units/portraits/hero-4-realistic.webp",
+      "bytes": 452809
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-4-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-4-realistic-full.webp",
+      "bytes": 851021
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-5.png",
+      "replacement": "civilizations/rome/units/portraits/hero-5-realistic.webp",
+      "bytes": 449485
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-5-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-5-realistic-full.webp",
+      "bytes": 853579
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-6.png",
+      "replacement": "civilizations/rome/units/portraits/hero-6-realistic.webp",
+      "bytes": 447718
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/hero-6-full.png",
+      "replacement": "civilizations/rome/units/portraits/hero-6-realistic-full.webp",
+      "bytes": 852386
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/foot-t1.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t1-realistic.webp",
+      "bytes": 271425
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/foot-t1.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t1-realistic.webp",
+      "bytes": 475006
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/foot-t2.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t2-realistic.webp",
+      "bytes": 364838
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/foot-t2.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t2-realistic.webp",
+      "bytes": 497588
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/foot-t3.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t3-realistic.webp",
+      "bytes": 323923
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/foot-t3.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t3-realistic.webp",
+      "bytes": 524720
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/foot-t4.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t4-realistic.webp",
+      "bytes": 353183
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/foot-t4.png",
+      "replacement": "civilizations/rome/units/portraits/foot-t4-realistic.webp",
+      "bytes": 529728
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/pike-t1.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t1-realistic.webp",
+      "bytes": 237529
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/pike-t1.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t1-realistic.webp",
+      "bytes": 518070
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/pike-t2.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t2-realistic.webp",
+      "bytes": 342068
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/pike-t2.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t2-realistic.webp",
+      "bytes": 542344
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/pike-t3.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t3-realistic.webp",
+      "bytes": 308242
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/pike-t3.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t3-realistic.webp",
+      "bytes": 571206
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/pike-t4.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t4-realistic.webp",
+      "bytes": 341817
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/pike-t4.png",
+      "replacement": "civilizations/rome/units/portraits/pike-t4-realistic.webp",
+      "bytes": 570457
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/archer-t1.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t1-realistic.webp",
+      "bytes": 211114
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/archer-t1.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t1-realistic.webp",
+      "bytes": 451123
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/archer-t2.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t2-realistic.webp",
+      "bytes": 268546
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/archer-t2.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t2-realistic.webp",
+      "bytes": 457611
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/archer-t3.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t3-realistic.webp",
+      "bytes": 236762
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/archer-t3.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t3-realistic.webp",
+      "bytes": 490988
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/archer-t4.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t4-realistic.webp",
+      "bytes": 276612
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/archer-t4.png",
+      "replacement": "civilizations/rome/units/portraits/archer-t4-realistic.webp",
+      "bytes": 514531
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/cavalry-t1.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 278084
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/cavalry-t1.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 736358
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/cavalry-t2.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 299305
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/cavalry-t2.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 768922
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/cavalry-t3.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 360307
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/cavalry-t3.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 808582
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/cavalry-t4.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 382001
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/cavalry-t4.png",
+      "replacement": "civilizations/rome/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 821265
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/special-1.png",
+      "replacement": "civilizations/rome/units/portraits/special-1-realistic.webp",
+      "bytes": 365673
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/special-1.png",
+      "replacement": "civilizations/rome/units/portraits/special-1-realistic.webp",
+      "bytes": 813552
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/rome/units/portraits/special-2.png",
+      "replacement": "civilizations/rome/units/portraits/special-2-realistic.webp",
+      "bytes": 299736
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-1.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-1-realistic.webp",
+      "bytes": 440857
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-1-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-1-realistic-full.webp",
+      "bytes": 861129
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-2.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-2-realistic.webp",
+      "bytes": 443153
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-2-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-2-realistic-full.webp",
+      "bytes": 861337
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-3.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-3-realistic.webp",
+      "bytes": 442459
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-3-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-3-realistic-full.webp",
+      "bytes": 863127
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-4.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-4-realistic.webp",
+      "bytes": 416417
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-4-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-4-realistic-full.webp",
+      "bytes": 839060
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-5.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-5-realistic.webp",
+      "bytes": 414662
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-5-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-5-realistic-full.webp",
+      "bytes": 837268
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-6.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-6-realistic.webp",
+      "bytes": 412594
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/hero-6-full.png",
+      "replacement": "civilizations/egypt/units/portraits/hero-6-realistic-full.webp",
+      "bytes": 837673
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/foot-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t1-realistic.webp",
+      "bytes": 294727
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/foot-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t1-realistic.webp",
+      "bytes": 497780
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/foot-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t2-realistic.webp",
+      "bytes": 324818
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/foot-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t2-realistic.webp",
+      "bytes": 507905
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/foot-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t3-realistic.webp",
+      "bytes": 388100
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/foot-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t3-realistic.webp",
+      "bytes": 523839
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/foot-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t4-realistic.webp",
+      "bytes": 419742
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/foot-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/foot-t4-realistic.webp",
+      "bytes": 530608
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/pike-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t1-realistic.webp",
+      "bytes": 240081
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/pike-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t1-realistic.webp",
+      "bytes": 506888
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/pike-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t2-realistic.webp",
+      "bytes": 332368
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/pike-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t2-realistic.webp",
+      "bytes": 539583
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/pike-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t3-realistic.webp",
+      "bytes": 391247
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/pike-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t3-realistic.webp",
+      "bytes": 552872
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/pike-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t4-realistic.webp",
+      "bytes": 421991
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/pike-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/pike-t4-realistic.webp",
+      "bytes": 560285
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/archer-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t1-realistic.webp",
+      "bytes": 219452
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/archer-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t1-realistic.webp",
+      "bytes": 458022
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/archer-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t2-realistic.webp",
+      "bytes": 248961
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/archer-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t2-realistic.webp",
+      "bytes": 472896
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/archer-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t3-realistic.webp",
+      "bytes": 301829
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/archer-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t3-realistic.webp",
+      "bytes": 477008
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/archer-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t4-realistic.webp",
+      "bytes": 338352
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/archer-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/archer-t4-realistic.webp",
+      "bytes": 503842
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/cavalry-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 289809
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/cavalry-t1.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 761858
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/cavalry-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 310748
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/cavalry-t2.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 808403
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/cavalry-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 382870
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/cavalry-t3.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 833208
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/cavalry-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 399730
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/cavalry-t4.png",
+      "replacement": "civilizations/egypt/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 852222
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/special-1.png",
+      "replacement": "civilizations/egypt/units/portraits/special-1-realistic.webp",
+      "bytes": 371060
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/egypt/units/portraits/special-2.png",
+      "replacement": "civilizations/egypt/units/portraits/special-2-realistic.webp",
+      "bytes": 360333
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-1.png",
+      "replacement": "civilizations/persia/units/portraits/hero-1-realistic.webp",
+      "bytes": 431053
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-1-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-1-realistic-full.webp",
+      "bytes": 832238
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-2.png",
+      "replacement": "civilizations/persia/units/portraits/hero-2-realistic.webp",
+      "bytes": 436451
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-2-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-2-realistic-full.webp",
+      "bytes": 833383
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-3.png",
+      "replacement": "civilizations/persia/units/portraits/hero-3-realistic.webp",
+      "bytes": 433747
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-3-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-3-realistic-full.webp",
+      "bytes": 830436
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-4.png",
+      "replacement": "civilizations/persia/units/portraits/hero-4-realistic.webp",
+      "bytes": 366760
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-4-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-4-realistic-full.webp",
+      "bytes": 787002
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-5.png",
+      "replacement": "civilizations/persia/units/portraits/hero-5-realistic.webp",
+      "bytes": 367805
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-5-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-5-realistic-full.webp",
+      "bytes": 788695
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-6.png",
+      "replacement": "civilizations/persia/units/portraits/hero-6-realistic.webp",
+      "bytes": 371547
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/hero-6-full.png",
+      "replacement": "civilizations/persia/units/portraits/hero-6-realistic-full.webp",
+      "bytes": 789699
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/foot-t1.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t1-realistic.webp",
+      "bytes": 291947
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/foot-t1.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t1-realistic.webp",
+      "bytes": 492283
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/foot-t2.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t2-realistic.webp",
+      "bytes": 362629
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/foot-t2.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t2-realistic.webp",
+      "bytes": 507508
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/foot-t3.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t3-realistic.webp",
+      "bytes": 370538
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/foot-t3.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t3-realistic.webp",
+      "bytes": 514014
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/foot-t4.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t4-realistic.webp",
+      "bytes": 412947
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/foot-t4.png",
+      "replacement": "civilizations/persia/units/portraits/foot-t4-realistic.webp",
+      "bytes": 560712
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/pike-t1.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t1-realistic.webp",
+      "bytes": 253720
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/pike-t1.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t1-realistic.webp",
+      "bytes": 505740
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/pike-t2.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t2-realistic.webp",
+      "bytes": 363721
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/pike-t2.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t2-realistic.webp",
+      "bytes": 538395
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/pike-t3.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t3-realistic.webp",
+      "bytes": 371099
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/pike-t3.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t3-realistic.webp",
+      "bytes": 544890
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/pike-t4.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t4-realistic.webp",
+      "bytes": 413531
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/pike-t4.png",
+      "replacement": "civilizations/persia/units/portraits/pike-t4-realistic.webp",
+      "bytes": 577966
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/archer-t1.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t1-realistic.webp",
+      "bytes": 225246
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/archer-t1.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t1-realistic.webp",
+      "bytes": 459558
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/archer-t2.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t2-realistic.webp",
+      "bytes": 278562
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/archer-t2.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t2-realistic.webp",
+      "bytes": 471506
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/archer-t3.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t3-realistic.webp",
+      "bytes": 284405
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/archer-t3.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t3-realistic.webp",
+      "bytes": 479206
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/archer-t4.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t4-realistic.webp",
+      "bytes": 335030
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/archer-t4.png",
+      "replacement": "civilizations/persia/units/portraits/archer-t4-realistic.webp",
+      "bytes": 550827
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/cavalry-t1.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 328461
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/cavalry-t1.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 785311
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/cavalry-t2.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 340709
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/cavalry-t2.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 792695
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/cavalry-t3.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 377452
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/cavalry-t3.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 827744
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/cavalry-t4.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 401818
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/cavalry-t4.png",
+      "replacement": "civilizations/persia/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 856368
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/special-1.png",
+      "replacement": "civilizations/persia/units/portraits/special-1-realistic.webp",
+      "bytes": 314116
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/special-1.png",
+      "replacement": "civilizations/persia/units/portraits/special-1-realistic.webp",
+      "bytes": 1594178
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/portraits/special-2.png",
+      "replacement": "civilizations/persia/units/portraits/special-2-realistic.webp",
+      "bytes": 364207
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/persia/units/special-2.png",
+      "replacement": "civilizations/persia/units/portraits/special-2-realistic.webp",
+      "bytes": 797626
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-1-realistic.webp",
+      "bytes": 433097
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-1-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-1-realistic-full.webp",
+      "bytes": 822483
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-2-realistic.webp",
+      "bytes": 438534
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-2-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-2-realistic-full.webp",
+      "bytes": 807733
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-3-realistic.webp",
+      "bytes": 430646
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-3-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-3-realistic-full.webp",
+      "bytes": 817950
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-4-realistic.webp",
+      "bytes": 416787
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-4-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-4-realistic-full.webp",
+      "bytes": 801619
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-5.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-5-realistic.webp",
+      "bytes": 433421
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-5-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-5-realistic-full.webp",
+      "bytes": 818260
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-6.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-6-realistic.webp",
+      "bytes": 424274
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/hero-6-full.png",
+      "replacement": "civilizations/zhongguo/units/portraits/hero-6-realistic-full.webp",
+      "bytes": 803538
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/foot-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t1-realistic.webp",
+      "bytes": 277938
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/foot-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t1-realistic.webp",
+      "bytes": 480181
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/foot-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t2-realistic.webp",
+      "bytes": 327374
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/foot-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t2-realistic.webp",
+      "bytes": 487740
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/foot-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t3-realistic.webp",
+      "bytes": 346850
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/foot-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t3-realistic.webp",
+      "bytes": 515017
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/foot-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t4-realistic.webp",
+      "bytes": 395397
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/foot-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/foot-t4-realistic.webp",
+      "bytes": 528661
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/pike-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t1-realistic.webp",
+      "bytes": 238866
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/pike-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t1-realistic.webp",
+      "bytes": 512082
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/pike-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t2-realistic.webp",
+      "bytes": 278902
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/pike-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t2-realistic.webp",
+      "bytes": 524451
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/pike-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t3-realistic.webp",
+      "bytes": 302984
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/pike-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t3-realistic.webp",
+      "bytes": 547631
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/pike-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t4-realistic.webp",
+      "bytes": 357453
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/pike-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/pike-t4-realistic.webp",
+      "bytes": 568357
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/archer-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t1-realistic.webp",
+      "bytes": 213263
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/archer-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t1-realistic.webp",
+      "bytes": 450504
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/archer-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t2-realistic.webp",
+      "bytes": 255358
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/archer-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t2-realistic.webp",
+      "bytes": 456172
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/archer-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t3-realistic.webp",
+      "bytes": 276587
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/archer-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t3-realistic.webp",
+      "bytes": 475770
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/archer-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t4-realistic.webp",
+      "bytes": 324845
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/archer-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/archer-t4-realistic.webp",
+      "bytes": 505678
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/cavalry-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 270895
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/cavalry-t1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t1-realistic.webp",
+      "bytes": 729254
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/cavalry-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 299166
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/cavalry-t2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t2-realistic.webp",
+      "bytes": 762643
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/cavalry-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 338642
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/cavalry-t3.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t3-realistic.webp",
+      "bytes": 787277
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/cavalry-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 388906
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/cavalry-t4.png",
+      "replacement": "civilizations/zhongguo/units/portraits/cavalry-t4-realistic.webp",
+      "bytes": 838392
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/special-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/special-1-realistic.webp",
+      "bytes": 280512
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/special-1.png",
+      "replacement": "civilizations/zhongguo/units/portraits/special-1-realistic.webp",
+      "bytes": 485149
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/portraits/special-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/special-2-realistic.webp",
+      "bytes": 297381
+    },
+    {
+      "file": "apps/web-game/public/assets/civilizations/zhongguo/units/special-2.png",
+      "replacement": "civilizations/zhongguo/units/portraits/special-2-realistic.webp",
+      "bytes": 744031
+    },
+    {
+      "file": "apps/web-game/tools/blender/render_heroes.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 20458
+    },
+    {
+      "file": "apps/web-game/tools/blender/render_people.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 12322
+    },
+    {
+      "file": "apps/web-game/tools/blender/render_portraits.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 8993
+    },
+    {
+      "file": "apps/web-game/tools/blender/render_icons.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 60438
+    },
+    {
+      "file": "apps/web-game/tools/blender/render_siege.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 2016
+    },
+    {
+      "file": "apps/web-game/tools/blender/art_kit/hero_body.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 8368
+    },
+    {
+      "file": "apps/web-game/tools/blender/art_kit/hero_gear.py",
+      "replacement": "tools/normalize-{hero,soldier,interface}-art.py",
+      "bytes": 49258
+    }
+  ]
+}

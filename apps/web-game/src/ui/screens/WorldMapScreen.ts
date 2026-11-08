@@ -15,9 +15,12 @@ import { eventBus } from '../../app/event-bus';
 import { UNIT_LABELS, RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
 import type { ArmyUnitEntry, NPCEnemySummary, NPCListResponse } from '../../types/api.types';
 import { placeName, t } from '../../i18n';
+import { bindDialog } from '../components/dialog';
+import { TERRITORY_COLORS, territoryPixels } from '../components/territory-map';
+import { WorldAtlas, type AtlasEntry } from '../components/world-atlas';
 
 /**
- * The world map, painted by tools/blender/render_world_map.py. Borders and country colours are
+ * The world terrain uses normalized generated art. Borders and country colours are
  * drawn here from an id map rather than baked into the picture, so a region can change owner.
  */
 const WORLD_URL = '/assets/world/';
@@ -54,11 +57,6 @@ const COMPASS_SVG = `<svg viewBox="-60 -60 120 120" xmlns="http://www.w3.org/200
   <path d="M0-56V0H-7ZM56 0H0V-7ZM0 56V0H7ZM-56 0H0V7Z" fill="#3c2710" stroke="none"/>
   <path d="M-29-29-5 0 0-5ZM29-29 0-5 5 0ZM29 29 5 0 0 5ZM-29 29 0 5-5 0Z" fill="#a0814f" stroke-width="0.5"/>
 </svg>`;
-const RIBBON_SVG = `<svg viewBox="0 0 320 70" xmlns="http://www.w3.org/2000/svg" stroke="#4d3517" stroke-width="1.2">
-  <path d="M6 22 44 16 38 36 44 56 6 58 20 40Z" fill="#8a6a3e"/><path d="M314 22 276 16 282 36 276 56 314 58 300 40Z" fill="#8a6a3e"/>
-  <path d="M34 10Q160 28 286 10V48Q160 66 34 48Z" fill="#b59866"/>
-  <text x="160" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#3a2410" stroke="none" letter-spacing="2">${t('Thế Giới')}</text>
-</svg>`;
 
 interface WorldData {
   width: number;
@@ -70,15 +68,10 @@ interface WorldData {
   labels: Array<{ name: string; owner: string; rotate: number; x: number; y: number }>;
 }
 
-const OWNERS: Record<string, { name: string; color: [number, number, number]; alpha: number }> = {
-  // The sheet's washes: rust, sky blue, ochre and sage, with old wine for contested land.
-  ROME: { name: t('La Mã'), color: [182, 78, 38], alpha: 172 },
-  EGYPT: { name: t('Ai Cập'), color: [92, 156, 186], alpha: 172 },
-  PERSIA: { name: t('Ba Tư'), color: [226, 164, 60], alpha: 172 },
-  ZHONGGUO: { name: t('Trung Thổ'), color: [112, 146, 132], alpha: 172 },
-  CONTESTED: { name: t('Vùng tranh chấp'), color: [112, 58, 62], alpha: 170 },
-  WILD: { name: t('Vùng hoang'), color: [0, 0, 0], alpha: 0 },
-};
+const OWNERS: Record<string, { name: string; color: [number, number, number] }> = Object.fromEntries(
+  Object.entries({ ROME: t('La Mã'), EGYPT: t('Ai Cập'), PERSIA: t('Ba Tư'), ZHONGGUO: t('Trung Hoa'),
+    CONTESTED: t('Vùng tranh chấp'), WILD: t('Vùng hoang') }).map(([code, name]) => [code, { name, color: TERRITORY_COLORS[code] }]),
+);
 
 const OWNER_NOTES: Record<string, string> = {
   CONTESTED: t('Chưa thuộc về ai, các nước có thể tranh giành vùng này.'),
@@ -93,6 +86,14 @@ export class WorldMapScreen {
   private tint = document.createElement('canvas');
   private tooltip = el('div', { className: 'world-tooltip' });
   private details = el('div', { className: 'world-details' });
+  private sidebar = el('aside', { className: 'world-sidebar' });
+  private mapMode: 'political' | 'terrain' = 'political';
+  private focusedOwner: string | null = null;
+  private baseOwners = new Map<number, string>();
+  private atlas = new WorldAtlas();
+  private borderDetail = 0;
+  private zoomReadout = el('output', { className: 'world-zoom', attrs: { 'aria-label': t('Mức phóng to') } });
+  private resizeObserver = new ResizeObserver(() => this.applyTransform());
   private ids: Uint8ClampedArray | null = null;
   private idWidth = 0;
   private idHeight = 0;
@@ -126,6 +127,7 @@ export class WorldMapScreen {
   private tickHandle: number;
   private unsubscribe: () => void;
   private pendingFocus: string | null = null;
+  private releaseFocus: () => void = () => {};
   private campLayer = el('div', { className: 'world-camps' });
   private selectedCamp: string | null = null;
   private selectedOutpost: string | null = null;
@@ -149,24 +151,34 @@ export class WorldMapScreen {
 
   constructor(onClose: () => void) {
     this.onClose = onClose;
-    this.element = el('div', { className: 'world-map-overlay' });
+    this.element = el('div', { className: 'world-map-overlay', attrs: { 'data-panel': 'world-map' } });
     const header = el('div', { className: 'world-header' });
-    header.appendChild(el('h2', { text: t('Bản Đồ Thế Giới') }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
+    const heading = el('h2', { text: t('Bản Đồ Thế Giới') });
+    header.appendChild(heading);
+    const close = el('button', { className: 'side-panel-close', text: '✕', attrs: { 'aria-label': t('Đóng') } });
     close.addEventListener('click', () => this.onClose());
     header.appendChild(close);
     this.element.appendChild(header);
+    this.releaseFocus = bindDialog(this.element, this.element, heading, () => this.onClose());
 
-    const terrain = el('img', { className: 'world-terrain', attrs: { src: `${WORLD_URL}terrain.webp`, alt: t('Bản đồ thế giới'), draggable: 'false' } });
+    const terrain = el('img', { className: 'world-terrain', attrs: { src: `${WORLD_URL}terrain-realistic.webp`, alt: t('Bản đồ thế giới'), draggable: 'false' } });
     this.tint.className = 'world-tint';
     this.layer.append(terrain, this.tint);
     this.stage.appendChild(this.layer);
     this.stage.appendChild(this.tooltip);
-    this.stage.appendChild(this.details);
-    this.stage.appendChild(this.buildTools());
+    this.stage.tabIndex = 0;
+    this.stage.setAttribute('role', 'group');
+    this.stage.setAttribute('aria-label', t('Bản đồ: kéo để di chuyển, dùng phím mũi tên hoặc nút phóng to'));
+    this.sidebar.appendChild(this.details);
+    const workspace = el('div', { className: 'world-workspace' });
+    workspace.append(this.stage, this.sidebar);
+    this.element.appendChild(this.buildTools());
     this.tickHandle = window.setInterval(() => this.tickMarches(), 1000);
     this.unsubscribe = eventBus.on('progress:changed', () => void this.refreshCamps());
-    this.element.appendChild(this.stage);
+    this.element.appendChild(workspace);
+    this.element.dataset.mapMode = this.mapMode;
+    this.sidebar.append(this.buildLayers(), this.atlas.element);
+    this.resizeObserver.observe(this.stage);
     window.addEventListener('keydown', this.onKey);
     this.bindPanAndZoom();
     void this.load();
@@ -185,7 +197,7 @@ export class WorldMapScreen {
       }
       this.world = world;
       this.ids = ids;
-      world.regions.forEach((region) => this.regions.set(region.code, region));
+      world.regions.forEach((region) => { this.regions.set(region.code, region); this.baseOwners.set(region.code, region.owner); });
       this.paintTint();
       this.addMarkers(world);
       this.addLegend(world);
@@ -197,6 +209,7 @@ export class WorldMapScreen {
       this.applyTransform();
       await this.refreshCamps();
       if (this.pendingFocus) this.focusCamp(this.pendingFocus);
+      else if (this.stage.clientWidth < 620 && this.me) this.goTo(this.me.x, this.me.y, FOCUS_ZOOM);
     } catch {
       showToast(t('Không thể tải bản đồ thế giới'), 'error');
     }
@@ -232,47 +245,10 @@ export class WorldMapScreen {
     const context = this.tint.getContext('2d');
     if (!context) return;
     const output = context.createImageData(width, height);
-    const pixels = output.data;
-    const owners = new Map<number, string>();
-    const provinces = new Map<number, string>();
-    this.regions.forEach((region, code) => {
-      owners.set(code, region.owner);
-      provinces.set(code, region.province);
-    });
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const index = (y * width + x) * 4;
-        const code = ids[index];
-        if (!code) continue;
-        const ownerCode = owners.get(code) ?? 'WILD';
-        const owner = OWNERS[ownerCode];
-        let alpha = owner.alpha;
-        let [r, g, b] = owner.color;
-        if (code === this.hovered || code === this.pinned) {
-          // Lifted toward paper, as the sheet's darker wash would otherwise only get muddier.
-          r += (255 - r) * 0.34;
-          g += (240 - g) * 0.34;
-          b += (205 - b) * 0.34;
-          alpha = Math.max(alpha, 150);
-        }
-        const right = x + 1 < width ? ids[index + 4] : code;
-        const below = y + 1 < height ? ids[index + width * 4] : code;
-        const neighbour = right !== code ? right : below !== code ? below : code;
-        if (neighbour !== code && neighbour !== 0) {
-          // Pale chalk lines: bright between countries, fainter inside, faintest inside a province.
-          const foreign = owners.get(neighbour) !== ownerCode;
-          const sameProvince = provinces.get(neighbour) === provinces.get(code);
-          r = 250;
-          g = 240;
-          b = 216;
-          alpha = foreign ? 255 : sameProvince ? 96 : 176;
-        }
-        pixels[index] = r;
-        pixels[index + 1] = g;
-        pixels[index + 2] = b;
-        pixels[index + 3] = Math.min(alpha, 255);
-      }
-    }
+    output.data.set(territoryPixels(ids, width, height, this.regions.values(), {
+      mode: this.mapMode, hovered: this.hovered, pinned: this.pinned, focusedOwner: this.focusedOwner,
+      provinceBorders: this.zoom >= REGION_LABEL_ZOOM, plotBorders: this.zoom >= GRID_ZOOM,
+    }));
     context.putImageData(output, 0, 0);
   }
 
@@ -289,12 +265,11 @@ export class WorldMapScreen {
       this.layer.insertBefore(node, this.tint);
     };
     ornament('world-compass', COMPASS_SVG, 0.115, 0.78);
-    ornament('world-ribbon', RIBBON_SVG, 0.5, 0.93);
     for (const province of world.provinces) {
       place(el('div', { className: 'world-region-label', text: province.name }), province.x, province.y);
     }
     for (const label of world.labels) {
-      const node = el('div', { className: `world-country${label.owner === this.ownCiv ? ' own' : ''}`, text: label.name });
+      const node = el('div', { className: `world-country${label.owner === this.ownCiv ? ' own' : ''}`, text: OWNERS[label.owner]?.name ?? label.name });
       node.style.setProperty('--label-turn', `${label.rotate}deg`);
       place(node, label.x, label.y);
     }
@@ -312,15 +287,21 @@ export class WorldMapScreen {
   }
 
   private addLegend(world: WorldData) {
-    const legend = el('div', { className: 'world-legend' });
+    const previous = this.sidebar.querySelector<HTMLDetailsElement>('.world-legend');
+    const focused = previous?.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.owner : null;
+    const legend = el('details', { className: 'world-legend' });
+    legend.open = previous?.open ?? matchMedia('(min-width: 901px)').matches;
+    previous?.remove();
+    legend.appendChild(el('summary', { text: t('Lãnh thổ & ký hiệu') }));
     for (const [code, owner] of Object.entries(OWNERS)) {
-      const count = world.regions.filter((region) => region.owner === code).length;
-      const row = el('div', { className: `world-legend-row${code === this.ownCiv ? ' own' : ''}` });
+      const count = new Set(world.regions.filter((region) => region.owner === code).map(region => region.province)).size;
+      const row = el('button', { className: `world-legend-row world-owner-button${code === this.ownCiv ? ' own' : ''}`, attrs: { 'aria-pressed': String(this.focusedOwner === code), 'data-owner': code, 'aria-label': t('Xem lãnh thổ {0}', owner.name) } });
+      row.addEventListener('click', () => this.focusTerritory(code));
       const swatch = el('span', { className: 'world-swatch' });
       swatch.style.background = code === 'WILD' ? 'transparent' : `rgb(${owner.color.join(',')})`;
       row.appendChild(swatch);
       row.appendChild(el('span', { text: code === this.ownCiv ? t('{0} (nước bạn)', owner.name) : owner.name }));
-      row.appendChild(el('span', { className: 'world-legend-count', text: formatNumber(count) }));
+      row.appendChild(el('span', { className: 'world-legend-count', text: t('{0} tỉnh', formatNumber(count)) }));
       legend.appendChild(row);
     }
     for (const [danger, label] of [['easy', t('Trại dễ (thời kỳ trước)')], ['even', t('Trại vừa sức')], ['hard', t('Trại khó (thời kỳ sau)')], ['lair', t('Hang boss (phóng to để thấy)')]]) {
@@ -329,7 +310,103 @@ export class WorldMapScreen {
       row.appendChild(el('span', { text: label }));
       legend.appendChild(row);
     }
-    this.stage.appendChild(legend);
+    this.sidebar.insertBefore(legend, this.sidebar.querySelector('.world-layer-controls'));
+    if (focused) legend.querySelector<HTMLElement>(`[data-owner="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  }
+
+  private buildLayers() {
+    const layers = el('details', { className: 'world-layer-controls' });
+    layers.appendChild(el('summary', { text: t('Lớp hiển thị') }));
+    for (const [key, name] of [
+      ['cities', t('Thành phố')], ['zones', t('Vùng tranh chấp')], ['camps', t('Trại & Hang')], ['outposts', t('Tiền đồn')],
+      ['temples', t('Đền')], ['influence', t('Vùng ảnh hưởng đền')], ['trade', t('Giao thương')],
+      ['marches', t('Đường hành quân')], ['labels', t('Tên địa điểm')],
+    ]) {
+      const label = el('label');
+      const input = el('input', { attrs: { type: 'checkbox', 'data-map-layer': key } });
+      input.checked = key !== 'camps';
+      this.element.classList.toggle(`hide-${key}`, !input.checked);
+      input.addEventListener('change', () => this.element.classList.toggle(`hide-${key}`, !input.checked));
+      label.append(input, el('span', { text: name })); layers.appendChild(label);
+    }
+    return layers;
+  }
+
+  private provinceOwner(id: string) {
+    return [...this.regions.values()].find(region => region.province === id)?.owner ?? 'WILD';
+  }
+
+  private ownerAtTile(x: number, y: number) {
+    if (!this.ids || !this.world) return 'WILD';
+    const [fx, fy] = this.tileToFraction(x + .5, y + .5);
+    const px = Math.floor(fx * this.idWidth), py = Math.floor(fy * this.idHeight);
+    if (px < 0 || py < 0 || px >= this.idWidth || py >= this.idHeight) return 'WILD';
+    return this.regions.get(this.ids[(py * this.idWidth + px) * 4])?.owner ?? 'WILD';
+  }
+
+  private focusTerritory(code: string) {
+    if (!this.world) return;
+    this.focusedOwner = this.focusedOwner === code ? null : code;
+    this.sidebar.querySelectorAll<HTMLElement>('.world-owner-button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.owner === this.focusedOwner)));
+    if (!this.focusedOwner) { this.paintTint(); return; }
+    const provinces = this.world.provinces.filter(province => this.provinceOwner(province.id) === code);
+    if (provinces.length) {
+      const x = provinces.reduce((sum, province) => sum + province.x, 0) / provinces.length;
+      const y = provinces.reduce((sum, province) => sum + province.y, 0) / provinces.length;
+      this.goTo(x * this.world.grid.width, y * this.idHeight / (this.idWidth / this.world.grid.width), this.stage.clientWidth < 620 ? 3.5 : 1.8);
+    }
+    this.paintTint();
+  }
+
+  private refreshAtlas() {
+    if (!this.world) return;
+    const entries: AtlasEntry[] = [];
+    const add = (entry: AtlasEntry) => {
+      entry.distance = this.me ? Math.hypot(entry.x-this.me.x, entry.y-this.me.y) : undefined;
+      const select = entry.select;
+      entry.select = () => {
+        this.focusedOwner = null;
+        this.sidebar.querySelectorAll('.world-owner-button').forEach(button => button.setAttribute('aria-pressed', 'false'));
+        const input = this.sidebar.querySelector<HTMLInputElement>(`input[data-map-layer="${entry.kind}"]`);
+        if (input) { input.checked = true; this.element.classList.remove(`hide-${entry.kind}`); }
+        this.goTo(entry.x, entry.y, FOCUS_ZOOM); this.paintTint(); select();
+      };
+      entries.push(entry);
+    };
+    for (const province of this.world.provinces) {
+      const zone = this.zones.find(zone => zone.code === province.id);
+      const region = [...this.regions.values()].find(region => region.province === province.id);
+      if (!region) continue;
+      const x = zone?.x ?? Math.floor(province.x * this.world.grid.width);
+      const y = zone?.y ?? Math.floor(province.y * this.idHeight / (this.idWidth / this.world.grid.width));
+      add({ key: `province-${province.id}`, name: province.name, kind: zone ? 'zones' : 'territories', owner: region.owner, x, y,
+        note: zone?.war ? t('Có tuyên chiến') : zone?.owner?.guildName, war: Boolean(zone?.war),
+        select: () => { this.pinnedTile = { x, y }; this.pin(region); } });
+    }
+    for (const city of this.sieges?.cities ?? []) add({ key: `siege-${city.code}`, name: city.name, kind: 'cities', owner: city.holder.civilization,
+      x: city.x, y: city.y, war: Boolean(city.war), note: `${city.label}${city.holder.guildName ? ` · ${city.holder.guildName}` : ''}${city.war ? ` · ${t('Có tuyên chiến')}` : ''}`,
+      select: () => this.showSiegeCity(city) });
+    for (const city of this.cities) add({ key: `player-${city.id}`, name: city.name, kind: 'cities', owner: city.civilization ?? 'WILD',
+      x: city.x, y: city.y, note: city.username, select: () => this.showCity(city) });
+    for (const camp of this.camps) if (camp.x !== null && camp.y !== null) add({ key: `camp-${camp.id}`, name: camp.name,
+      kind: 'camps', owner: this.ownerAtTile(camp.x, camp.y), x: camp.x, y: camp.y, note: t('Cấp {0}', camp.level), select: () => this.focusCamp(camp.id) });
+    for (const temple of this.religion?.world ?? []) add({ key: `temple-${temple.id}`, name: t('Đền của {0}', temple.owner), kind: 'temples',
+      owner: temple.civilization ?? 'WILD', x: temple.x, y: temple.y, select: () => this.showTemple(temple) });
+    for (const place of this.trade?.places ?? []) add({ key: `trade-${place.code}`, name: place.name, kind: 'trade', owner: this.ownerAtTile(place.x, place.y),
+      x: place.x, y: place.y, select: () => this.showPlace(place) });
+    for (const outpost of this.outposts) add({ key: `outpost-${outpost.id}`, name: outpost.name, kind: 'outposts', owner: outpost.civilization ?? 'WILD',
+      x: outpost.x, y: outpost.y, note: outpost.owner, select: () => this.showOutpost(outpost) });
+    for (const place of this.savedPlaces()) add({ key: `saved-${place.x}-${place.y}`, name: place.name, kind: 'saved', owner: this.ownerAtTile(place.x, place.y),
+      x: place.x, y: place.y, select: () => { this.pinnedTile = { x: place.x, y: place.y }; } });
+    this.atlas.setEntries(entries);
+  }
+
+  private showSiegeCity(city: SiegeCityInfo) {
+    this.pin(null);
+    this.selectedPlace = city.code;
+    this.details.replaceChildren(el('h3', { text: city.name }));
+    this.details.classList.add('visible');
+    this.appendSiege(city);
   }
 
   private regionAt(clientX: number, clientY: number): Region | null {
@@ -348,7 +425,7 @@ export class WorldMapScreen {
     let lastY = 0;
     this.stage.addEventListener('pointerdown', (event) => {
       // Capturing the pointer would swallow clicks on camps and on the panels floating above.
-      if ((event.target as HTMLElement).closest('.world-camp, .world-player, .world-outpost, .world-place, .world-temple, .world-details, .world-legend, .world-tools')) return;
+      if ((event.target as HTMLElement).closest('.world-camp, .world-zone, .world-player, .world-outpost, .world-place, .world-temple, .world-details, .world-legend, .world-tools')) return;
       dragging = true;
       moved = 0;
       lastX = event.clientX;
@@ -390,6 +467,17 @@ export class WorldMapScreen {
       this.applyTransform();
     }, { passive: false });
     window.addEventListener('resize', this.onResize);
+    this.stage.addEventListener('keydown', (event) => {
+      if (event.target !== this.stage) return;
+      const shifts: Record<string, [number, number]> = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+      if (shifts[event.key]) {
+        event.preventDefault();
+        this.panX += shifts[event.key][0]; this.panY += shifts[event.key][1]; this.applyTransform();
+      } else if (['+', '=', '-'].includes(event.key)) {
+        event.preventDefault(); this.changeZoom(event.key === '-' ? 1 / 1.4 : 1.4);
+      } else if (event.key === 'Home') { event.preventDefault(); this.resetView(); }
+    });
+    this.stage.addEventListener('pointercancel', () => { dragging = false; });
   }
 
   private onResize = () => this.applyTransform();
@@ -409,9 +497,14 @@ export class WorldMapScreen {
     this.panY = Math.max(-limitY, Math.min(limitY, this.panY));
     this.layer.style.transform = `translate(-50%, -50%) translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
     this.layer.style.setProperty('--map-zoom', String(this.zoom));
-    this.layer.classList.toggle('show-regions', this.zoom >= REGION_LABEL_ZOOM);
+    this.layer.classList.toggle('show-regions', this.zoom >= (rect.width < 620 ? CITY_NAME_ZOOM : REGION_LABEL_ZOOM));
     this.layer.classList.toggle('show-grid', this.zoom >= GRID_ZOOM);
     this.layer.classList.toggle('show-city-names', this.zoom >= CITY_NAME_ZOOM);
+    this.layer.classList.toggle('map-detailed', baseWidth * this.zoom >= 760);
+    this.zoomReadout.textContent = `${Math.round(this.zoom * 100)}%`;
+    const borderDetail = this.zoom >= GRID_ZOOM ? 2 : this.zoom >= REGION_LABEL_ZOOM ? 1 : 0;
+    if (borderDetail !== this.borderDetail) { this.borderDetail = borderDetail; this.paintTint(); }
+
     this.scheduleCityLoad();
   }
 
@@ -421,8 +514,8 @@ export class WorldMapScreen {
     if (region) {
       const rect = this.stage.getBoundingClientRect();
       this.tooltip.textContent = `${region.name} · ${OWNERS[region.owner].name}`;
-      this.tooltip.style.left = `${clientX - rect.left + 14}px`;
-      this.tooltip.style.top = `${clientY - rect.top + 14}px`;
+      this.tooltip.style.left = `${Math.max(0, Math.min(clientX - rect.left + 14, rect.width - this.tooltip.offsetWidth - 8))}px`;
+      this.tooltip.style.top = `${Math.max(0, Math.min(clientY - rect.top + 14, rect.height - 40))}px`;
     }
     this.tooltip.classList.toggle('visible', Boolean(region));
     if (code !== this.hovered) {
@@ -701,7 +794,17 @@ export class WorldMapScreen {
 
   private buildTools(): HTMLElement {
     const tools = el('div', { className: 'world-tools' });
-    tools.appendChild(this.readout);
+    const mode = el('div', { className: 'world-mode', attrs: { role: 'group', 'aria-label': t('Chế độ bản đồ') } });
+    for (const [key, name] of [['political', t('Lãnh thổ')], ['terrain', t('Địa hình')]] as const) {
+      const button = el('button', { className: 'small-btn', text: name, attrs: { 'aria-pressed': String(this.mapMode === key) } });
+      button.addEventListener('click', () => {
+        this.mapMode = key; this.element.dataset.mapMode = key;
+        for (const child of mode.querySelectorAll('button')) child.setAttribute('aria-pressed', String(child === button));
+        this.paintTint();
+      });
+      mode.appendChild(button);
+    }
+    tools.append(mode, this.readout);
     const home = el('button', { className: 'small-btn', text: t('Thành của tôi') });
     home.addEventListener('click', () => {
       if (this.me) this.goTo(this.me.x, this.me.y, Math.max(this.zoom, FOCUS_ZOOM));
@@ -717,7 +820,29 @@ export class WorldMapScreen {
       if (x.value !== '' && y.value !== '') this.goTo(Number(x.value), Number(y.value), Math.max(this.zoom, GRID_ZOOM));
     });
     tools.append(x, y, go);
+    const zoomTools = el('div', { className: 'world-zoom-tools' });
+    for (const [label, text, action] of [
+      [t('Thu nhỏ'), '−', () => this.changeZoom(1 / 1.4)],
+      [t('Phóng to'), '+', () => this.changeZoom(1.4)],
+      [t('Xem toàn bản đồ'), t('Toàn cảnh'), () => this.resetView()],
+    ] as const) {
+      const button = el('button', { className: 'small-btn', text, attrs: { 'aria-label': label } });
+      button.addEventListener('click', action); zoomTools.appendChild(button);
+    }
+    zoomTools.appendChild(this.zoomReadout);
+    tools.appendChild(zoomTools);
     return tools;
+  }
+
+  private changeZoom(factor: number) {
+    this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoom * factor));
+    this.applyTransform();
+  }
+
+  private resetView() {
+    this.focusedOwner = null;
+    this.sidebar.querySelectorAll('.world-owner-button').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    this.zoom = MIN_ZOOM; this.panX = 0; this.panY = 0; this.applyTransform(); this.paintTint();
   }
 
   /** Centres a tile on screen. */
@@ -921,8 +1046,10 @@ export class WorldMapScreen {
       this.cityLayer.appendChild(marker);
     }
     this.drawOutposts();
+    this.drawZones();
     this.drawPlaces();
     this.drawTemples();
+    this.refreshAtlas();
   }
 
   private showCity(city: WorldCity) {
@@ -980,8 +1107,7 @@ export class WorldMapScreen {
     let changed = false;
     this.regions.forEach((region) => {
       const zone = data.zones.find((candidate) => candidate.code === region.province);
-      if (!zone) return;
-      const owner = zone.owner?.civilization ?? 'CONTESTED';
+      const owner = zone ? zone.owner?.civilization ?? 'CONTESTED' : this.baseOwners.get(region.code) ?? 'WILD';
       if (region.owner !== owner) {
         region.owner = owner;
         changed = true;
@@ -989,7 +1115,6 @@ export class WorldMapScreen {
     });
     if (changed) {
       this.paintTint();
-      this.stage.querySelector('.world-legend')?.remove();
       if (this.world) this.addLegend(this.world);
     }
   }
@@ -1070,8 +1195,29 @@ export class WorldMapScreen {
     }
   }
 
+  private drawZones() {
+    for (const zone of this.zones) {
+      const owner = zone.owner?.civilization ?? 'CONTESTED';
+      const marker = el('button', { className: `world-zone${zone.war ? ' at-war' : ''}`,
+        text: zone.war ? '!' : '', attrs: { 'aria-label': `${zone.name} · ${OWNERS[owner]?.name ?? owner}`, title: `${zone.name} · ${zone.owner?.guildName ?? t('Vùng tranh chấp')}${zone.war ? ` · ${t('Có tuyên chiến')}` : ''}` } });
+      marker.style.setProperty('--civ-color', `rgb(${(OWNERS[owner] ?? OWNERS.WILD).color.join(',')})`);
+      marker.addEventListener('click', () => {
+        const region = [...this.regions.values()].find(region => region.province === zone.code);
+        this.pinnedTile = { x: zone.x, y: zone.y }; this.pin(region ?? null);
+      });
+      this.placeAtTile(marker, zone.x, zone.y); this.cityLayer.appendChild(marker);
+    }
+  }
+
   /** Famous cities are already on the map's art; these markers are what makes them, and villages, clickable. */
   private drawPlaces() {
+    for (const city of this.sieges?.cities ?? []) {
+      if (this.trade?.places.some(place => place.code === city.code)) continue;
+      const marker = el('button', { className: `world-place siege-city ${city.size.toLowerCase()}${city.war ? ' besieged' : ''}`, attrs: { title: `${city.name} · ${OWNERS[city.holder.civilization]?.name ?? ''}` } });
+      marker.style.setProperty('--civ-color', `rgb(${(OWNERS[city.holder.civilization] ?? OWNERS.WILD).color.join(',')})`);
+      marker.addEventListener('click', () => this.showSiegeCity(city));
+      this.placeAtTile(marker, city.x, city.y); this.cityLayer.appendChild(marker);
+    }
     for (const place of this.trade?.places ?? []) {
       const siege = this.sieges?.cities.find((city) => city.code === place.code);
       const marker = el('button', { className: `world-place ${place.kind.toLowerCase()}`, attrs: { title: place.name } });
@@ -1093,6 +1239,7 @@ export class WorldMapScreen {
   private reopenPlace() {
     const place = this.trade?.places.find((candidate) => candidate.code === this.selectedPlace);
     if (place) this.showPlace(place);
+    else { const city = this.sieges?.cities.find(city => city.code === this.selectedPlace); if (city) this.showSiegeCity(city); }
   }
 
   private showPlace(place: TradePlace) {
@@ -1349,6 +1496,7 @@ export class WorldMapScreen {
   }
 
   private pin(region: Region | null) {
+    this.tooltip.classList.remove('visible');
     this.pinnedRegion = region;
     this.selectedCamp = null;
     this.selectedCity = null;
@@ -1376,6 +1524,8 @@ export class WorldMapScreen {
   }
 
   destroy() {
+    this.resizeObserver.disconnect();
+    this.releaseFocus();
     if (this.campTimer !== null) window.clearTimeout(this.campTimer);
     if (this.cityTimer !== null) window.clearTimeout(this.cityTimer);
     window.clearInterval(this.tickHandle);

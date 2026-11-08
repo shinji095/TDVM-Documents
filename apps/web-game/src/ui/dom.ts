@@ -26,6 +26,10 @@ export function formatNumber(value: number | string): string {
   return new Intl.NumberFormat(locale()).format(Math.floor(num));
 }
 
+export function formatCompactNumber(value: number | string): string {
+  return new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value));
+}
+
 export function formatDuration(seconds: number): string {
   if (seconds <= 0) return '00:00';
   const h = Math.floor(seconds / 3600);

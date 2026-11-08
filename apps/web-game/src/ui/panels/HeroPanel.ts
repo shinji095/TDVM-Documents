@@ -1,3 +1,4 @@
+import { revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, equipmentRarity, itemArt, personArt, potionArt, skillArt, slotArt } from '../art';
 import { portraitUrl } from '../../game/art/unit-art';
@@ -17,6 +18,7 @@ export interface HeroPanelOptions {
 
 const SKILL_GROUP_ORDER = ['ATTACK', 'DEFENSE', 'TROOP', 'LOGISTICS'] as const;
 const SLOT_ORDER = ['HELM', 'ARMOR', 'BELT', 'PANTS', 'BOOTS', 'EARRING', 'NECKLACE', 'RING', 'GLOVES', 'WEAPON'];
+const CIVILIZATION_NAMES: Record<string, string> = { ROME: 'La Mã', EGYPT: 'Ai Cập', PERSIA: 'Ba Tư', ZHONGGUO: 'Trung Hoa' };
 type BagFilter = 'ALL' | 'EQUIPMENT' | 'POTION' | 'SKILL';
 /** An empty belt or skill slot the store was opened for. */
 interface Target { belt?: number; skill?: number }
@@ -60,7 +62,7 @@ export class HeroPanel {
 
   constructor(options: HeroPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'hero-window' });
+    this.element = el('div', { className: 'hero-window', attrs: { 'data-panel': 'heroes' } });
   }
 
   async refresh() {
@@ -79,10 +81,12 @@ export class HeroPanel {
   private render() {
     const data = this.data;
     if (!data) return;
+    const focused = this.element.contains(document.activeElement) ? document.activeElement?.getAttribute('data-hero-focus') : null;
     this.element.innerHTML = '';
     const header = el('div', { className: 'hero-window-header' });
     header.appendChild(el('h3', { text: t('Anh Hùng · {0}/{1}', data.overview.heroes.length, data.overview.tavern.slots) }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
+    header.appendChild(el('span', { className: 'hero-civilization', text: this.civilization() }));
+    const close = el('button', { className: 'side-panel-close', text: '✕', attrs: { 'aria-label': t('Đóng'), 'data-hero-focus': 'close' } });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
     this.element.appendChild(header);
@@ -97,6 +101,11 @@ export class HeroPanel {
       body.appendChild(this.details(hero, data));
     }
     this.element.appendChild(body);
+    if (focused) this.element.querySelector<HTMLElement>(`[data-hero-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  }
+
+  private civilization() {
+    return t(CIVILIZATION_NAMES[(document.body.getAttribute('data-civ') ?? '').toUpperCase()] ?? 'Anh hùng');
   }
 
   // -- left: the roster ---------------------------------------------------
@@ -104,7 +113,7 @@ export class HeroPanel {
   private list(data: Data) {
     const column = el('div', { className: 'hero-list' });
     for (const hero of data.overview.heroes) {
-      const row = el('button', { className: `hero-list-row${hero.id === this.selected && !this.tavern ? ' selected' : ''}` });
+      const row = el('button', { className: `hero-list-row${hero.id === this.selected && !this.tavern ? ' selected' : ''}`, attrs: { 'aria-pressed': String(hero.id === this.selected && !this.tavern), 'data-hero-focus': `hero-${hero.id}` } });
       row.appendChild(artFrame(personArt('hero', hero.name, hero.isMain), { size: 'small', portrait: true, rarity: hero.rarity }));
       const text = el('span', { className: 'hero-list-text' });
       text.appendChild(el('span', { className: `hero-list-name rarity-${hero.rarity.toLowerCase()}`, text: hero.name }));
@@ -121,7 +130,7 @@ export class HeroPanel {
       });
       column.appendChild(row);
     }
-    const tavern = el('button', { className: `hero-list-row tavern${this.tavern ? ' selected' : ''}` });
+    const tavern = el('button', { className: `hero-list-row tavern${this.tavern ? ' selected' : ''}`, attrs: { 'aria-pressed': String(this.tavern), 'data-hero-focus': 'tavern' } });
     tavern.appendChild(el('span', { className: 'hero-list-text', text: data.overview.tavern.level ? t('Quán Rượu · {0} khách', data.overview.offers.length) : t('Quán Rượu (chưa xây)') }));
     tavern.addEventListener('click', () => {
       this.tavern = true;
@@ -152,6 +161,8 @@ export class HeroPanel {
     slots.forEach(([slot, label], index) => (index < half ? left : right).appendChild(this.slot(hero, slot, label, data)));
     const portrait = el('div', { className: 'hero-portrait' });
     portrait.appendChild(artFrame(personArt('hero', hero.name, hero.isMain, true), { size: 'large', portrait: true, rarity: hero.rarity }));
+    const image = portrait.querySelector('img');
+    if (image) { image.alt = `${hero.name} · ${this.civilization()}`; image.loading = 'eager'; }
     portrait.appendChild(el('span', { className: 'hero-portrait-level', text: String(hero.level) }));
     doll.append(left, portrait, right);
     stage.appendChild(doll);
@@ -193,7 +204,7 @@ export class HeroPanel {
     const worn = hero.equipment[slot];
     const owned = data.overview.equipment.filter((item) => item.slot === slot && item.level <= hero.level).reduce((sum, item) => sum + item.quantity, 0);
     const key = `equip:${slot}`;
-    const tile = el('button', { className: `hero-slot-tile${this.openSlot === key ? ' open' : ''}`, attrs: { title: worn ? data.overview.items[worn]?.name ?? worn : t('{0} (trống)', label) } });
+    const tile = el('button', { className: `hero-slot-tile${this.openSlot === key ? ' open' : ''}`, attrs: { title: worn ? data.overview.items[worn]?.name ?? worn : t('{0} (trống)', label), 'aria-label': worn ? `${label}: ${data.overview.items[worn]?.name ?? worn}` : t('{0} (trống)', label), 'aria-expanded': String(this.openSlot === key), 'data-hero-focus': key } });
     tile.appendChild(artFrame(slotArt(slot), { dim: !worn, rarity: worn ? equipmentRarity(worn) : 'white' }));
     tile.appendChild(el('span', { className: 'hero-slot-label', text: label }));
     if (!worn && owned > 0) tile.appendChild(el('span', { className: 'hero-slot-new', text: String(owned) }));
@@ -417,9 +428,9 @@ export class HeroPanel {
 
   private details(hero: Hero, data: Data) {
     const column = el('div', { className: 'hero-details' });
-    const tabs = el('div', { className: 'unit-tabs' });
+    const tabs = el('div', { className: 'unit-tabs', attrs: { role: 'group', 'aria-label': t('Anh hùng') } });
     for (const [key, label] of [['stats', t('Thông số')], ['bag', t('Kho đồ')], ['troops', t('Binh lính')]] as const) {
-      const tab = el('button', { className: `unit-tab${this.tab === key ? ' active' : ''}`, text: label });
+      const tab = el('button', { className: `unit-tab${this.tab === key ? ' active' : ''}`, text: label, attrs: { 'aria-pressed': String(this.tab === key), 'data-hero-focus': `tab-${key}` } });
       tab.addEventListener('click', () => {
         this.tab = key;
         if (key !== 'bag') this.target = {};
@@ -533,7 +544,7 @@ export class HeroPanel {
   private overview(hero: Hero, data: Data) {
     const box = el('div', { className: 'hero-overview' });
     const name = el('div', { className: 'hero-rename' });
-    const input = el('input', { attrs: { type: 'text', maxlength: '20', value: hero.name } }) as HTMLInputElement;
+    const input = el('input', { attrs: { type: 'text', maxlength: '20', value: hero.name, 'aria-label': t('Tên anh hùng') } }) as HTMLInputElement;
     input.disabled = hero.isMain;
     const rename = el('button', { className: 'small-btn', text: t('Đổi tên') }) as HTMLButtonElement;
     rename.disabled = hero.isMain;
@@ -746,8 +757,7 @@ export class HeroPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

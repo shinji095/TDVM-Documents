@@ -1,0 +1,214 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "../heroes/approved-roman-preview.png",
+  "iconGroups": [
+    {
+      "key": "equipment",
+      "names": [
+        "helm",
+        "breastplate",
+        "belt",
+        "greaves",
+        "boots",
+        "earring",
+        "necklace",
+        "ring",
+        "gauntlets",
+        "sword",
+        "leather_helm",
+        "bow",
+        "arrows",
+        "potion_red",
+        "potion_blue",
+        "potion_green",
+        "chest",
+        "crown",
+        "hourglass",
+        "censer"
+      ],
+      "items": [
+        "ornate ancient bronze helmet",
+        "bronze muscled cuirass",
+        "wide antique leather belt with gold buckle",
+        "pair of bronze shin greaves",
+        "pair of ancient leather boots",
+        "pair of gold gemstone earrings",
+        "gold lapis necklace",
+        "gold ruby ring",
+        "pair of bronze leather gauntlets",
+        "short Roman gladius sword diagonally",
+        "plain leather soldier helmet",
+        "wooden recurved bow diagonally",
+        "bundle of fletched arrows",
+        "red healing potion glass flask",
+        "blue mana potion glass flask",
+        "green vigor potion glass flask",
+        "wooden treasure chest filled with gold",
+        "antique gold laurel crown",
+        "bronze framed sand hourglass",
+        "gold incense burner with subtle thin smoke"
+      ]
+    },
+    {
+      "key": "goods",
+      "names": [
+        "agate",
+        "amber",
+        "anvil",
+        "coral",
+        "hammer",
+        "herb",
+        "ingots",
+        "jug",
+        "linen",
+        "lute",
+        "pickaxe",
+        "plow",
+        "saw",
+        "scroll",
+        "silver",
+        "statue",
+        "walnut"
+      ],
+      "items": [
+        "polished red banded agate gemstones",
+        "translucent golden amber stones",
+        "dark iron blacksmith anvil",
+        "branch of red sea coral",
+        "ancient wooden handled iron hammer",
+        "bundle of healing green herbs",
+        "stack of bronze iron metal ingots",
+        "brown glazed clay wine jug",
+        "folded pale ivory linen",
+        "ancient wooden lute",
+        "iron pickaxe diagonally",
+        "small ancient wooden metal plow",
+        "ancient bronze frame wood saw",
+        "rolled parchment scroll with wax seal",
+        "stack of silver coins",
+        "small bronze classical warrior statue",
+        "several walnuts in shells and one kernel"
+      ]
+    },
+    {
+      "key": "skills",
+      "names": [
+        "skill_banner",
+        "skill_berserk",
+        "skill_book",
+        "skill_cavalry",
+        "skill_charge",
+        "skill_drum",
+        "skill_fire",
+        "skill_leadership",
+        "skill_march",
+        "skill_medic",
+        "skill_plunder",
+        "skill_rally",
+        "skill_shield_wall",
+        "skill_siege",
+        "skill_spear_wall",
+        "skill_supply",
+        "skill_sword_dance",
+        "skill_volley",
+        "skill_wall"
+      ],
+      "items": [
+        "upright red gold eagle war banner",
+        "furious ancient warrior raising axe",
+        "antique leather bound skill book gold clasp",
+        "armored horse and cavalry rider",
+        "soldier lunging forward shield and spear",
+        "red bronze ancient war drum and sticks",
+        "burning bundle of arrows",
+        "bronze helmet encircled by laurel",
+        "marching leather boots and small banner",
+        "ivory bandages and herb satchel",
+        "gold coins spilling from leather loot bag",
+        "two raised ancient shields beneath red banner",
+        "overlapping Roman rectangular shields",
+        "wooden siege catapult throwing stone",
+        "three bronze spears held above shields",
+        "grain sack and clay water flask",
+        "crossed gleaming ancient swords",
+        "a fan of five arrows in flight",
+        "stone fortification wall and tower"
+      ]
+    },
+    {
+      "key": "navigation",
+      "names": [
+        "hud_army",
+        "hud_build",
+        "hud_food",
+        "hud_gold",
+        "hud_guild",
+        "hud_heroes",
+        "hud_items",
+        "hud_logout",
+        "hud_map",
+        "hud_menu",
+        "hud_quest",
+        "hud_religion",
+        "hud_research",
+        "hud_stone",
+        "hud_trade",
+        "hud_wood",
+        "hud_world"
+      ],
+      "items": [
+        "bronze helmet and crossed swords",
+        "architect hammer and small stone column",
+        "golden wheat sheaves and grain",
+        "stack of antique gold coins",
+        "two crossed burgundy gold heraldic banners",
+        "laurel crowned bronze hero helmet",
+        "open leather inventory satchel",
+        "ancient bronze doorway and outward arrow shaped metal inlay",
+        "unfurled parchment map with compass",
+        "three ornate bronze horizontal bars",
+        "parchment quest scroll with red wax seal",
+        "classical temple facade with glowing brazier",
+        "open parchment book and bronze astrolabe",
+        "three rough gray masonry stone blocks",
+        "balance scales with coins and small clay vase",
+        "stack of rough timber logs",
+        "bronze framed globe of the ancient world"
+      ]
+    }
+  ],
+  "prompts": [
+    {
+      "key": "equipment",
+      "prompt": "One production game UI ICON ATLAS in the approved realistic classical strategy game art direction. EXACT uniform FOUR COLUMNS by FIVE ROWS, twenty square cells in a portrait 4:5 canvas. Equal cells, no gaps, no lines, no frames. Every tile has the SAME solid very dark teal background #0b1515. No text or numerals anywhere. Each icon one beautiful sharply readable centered still life, realistic worn bronze, ivory cloth, wood, leather, natural stone, jewel color. Soft warm upper left light, restrained specular detail, contact shadow, realistic fine texture, no plastic look. At least 15% empty safe padding around every icon so silhouettes survive 32px display. Read LEFT TO RIGHT then TOP TO BOTTOM, tile subjects exactly: 1: ornate ancient bronze helmet; 2: bronze muscled cuirass; 3: wide antique leather belt with gold buckle; 4: pair of bronze shin greaves; 5: pair of ancient leather boots; 6: pair of gold gemstone earrings; 7: gold lapis necklace; 8: gold ruby ring; 9: pair of bronze leather gauntlets; 10: short Roman gladius sword diagonally; 11: plain leather soldier helmet; 12: wooden recurved bow diagonally; 13: bundle of fletched arrows; 14: red healing potion glass flask; 15: blue mana potion glass flask; 16: green vigor potion glass flask; 17: wooden treasure chest filled with gold; 18: antique gold laurel crown; 19: bronze framed sand hourglass; 20: gold incense burner with subtle thin smoke. All remaining 0 cells contain ONLY the same plain dark teal background, no objects. All tiles independent, no object crosses seam, exact regular grid essential for slicing. The reference supplies MATERIAL AND PALETTE QUALITY only; do not reproduce interface, lettering or female hero. No cartoon, no anime, no interface mockup, no decorative card borders, no excessive glow, no modern objects."
+    },
+    {
+      "key": "goods",
+      "prompt": "One production game UI ICON ATLAS in the approved realistic classical strategy game art direction. EXACT uniform FOUR COLUMNS by FIVE ROWS, twenty square cells in a portrait 4:5 canvas. Equal cells, no gaps, no lines, no frames. Every tile has the SAME solid very dark teal background #0b1515. No text or numerals anywhere. Each icon one beautiful sharply readable centered still life, realistic worn bronze, ivory cloth, wood, leather, natural stone, jewel color. Soft warm upper left light, restrained specular detail, contact shadow, realistic fine texture, no plastic look. At least 15% empty safe padding around every icon so silhouettes survive 32px display. Read LEFT TO RIGHT then TOP TO BOTTOM, tile subjects exactly: 1: polished red banded agate gemstones; 2: translucent golden amber stones; 3: dark iron blacksmith anvil; 4: branch of red sea coral; 5: ancient wooden handled iron hammer; 6: bundle of healing green herbs; 7: stack of bronze iron metal ingots; 8: brown glazed clay wine jug; 9: folded pale ivory linen; 10: ancient wooden lute; 11: iron pickaxe diagonally; 12: small ancient wooden metal plow; 13: ancient bronze frame wood saw; 14: rolled parchment scroll with wax seal; 15: stack of silver coins; 16: small bronze classical warrior statue; 17: several walnuts in shells and one kernel. All remaining 3 cells contain ONLY the same plain dark teal background, no objects. All tiles independent, no object crosses seam, exact regular grid essential for slicing. The reference supplies MATERIAL AND PALETTE QUALITY only; do not reproduce interface, lettering or female hero. No cartoon, no anime, no interface mockup, no decorative card borders, no excessive glow, no modern objects."
+    },
+    {
+      "key": "skills",
+      "prompt": "One production game UI ICON ATLAS in the approved realistic classical strategy game art direction. EXACT uniform FOUR COLUMNS by FIVE ROWS, twenty square cells in a portrait 4:5 canvas. Equal cells, no gaps, no lines, no frames. Every tile has the SAME solid very dark teal background #0b1515. No text or numerals anywhere. Each icon one beautiful sharply readable centered still life, realistic worn bronze, ivory cloth, wood, leather, natural stone, jewel color. Soft warm upper left light, restrained specular detail, contact shadow, realistic fine texture, no plastic look. At least 15% empty safe padding around every icon so silhouettes survive 32px display. Read LEFT TO RIGHT then TOP TO BOTTOM, tile subjects exactly: 1: upright red gold eagle war banner; 2: furious ancient warrior raising axe; 3: antique leather bound skill book gold clasp; 4: armored horse and cavalry rider; 5: soldier lunging forward shield and spear; 6: red bronze ancient war drum and sticks; 7: burning bundle of arrows; 8: bronze helmet encircled by laurel; 9: marching leather boots and small banner; 10: ivory bandages and herb satchel; 11: gold coins spilling from leather loot bag; 12: two raised ancient shields beneath red banner; 13: overlapping Roman rectangular shields; 14: wooden siege catapult throwing stone; 15: three bronze spears held above shields; 16: grain sack and clay water flask; 17: crossed gleaming ancient swords; 18: a fan of five arrows in flight; 19: stone fortification wall and tower. All remaining 1 cells contain ONLY the same plain dark teal background, no objects. All tiles independent, no object crosses seam, exact regular grid essential for slicing. The reference supplies MATERIAL AND PALETTE QUALITY only; do not reproduce interface, lettering or female hero. No cartoon, no anime, no interface mockup, no decorative card borders, no excessive glow, no modern objects."
+    },
+    {
+      "key": "navigation",
+      "prompt": "One production game UI ICON ATLAS in the approved realistic classical strategy game art direction. EXACT uniform FOUR COLUMNS by FIVE ROWS, twenty square cells in a portrait 4:5 canvas. Equal cells, no gaps, no lines, no frames. Every tile has the SAME solid very dark teal background #0b1515. No text or numerals anywhere. Each icon one beautiful sharply readable centered still life, realistic worn bronze, ivory cloth, wood, leather, natural stone, jewel color. Soft warm upper left light, restrained specular detail, contact shadow, realistic fine texture, no plastic look. At least 15% empty safe padding around every icon so silhouettes survive 32px display. Read LEFT TO RIGHT then TOP TO BOTTOM, tile subjects exactly: 1: bronze helmet and crossed swords; 2: architect hammer and small stone column; 3: golden wheat sheaves and grain; 4: stack of antique gold coins; 5: two crossed burgundy gold heraldic banners; 6: laurel crowned bronze hero helmet; 7: open leather inventory satchel; 8: ancient bronze doorway and outward arrow shaped metal inlay; 9: unfurled parchment map with compass; 10: three ornate bronze horizontal bars; 11: parchment quest scroll with red wax seal; 12: classical temple facade with glowing brazier; 13: open parchment book and bronze astrolabe; 14: three rough gray masonry stone blocks; 15: balance scales with coins and small clay vase; 16: stack of rough timber logs; 17: bronze framed globe of the ancient world. All remaining 3 cells contain ONLY the same plain dark teal background, no objects. All tiles independent, no object crosses seam, exact regular grid essential for slicing. The reference supplies MATERIAL AND PALETTE QUALITY only; do not reproduce interface, lettering or female hero. No cartoon, no anime, no interface mockup, no decorative card borders, no excessive glow, no modern objects."
+    },
+    {
+      "key": "people",
+      "prompt": "Create one premium realistic ancient game PORTRAIT ATLAS, exact 4 columns by 4 rows of equal SQUARE tiles, one square image. No gaps, borders, text, labels or UI. Read rows: row 1 ROMAN people with Roman column military market backdrop; row 2 EGYPTIAN people with sandstone temple market; row 3 PERSIAN people with Persepolis bazaar; row 4 CHINESE people with classical Chinese temple market. Each row has four independent waist-up portraits: column 1 adult male wealthy MERCHANT in richly woven civilian robes holding coin purse; column 2 adult female MERCHANT in elegant layered civilian robes holding small balance scales; column 3 older male MISSIONARY/priest in ivory ceremonial robes with civilization-specific stole, holding bronze incense burner; column 4 adult female MISSIONARY/priestess in modest ivory ceremonial robes holding sacred scroll. Realistically distinct faces, East Asian faces for Chinese, North African appearance for Egyptian, West Asian faces for Persian. No military armor or hero helmets. Match approved reference rendering: lifelike skin, fine linen weave, worn gold and bronze, warm restrained sunset, softly blurred authentic architecture. Ivory bronze dark teal burgundy palette; Egyptian lapis and Chinese jade accents. Entire heads and held objects inside tiles, ample 8% safety margin. Every tile precisely equal with seams at25/50/75% for slicing. Reference is quality/material/style only, not hero identity. No fantasy magic, plastic 3D, cartoons, modern objects or text."
+    },
+    {
+      "key": "siege",
+      "prompt": "Production realistic ancient strategy RPG MACHINE portrait atlas. Exact FOUR COLUMNS by TWO ROWS, EIGHT equal SQUARE tiles, whole image landscape aspect TWO TO ONE. No gaps, borders, text or UI. Columns from left to right ROME, EGYPT, PERSIA, CHINA. Row 1: a huge ancient GIANT CROSSBOW BALLISTA siege machine on wooden wheels, bronze fittings, stretched ropes, bolt and bow arms unmistakable. Row 2: an ancient COUNTERWEIGHT TREBUCHET on a sturdy timber frame with throwing arm, sling and heavy counterweight, unmistakable. Each cell a complete independent three-quarter view of one whole machine, all wheels/arms fully visible within 12% safe padding, soft warm sunset background of that civilization's fortified camp. Real wood grain, realistic taut rope, worn metal, stone dust, premium handcrafted ancient game quality matching the supplied approved hero reference's materials and light. Roman red brass details, Egyptian lapis gold details, Persian teal and patterned bronze, Chinese crimson jade details, grounded functional construction. No people, no animals, no modern guns, no fantasy magic, no plastic rendering. Equal exact grid essential for mathematical slicing. Reference is material/style/light only, no female hero or interface."
+    },
+    {
+      "key": "civilizations",
+      "prompt": "One production illustration atlas for a premium ancient civilization strategy game's faction choice screen, exact TWO COLUMNS by TWO ROWS of equal square paintings in one square image. No gutters, no frames, NO UI, NO text or lettering. Four independent scenes in reading order: top left ROME, sunlit marble Roman temple and triumphal arch with terracotta roofs, red gold eagle banners, cypress and classical columns; top right EGYPT, grand sandstone pylon temple and obelisks beside Nile, lapis turquoise ceremonial banners, palms and pyramids in distance; bottom left PERSIA, grand Persepolis palace with tall fluted columns, ornate teal copper gateways, patterned banners, distant dry mountains; bottom right CHINA, ancient Chinese imperial gate and layered curved tile palace roofs, jade gardens, cinnabar pillars, dark red gold banners, distant mountain haze. Highly detailed realistic cinematic matte painting, physically believable stone bronze wood fabric, unified warm sunset light, rich but restrained dark teal bronze ivory burgundy palette matching supplied Aurelia reference. Each scene centered landmark, dramatic silhouette readable as a cropped faction card. Keep architectural focus within each tile's central 80%, no figures crossing tile edges. Do not show giant hero faces or reproduce interface. Exact seams at50% width and height."
+    },
+    {
+      "key": "auth-background",
+      "prompt": "Create ONE cinematic high fidelity LANDSCAPE background illustration for a premium ancient civilization strategy game's login screen. Aspect16:9. The world of four ancient civilizations: foreground a quiet ancient stone terrace with bronze brazier and burgundy gold standards overlooking an immense golden valley; distant fictional city unites classical Roman columns/arches and terracotta roofs at left, sandstone Egyptian obelisks and pyramids far on horizon, patterned turquoise Persian palace in center distance, Chinese layered curved palace roofs and misty mountains far right. A deliberate original fantasy world panorama, believable crafted architecture, detailed realistic limestone, wood bronze and fabric, warm sunset through clouds, muted ivory and bronze light against deep teal shadows. Match supplied Aurelia reference's premium grounded realism and material quality. Broad simple dark region in rightmost45% so an HTML login form can be clearly placed there; left half has the richly detailed focal city landscape. No people in foreground, no giant character, no text, no logo, no UI, no card frame, no watermarks. Beautiful restrained painterly realism, not cartoon, not oversaturated, not plastic 3D."
+    }
+  ]
+}

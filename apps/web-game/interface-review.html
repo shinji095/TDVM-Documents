@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giao diện Civilization · Xem trước</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/styles/game.css" />
+    <style>
+      .review-controls { position: fixed; inset: 0 0 auto; z-index: 200; height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: #0b1515; border-bottom: 1px solid #826536; }
+      .review-controls select { min-height: 32px; max-width: 190px; }
+      .review-controls span { margin-left: auto; color: #c5b68f; font-size: 11px; }
+      #app-root { top: 44px; height: calc(100dvh - 44px); }
+      .world-map-overlay { top: 44px; }
+      @media (max-width: 620px) { .review-controls { gap: 4px; padding: 4px; } .review-controls span { display: none; } .review-controls select { min-width: 0; max-width: 34%; font-size: 11px; } }
+    </style>
+  </head>
+  <body>
+    <header class="review-controls">
+      <select id="review-screen" aria-label="Màn hình"><option value="city">Thành phố & quản lý</option><option value="login">Đăng nhập</option><option value="civilizations">Chọn nền văn minh</option><option value="battle">Báo cáo chiến đấu</option></select>
+      <select id="review-civ" aria-label="Nền văn minh"><option value="ROME">La Mã</option><option value="EGYPT">Ai Cập</option><option value="PERSIA">Ba Tư</option><option value="ZHONGGUO">Trung Hoa</option></select>
+      <select id="review-state" aria-label="Dữ liệu mẫu"><option value="ready">Sẵn sàng</option><option value="empty">Trống</option><option value="error">Lỗi tải</option></select>
+      <span>Dữ liệu mẫu cục bộ · Không tạo tài khoản hoặc thay đổi tiến trình chơi.</span>
+    </header>
+    <div id="app-root"><div id="game-container"></div><main id="ui-root"></main></div>
+    <script type="module" src="/src/review/interface.ts"></script>
+  </body>
+</html>

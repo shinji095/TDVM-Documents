@@ -1,0 +1,70 @@
+/* Campaign atlas: tools and intelligence have their own space, outside the map. */
+.world-map-overlay { gap: var(--space-2); }
+.world-header { height: auto; min-height: 52px; }
+.world-tools { position: static; flex: none; border-radius: var(--radius); gap: var(--space-2); padding: var(--space-2); background: var(--surface-deep); }
+.world-tools .small-btn, .world-tools input { min-height: 40px; }
+.world-zoom-tools { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.world-zoom { min-width: 48px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+.world-workspace { flex: 1; display: flex; min-height: 0; gap: var(--space-3); }
+.world-map-overlay .world-stage { flex: 1; width: auto; min-width: 0; min-height: 0; aspect-ratio: auto; margin: 0; background: #06292a; box-shadow: none; }
+.world-sidebar { display: flex; flex-direction: column; gap: var(--space-2); flex: 0 0 256px; overflow-y: auto; overscroll-behavior: contain; }
+.world-sidebar .world-details, .world-sidebar .world-legend { position: static; inset: auto; width: auto; max-height: none; min-width: 0; flex: none; margin: 0; font-size: var(--step-small); }
+.world-sidebar .world-details { padding: var(--space-3); }
+.world-sidebar .world-legend { display: block; padding: var(--space-2) var(--space-3); background: var(--surface-deep); }
+.world-legend summary { cursor: pointer; padding: var(--space-2) 0; font-family: var(--font-display); font-size: var(--step-label); color: var(--ink); }
+.world-legend-row { padding: var(--space-1) 0; }
+.world-tooltip { max-width: calc(100% - 16px); white-space: normal; overflow-wrap: anywhere; }
+.world-country { color: var(--ink); text-shadow: 0 2px 3px #000, 0 0 8px #000; font-family: var(--font-display); }
+.world-country.own { color: #ffdf93; }
+.world-region-label { color: #fff1cd; text-shadow: 0 1px 3px #000, 0 0 4px #000; }
+.world-compass { opacity: .65; filter: sepia(1) brightness(2); }
+.world-stage:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: -4px; }
+.world-sidebar .small-btn { min-height: 40px; }
+.world-layer:not(.map-detailed) :is(.world-camp, .world-city-name, .world-player-name, .world-region-label) { display: none; }
+.world-mode { display: flex; gap: var(--space-1); }
+.world-mode button[aria-pressed='true'] { color: var(--wood-0); background: var(--gilt-bright); border-color: var(--gilt-bright); }
+.world-map-overlay[data-map-mode='political'] .world-terrain { filter: saturate(.55) brightness(.75); }
+.world-map-overlay[data-map-mode='political'] .world-country { background: #111d19dc; border: 1px solid var(--gilt); padding: var(--space-1) var(--space-2); border-radius: var(--radius); }
+.world-owner-button { width: 100%; text-align: left; color: var(--ink); background: none; border: 1px solid transparent; cursor: pointer; min-height: 40px; padding: var(--space-1); font: inherit; }
+.world-owner-button:hover { background: var(--surface-raised); }
+.world-owner-button[aria-pressed='true'] { border-color: var(--gilt-bright); background: var(--surface-raised); }
+.world-owner-button .world-swatch { border-radius: var(--radius); }
+.world-owner-button[data-owner='CONTESTED'] .world-swatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, #d0bd9b 3px 4px); }
+.world-atlas, .world-layer-controls { flex: none; padding: var(--space-2) var(--space-3); background: var(--surface-deep); border: 1px solid var(--gilt-line); }
+.world-atlas summary, .world-layer-controls summary { cursor: pointer; padding: var(--space-2) 0; color: var(--ink); font-family: var(--font-display); font-size: var(--step-label); }
+.world-layer-controls label { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; color: var(--ink); cursor: pointer; }
+.world-layer-controls input { accent-color: var(--gilt-bright); width: 18px; height: 18px; }
+.world-atlas-filters { display: grid; gap: var(--space-2); margin-block: var(--space-2); }
+.world-atlas-filters :is(input, select) { width: 100%; min-width: 0; min-height: 40px; padding: var(--space-2); font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--gilt-line); }
+.world-atlas-count { color: var(--ink-dim); font-size: var(--step-small); }
+.world-atlas-list { display: grid; gap: var(--space-2); max-height: 360px; overflow-y: auto; overscroll-behavior: contain; }
+.world-atlas-entry { display: grid; gap: var(--space-1); text-align: left; padding: var(--space-2); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--step-small); border: 1px solid var(--gilt-line); border-left: 4px solid var(--owner-color); cursor: pointer; overflow-wrap: anywhere; }
+.world-atlas-entry:hover { background: var(--surface-raised); border-color: var(--gilt-bright); }
+.world-atlas-entry.at-war { border-top-color: var(--bad); }
+.hide-cities :is(.world-city, .world-player, .world-place.siege-city),
+.hide-zones .world-zone, .hide-camps .world-camp, .hide-outposts .world-outpost, .hide-temples .world-temple,
+.hide-influence .world-temple-area, .hide-trade .world-place:not(.siege-city),
+.hide-marches :is(.world-march-lines, .world-march-dots),
+.hide-labels :is(.world-country, .world-region-label, .world-city-name, .world-player-name) { display: none !important; }
+.world-zone { position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--map-zoom, 1))); width: 20px; height: 20px; padding: 0; background: var(--surface-deep); color: var(--ink); border: 3px solid var(--civ-color); border-radius: var(--radius); box-shadow: 0 0 0 1px #101714; pointer-events: auto; cursor: pointer; font-weight: 700; }
+.world-zone.at-war { color: var(--bad); outline: 2px solid var(--bad); outline-offset: 2px; }
+.world-layer:not(.map-detailed) .world-zone:not(.at-war) { display: none; }
+.world-layer:not(.map-detailed) .world-place.siege-city:not(.capital) { display: none; }
+@media (max-width: 900px) {
+  .world-workspace { flex-direction: column; gap: var(--space-2); }
+  .world-sidebar { flex: 0 1 auto; max-height: 42%; }
+  .world-sidebar .world-legend[open] { column-count: 2; column-gap: var(--space-4); }
+  .world-legend summary { column-span: all; }
+  .world-legend-row { break-inside: avoid; }
+  .world-tools { gap: var(--space-1); }
+  .world-tools .small-btn { min-height: 44px; }
+  .world-zoom-tools { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .world-header h2 { font-size: var(--step-label); padding: var(--space-2); }
+  .world-tools input { width: 44px; }
+  .world-readout { display: none; }
+  .world-tools .small-btn { padding: var(--space-1) var(--space-2); }
+  .world-sidebar .world-legend[open] { column-count: 1; }
+  .world-country { font-size: var(--step-small); letter-spacing: 0; }
+}

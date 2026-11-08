@@ -7,17 +7,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Peltast",
-      "file": "foot-t1.png",
+      "file": "portraits/foot-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 288,
-        "top": 317,
-        "right": 639,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 70,
         "attack": 5.1,
@@ -32,17 +27,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Peltast",
-      "file": "foot-t2.png",
+      "file": "portraits/foot-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 288,
-        "top": 312,
-        "right": 628,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 110,
         "attack": 7.6,
@@ -57,17 +47,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Peltast",
-      "file": "foot-t3.png",
+      "file": "portraits/foot-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 288,
-        "top": 256,
-        "right": 628,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 170,
         "attack": 8.9,
@@ -82,17 +67,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Peltast",
-      "file": "foot-t4.png",
+      "file": "portraits/foot-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 288,
-        "top": 256,
-        "right": 640,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 250,
         "attack": 10.2,
@@ -107,17 +87,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Halberdier",
-      "file": "pike-t1.png",
+      "file": "portraits/pike-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 182,
-        "right": 633,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 70,
         "attack": 6.4,
@@ -132,17 +107,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Halberdier",
-      "file": "pike-t2.png",
+      "file": "portraits/pike-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 182,
-        "right": 633,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 110,
         "attack": 8.9,
@@ -157,17 +127,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Halberdier",
-      "file": "pike-t3.png",
+      "file": "portraits/pike-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 182,
-        "right": 633,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 170,
         "attack": 10.2,
@@ -182,17 +147,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Halberdier",
-      "file": "pike-t4.png",
+      "file": "portraits/pike-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 182,
-        "right": 638,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 250,
         "attack": 11.5,
@@ -207,17 +167,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Archer",
-      "file": "archer-t1.png",
+      "file": "portraits/archer-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 417,
-        "top": 273,
-        "right": 573,
-        "bottom": 775
-      },
+      "bounds": null,
       "stats": {
         "hp": 45,
         "attack": 5.5,
@@ -232,17 +187,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Archer",
-      "file": "archer-t2.png",
+      "file": "portraits/archer-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 417,
-        "top": 273,
-        "right": 573,
-        "bottom": 775
-      },
+      "bounds": null,
       "stats": {
         "hp": 60,
         "attack": 8.2,
@@ -257,17 +207,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Archer",
-      "file": "archer-t3.png",
+      "file": "portraits/archer-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 417,
-        "top": 250,
-        "right": 573,
-        "bottom": 775
-      },
+      "bounds": null,
       "stats": {
         "hp": 90,
         "attack": 9.6,
@@ -282,17 +227,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Archer",
-      "file": "archer-t4.png",
+      "file": "portraits/archer-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 416,
-        "top": 250,
-        "right": 636,
-        "bottom": 775
-      },
+      "bounds": null,
       "stats": {
         "hp": 150,
         "attack": 11,
@@ -307,17 +247,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Cavalry",
-      "file": "cavalry-t1.png",
+      "file": "portraits/cavalry-t1-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 365,
-        "top": 232,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 80,
         "attack": 21.2,
@@ -332,17 +267,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Cavalry",
-      "file": "cavalry-t2.png",
+      "file": "portraits/cavalry-t2-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 365,
-        "top": 231,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 120,
         "attack": 24.7,
@@ -357,17 +287,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Cavalry",
-      "file": "cavalry-t3.png",
+      "file": "portraits/cavalry-t3-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 231,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 180,
         "attack": 31.8,
@@ -382,17 +307,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Cavalry",
-      "file": "cavalry-t4.png",
+      "file": "portraits/cavalry-t4-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 232,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 260,
         "attack": 35.3,
@@ -407,17 +327,12 @@
       "tier": 5,
       "tierName": "Special",
       "name": "Chu-Ko-Nu",
-      "file": "special-1.png",
+      "file": "portraits/special-1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 349,
-        "top": 257,
-        "right": 575,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 400,
         "attack": 29.4,
@@ -432,17 +347,12 @@
       "tier": 5,
       "tierName": "Special",
       "name": "Mangudai",
-      "file": "special-2.png",
+      "file": "portraits/special-2-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 298,
-        "right": 840,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 600,
         "attack": 52.9,

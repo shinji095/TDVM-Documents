@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, goodArt, personArt } from '../art';
 import { tradeApi, type AgentOffer, type Merchant, type TradeOverview } from '../../services/api/trade-api';
@@ -18,10 +19,11 @@ export class TradePanel {
 
   constructor(options: TradePanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel trade-panel', attrs: { 'data-panel': 'trade' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const data = await tradeApi.overview();
       const active = document.activeElement;
@@ -30,6 +32,7 @@ export class TradePanel {
       this.schedule(data);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải thương nhân'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải thương nhân'), () => void this.refresh());
     }
   }
 
@@ -45,11 +48,7 @@ export class TradePanel {
   private render(data: TradeOverview) {
     const previous = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Thương Nhân ({0}/{1})', data.merchants.length, data.slots) }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
-    close.addEventListener('click', () => this.options.onClose());
-    header.appendChild(close);
+    const header = panelHeader(t('Thương Nhân ({0}/{1})', data.merchants.length, data.slots), () => this.options.onClose(), 'action-trade');
     this.element.appendChild(header);
     const body = el('div', { className: 'side-panel-body' });
     if (data.level === 0) {
@@ -133,7 +132,7 @@ export class TradePanel {
 
     if (merchant.destinations.length) {
       const form = el('div', { className: 'guild-form hero-slot' });
-      const select = el('select') as HTMLSelectElement;
+      const select = el('select', { attrs: { 'aria-label': t('Điểm đến') } }) as HTMLSelectElement;
       for (const destination of merchant.destinations) {
         const label = destination.kind === 'CITY' ? t(' (thành)') : '';
         select.appendChild(el('option', { text: t('{0}{1} · {2} ô · {3}', destination.name, label, destination.distance, formatDuration(destination.seconds)), attrs: { value: destination.code } }));
@@ -178,8 +177,7 @@ export class TradePanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

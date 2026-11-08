@@ -1,0 +1,1850 @@
+{
+  "ROME": [
+    {
+      "code": "INFANTRY",
+      "name": "Bộ Binh",
+      "line": "foot",
+      "tier": 1,
+      "art": "foot-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 20,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 20,
+        "GOLD": 5
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_ELITE",
+      "name": "Bộ Binh Tinh Nhuệ",
+      "line": "foot",
+      "tier": 2,
+      "art": "foot-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 30,
+        "defense": 18
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 36,
+        "GOLD": 9
+      },
+      "durationPerUnit": 44,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_GUARD",
+      "name": "Bộ Binh Cận Vệ",
+      "line": "foot",
+      "tier": 3,
+      "art": "foot-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 35,
+        "defense": 21
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 52,
+        "GOLD": 13
+      },
+      "durationPerUnit": 56,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_IMPERIAL",
+      "name": "Bộ Binh Hoàng Gia",
+      "line": "foot",
+      "tier": 4,
+      "art": "foot-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 40,
+        "defense": 29
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 76,
+        "GOLD": 19
+      },
+      "durationPerUnit": 71,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE",
+      "name": "Giáo Binh",
+      "line": "pike",
+      "tier": 1,
+      "art": "pike-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 25,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 20,
+        "GOLD": 6
+      },
+      "durationPerUnit": 35,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_ELITE",
+      "name": "Giáo Binh Tinh Nhuệ",
+      "line": "pike",
+      "tier": 2,
+      "art": "pike-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 35,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 32,
+        "GOLD": 10
+      },
+      "durationPerUnit": 48,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_GUARD",
+      "name": "Giáo Binh Cận Vệ",
+      "line": "pike",
+      "tier": 3,
+      "art": "pike-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 40,
+        "defense": 17
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 12,
+        "FOOD": 48,
+        "GOLD": 14
+      },
+      "durationPerUnit": 62,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_IMPERIAL",
+      "name": "Giáo Binh Hoàng Gia",
+      "line": "pike",
+      "tier": 4,
+      "art": "pike-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 45,
+        "defense": 25
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 18,
+        "FOOD": 72,
+        "GOLD": 22
+      },
+      "durationPerUnit": 80,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER",
+      "name": "Cung Thủ",
+      "line": "archer",
+      "tier": 1,
+      "art": "archer-t1",
+      "stats": {
+        "hp": 60,
+        "attack": 25,
+        "defense": 5
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 15,
+        "GOLD": 4
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_ELITE",
+      "name": "Cung Thủ Tinh Nhuệ",
+      "line": "archer",
+      "tier": 2,
+      "art": "archer-t2",
+      "stats": {
+        "hp": 80,
+        "attack": 38,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 23,
+        "GOLD": 6
+      },
+      "durationPerUnit": 39,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_GUARD",
+      "name": "Cung Thủ Cận Vệ",
+      "line": "archer",
+      "tier": 3,
+      "art": "archer-t3",
+      "stats": {
+        "hp": 120,
+        "attack": 44,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 11,
+        "FOOD": 33,
+        "GOLD": 9
+      },
+      "durationPerUnit": 50,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_IMPERIAL",
+      "name": "Cung Thủ Hoàng Gia",
+      "line": "archer",
+      "tier": 4,
+      "art": "archer-t4",
+      "stats": {
+        "hp": 200,
+        "attack": 50,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 17,
+        "FOOD": 50,
+        "GOLD": 13
+      },
+      "durationPerUnit": 65,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY",
+      "name": "Kỵ Binh",
+      "line": "cavalry",
+      "tier": 1,
+      "art": "cavalry-t1",
+      "stats": {
+        "hp": 150,
+        "attack": 30,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 10,
+        "FOOD": 25,
+        "GOLD": 10
+      },
+      "durationPerUnit": 60,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_ELITE",
+      "name": "Kỵ Binh Tinh Nhuệ",
+      "line": "cavalry",
+      "tier": 2,
+      "art": "cavalry-t2",
+      "stats": {
+        "hp": 225,
+        "attack": 35,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 15,
+        "FOOD": 38,
+        "GOLD": 15
+      },
+      "durationPerUnit": 78,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_GUARD",
+      "name": "Kỵ Binh Cận Vệ",
+      "line": "cavalry",
+      "tier": 3,
+      "art": "cavalry-t3",
+      "stats": {
+        "hp": 338,
+        "attack": 45,
+        "defense": 20
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 23,
+        "FOOD": 57,
+        "GOLD": 23
+      },
+      "durationPerUnit": 103,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_IMPERIAL",
+      "name": "Kỵ Binh Hoàng Gia",
+      "line": "cavalry",
+      "tier": 4,
+      "art": "cavalry-t4",
+      "stats": {
+        "hp": 488,
+        "attack": 50,
+        "defense": 30
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 34,
+        "FOOD": 85,
+        "GOLD": 34
+      },
+      "durationPerUnit": 133,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARMORED_KNIGHT",
+      "name": "Hiệp Sĩ Giáp Trụ",
+      "line": "special",
+      "tier": 5,
+      "art": "special-1",
+      "stats": {
+        "hp": 938,
+        "attack": 150,
+        "defense": 75
+      },
+      "cost": {
+        "WOOD": 100,
+        "STONE": 0,
+        "FOOD": 270,
+        "GOLD": 100
+      },
+      "durationPerUnit": 465,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "GLADIATOR",
+      "name": "Giác Đấu Sĩ",
+      "line": "special",
+      "tier": 5,
+      "art": "special-2",
+      "stats": {
+        "hp": 750,
+        "attack": 225,
+        "defense": 36
+      },
+      "cost": {
+        "WOOD": 85,
+        "STONE": 0,
+        "FOOD": 225,
+        "GOLD": 85
+      },
+      "durationPerUnit": 390,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "GIANT_CROSSBOW",
+      "name": "Nỏ Khổng Lồ",
+      "line": "siege",
+      "tier": 3,
+      "art": "siege-1",
+      "stats": {
+        "hp": 180,
+        "attack": 40,
+        "defense": 8
+      },
+      "cost": {
+        "WOOD": 120,
+        "STONE": 0,
+        "FOOD": 40,
+        "GOLD": 60
+      },
+      "durationPerUnit": 150,
+      "population": 3,
+      "buildingDamage": 30,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "TREBUCHET",
+      "name": "Máy Bắn Đá",
+      "line": "siege",
+      "tier": 4,
+      "art": "siege-2",
+      "stats": {
+        "hp": 260,
+        "attack": 30,
+        "defense": 15
+      },
+      "cost": {
+        "WOOD": 260,
+        "STONE": 80,
+        "FOOD": 60,
+        "GOLD": 120
+      },
+      "durationPerUnit": 300,
+      "population": 3,
+      "buildingDamage": 150,
+      "requirements": [],
+      "canTrain": true
+    }
+  ],
+  "EGYPT": [
+    {
+      "code": "INFANTRY",
+      "name": "Bộ Binh",
+      "line": "foot",
+      "tier": 1,
+      "art": "foot-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 20,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 20,
+        "GOLD": 5
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_ELITE",
+      "name": "Bộ Binh Tinh Nhuệ",
+      "line": "foot",
+      "tier": 2,
+      "art": "foot-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 30,
+        "defense": 18
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 36,
+        "GOLD": 9
+      },
+      "durationPerUnit": 44,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_GUARD",
+      "name": "Bộ Binh Cận Vệ",
+      "line": "foot",
+      "tier": 3,
+      "art": "foot-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 35,
+        "defense": 21
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 52,
+        "GOLD": 13
+      },
+      "durationPerUnit": 56,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_IMPERIAL",
+      "name": "Bộ Binh Hoàng Gia",
+      "line": "foot",
+      "tier": 4,
+      "art": "foot-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 40,
+        "defense": 29
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 76,
+        "GOLD": 19
+      },
+      "durationPerUnit": 71,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE",
+      "name": "Giáo Binh",
+      "line": "pike",
+      "tier": 1,
+      "art": "pike-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 25,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 20,
+        "GOLD": 6
+      },
+      "durationPerUnit": 35,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_ELITE",
+      "name": "Giáo Binh Tinh Nhuệ",
+      "line": "pike",
+      "tier": 2,
+      "art": "pike-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 35,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 32,
+        "GOLD": 10
+      },
+      "durationPerUnit": 48,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_GUARD",
+      "name": "Giáo Binh Cận Vệ",
+      "line": "pike",
+      "tier": 3,
+      "art": "pike-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 40,
+        "defense": 17
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 12,
+        "FOOD": 48,
+        "GOLD": 14
+      },
+      "durationPerUnit": 62,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_IMPERIAL",
+      "name": "Giáo Binh Hoàng Gia",
+      "line": "pike",
+      "tier": 4,
+      "art": "pike-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 45,
+        "defense": 25
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 18,
+        "FOOD": 72,
+        "GOLD": 22
+      },
+      "durationPerUnit": 80,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER",
+      "name": "Cung Thủ",
+      "line": "archer",
+      "tier": 1,
+      "art": "archer-t1",
+      "stats": {
+        "hp": 60,
+        "attack": 25,
+        "defense": 5
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 15,
+        "GOLD": 4
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_ELITE",
+      "name": "Cung Thủ Tinh Nhuệ",
+      "line": "archer",
+      "tier": 2,
+      "art": "archer-t2",
+      "stats": {
+        "hp": 80,
+        "attack": 38,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 23,
+        "GOLD": 6
+      },
+      "durationPerUnit": 39,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_GUARD",
+      "name": "Cung Thủ Cận Vệ",
+      "line": "archer",
+      "tier": 3,
+      "art": "archer-t3",
+      "stats": {
+        "hp": 120,
+        "attack": 44,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 11,
+        "FOOD": 33,
+        "GOLD": 9
+      },
+      "durationPerUnit": 50,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_IMPERIAL",
+      "name": "Cung Thủ Hoàng Gia",
+      "line": "archer",
+      "tier": 4,
+      "art": "archer-t4",
+      "stats": {
+        "hp": 200,
+        "attack": 50,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 17,
+        "FOOD": 50,
+        "GOLD": 13
+      },
+      "durationPerUnit": 65,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY",
+      "name": "Kỵ Binh",
+      "line": "cavalry",
+      "tier": 1,
+      "art": "cavalry-t1",
+      "stats": {
+        "hp": 150,
+        "attack": 30,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 10,
+        "FOOD": 25,
+        "GOLD": 10
+      },
+      "durationPerUnit": 60,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_ELITE",
+      "name": "Kỵ Binh Tinh Nhuệ",
+      "line": "cavalry",
+      "tier": 2,
+      "art": "cavalry-t2",
+      "stats": {
+        "hp": 225,
+        "attack": 35,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 15,
+        "FOOD": 38,
+        "GOLD": 15
+      },
+      "durationPerUnit": 78,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_GUARD",
+      "name": "Kỵ Binh Cận Vệ",
+      "line": "cavalry",
+      "tier": 3,
+      "art": "cavalry-t3",
+      "stats": {
+        "hp": 338,
+        "attack": 45,
+        "defense": 20
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 23,
+        "FOOD": 57,
+        "GOLD": 23
+      },
+      "durationPerUnit": 103,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_IMPERIAL",
+      "name": "Kỵ Binh Hoàng Gia",
+      "line": "cavalry",
+      "tier": 4,
+      "art": "cavalry-t4",
+      "stats": {
+        "hp": 488,
+        "attack": 50,
+        "defense": 30
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 34,
+        "FOOD": 85,
+        "GOLD": 34
+      },
+      "durationPerUnit": 133,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CHARIOT",
+      "name": "Chiến Xa",
+      "line": "special",
+      "tier": 5,
+      "art": "special-1",
+      "stats": {
+        "hp": 1125,
+        "attack": 225,
+        "defense": 75
+      },
+      "cost": {
+        "WOOD": 140,
+        "STONE": 0,
+        "FOOD": 380,
+        "GOLD": 140
+      },
+      "durationPerUnit": 655,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ANUBIS_GUARD",
+      "name": "Vệ Binh Anubis",
+      "line": "special",
+      "tier": 5,
+      "art": "special-2",
+      "stats": {
+        "hp": 750,
+        "attack": 150,
+        "defense": 36
+      },
+      "cost": {
+        "WOOD": 80,
+        "STONE": 0,
+        "FOOD": 210,
+        "GOLD": 80
+      },
+      "durationPerUnit": 360,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "GIANT_CROSSBOW",
+      "name": "Nỏ Khổng Lồ",
+      "line": "siege",
+      "tier": 3,
+      "art": "siege-1",
+      "stats": {
+        "hp": 180,
+        "attack": 40,
+        "defense": 8
+      },
+      "cost": {
+        "WOOD": 120,
+        "STONE": 0,
+        "FOOD": 40,
+        "GOLD": 60
+      },
+      "durationPerUnit": 150,
+      "population": 3,
+      "buildingDamage": 30,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "TREBUCHET",
+      "name": "Máy Bắn Đá",
+      "line": "siege",
+      "tier": 4,
+      "art": "siege-2",
+      "stats": {
+        "hp": 260,
+        "attack": 30,
+        "defense": 15
+      },
+      "cost": {
+        "WOOD": 260,
+        "STONE": 80,
+        "FOOD": 60,
+        "GOLD": 120
+      },
+      "durationPerUnit": 300,
+      "population": 3,
+      "buildingDamage": 150,
+      "requirements": [],
+      "canTrain": true
+    }
+  ],
+  "PERSIA": [
+    {
+      "code": "INFANTRY",
+      "name": "Bộ Binh",
+      "line": "foot",
+      "tier": 1,
+      "art": "foot-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 20,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 20,
+        "GOLD": 5
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_ELITE",
+      "name": "Bộ Binh Tinh Nhuệ",
+      "line": "foot",
+      "tier": 2,
+      "art": "foot-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 30,
+        "defense": 18
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 36,
+        "GOLD": 9
+      },
+      "durationPerUnit": 44,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_GUARD",
+      "name": "Bộ Binh Cận Vệ",
+      "line": "foot",
+      "tier": 3,
+      "art": "foot-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 35,
+        "defense": 21
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 52,
+        "GOLD": 13
+      },
+      "durationPerUnit": 56,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_IMPERIAL",
+      "name": "Bộ Binh Hoàng Gia",
+      "line": "foot",
+      "tier": 4,
+      "art": "foot-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 40,
+        "defense": 29
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 76,
+        "GOLD": 19
+      },
+      "durationPerUnit": 71,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE",
+      "name": "Giáo Binh",
+      "line": "pike",
+      "tier": 1,
+      "art": "pike-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 25,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 20,
+        "GOLD": 6
+      },
+      "durationPerUnit": 35,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_ELITE",
+      "name": "Giáo Binh Tinh Nhuệ",
+      "line": "pike",
+      "tier": 2,
+      "art": "pike-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 35,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 32,
+        "GOLD": 10
+      },
+      "durationPerUnit": 48,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_GUARD",
+      "name": "Giáo Binh Cận Vệ",
+      "line": "pike",
+      "tier": 3,
+      "art": "pike-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 40,
+        "defense": 17
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 12,
+        "FOOD": 48,
+        "GOLD": 14
+      },
+      "durationPerUnit": 62,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_IMPERIAL",
+      "name": "Giáo Binh Hoàng Gia",
+      "line": "pike",
+      "tier": 4,
+      "art": "pike-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 45,
+        "defense": 25
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 18,
+        "FOOD": 72,
+        "GOLD": 22
+      },
+      "durationPerUnit": 80,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER",
+      "name": "Cung Thủ",
+      "line": "archer",
+      "tier": 1,
+      "art": "archer-t1",
+      "stats": {
+        "hp": 60,
+        "attack": 25,
+        "defense": 5
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 15,
+        "GOLD": 4
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_ELITE",
+      "name": "Cung Thủ Tinh Nhuệ",
+      "line": "archer",
+      "tier": 2,
+      "art": "archer-t2",
+      "stats": {
+        "hp": 80,
+        "attack": 38,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 23,
+        "GOLD": 6
+      },
+      "durationPerUnit": 39,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_GUARD",
+      "name": "Cung Thủ Cận Vệ",
+      "line": "archer",
+      "tier": 3,
+      "art": "archer-t3",
+      "stats": {
+        "hp": 120,
+        "attack": 44,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 11,
+        "FOOD": 33,
+        "GOLD": 9
+      },
+      "durationPerUnit": 50,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_IMPERIAL",
+      "name": "Cung Thủ Hoàng Gia",
+      "line": "archer",
+      "tier": 4,
+      "art": "archer-t4",
+      "stats": {
+        "hp": 200,
+        "attack": 50,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 17,
+        "FOOD": 50,
+        "GOLD": 13
+      },
+      "durationPerUnit": 65,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY",
+      "name": "Kỵ Binh",
+      "line": "cavalry",
+      "tier": 1,
+      "art": "cavalry-t1",
+      "stats": {
+        "hp": 150,
+        "attack": 30,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 10,
+        "FOOD": 25,
+        "GOLD": 10
+      },
+      "durationPerUnit": 60,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_ELITE",
+      "name": "Kỵ Binh Tinh Nhuệ",
+      "line": "cavalry",
+      "tier": 2,
+      "art": "cavalry-t2",
+      "stats": {
+        "hp": 225,
+        "attack": 35,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 15,
+        "FOOD": 38,
+        "GOLD": 15
+      },
+      "durationPerUnit": 78,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_GUARD",
+      "name": "Kỵ Binh Cận Vệ",
+      "line": "cavalry",
+      "tier": 3,
+      "art": "cavalry-t3",
+      "stats": {
+        "hp": 338,
+        "attack": 45,
+        "defense": 20
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 23,
+        "FOOD": 57,
+        "GOLD": 23
+      },
+      "durationPerUnit": 103,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_IMPERIAL",
+      "name": "Kỵ Binh Hoàng Gia",
+      "line": "cavalry",
+      "tier": 4,
+      "art": "cavalry-t4",
+      "stats": {
+        "hp": 488,
+        "attack": 50,
+        "defense": 30
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 34,
+        "FOOD": 85,
+        "GOLD": 34
+      },
+      "durationPerUnit": 133,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "WAR_ELEPHANT",
+      "name": "Voi Chiến Ba Tư",
+      "line": "special",
+      "tier": 5,
+      "art": "special-1",
+      "stats": {
+        "hp": 1312,
+        "attack": 236,
+        "defense": 45
+      },
+      "cost": {
+        "WOOD": 150,
+        "STONE": 0,
+        "FOOD": 395,
+        "GOLD": 150
+      },
+      "durationPerUnit": 680,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "MUSLIM_CAVALIER",
+      "name": "Kỵ Sĩ Hồi Giáo",
+      "line": "special",
+      "tier": 5,
+      "art": "special-2",
+      "stats": {
+        "hp": 938,
+        "attack": 173,
+        "defense": 75
+      },
+      "cost": {
+        "WOOD": 110,
+        "STONE": 0,
+        "FOOD": 295,
+        "GOLD": 110
+      },
+      "durationPerUnit": 510,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "GIANT_CROSSBOW",
+      "name": "Nỏ Khổng Lồ",
+      "line": "siege",
+      "tier": 3,
+      "art": "siege-1",
+      "stats": {
+        "hp": 180,
+        "attack": 40,
+        "defense": 8
+      },
+      "cost": {
+        "WOOD": 120,
+        "STONE": 0,
+        "FOOD": 40,
+        "GOLD": 60
+      },
+      "durationPerUnit": 150,
+      "population": 3,
+      "buildingDamage": 30,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "TREBUCHET",
+      "name": "Máy Bắn Đá",
+      "line": "siege",
+      "tier": 4,
+      "art": "siege-2",
+      "stats": {
+        "hp": 260,
+        "attack": 30,
+        "defense": 15
+      },
+      "cost": {
+        "WOOD": 260,
+        "STONE": 80,
+        "FOOD": 60,
+        "GOLD": 120
+      },
+      "durationPerUnit": 300,
+      "population": 3,
+      "buildingDamage": 150,
+      "requirements": [],
+      "canTrain": true
+    }
+  ],
+  "ZHONGGUO": [
+    {
+      "code": "INFANTRY",
+      "name": "Bộ Binh",
+      "line": "foot",
+      "tier": 1,
+      "art": "foot-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 20,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 20,
+        "GOLD": 5
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_ELITE",
+      "name": "Bộ Binh Tinh Nhuệ",
+      "line": "foot",
+      "tier": 2,
+      "art": "foot-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 30,
+        "defense": 18
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 36,
+        "GOLD": 9
+      },
+      "durationPerUnit": 44,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_GUARD",
+      "name": "Bộ Binh Cận Vệ",
+      "line": "foot",
+      "tier": 3,
+      "art": "foot-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 35,
+        "defense": 21
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 52,
+        "GOLD": 13
+      },
+      "durationPerUnit": 56,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "INFANTRY_IMPERIAL",
+      "name": "Bộ Binh Hoàng Gia",
+      "line": "foot",
+      "tier": 4,
+      "art": "foot-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 40,
+        "defense": 29
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 0,
+        "FOOD": 76,
+        "GOLD": 19
+      },
+      "durationPerUnit": 71,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE",
+      "name": "Giáo Binh",
+      "line": "pike",
+      "tier": 1,
+      "art": "pike-t1",
+      "stats": {
+        "hp": 100,
+        "attack": 25,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 20,
+        "GOLD": 6
+      },
+      "durationPerUnit": 35,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_ELITE",
+      "name": "Giáo Binh Tinh Nhuệ",
+      "line": "pike",
+      "tier": 2,
+      "art": "pike-t2",
+      "stats": {
+        "hp": 157,
+        "attack": 35,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 32,
+        "GOLD": 10
+      },
+      "durationPerUnit": 48,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_GUARD",
+      "name": "Giáo Binh Cận Vệ",
+      "line": "pike",
+      "tier": 3,
+      "art": "pike-t3",
+      "stats": {
+        "hp": 243,
+        "attack": 40,
+        "defense": 17
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 12,
+        "FOOD": 48,
+        "GOLD": 14
+      },
+      "durationPerUnit": 62,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "PIKE_IMPERIAL",
+      "name": "Giáo Binh Hoàng Gia",
+      "line": "pike",
+      "tier": 4,
+      "art": "pike-t4",
+      "stats": {
+        "hp": 357,
+        "attack": 45,
+        "defense": 25
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 18,
+        "FOOD": 72,
+        "GOLD": 22
+      },
+      "durationPerUnit": 80,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER",
+      "name": "Cung Thủ",
+      "line": "archer",
+      "tier": 1,
+      "art": "archer-t1",
+      "stats": {
+        "hp": 60,
+        "attack": 25,
+        "defense": 5
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 5,
+        "FOOD": 15,
+        "GOLD": 4
+      },
+      "durationPerUnit": 30,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_ELITE",
+      "name": "Cung Thủ Tinh Nhuệ",
+      "line": "archer",
+      "tier": 2,
+      "art": "archer-t2",
+      "stats": {
+        "hp": 80,
+        "attack": 38,
+        "defense": 8
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 8,
+        "FOOD": 23,
+        "GOLD": 6
+      },
+      "durationPerUnit": 39,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_GUARD",
+      "name": "Cung Thủ Cận Vệ",
+      "line": "archer",
+      "tier": 3,
+      "art": "archer-t3",
+      "stats": {
+        "hp": 120,
+        "attack": 44,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 11,
+        "FOOD": 33,
+        "GOLD": 9
+      },
+      "durationPerUnit": 50,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "ARCHER_IMPERIAL",
+      "name": "Cung Thủ Hoàng Gia",
+      "line": "archer",
+      "tier": 4,
+      "art": "archer-t4",
+      "stats": {
+        "hp": 200,
+        "attack": 50,
+        "defense": 13
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 17,
+        "FOOD": 50,
+        "GOLD": 13
+      },
+      "durationPerUnit": 65,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY",
+      "name": "Kỵ Binh",
+      "line": "cavalry",
+      "tier": 1,
+      "art": "cavalry-t1",
+      "stats": {
+        "hp": 150,
+        "attack": 30,
+        "defense": 10
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 10,
+        "FOOD": 25,
+        "GOLD": 10
+      },
+      "durationPerUnit": 60,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_ELITE",
+      "name": "Kỵ Binh Tinh Nhuệ",
+      "line": "cavalry",
+      "tier": 2,
+      "art": "cavalry-t2",
+      "stats": {
+        "hp": 225,
+        "attack": 35,
+        "defense": 15
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 15,
+        "FOOD": 38,
+        "GOLD": 15
+      },
+      "durationPerUnit": 78,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_GUARD",
+      "name": "Kỵ Binh Cận Vệ",
+      "line": "cavalry",
+      "tier": 3,
+      "art": "cavalry-t3",
+      "stats": {
+        "hp": 338,
+        "attack": 45,
+        "defense": 20
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 23,
+        "FOOD": 57,
+        "GOLD": 23
+      },
+      "durationPerUnit": 103,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CAVALRY_IMPERIAL",
+      "name": "Kỵ Binh Hoàng Gia",
+      "line": "cavalry",
+      "tier": 4,
+      "art": "cavalry-t4",
+      "stats": {
+        "hp": 488,
+        "attack": 50,
+        "defense": 30
+      },
+      "cost": {
+        "STONE": 0,
+        "WOOD": 34,
+        "FOOD": 85,
+        "GOLD": 34
+      },
+      "durationPerUnit": 133,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "CHU_KO_NU",
+      "name": "Liên Nỏ Gia Cát",
+      "line": "special",
+      "tier": 5,
+      "art": "special-1",
+      "stats": {
+        "hp": 750,
+        "attack": 150,
+        "defense": 40
+      },
+      "cost": {
+        "WOOD": 70,
+        "STONE": 0,
+        "FOOD": 180,
+        "GOLD": 70
+      },
+      "durationPerUnit": 310,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "MANGUDAI",
+      "name": "Kỵ Xạ Mangudai",
+      "line": "special",
+      "tier": 5,
+      "art": "special-2",
+      "stats": {
+        "hp": 1125,
+        "attack": 132,
+        "defense": 75
+      },
+      "cost": {
+        "WOOD": 100,
+        "STONE": 0,
+        "FOOD": 270,
+        "GOLD": 100
+      },
+      "durationPerUnit": 470,
+      "population": 1,
+      "buildingDamage": null,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "GIANT_CROSSBOW",
+      "name": "Nỏ Khổng Lồ",
+      "line": "siege",
+      "tier": 3,
+      "art": "siege-1",
+      "stats": {
+        "hp": 180,
+        "attack": 40,
+        "defense": 8
+      },
+      "cost": {
+        "WOOD": 120,
+        "STONE": 0,
+        "FOOD": 40,
+        "GOLD": 60
+      },
+      "durationPerUnit": 150,
+      "population": 3,
+      "buildingDamage": 30,
+      "requirements": [],
+      "canTrain": true
+    },
+    {
+      "code": "TREBUCHET",
+      "name": "Máy Bắn Đá",
+      "line": "siege",
+      "tier": 4,
+      "art": "siege-2",
+      "stats": {
+        "hp": 260,
+        "attack": 30,
+        "defense": 15
+      },
+      "cost": {
+        "WOOD": 260,
+        "STONE": 80,
+        "FOOD": 60,
+        "GOLD": 120
+      },
+      "durationPerUnit": 300,
+      "population": 3,
+      "buildingDamage": 150,
+      "requirements": [],
+      "canTrain": true
+    }
+  ]
+}

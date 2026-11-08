@@ -1,8 +1,5 @@
-/**
- * HUD icons: small still lifes rendered in Blender by tools/blender/render_icons.py (the
- * `hud_*` builders), lit and graded like the soldier portraits so the HUD and the panels look
- * like one game. They are original project art; see public/assets/licenses/credits.md.
- */
+import { iconUrl } from '../game/art/asset-urls';
+/** Realistic bronze-and-teal icons shared by the HUD and management panels. */
 
 export type IconName =
   | 'resource-gold'
@@ -47,5 +44,5 @@ const FILES: Record<IconName, string> = {
 
 /** Markup for the given icon, sized by its `.icon` wrapper. */
 export function iconMarkup(name: IconName): string {
-  return `<img src="/assets/icons/${FILES[name]}.png" alt="" draggable="false">`;
+  return `<img src="${iconUrl(FILES[name])}" alt="" draggable="false">`;
 }

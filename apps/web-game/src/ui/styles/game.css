@@ -1,0 +1,15 @@
+/* Entry point: layout, shared chrome, then specialized screens. */
+@import './tokens.css';
+@import './main.css';
+@import './theme.css';
+@import './screens.css';
+@import './heroes.css';
+@import './soldiers.css';
+@import './world.css';
+
+:where(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 3px; }
+button:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -1,77 +1,96 @@
 import { el, getUiRoot } from '../dom';
 import { civilizationApi } from '../../services/api/civilization-api';
 import { playerApi } from '../../services/api/player-api';
+import { civilizationIllustration } from '../../game/art/asset-urls';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import type { CivilizationSummary } from '../../types/api.types';
 import { t } from '../../i18n';
 
-export interface CivilizationSelectOptions {
-  onSelected: () => void;
-}
+export interface CivilizationSelectOptions { onSelected: () => void }
+const CIVILIZATION_COPY: Record<string, [string, string]> = {
+  ROME: ['La Mã', 'Những đạo quân kỷ luật dưới ngọn cờ đại bàng.'],
+  EGYPT: ['Ai Cập', 'Một đế chế bên dòng sông và những ngôi đền cổ.'],
+  PERSIA: ['Ba Tư', 'Những đoàn lữ hành và chiến binh từ phương Đông.'],
+  ZHONGGUO: ['Trung Hoa', 'Thành lũy, cung thủ và truyền thống ngàn năm.'],
+};
 
 export class CivilizationSelectScreen {
   private root: HTMLElement;
-  private options: CivilizationSelectOptions;
+  private selected: CivilizationSummary | null = null;
+  private busy = false;
 
-  constructor(options: CivilizationSelectOptions) {
-    this.options = options;
+  constructor(private options: CivilizationSelectOptions) {
     this.root = el('div', { className: 'civ-select-screen' });
     getUiRoot().appendChild(this.root);
     void this.load();
   }
-
-  destroy() {
-    this.root.remove();
-  }
+  destroy() { this.root.remove(); }
 
   private async load() {
-    this.root.innerHTML = t('<div class="loading-screen" style="position: static;">Đang tải danh sách nền văn minh...</div>');
+    this.root.replaceChildren(el('p', { text: t('Đang tải danh sách nền văn minh...'), attrs: { role: 'status' } }));
     try {
       const { civilizations } = await civilizationApi.list();
       this.render(civilizations);
     } catch (error) {
-      this.root.innerHTML = '';
-      const message = error instanceof ApiRequestError ? error.message : t('Không thể tải danh sách');
-      this.root.appendChild(el('div', { text: message }));
+      this.root.replaceChildren();
+      this.showError(error instanceof ApiRequestError ? error.message : t('Không thể tải danh sách'));
+      const retry = el('button', { className: 'btn civ-confirm', text: t('Thử lại') });
+      retry.addEventListener('click', () => void this.load());
+      this.root.appendChild(retry);
     }
   }
 
   private render(civilizations: CivilizationSummary[]) {
-    this.root.innerHTML = '';
-
-    const title = el('h1', { text: t('Chọn nền văn minh của bạn') });
-    const hint = el('div', {
-      className: 'subtitle',
-      text: t('Lưu ý: quyết định này không thể thay đổi sau khi chọn.'),
-    });
-    hint.style.color = '#ccc';
-
-    const grid = el('div', { className: 'civ-grid' });
-
-    for (const civ of civilizations) {
-      const card = el('div', { className: 'civ-card' });
-      const nameEl = el('h3', { text: `${civ.name} (${civ.code})` });
-      const descEl = el('p', { text: civ.description ?? '' });
-      card.appendChild(nameEl);
-      card.appendChild(descEl);
-      card.addEventListener('click', () => void this.handleSelect(civ));
+    this.root.replaceChildren();
+    this.root.append(el('h1', { text: t('Chọn nền văn minh của bạn') }), el('p', { className: 'subtitle', text: t('Lưu ý: quyết định này không thể thay đổi sau khi chọn.') }));
+    const grid = el('div', { className: 'civ-grid', attrs: { role: 'group', 'aria-label': t('Nền văn minh') } });
+    const confirm = el('button', { className: 'btn civ-confirm', text: t('Chọn một nền văn minh'), attrs: { type: 'button' } });
+    confirm.disabled = true;
+    for (const civ of civilizations.filter(civ => civ.isActive !== false)) {
+      const [name, description] = CIVILIZATION_COPY[civ.code] ?? [civ.name, civ.description ?? ''];
+      const card = el('button', { className: 'civ-card', attrs: { type: 'button', 'aria-pressed': 'false', 'data-civilization': civ.code } });
+      const art = civilizationIllustration(civ.code);
+      if (art) card.appendChild(el('img', { attrs: { src: art, alt: '', width: '512', height: '512' } }));
+      const copy = el('span', { className: 'civ-card-copy' });
+      copy.append(el('span', { className: 'civ-card-name', text: t(name) }), el('span', { className: 'civ-card-description', text: civ.description || t(description) }));
+      card.appendChild(copy);
+      card.addEventListener('click', () => {
+        if (this.busy) return;
+        this.selected = civ;
+        grid.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button === card)));
+        confirm.disabled = false;
+        confirm.textContent = t('Bắt đầu với {0}', t(name));
+      });
       grid.appendChild(card);
     }
-
-    this.root.appendChild(title);
-    this.root.appendChild(hint);
-    this.root.appendChild(grid);
+    confirm.addEventListener('click', () => void this.handleSelect(confirm));
+    this.root.append(grid, confirm);
   }
 
-  private async handleSelect(civ: CivilizationSummary) {
+  private showError(message: string) {
+    this.root.querySelector('.civ-select-error')?.remove();
+    this.root.appendChild(el('p', { className: 'civ-select-error', text: message, attrs: { role: 'alert' } }));
+  }
+
+  private async handleSelect(confirm: HTMLButtonElement) {
+    if (!this.selected || this.busy) return;
+    this.busy = true;
+    confirm.disabled = true;
+    const label = confirm.textContent;
+    confirm.textContent = t('Đang thiết lập thành phố...');
+    this.root.setAttribute('aria-busy', 'true');
     try {
-      await playerApi.selectCivilization(civ.id);
-      showToast(t('Đã chọn {0}! Thành phố của bạn đã được thiết lập.', civ.name), 'success');
+      await playerApi.selectCivilization(this.selected.id);
+      showToast(t('Đã chọn {0}! Thành phố của bạn đã được thiết lập.', this.selected.name), 'success');
       this.options.onSelected();
     } catch (error) {
-      const message = error instanceof ApiRequestError ? error.message : t('Không thể chọn nền văn minh');
-      showToast(message, 'error');
+      this.showError(error instanceof ApiRequestError ? error.message : t('Không thể chọn nền văn minh'));
+      confirm.disabled = false;
+      confirm.textContent = label;
+    } finally {
+      this.busy = false;
+      this.root.removeAttribute('aria-busy');
     }
   }
 }

@@ -43,7 +43,7 @@ Every production building sprite must include:
 - shadow either baked consistently or supplied as a separate layer
 - source/license record
 
-All shipped art is rendered by the project's own Blender scripts; see `docs/ASSET_PIPELINE.md`.
+City/world art uses the project's Blender pipeline. Heroes, soldiers and interface artwork use the approved realistic Aurelia family generated with the built-in image tool; see `docs/ASSET_PIPELINE.md`.
 
 Recommended production canvas:
 
@@ -117,25 +117,23 @@ stays in the backend's `GAME_CONFIG`.
 - Terrain, buildings, decorations, and UI share one lighting/palette language.
 - All assets are licensed and catalogued.
 
-## Soldier cards
+## Realistic interface family
 
-Army panel cards combine a low-key render from `tools/blender/render_portraits.py` with a frame the
-UI draws per tier. The render stays transparent, so the card sets the mood.
+Aurelia is the approved visual target: natural faces, textured linen, worn bronze and iron,
+muted ivory/crimson, warm sunset light and deep teal shadows. The shared interface uses
+carved bronze rims, square corners, dark teal recesses, Alegreya SC headings and Be Vietnam Pro body text.
+All text, rank numerals, statistics, controls and states remain live HTML/CSS.
 
-| Tier | Metal | Background glow |
-|---|---|---|
-| I Thường | Iron | Grey |
-| II Tinh Nhuệ | Bronze | Copper |
-| III Cận Vệ | Steel | Blue |
-| IV Hoàng Gia | Gold | Amber, with an outer glow |
-| V Đặc Biệt | Blood red | Crimson, with a stronger outer glow |
+- 24 heroes with standing and roster variants, 72 soldier portraits and eight siege-engine portraits.
+- 16 merchant/missionary portraits, 73 shared object/skill/navigation icons.
+- Four civilization illustrations and one login backdrop.
+- Source atlases, exact generation prompts, deterministic normalizers and checksum manifests are retained.
+- All four rank levels preserve their unit weapon and mount identities; special units have individual art.
+- Map buildings, terrain, construction anchors and world region IDs keep their existing production assets.
 
-Faces are one sculpted surface (`FACE_RINGS`, `FACE_BUMPS` in `art_kit/figures.py`), pressed in and out
-by soft Gaussians so sockets and cheeks can go concave, with colour painted per vertex for lips, flush
-and stubble. Don't build faces from fused primitives: they read as caricature. Check a change with
-`render_portraits.py --close`, which frames the head.
-
-Map sprites in `units/*.png` were not re-rendered with these models; only the review page uses them.
+The UI entry point is `src/ui/styles/game.css`, with one token system in `tokens.css`,
+shared chrome in `theme.css`, entry screens in `screens.css`, and specialized hero/army styles.
+`interface-review.html` renders real game components with in-memory sample APIs and never creates an account.
 
 ## World map
 

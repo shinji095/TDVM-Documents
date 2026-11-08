@@ -7,17 +7,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Persian Warrior",
-      "file": "foot-t1.png",
+      "file": "portraits/foot-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 305,
-        "top": 288,
-        "right": 639,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 70,
         "attack": 7.6,
@@ -32,17 +27,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Persian Warrior",
-      "file": "foot-t2.png",
+      "file": "portraits/foot-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 305,
-        "top": 288,
-        "right": 639,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 110,
         "attack": 11.3,
@@ -57,17 +47,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Persian Guard Warrior",
-      "file": "foot-t3.png",
+      "file": "portraits/foot-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 305,
-        "top": 286,
-        "right": 639,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 170,
         "attack": 13.2,
@@ -82,17 +67,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Persian Warrior",
-      "file": "foot-t4.png",
+      "file": "portraits/foot-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 305,
-        "top": 176,
-        "right": 640,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 250,
         "attack": 15.1,
@@ -107,17 +87,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Oriental Footman",
-      "file": "pike-t1.png",
+      "file": "portraits/pike-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 200,
-        "right": 633,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 70,
         "attack": 9.5,
@@ -132,17 +107,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Oriental Footman",
-      "file": "pike-t2.png",
+      "file": "portraits/pike-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 200,
-        "right": 645,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 110,
         "attack": 13.2,
@@ -157,17 +127,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Oriental Guard Infantry",
-      "file": "pike-t3.png",
+      "file": "portraits/pike-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 200,
-        "right": 645,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 170,
         "attack": 15.1,
@@ -182,17 +147,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Oriental Footman",
-      "file": "pike-t4.png",
+      "file": "portraits/pike-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 375,
-        "top": 174,
-        "right": 645,
-        "bottom": 772
-      },
+      "bounds": null,
       "stats": {
         "hp": 250,
         "attack": 17,
@@ -207,17 +167,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Arbalest",
-      "file": "archer-t1.png",
+      "file": "portraits/archer-t1-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 349,
-        "top": 288,
-        "right": 574,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 30,
         "attack": 6.3,
@@ -232,17 +187,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Arbalest",
-      "file": "archer-t2.png",
+      "file": "portraits/archer-t2-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 349,
-        "top": 288,
-        "right": 575,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 45,
         "attack": 9.5,
@@ -257,17 +207,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Arbalest",
-      "file": "archer-t3.png",
+      "file": "portraits/archer-t3-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 349,
-        "top": 287,
-        "right": 575,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 65,
         "attack": 11,
@@ -282,17 +227,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Arbalest",
-      "file": "archer-t4.png",
+      "file": "portraits/archer-t4-realistic.webp",
       "size": {
-        "width": 1000,
-        "height": 820
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 349,
-        "top": 177,
-        "right": 642,
-        "bottom": 778
-      },
+      "bounds": null,
       "stats": {
         "hp": 90,
         "attack": 12.6,
@@ -307,17 +247,12 @@
       "tier": 1,
       "tierName": "Regular",
       "name": "Camel Rider",
-      "file": "cavalry-t1.png",
+      "file": "portraits/cavalry-t1-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 362,
-        "top": 147,
-        "right": 796,
-        "bottom": 874
-      },
+      "bounds": null,
       "stats": {
         "hp": 80,
         "attack": 27.7,
@@ -332,17 +267,12 @@
       "tier": 2,
       "tierName": "Elite",
       "name": "Elite Camel Rider",
-      "file": "cavalry-t2.png",
+      "file": "portraits/cavalry-t2-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 362,
-        "top": 147,
-        "right": 796,
-        "bottom": 874
-      },
+      "bounds": null,
       "stats": {
         "hp": 120,
         "attack": 32.3,
@@ -357,17 +287,12 @@
       "tier": 3,
       "tierName": "Guard",
       "name": "Guard Camel Rider",
-      "file": "cavalry-t3.png",
+      "file": "portraits/cavalry-t3-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 231,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 180,
         "attack": 41.6,
@@ -382,17 +307,12 @@
       "tier": 4,
       "tierName": "Imperial",
       "name": "Imperial Camel Rider",
-      "file": "cavalry-t4.png",
+      "file": "portraits/cavalry-t4-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 229,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 260,
         "attack": 46.2,
@@ -407,17 +327,12 @@
       "tier": 5,
       "tierName": "Special",
       "name": "Persian War Elephant",
-      "file": "special-1.png",
+      "file": "portraits/special-1-realistic.webp",
       "size": {
-        "width": 1640,
-        "height": 1540
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 378,
-        "top": 608,
-        "right": 1129,
-        "bottom": 1452
-      },
+      "bounds": null,
       "stats": {
         "hp": 700,
         "attack": 94.5,
@@ -432,17 +347,12 @@
       "tier": 5,
       "tierName": "Special",
       "name": "Muslim Cavalier",
-      "file": "special-2.png",
+      "file": "portraits/special-2-realistic.webp",
       "size": {
-        "width": 1160,
-        "height": 940
+        "width": 320,
+        "height": 320
       },
-      "bounds": {
-        "left": 364,
-        "top": 326,
-        "right": 844,
-        "bottom": 880
-      },
+      "bounds": null,
       "stats": {
         "hp": 500,
         "attack": 69.3,

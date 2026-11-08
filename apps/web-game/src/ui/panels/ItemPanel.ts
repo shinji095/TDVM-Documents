@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatNumber } from '../dom';
 import { artFrame, itemArt } from '../art';
 import { itemApi, type InventoryItem } from '../../services/api/item-api';
@@ -22,27 +23,25 @@ export class ItemPanel {
 
   constructor(options: ItemPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel item-panel', attrs: { 'data-panel': 'item' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const [{ items }, state] = await Promise.all([itemApi.list(), progressionApi.getState()]);
       // Equipment, potions and skill books belong to heroes and are used from the hero panel.
       this.render(items.filter((item) => item.kind === 'CHEST' || item.kind === 'SPEEDUP'), state);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải túi đồ'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải túi đồ'), () => void this.refresh());
     }
   }
 
   private render(items: InventoryItem[], state: ProgressionState) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Túi Đồ') }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
-    close.addEventListener('click', () => this.options.onClose());
-    header.appendChild(close);
+    const header = panelHeader(t('Túi Đồ'), () => this.options.onClose(), 'action-items');
     this.element.appendChild(header);
 
     const body = el('div', { className: 'side-panel-body' });
@@ -103,8 +102,7 @@ export class ItemPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

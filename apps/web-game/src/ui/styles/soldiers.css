@@ -1,0 +1,262 @@
+/* Soldier cards. Each tier owns a metal and a glow: iron, bronze, steel, gold, then blood. */
+.unit-card {
+  --tier-metal: #8d9196;
+  --tier-metal-light: #c3c7cb;
+  --tier-glow: rgba(141, 145, 150, 0.28);
+  --tier-ground: #24272a;
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--tier-metal) 55%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tier-ground) 75%, #0c0906) 0%, #120d09 62%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.unit-card[data-tier='2'] {
+  --tier-metal: #bd7a38;
+  --tier-metal-light: #eab57a;
+  --tier-glow: rgba(205, 122, 50, 0.42);
+  --tier-ground: #38210f;
+}
+
+.unit-card[data-tier='3'] {
+  --tier-metal: #8fb7d8;
+  --tier-metal-light: #dcecf8;
+  --tier-glow: rgba(96, 164, 224, 0.5);
+  --tier-ground: #122a42;
+}
+
+.unit-card[data-tier='4'] {
+  --tier-metal: #e3b23c;
+  --tier-metal-light: #fff0b0;
+  --tier-glow: rgba(240, 186, 58, 0.6);
+  --tier-ground: #3f2c06;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 12px rgba(227, 178, 60, 0.22);
+}
+
+.unit-card[data-tier='5'] {
+  --tier-metal: #e8452c;
+  --tier-metal-light: #ffc27a;
+  --tier-glow: rgba(240, 62, 34, 0.72);
+  --tier-ground: #430b08;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px rgba(232, 69, 44, 0.34);
+}
+
+.unit-frame {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 2px;
+  /* Glow behind the head, falling away to near black at the corners. */
+  background:
+    radial-gradient(ellipse 70% 58% at 50% 34%, var(--tier-glow), transparent 72%),
+    linear-gradient(180deg, var(--tier-ground) 0%, #0b0806 100%);
+  box-shadow: 0 0 0 2px var(--tier-metal), 0 0 0 3px rgba(0, 0, 0, 0.85), 0 0 0 4px var(--tier-metal-light);
+}
+
+.unit-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Sinks the figure's lower edge into the dark rather than cutting it off. */
+.unit-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 68%, rgba(6, 4, 3, 0.86) 100%);
+  pointer-events: none;
+}
+
+.unit-rank {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  min-width: 24px;
+  padding: 2px 5px 3px;
+  background: linear-gradient(160deg, var(--tier-metal-light), var(--tier-metal) 60%);
+  color: #120c07;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+
+.unit-count {
+  position: absolute;
+  z-index: 1;
+  right: 5px;
+  bottom: 3px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+}
+
+.unit-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.unit-name {
+  margin: 0;
+  color: var(--tier-metal-light);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+
+.unit-card .unit-subtitle {
+  margin: 1px 0 7px;
+  font-size: 11px;
+}
+
+.unit-stats {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 7px;
+}
+
+.unit-stat {
+  display: grid;
+  grid-template-columns: 30px 1fr 38px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #cbbd9f;
+}
+
+.unit-stat-track {
+  height: 5px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.unit-stat-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tier-metal), var(--tier-metal-light));
+}
+
+.unit-stat-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-action {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.unit-card.locked {
+  border-color: rgba(120, 110, 95, 0.35);
+}
+
+.unit-card.locked .unit-frame img {
+  filter: grayscale(0.45) brightness(0.72);
+}
+
+.unit-card.locked .unit-stat-fill {
+  filter: saturate(0.3);
+}
+
+/* Same visual system as the approved hero window, scoped to the live army panel. */
+.side-panel.army-panel {
+  --soldier-surface: var(--surface);
+  --soldier-deep: var(--surface-deep);
+  --soldier-gold: var(--gilt);
+  --soldier-text: var(--ink);
+  --soldier-muted: var(--ink-dim);
+  --soldier-line: var(--gilt-line);
+  --soldier-space-1: 4px;
+  --soldier-space-2: 8px;
+  --soldier-space-3: 12px;
+  --soldier-space-4: 16px;
+  --soldier-radius: 2px;
+  --soldier-small: 11px;
+  --soldier-body: 13px;
+  --soldier-title: 19px;
+  left: auto;
+  width: min(860px, calc(100vw - 32px));
+  border: 12px solid var(--soldier-line);
+  border-image: var(--frame-image) 32 / 12px stretch;
+  border-radius: var(--soldier-radius);
+  background: linear-gradient(135deg, #342215, #20140e);
+  color: var(--soldier-text);
+  z-index: 16;
+  overflow: hidden;
+}
+.army-panel .side-panel-header { flex: none; padding: var(--soldier-space-2) var(--soldier-space-3); }
+.army-panel .side-panel-header h3 { font-size: var(--soldier-title); }
+.army-panel .side-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--soldier-space-3); }
+.has-army-building .side-panel.army-panel { max-height: calc(100% - 200px); }
+.army-building-context { flex: none; border: 1px solid var(--soldier-line); background: var(--soldier-deep); }
+.army-building-context summary { padding: var(--soldier-space-3); cursor: pointer; color: var(--soldier-text); }
+.army-building-context .building-card { position: static; width: auto; transform: none; border: 0; box-shadow: none; margin: 0; max-height: none; }
+.army-panel .side-panel-body > h4 { margin: var(--soldier-space-2) 0; }
+.army-panel .unit-tabs { gap: var(--soldier-space-1); border-color: var(--soldier-line); border-radius: var(--soldier-radius); background: var(--soldier-deep); flex-wrap: wrap; }
+.army-panel .unit-tab { border-radius: var(--soldier-radius); min-height: 40px; white-space: nowrap; }
+.army-unit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--soldier-space-3); }
+.army-unit-grid > .empty-state { grid-column: 1 / -1; }
+.army-panel .unit-card {
+  min-width: 0;
+  align-items: flex-start;
+  padding: var(--soldier-space-3);
+  gap: var(--soldier-space-3);
+  border-radius: var(--soldier-radius);
+  border-color: var(--soldier-line);
+  background: linear-gradient(135deg, var(--soldier-surface), var(--soldier-deep));
+  box-shadow: inset 0 0 0 2px #080e0d;
+}
+.army-panel .unit-frame { width: 144px; height: 144px; border-radius: 42% 42% 2px 2px / 18% 18% 2px 2px; box-shadow: 0 0 0 2px var(--tier-metal), 0 0 0 3px #080e0d; }
+.army-panel .unit-frame img { object-fit: cover; object-position: center; }
+.army-panel .unit-frame::after { background: linear-gradient(180deg, transparent 80%, #090d0dc9); }
+.army-panel .unit-rank { top: auto; bottom: 0; left: 0; clip-path: none; min-width: 28px; }
+.army-panel .unit-name { font-family: var(--font-display); font-size: var(--soldier-title); line-height: 1.2; }
+.army-panel .unit-subtitle { color: var(--soldier-muted); font-size: var(--soldier-small); }
+.army-panel .unit-stat { color: var(--soldier-text); grid-template-columns: 28px minmax(0, 1fr) 32px; }
+.army-panel .cost-row { gap: var(--soldier-space-1); }
+.army-panel .cost-chip { font-size: var(--soldier-small); padding: 2px var(--soldier-space-1); border-radius: var(--soldier-radius); }
+.army-panel .unit-action { flex-wrap: wrap; justify-content: flex-start; gap: var(--soldier-space-2); }
+.army-panel .unit-action .small-btn { min-height: 36px; }
+.army-panel .unit-action input { width: 64px; min-height: 36px; padding: var(--soldier-space-1); }
+.army-panel .unit-count { max-width: calc(100% - 36px); overflow-wrap: anywhere; text-align: right; }
+.army-panel .unit-stat-value { overflow-wrap: anywhere; }
+.army-panel :is(button, input):focus-visible { outline: 2px solid var(--soldier-text); outline-offset: 2px; }
+.army-panel button:disabled { cursor: not-allowed; }
+@media (max-width: 800px) {
+  .side-panel.army-panel { width: min(480px, calc(100vw - 24px)); right: 12px; }
+  .army-unit-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .has-army-building .side-panel.army-panel { max-height: calc(100% - 220px); }
+  .side-panel.army-panel { width: calc(100vw - 16px); right: 8px; border-width: 8px; border-image-width: 8px; }
+  .army-panel .side-panel-body { padding: var(--soldier-space-2); }
+  .army-panel .unit-card { padding: var(--soldier-space-2); gap: var(--soldier-space-2); }
+  .army-panel .unit-frame { width: 104px; height: 104px; }
+  .army-panel .unit-tab { flex: 1 0 28%; min-height: 44px; }
+  .army-panel .unit-name { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .army-panel .unit-card { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .army-panel .unit-frame { width: 100%; height: 144px; border-radius: var(--soldier-radius); }
+  .army-panel .unit-frame img { object-position: center 30%; }
+  .army-panel .unit-action { display: grid; grid-template-columns: 64px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .army-panel * { transition: none !important; animation: none !important; }
+}

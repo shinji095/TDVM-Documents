@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { guildApi, type GuildOverview, type MyGuild } from '../../services/api/guild-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -16,14 +17,16 @@ export class GuildPanel {
 
   constructor(options: GuildPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel guild-panel', attrs: { 'data-panel': 'guild' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       this.render(await guildApi.overview());
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải bang hội'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải bang hội'), () => void this.refresh());
     }
   }
 
@@ -33,11 +36,7 @@ export class GuildPanel {
     const active = document.activeElement;
     if (active instanceof HTMLInputElement && this.element.contains(active) && active.value) return;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: data.guild ? data.guild.name : t('Bang Hội') }));
-    const close = el('button', { className: 'side-panel-close', text: '✕' });
-    close.addEventListener('click', () => this.options.onClose());
-    header.appendChild(close);
+    const header = panelHeader(data.guild ? data.guild.name : t('Bang Hội'), () => this.options.onClose(), 'action-guild');
     this.element.appendChild(header);
     const body = el('div', { className: 'side-panel-body' });
     if (data.guild) this.renderGuild(body, data.guild, data);
@@ -170,8 +169,7 @@ export class GuildPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

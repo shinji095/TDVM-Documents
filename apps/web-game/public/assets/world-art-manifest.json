@@ -1,0 +1,19 @@
+{
+  "family": "Campaign world atlas",
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "file": "world/terrain-realistic.webp",
+      "size": [
+        2400,
+        1240
+      ],
+      "source": "tools/art-sources/world/terrain-generated.png",
+      "sha256": "d4d833539ac048bf7715c78329789904d8724ff0fdcb78d4c156d05276c819c4"
+    }
+  ],
+  "invariants": {
+    "regions.png": "4e7bededfad919ca2bd7ecbf147719af312aeb91561f185856b0e3ad8a10ad18",
+    "world.json": "c68814bdde03bff75f4f4987a71e8fe3f463540d3ada8a17f2698fdb4acda26a"
+  }
+}

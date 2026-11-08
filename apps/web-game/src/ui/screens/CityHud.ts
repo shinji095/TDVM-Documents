@@ -1,4 +1,4 @@
-import { el, getUiRoot, formatNumber } from '../dom';
+import { el, getUiRoot, formatNumber, formatCompactNumber } from '../dom';
 import { RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
 import { iconMarkup, type IconName } from '../icons';
 import { resourceApi } from '../../services/api/resource-api';
@@ -82,6 +82,11 @@ export class CityHud {
   private tracker: ProgressTracker;
   private ageChip: HTMLButtonElement;
   private worldMap: WorldMapScreen | null = null;
+  private panelOpeners = new Map<PanelKey, HTMLElement>();
+  private readonly onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || this.worldMap || document.querySelector('.modal-overlay.visible')) return;
+    if (this.activePanel) { event.preventDefault(); this.hidePanel(this.activePanel); }
+  };
 
   constructor(options: CityHudOptions) {
     this.options = options;
@@ -113,7 +118,7 @@ export class CityHud {
 
     // Only what's used all the time gets a button. Everything else is in the quick menu, and also
     // on the building it belongs to.
-    const bottomBar = el('div', { className: 'hud-bottom' });
+    const bottomBar = el('nav', { className: 'hud-bottom', attrs: { 'aria-label': t('Quản lý thành phố') } });
     const menuBtn = this.hudButton('action-menu', t('Quản lý'), () => this.quickMenu.toggle());
     menuBtn.dataset.quickMenuToggle = 'true';
     this.menuButton = menuBtn;
@@ -263,6 +268,7 @@ export class CityHud {
     void this.refreshResources();
     void this.loadPlayerInfo();
     this.startResourcePolling();
+    document.addEventListener('keydown', this.onKey);
   }
 
   private hudButton(icon: IconName, label: string, onClick: () => void, isExit = false): HTMLButtonElement {
@@ -307,10 +313,17 @@ export class CityHud {
     }
     this.buildingCard.show(buildingId);
     this.root.classList.add('has-building-card');
+    if (panel === 'army') {
+      (this.panels.army as ArmyPanel).setBuildingContext(this.buildingCard.element);
+      this.root.classList.add('has-army-building');
+    }
   }
 
   private clearBuilding() {
     this.buildingCard.hide();
+    this.root.appendChild(this.buildingCard.element);
+    (this.panels.army as ArmyPanel).setBuildingContext(null);
+    this.root.classList.remove('has-army-building');
     this.root.classList.remove('has-building-card');
     const panel = this.buildingPanel;
     this.buildingPanel = null;
@@ -318,6 +331,8 @@ export class CityHud {
   }
 
   private openPanel(key: PanelKey) {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) this.panelOpeners.set(key, active.closest('.quick-menu') ? this.menuButton : active);
     // Opening something else moves on from the building, unless it's the building's own panel.
     if (this.buildingPanel !== key) this.clearBuilding();
     if (this.activePanel && this.activePanel !== key) this.panels[this.activePanel].hide();
@@ -331,13 +346,19 @@ export class CityHud {
     if (this.activePanel === key) this.activePanel = null;
     if (this.buildingPanel === key) this.clearBuilding();
     this.syncButtons();
+    const opener = this.panelOpeners.get(key);
+    if (opener?.isConnected && opener.getClientRects().length) opener.focus();
   }
 
   /** Lights the button for what's open; panels without a button of their own light the quick menu's. */
   private syncButtons() {
-    this.panelButtons.forEach((button, key) => button.classList.toggle('active', this.activePanel === key));
+    this.panelButtons.forEach((button, key) => {
+      button.classList.toggle('active', this.activePanel === key);
+      button.setAttribute('aria-pressed', String(this.activePanel === key));
+    });
     const fromMenu = this.activePanel !== null && this.activePanel !== 'age' && !this.panelButtons.has(this.activePanel);
     this.menuButton.classList.toggle('active', fromMenu || this.quickMenu.element.classList.contains('visible'));
+    this.menuButton.setAttribute('aria-expanded', String(this.quickMenu.element.classList.contains('visible')));
   }
 
   private startPlacement(buildingCode: string, instant: boolean) {
@@ -414,11 +435,11 @@ export class CityHud {
   private renderRealmChip(data: Awaited<ReturnType<typeof playerApi.getOverview>>) {
     this.realmChip.innerHTML = '';
     const people = el('span', { className: 'realm-part', attrs: { title: t('Dân số đang dùng / sức chứa') } });
-    people.appendChild(el('span', { className: 'realm-icon', text: '👥' }));
+    people.appendChild(el('span', { className: 'realm-icon', text: t('Dân') }));
     people.appendChild(el('span', { text: `${formatNumber(data.population.used)}/${formatNumber(data.population.cap)}` }));
     people.classList.toggle('warn', data.population.used >= data.population.cap * 0.9);
     const loyalty = el('span', { className: 'realm-part', attrs: { title: t('Độ trung thành: sản lượng {0}%', Math.round(data.loyalty.production * 100)) } });
-    loyalty.appendChild(el('span', { className: 'realm-icon', text: '♥' }));
+    loyalty.appendChild(el('span', { className: 'realm-icon', text: t('Lòng dân') }));
     loyalty.appendChild(el('span', { text: String(Math.floor(data.loyalty.value)) }));
     loyalty.classList.toggle('warn', data.loyalty.value < data.loyalty.fullAt);
     loyalty.classList.toggle('bad', data.loyalty.value < (data.loyalty.fullAt + data.loyalty.zeroAt) / 2);
@@ -446,7 +467,8 @@ export class CityHud {
       const medallion = el('span', { className: 'icon-medallion' });
       medallion.appendChild(el('span', { className: 'icon', html: iconMarkup(RESOURCE_ICONS[code] ?? 'resource-gold') }));
       const amountGroup = el('div', { className: 'amount-group' });
-      const amount = el('span', { className: 'amount', text: formatNumber(res.amount) });
+      const amount = el('span', { className: 'amount', attrs: { title: formatNumber(res.amount) } });
+      amount.append(el('span', { className: 'amount-full', text: formatNumber(res.amount) }), el('span', { className: 'amount-compact', text: formatCompactNumber(res.amount) }));
       const rate = el('span', { className: 'rate', text: `+${formatNumber(res.productionPerHour)}/h` });
       amountGroup.appendChild(amount);
       amountGroup.appendChild(rate);
@@ -464,6 +486,7 @@ export class CityHud {
   }
 
   destroy() {
+    document.removeEventListener('keydown', this.onKey);
     this.unsubscribeProgress();
     this.unsubscribeFocus();
     this.unsubscribeBackground();

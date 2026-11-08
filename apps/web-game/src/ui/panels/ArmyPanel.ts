@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { portraitUrl, unitArtName } from '../../game/art/unit-art';
 import { progressionApi, type ProgressionState, type TrainableUnit } from '../../services/api/progression-api';
@@ -27,53 +28,69 @@ export class ArmyPanel {
   private activeLine = 'foot';
   /** Quantity typed per unit, kept across redraws. */
   private quantities = new Map<string, string>();
+  private buildingContext = el('details', { className: 'army-building-context' });
+
+  /** Keep the selected building in the panel's flow instead of floating over recruits. */
+  setBuildingContext(card: HTMLElement | null) {
+    this.buildingContext.replaceChildren();
+    this.buildingContext.open = false;
+    this.buildingContext.hidden = !card;
+    if (card) {
+      this.buildingContext.append(el('summary', { text: t('Thông tin & nâng cấp công trình') }), card);
+      this.element.querySelector('.side-panel-body')?.prepend(this.buildingContext);
+    }
+  }
 
   constructor(options: ArmyPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel army-panel' });
+    this.element = el('div', { className: 'side-panel army-panel', attrs: { 'data-panel': 'army' } });
     this.renderLoading();
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const [army, queueResp, state] = await Promise.all([armyApi.getAll(), armyApi.getTrainingQueue(), progressionApi.getState()]);
       this.render(army, queueResp.queue, state);
     } catch (error) {
       const message = error instanceof ApiRequestError ? error.message : t('Không thể tải dữ liệu quân đội');
       showToast(message, 'error');
+      panelError(this.element, message, () => void this.refresh());
     }
   }
 
   /** Opened from a training building: start at what that building trains. */
   focusBuilding(code: string) {
     this.activeLine = BUILDING_LINES[code] ?? this.activeLine;
-    this.element.scrollTop = 0;
+    const body = this.element.querySelector('.side-panel-body');
+    if (body) body.scrollTop = 0;
   }
 
   private renderLoading() {
     this.element.innerHTML = '';
     const header = this.buildHeader();
     const body = el('div', { className: 'side-panel-body' });
+
+    if (this.buildingContext.childElementCount) body.appendChild(this.buildingContext);
     body.appendChild(el('div', { className: 'empty-state', text: t('Đang tải...') }));
     this.element.appendChild(header);
     this.element.appendChild(body);
   }
 
   private buildHeader(): HTMLElement {
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Quân Đội') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Quân Đội'), () => this.options.onClose(), 'action-army');
     return header;
   }
 
   private render(army: ArmyResponse, queue: TrainingQueueEntry | null, state: ProgressionState) {
-    const scrollTop = this.element.scrollTop;
+    const scrollTop = this.element.querySelector('.side-panel-body')?.scrollTop ?? 0;
+    const focused = this.element.contains(document.activeElement) ? document.activeElement?.getAttribute('data-army-focus') : null;
     this.stopBanner();
     this.element.innerHTML = '';
     const header = this.buildHeader();
     const body = el('div', { className: 'side-panel-body' });
+
+    if (this.buildingContext.childElementCount) body.appendChild(this.buildingContext);
 
     if (queue) {
       const banner = el('div', { className: 'queue-banner' });
@@ -97,17 +114,22 @@ export class ArmyPanel {
       attack: Math.max(...state.units.map((unit) => unit.stats.attack)),
       defense: Math.max(...state.units.map((unit) => unit.stats.defense)),
     };
-    for (const unit of state.units.filter((candidate) => candidate.line === this.activeLine)) {
-      body.appendChild(this.buildUnitRow(unit, quantities.get(unit.code) ?? 0, Boolean(queue), strongest));
+    const units = state.units.filter((candidate) => candidate.line === this.activeLine);
+    const grid = el('div', { className: 'army-unit-grid' });
+    for (const unit of units) {
+      grid.appendChild(this.buildUnitRow(unit, quantities.get(unit.code) ?? 0, Boolean(queue), strongest));
     }
+    if (!units.length) grid.appendChild(el('div', { className: 'empty-state', text: t('Chưa có đơn vị quân thuộc nhóm này.') }));
+    body.appendChild(grid);
 
     this.element.appendChild(header);
     this.element.appendChild(body);
-    this.element.scrollTop = scrollTop;
+    body.scrollTop = scrollTop;
+    if (focused) this.element.querySelector<HTMLElement>(`[data-army-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
 
   private buildLineTabs(army: ArmyResponse, state: ProgressionState, onChange: () => void): HTMLElement {
-    const tabs = el('div', { className: 'unit-tabs' });
+    const tabs = el('div', { className: 'unit-tabs', attrs: { role: 'group', 'aria-label': t('Binh chủng') } });
     const owned = new Map(army.units.map((unit) => [unit.unitCode, unit.quantity]));
     for (const [line, label] of Object.entries(UNIT_LINES)) {
       const total = state.units
@@ -116,6 +138,7 @@ export class ArmyPanel {
       const tab = el('button', {
         className: `unit-tab${line === this.activeLine ? ' active' : ''}`,
         text: total ? `${label} (${formatNumber(total)})` : label,
+        attrs: { 'aria-pressed': String(line === this.activeLine), 'data-army-focus': `line-${line}` },
       });
       tab.addEventListener('click', () => {
         this.activeLine = line;
@@ -132,7 +155,7 @@ export class ArmyPanel {
     const frame = el('div', { className: 'unit-frame' });
     const url = portraitUrl(unit.art);
     if (url) {
-      const image = el('img', { attrs: { src: url, alt: unit.name, draggable: 'false' } });
+      const image = el('img', { attrs: { src: url, alt: unit.name, draggable: 'false', decoding: 'async' } });
       frame.appendChild(image);
     }
     frame.appendChild(el('span', { className: 'unit-rank', text: TIER_NUMERALS[unit.tier - 1] }));
@@ -180,10 +203,10 @@ export class ArmyPanel {
 
     const action = el('div', { className: 'unit-action' });
     const qtyInput = el('input', {
-      attrs: { type: 'number', min: '1', max: '100', value: this.quantities.get(unit.code) ?? '10', style: 'width:60px;padding:4px;' },
+      attrs: { type: 'number', min: '1', max: '100', value: this.quantities.get(unit.code) ?? '10', 'aria-label': t('Số lượng {0}', unit.name), 'data-army-focus': `quantity-${unit.code}` },
     }) as HTMLInputElement;
     qtyInput.addEventListener('input', () => this.quantities.set(unit.code, qtyInput.value));
-    const trainBtn = el('button', { className: 'small-btn primary', text: t('Huấn luyện') }) as HTMLButtonElement;
+    const trainBtn = el('button', { className: 'small-btn primary', text: t('Huấn luyện'), attrs: { 'data-army-focus': `train-${unit.code}` } });
     trainBtn.disabled = queueBusy;
     trainBtn.addEventListener('click', () => void this.handleTrain(unit.code, qtyInput, trainBtn));
     action.appendChild(qtyInput);
@@ -215,8 +238,7 @@ export class ArmyPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

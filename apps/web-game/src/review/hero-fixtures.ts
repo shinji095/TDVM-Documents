@@ -1,0 +1,51 @@
+import type { Hero, HeroOverview } from '../services/api/hero-api';
+
+const names: Record<string, string[]> = {
+  ROME: ['Aurelia', 'Marcus', 'Valeria', 'Cassius', 'Livia', 'Octavian'],
+  EGYPT: ['Nefertari', 'Ramesses', 'Merit', 'Khafra', 'Neith', 'Amenhotep'],
+  PERSIA: ['Artemisia', 'Darius', 'Atossa', 'Rostam', 'Pantea', 'Cyrus'],
+  ZHONGGUO: ['Mộc Lan', 'Quan Vũ', 'Tôn Thượng Hương', 'Trương Phi', 'Hoàng Nguyệt Anh', 'Triệu Vân'],
+};
+const slots = { HELM: 'Mũ', ARMOR: 'Giáp', BELT: 'Đai', PANTS: 'Hộ chân', BOOTS: 'Giày', EARRING: 'Khuyên', NECKLACE: 'Dây chuyền', RING: 'Nhẫn', GLOVES: 'Găng', WEAPON: 'Vũ khí' };
+
+// Choose fixture names that exercise every real name-to-portrait mapping, not six copies.
+function nameForPortrait(name: string, portrait: number) {
+  for (let suffix = 0; ; suffix++) {
+    const candidate = suffix ? `${name} ${suffix}` : name;
+    let hash = 0;
+    for (const char of candidate) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    if (hash % 6 + 1 === portrait) return candidate;
+  }
+}
+
+export function makeOverview(civ: string): HeroOverview {
+  const heroes: Hero[] = names[civ].map((name, index) => ({
+    id: `review-${index}`, name: index ? nameForPortrait(name, index + 1) : name,
+    rarity: index < 3 ? 'PURPLE' : 'BLUE', rarityName: index < 3 ? 'Tím' : 'Lam', isMain: index === 0,
+    level: 75, exp: 39825655, expToNext: 43000000,
+    base: { power: 438, command: 47, physique: 418, intelligence: 53 },
+    attributes: { power: 1492, command: 47, physique: 1235, intelligence: 53 }, unspent: 0,
+    equipment: Object.fromEntries(Object.keys(slots).map(slot => [slot, `${slot}_P`])),
+    troops: {}, capacity: 2784, bonus: { attack: .3, hp: .2, defense: .25 }, foodDiscount: .1,
+    busy: false, woundedSeconds: 0, lairRestSeconds: 0,
+    vitals: { hp: 14326, maxHp: 14326, mp: 2239, maxMp: 2239 }, regenPerHour: .05,
+    skills: [{ code: 'CHARGE', level: 3 }, { code: 'IRON_WALL', level: 2 }, null, null, null, null],
+    passives: { march_speed: 0, food: 0, loot: 0, capacity: 0 }, skillSlotsOpen: 6,
+    belt: [{ code: 'HP_1', quantity: 10 }, { code: 'MP_1', quantity: 26 }, null, null, null, null],
+  }));
+  return {
+    heroes, tavern: { level: 3, slots: 8 }, offers: [], nextOffersInSeconds: 300,
+    equipment: [], slots,
+    items: Object.fromEntries(Object.entries(slots).map(([slot, name]) => [`${slot}_P`, { name, level: 1, rarity: 'PURPLE', bonus: {} }])),
+    inventory: [], skills: {
+      CHARGE: { code: 'CHARGE', name: 'Xung phong', group: 'ATTACK', level: 1, mp: 10, passive: false, effect: { attack: .1 }, description: 'Dẫn quân xung phong.' },
+      IRON_WALL: { code: 'IRON_WALL', name: 'Thiết bích', group: 'DEFENSE', level: 1, mp: 0, passive: true, effect: { defense: .1 }, description: 'Gia tăng phòng thủ.' },
+    },
+    skillSlots: [1, 10, 20, 30, 40, 50],
+    skillGroups: { ATTACK: 'Tấn công', DEFENSE: 'Phòng thủ', TROOP: 'Quân đội', LOGISTICS: 'Hậu cần' },
+    skillRules: { maxLevel: 10, levelStep: 5, mpPerLevel: 2 }, beltSize: 6, beltStack: 99,
+    potions: { HP_1: { name: 'Bình máu', restore: { hp: 500 } }, MP_1: { name: 'Bình mana', restore: { mp: 500 } } },
+    rules: { pointsPerLevel: { PURPLE: 5, BLUE: 4 }, capacityPerCommand: 50, baseCapacity: 434, maxPerMarch: 1 },
+  };
+}
+

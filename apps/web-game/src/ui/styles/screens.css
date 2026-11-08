@@ -1,0 +1,56 @@
+/* Illustrated entry screens. Shared controls and material tokens come from theme.css. */
+.auth-screen, .civ-select-screen {
+  position: absolute; inset: 0; overflow: auto;
+  background: linear-gradient(90deg, #08100e22, #08100e99 60%, #08100ee6), url('/assets/ui/auth-background.webp') center / cover no-repeat, var(--surface-deep);
+  color: var(--ink);
+}
+.auth-screen { display: grid; place-items: center; padding: var(--space-8); }
+.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; align-items: center; gap: var(--space-8); width: min(1120px, 100%); }
+.auth-intro { align-self: end; padding: var(--space-8) 0; text-shadow: 0 2px 12px #000; }
+.auth-eyebrow { margin: 0 0 var(--space-3); font: 700 var(--step-label) var(--font-display); color: var(--gilt-bright); letter-spacing: .12em; }
+.auth-intro h1 { margin: 0; max-width: 600px; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; color: var(--ink); }
+.auth-intro > p:last-child { max-width: 440px; font-size: var(--step-label); line-height: 1.8; }
+.auth-card { width: 100%; padding: var(--space-8); }
+.auth-card h2 { margin: 0 0 var(--space-2); font-size: var(--step-heading); }
+.auth-card .subtitle { margin: 0 0 var(--space-6); color: var(--ink-dim); }
+.form-field { margin-bottom: var(--space-4); }
+.form-field label { display: block; margin-bottom: var(--space-2); color: var(--ink); font-size: var(--step-body); }
+.form-field input { width: 100%; min-height: 44px; }
+.form-error { display: none; margin-bottom: var(--space-4); padding: var(--space-3); border: 1px solid var(--bad); color: var(--bad); background: #391f1b; }
+.form-error.visible { display: block; }
+.auth-card .btn { width: 100%; min-height: 44px; }
+.switch-link { text-align: center; margin-top: var(--space-4); color: var(--ink-dim); }
+.text-button { padding: var(--space-2); border: 0; background: transparent; color: var(--gilt-bright); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.language-switch { display: flex; justify-content: center; align-items: center; gap: var(--space-4); min-height: 44px; }
+.language-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gilt-bright); }
+.civ-select-screen { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-8); background-image: linear-gradient(#08100ee6, #08100eaa), url('/assets/ui/auth-background.webp'); }
+.civ-select-screen > h1 { margin: 0; font-size: clamp(24px, 3vw, 36px); text-align: center; color: var(--ink); }
+.civ-select-screen > .subtitle { text-align: center; color: var(--ink-dim); }
+.civ-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); width: min(1200px, 100%); }
+.civ-card { display: flex; flex-direction: column; padding: 0; min-width: 0; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--gilt-line); border-radius: var(--radius); overflow: hidden; cursor: pointer; }
+.civ-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.civ-card-copy { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.civ-card-name { font: 700 var(--step-heading) var(--font-display); }
+.civ-card-description { color: var(--ink-dim); font-size: var(--step-body); line-height: 1.7; }
+.civ-card:hover, .civ-card[aria-pressed='true'] { border-color: var(--gilt-bright); box-shadow: inset 0 0 0 2px var(--gilt); }
+.civ-card[aria-pressed='true'] .civ-card-name::before { content: '✓ '; color: var(--gilt-bright); }
+.civ-confirm { width: min(440px, 100%); min-height: 44px; margin-top: var(--space-2); }
+.civ-select-error { max-width: 600px; padding: var(--space-4); background: var(--surface-deep); border: 1px solid var(--bad); color: var(--bad); }
+@media (max-width: 900px) {
+  .auth-layout { grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-6); }
+  .civ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
+  .civ-card img { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 620px) {
+  .auth-screen { padding: var(--space-4); }
+  .auth-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); max-width: 420px; }
+  .auth-intro { padding: var(--space-4) 0 0; }
+  .auth-intro h1 { font-size: 36px; }
+  .auth-intro > p:last-child { display: none; }
+  .auth-card { padding: var(--space-6); }
+  .civ-select-screen { padding: var(--space-4); }
+  .civ-grid { gap: var(--space-2); }
+  .civ-card-copy { padding: var(--space-3); }
+  .civ-card-name { font-size: var(--step-title); }
+  .civ-card-description { font-size: 12px; }
+}

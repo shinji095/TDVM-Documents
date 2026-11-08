@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { eventBus } from '../../app/event-bus';
 import { appendCampInfo } from '../components/camp-info';
@@ -20,16 +21,12 @@ export class WorldPanel {
 
   constructor(options: WorldPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel world-panel', attrs: { 'data-panel': 'world' } });
     this.renderLoading();
   }
 
   private buildHeader(): HTMLElement {
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Thế Giới — NPC') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Thế Giới — NPC'), () => this.options.onClose(), 'action-world');
     return header;
   }
 
@@ -42,6 +39,7 @@ export class WorldPanel {
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const [{ enemies }, state] = await Promise.all([worldApi.listNpcs(), progressionApi.getState()]);
       this.activeAge ??= state.age.code;
@@ -50,6 +48,7 @@ export class WorldPanel {
     } catch (error) {
       const message = error instanceof ApiRequestError ? error.message : t('Không thể tải danh sách NPC');
       showToast(message, 'error');
+      panelError(this.element, message, () => void this.refresh());
     }
   }
 
@@ -118,8 +117,7 @@ export class WorldPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

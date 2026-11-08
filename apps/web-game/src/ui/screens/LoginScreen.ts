@@ -18,6 +18,8 @@ export class LoginScreen {
   private root: HTMLElement;
   private mode: 'login' | 'register' = 'login';
   private options: LoginScreenOptions;
+  private email = '';
+  private username = '';
 
   constructor(options: LoginScreenOptions) {
     this.options = options;
@@ -32,15 +34,18 @@ export class LoginScreen {
 
   private render() {
     this.root.innerHTML = '';
+    const layout = el('div', { className: 'auth-layout' });
+    const intro = el('div', { className: 'auth-intro' });
+    intro.append(el('p', { className: 'auth-eyebrow', text: t('Bốn nền văn minh · Một thế giới') }), el('h1', { text: 'Project Civilization' }), el('p', { text: t('Dựng thành, dẫn quân và viết nên lịch sử của bạn.') }));
     const card = el('div', { className: 'auth-card' });
 
-    const title = el('h1', { text: 'Project Civilization' });
+    const title = el('h2', { text: this.mode === 'login' ? t('Đăng nhập') : t('Tạo tài khoản mới') });
     const subtitle = el('div', {
       className: 'subtitle',
       text: this.mode === 'login' ? t('Đăng nhập để tiếp tục') : t('Tạo tài khoản mới'),
     });
 
-    const errorBox = el('div', { className: 'form-error' });
+    const errorBox = el('div', { className: 'form-error', attrs: { role: 'alert', 'aria-live': 'assertive' } });
 
     const form = el('form');
     form.addEventListener('submit', (e) => {
@@ -62,10 +67,9 @@ export class LoginScreen {
     form.appendChild(submitBtn);
 
     const switchLink = el('div', { className: 'switch-link' });
-    switchLink.innerHTML =
-      this.mode === 'login'
-        ? t('Chưa có tài khoản? <a id="switch-mode">Đăng ký ngay</a>')
-        : t('Đã có tài khoản? <a id="switch-mode">Đăng nhập</a>');
+    switchLink.appendChild(document.createTextNode(this.mode === 'login' ? t('Chưa có tài khoản? ') : t('Đã có tài khoản? ')));
+    const switchEl = el('button', { className: 'text-button', text: this.mode === 'login' ? t('Đăng ký ngay') : t('Đăng nhập'), attrs: { type: 'button' } });
+    switchLink.appendChild(switchEl);
 
     card.appendChild(title);
     card.appendChild(subtitle);
@@ -73,12 +77,16 @@ export class LoginScreen {
     card.appendChild(form);
     card.appendChild(switchLink);
     card.appendChild(this.buildLanguageSwitch());
-    this.root.appendChild(card);
+    layout.append(intro, card);
+    this.root.appendChild(layout);
 
-    const switchEl = card.querySelector('#switch-mode');
-    switchEl?.addEventListener('click', () => {
+    switchEl.addEventListener('click', () => {
+      const values = new FormData(form);
+      this.email = String(values.get('email') ?? '');
+      this.username = String(values.get('username') ?? this.username);
       this.mode = this.mode === 'login' ? 'register' : 'login';
       this.render();
+      this.root.querySelector<HTMLInputElement>('input')?.focus();
     });
   }
 
@@ -104,7 +112,7 @@ export class LoginScreen {
     const field = el('div', { className: 'form-field' });
     const label = el('label', { text: labelText, attrs: { for: name } });
     const input = el('input', {
-      attrs: { id: name, name, type, required: 'true', autocomplete: type === 'password' ? 'current-password' : 'on' },
+      attrs: { id: name, name, type, required: 'true', value: name === 'email' ? this.email : name === 'username' ? this.username : '', autocomplete: type === 'password' ? this.mode === 'register' ? 'new-password' : 'current-password' : name === 'email' ? 'email' : 'username' },
     });
     field.appendChild(label);
     field.appendChild(input);
@@ -116,7 +124,7 @@ export class LoginScreen {
     const form = this.root.querySelector('form') as HTMLFormElement;
     const formData = new FormData(form);
     const email = String(formData.get('email') ?? '').trim();
-    const password = String(formData.get('password') ?? '').trim();
+    const password = String(formData.get('password') ?? '');
     const username = String(formData.get('username') ?? '').trim();
 
     const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;

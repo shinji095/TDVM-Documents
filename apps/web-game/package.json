@@ -7,10 +7,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
-    ,"asset:audit": "node tools/audit-assets.mjs"
-    ,"art:render": "blender -b --python tools/blender/render.py --"
-    ,"art:units": "blender -b --python tools/blender/render_units.py --"
+    "typecheck": "tsc --noEmit",
+    "asset:audit": "node tools/audit-assets.mjs",
+    "art:render": "blender -b --python tools/blender/render.py --",
+    "art:normalize": "python3 tools/normalize-hero-art.py && python3 tools/normalize-soldier-art.py && python3 tools/normalize-interface-art.py && python3 tools/normalize-world-art.py",
+    "ui:fixtures": "python3 tools/build-ui-fixtures.py",
+    "asset:clean": "python3 tools/clean-legacy-art.py"
   },
   "dependencies": {
     "axios": "^1.7.9",

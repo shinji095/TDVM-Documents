@@ -1,9 +1,8 @@
 import { el } from './dom';
 import { portraitUrl } from '../game/art/unit-art';
 import { getCivArtKit, type KitSprite } from '../game/art/civ-art-kit';
+import { iconUrl as icon } from '../game/art/asset-urls';
 
-/** Pictures for things that have no sprite of their own, from tools/blender/render_icons.py and render_people.py. */
-const icon = (name: string) => `/assets/icons/${name}.png`;
 
 const TECH_ICONS: Record<string, string> = {
   HEAVY_PLOW: 'plow',
@@ -81,13 +80,14 @@ export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book'
 
 /**
  * The same name always gets the same face. A player's main hero is the commander in the first
- * picture. `full` asks for the standing figure (heroes only, tools/blender/render_heroes.py).
+ * picture. Heroes use the approved realistic portrait family; other people retain their renders.
  */
 export function personArt(kind: keyof typeof PEOPLE, name: string, main = false, full = false): string | null {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   const stem = `${kind}-${main ? 1 : (hash % PEOPLE[kind]) + 1}`;
-  return portraitUrl(full && kind === 'hero' ? `${stem}-full` : stem);
+  if (kind === 'hero') return portraitUrl(`${stem}-realistic${full ? '-full' : ''}`, 'webp');
+  return portraitUrl(`${stem}-realistic`, 'webp');
 }
 
 export interface ArtFrameOptions {

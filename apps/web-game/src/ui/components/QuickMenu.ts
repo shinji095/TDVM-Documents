@@ -20,14 +20,15 @@ export class QuickMenu {
   readonly element: HTMLElement;
   private isOpen = false;
   private onToggle: (open: boolean) => void;
+  private returnFocus: HTMLElement | null = null;
 
   private readonly onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') this.close();
+    if (event.key === 'Escape' && this.isOpen) { event.preventDefault(); this.close(); }
   };
 
   private readonly onOutside = (event: PointerEvent) => {
     const target = event.target as HTMLElement;
-    if (!this.element.contains(target) && !target.closest('[data-quick-menu-toggle]')) this.close();
+    if (!this.element.contains(target) && !target.closest('[data-quick-menu-toggle]')) this.close(false);
   };
 
   constructor(groups: QuickMenuGroup[], onToggle: (open: boolean) => void) {
@@ -63,16 +64,19 @@ export class QuickMenu {
   }
 
   private open() {
+    this.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isOpen = true;
     this.element.classList.add('visible');
     this.onToggle(true);
+    this.element.querySelector<HTMLButtonElement>('button')?.focus();
   }
 
-  close() {
+  close(restoreFocus = true) {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.element.classList.remove('visible');
     this.onToggle(false);
+    if (restoreFocus && this.returnFocus?.isConnected) this.returnFocus.focus();
   }
 
   destroy() {

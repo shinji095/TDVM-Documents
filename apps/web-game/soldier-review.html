@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binh lính · Xem trước giao diện</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/styles/game.css" />
+    <style>
+      body { background: radial-gradient(ellipse at top, #3c3326, #0a1110 75%); overflow: auto; }
+      #ui-root { position: static; pointer-events: auto; }
+      .review-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px auto; padding: 0 16px; max-width: 860px; }
+      .review-controls select, .review-controls button { font: inherit; padding: 8px 12px; color: #f0dbad; background: #142424; border: 1px solid #c39b56; }
+      .review-controls span { color: #c5b68f; }
+      .side-panel.army-panel { position: relative; top: auto; right: auto; margin: 0 auto 24px; max-height: calc(100dvh - 130px); }
+      @media (max-width: 480px) { .side-panel.army-panel { max-height: calc(100dvh - 190px); } }
+    </style>
+  </head>
+  <body>
+    <header class="review-controls">
+      <label for="civilization">Nền văn minh</label>
+      <select id="civilization">
+        <option value="ROME">La Mã</option><option value="EGYPT">Ai Cập</option>
+        <option value="PERSIA">Ba Tư</option><option value="ZHONGGUO">Trung Hoa</option>
+      </select>
+      <label for="review-state">Trạng thái</label>
+      <select id="review-state"><option value="ready">Sẵn sàng</option><option value="locked">Chưa mở cấp cao</option><option value="training">Đang huấn luyện</option><option value="empty">Chưa có quân</option></select>
+      <button id="reopen" type="button">Mở quân đội</button>
+      <span>Dữ liệu mẫu · Chọn binh chủng để xem đủ các cấp quân. Huấn luyện chỉ khả dụng trong game.</span>
+    </header>
+    <main id="ui-root"></main>
+    <script type="module" src="/src/review/soldiers.ts"></script>
+  </body>
+</html>

@@ -2,20 +2,23 @@ import { el, formatNumber } from '../dom';
 import { RESOURCE_LABELS, UNIT_LABELS } from '../../types/game.types';
 import type { InitiateBattleResponse } from '../../types/api.types';
 import { t } from '../../i18n';
+import { bindDialog } from '../components/dialog';
 
 export class BattleResultModal {
   readonly element: HTMLElement;
+  private releaseFocus: () => void = () => {};
 
   constructor(result: InitiateBattleResponse, onClose: () => void) {
     this.element = el('div', { className: 'modal-overlay visible' });
 
-    const box = el('div', { className: 'modal-box' });
+    const box = el('div', { className: 'modal-box battle-report' });
     const title = result.title ?? (result.kind === 'DEFENSE'
       ? t('Thành bị tấn công bởi {0}', result.npcEnemy.name)
       : result.kind === 'PLUNDER'
         ? t('Cướp phá {0} (Lv.{1})', result.npcEnemy.name, result.npcEnemy.level)
         : t('Kết quả trận chiến với {0} (Lv.{1})', result.npcEnemy.name, result.npcEnemy.level));
-    box.appendChild(el('h2', { text: title }));
+    const heading = el('h2', { text: title });
+    box.appendChild(heading);
 
     const resultClass = result.result === 'VICTORY' ? 'victory' : result.result === 'DEFEAT' ? 'defeat' : 'draw';
     const resultLabel = result.result === 'VICTORY' ? t('CHIẾN THẮNG') : result.result === 'DEFEAT' ? t('THẤT BẠI') : t('HÒA');
@@ -79,9 +82,11 @@ export class BattleResultModal {
     box.appendChild(closeBtn);
 
     this.element.appendChild(box);
+    this.releaseFocus = bindDialog(this.element, box, heading, () => { this.destroy(); onClose(); });
   }
 
   destroy() {
     this.element.remove();
+    this.releaseFocus();
   }
 }

@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { RESOURCE_LABELS } from '../../types/game.types';
 import { el, formatNumber } from '../dom';
 import { questApi } from '../../services/api/quest-api';
@@ -30,16 +31,12 @@ export class QuestPanel {
 
   constructor(options: QuestPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel quest-panel', attrs: { 'data-panel': 'quest' } });
     this.renderLoading();
   }
 
   private buildHeader(): HTMLElement {
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Nhiệm Vụ') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Nhiệm Vụ'), () => this.options.onClose(), 'action-quest');
     return header;
   }
 
@@ -52,12 +49,14 @@ export class QuestPanel {
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const { quests } = await questApi.getAll();
       this.render(quests);
     } catch (error) {
       const message = error instanceof ApiRequestError ? error.message : t('Không thể tải nhiệm vụ');
       showToast(message, 'error');
+      panelError(this.element, message, () => void this.refresh());
     }
   }
 
@@ -77,11 +76,7 @@ export class QuestPanel {
       const item = el('div', { className: `list-item quest-item ${statusClass}` });
 
       const info = el('div', { className: 'list-item-info' });
-      const titleRow = el('div');
-      titleRow.style.display = 'flex';
-      titleRow.style.justifyContent = 'space-between';
-      titleRow.style.alignItems = 'center';
-      titleRow.style.gap = '8px';
+      const titleRow = el('div', { className: 'quest-heading' });
       titleRow.appendChild(el('h4', { text: quest.name }));
       titleRow.appendChild(el('span', { className: 'quest-status', text: this.statusLabel(quest.status) }));
       info.appendChild(titleRow);
@@ -89,8 +84,7 @@ export class QuestPanel {
 
       for (const progress of quest.progress) {
         const pct = progress.target > 0 ? Math.min(100, (progress.current / progress.target) * 100) : 0;
-        const progressWrap = el('div');
-        progressWrap.style.marginTop = '4px';
+        const progressWrap = el('div', { className: 'quest-progress' });
         progressWrap.appendChild(el('p', { text: `${OBJECTIVE_LABELS[progress.type] ?? progress.type}: ${progress.current}/${progress.target}` }));
         const bar = el('div', { className: 'progress-bar-outer' });
         const inner = el('div', { className: 'progress-bar-inner', attrs: { style: `width:${pct}%` } });
@@ -143,8 +137,7 @@ export class QuestPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

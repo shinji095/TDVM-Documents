@@ -107,7 +107,7 @@ async function buildUnitsView() {
   const units = await loadUnitArt(CIVILIZATION);
   const note = document.createElement('p');
   note.className = 'note';
-  note.textContent = 'Thông số tham khảo từ Ministry of War wiki, chưa áp dụng vào game. Dấu — là wiki không ghi.';
+  note.textContent = 'Thông số tham khảo theo danh mục hình; số liệu trong game do máy chủ quyết định. Dấu — là chưa có dữ liệu.';
   root.append(note);
   for (const line of Object.keys(LINE_LABELS) as UnitArt['line'][]) {
     const heading = document.createElement('h2');

@@ -1,0 +1,921 @@
+{
+  "family": "Aurelia realistic ancient heroes",
+  "generator": "built-in image_gen",
+  "reference": "tools/art-sources/heroes/approved-roman-preview.png",
+  "usage": "DOM portraits, opaque scene backgrounds; no sprite animation",
+  "normalization": "Reviewed atlas seams; 416x624 standing and 160x160 face crop; WebP",
+  "assets": [
+    {
+      "file": "civilizations/rome/units/portraits/hero-1-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        1,
+        1,
+        417,
+        593
+      ],
+      "sha256": "3e0306a3547582efcd18fb650e1f3b90f3ae84ead59122cd6e932790863668bd"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-1-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        1,
+        1,
+        417,
+        593
+      ],
+      "sha256": "cc9bfa91f5be939a20d898a6a73bd706f1bc7e630537a0c9d93c23f8cb50ac12"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-2-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        419,
+        1,
+        835,
+        593
+      ],
+      "sha256": "fa11a3587666c990c23b89cb664ca5736eb32f62242c925de0011ff84f9662f9"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-2-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        419,
+        1,
+        835,
+        593
+      ],
+      "sha256": "e3e39e6847ae8236c3017208699cc50a0a4751e9b872abc677375002f7ff9cc2"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-3-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        593
+      ],
+      "sha256": "b0adf3d6dac2e22f54bf6924d97cfac45e33ddb15764ada711b260068b3b709e"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-3-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        593
+      ],
+      "sha256": "7c7291cee1440135edb80cd14d34762e3cdeddba7e4ad8e208fe1282167bf4e6"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-4-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        1,
+        595,
+        417,
+        1253
+      ],
+      "sha256": "e3379c2a3bec60fc454a9ea547e67103058fcb59f654417e1bcc0328bacdf490"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-4-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        1,
+        595,
+        417,
+        1253
+      ],
+      "sha256": "77550812b84f4d6b06290ed43a00aeabe968877c68605fbd43d7315988a09141"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-5-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        419,
+        595,
+        835,
+        1253
+      ],
+      "sha256": "dcc440e13627a3b70e3d2a811a53fb70d7cc0ee527b1f5a5313cd6002f7778e6"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-5-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        419,
+        595,
+        835,
+        1253
+      ],
+      "sha256": "78207d78235103ddf50ee047883afd47a4ac45770c7ad91757d4fc7ddcf8ec53"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-6-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "rome",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        837,
+        595,
+        1253,
+        1253
+      ],
+      "sha256": "9ab73c7531f99d1645310244a4b502b5eba6f49e64ab5d61c2faaea3f42b488b"
+    },
+    {
+      "file": "civilizations/rome/units/portraits/hero-6-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "rome",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/rome.png",
+      "crop": [
+        837,
+        595,
+        1253,
+        1253
+      ],
+      "sha256": "873d8a492fcc62e5aa99bffe731fedc2f2b0c2d3869f56c46de35e5ba79ee47a"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-1-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        1,
+        1,
+        417,
+        626
+      ],
+      "sha256": "751da1ca6bc3be419b7c4b559727e2201f516345706fac0bd8a4b59d0171ab39"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-1-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        1,
+        1,
+        417,
+        626
+      ],
+      "sha256": "74124ddb66d739d173852e336d3466d4ece8452eb61b2f2c681ef8c273ebe584"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-2-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        419,
+        1,
+        835,
+        626
+      ],
+      "sha256": "53b9c9b7a3a3f86ede6425757c7be7596a3e879729eec050d1a131925a0378b4"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-2-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        419,
+        1,
+        835,
+        626
+      ],
+      "sha256": "9ed28cdd0cb10ca932cf087067bd4bab65be972025be9059d3117093f3584f74"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-3-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        626
+      ],
+      "sha256": "5e88e3cb21d69eaec399c81891dc0dff18cf0d42b088055d9aa13ac8f70b3ef5"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-3-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        626
+      ],
+      "sha256": "e0a065c305cec506a98cb0e4406b00b30a1b09832e780b7c8a580a2013809de1"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-4-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        1,
+        628,
+        417,
+        1253
+      ],
+      "sha256": "c64277dde8e73070591e6ae45c3bc659cb233b9a8cfeafe3a524eb574630e5df"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-4-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        1,
+        628,
+        417,
+        1253
+      ],
+      "sha256": "e7732fafc3f546a7c8306aecb06000be9b53ad91d0e71f17dd04c6ae1cf42295"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-5-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        419,
+        628,
+        835,
+        1253
+      ],
+      "sha256": "0da1a0da136e2944a3323314aea98be5a9795a073b47affc4d685f09f4931451"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-5-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        419,
+        628,
+        835,
+        1253
+      ],
+      "sha256": "1c7ed11cff45e392842866d6cc92e7f82337cfb7e27adaca75ccb352a29a9dc1"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-6-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "egypt",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        837,
+        628,
+        1253,
+        1253
+      ],
+      "sha256": "f577519272a33f7c400079b6daf592bc2adbf1a12d0dc1ead127644b5346da3b"
+    },
+    {
+      "file": "civilizations/egypt/units/portraits/hero-6-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "egypt",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/egypt.png",
+      "crop": [
+        837,
+        628,
+        1253,
+        1253
+      ],
+      "sha256": "f5dacd9c0db6594cd1e0707bd76132e7cae417cd3b2510972f05bd8d1ca68d98"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-1-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        1,
+        1,
+        417,
+        593
+      ],
+      "sha256": "8744d8b9f2d8e8c4ae9bb0be2a1559e9493081da949f32a729241c325543331b"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-1-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        1,
+        1,
+        417,
+        593
+      ],
+      "sha256": "b92c1a4c5fbb8627633a37d65b48ca3e0aa205f3085737916554f460b88b0125"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-2-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        419,
+        1,
+        835,
+        593
+      ],
+      "sha256": "201c93bf1134524f51a863f438ee7a5d7e318ad54b9c0db01078e128f4c11315"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-2-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        419,
+        1,
+        835,
+        593
+      ],
+      "sha256": "38d29705b23e57b3827a88756cecf357292217a74d09cd56ab9269134e63d1cc"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-3-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        593
+      ],
+      "sha256": "378318d6f441d41dc55558c6fd5f4dbf386962477b17f6f98db5b9efe67e4297"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-3-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        593
+      ],
+      "sha256": "724b2fce7d8d171e8f4252d94f8f7a4eec2825de57c8b596cecc4b04b4f2fbba"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-4-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        1,
+        595,
+        417,
+        1253
+      ],
+      "sha256": "d93b9ac2c22efd2f421eaae7aee1fbf5e338fb1b5c9a5d239ce8ee3cef423a34"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-4-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        1,
+        595,
+        417,
+        1253
+      ],
+      "sha256": "7ee7f5399879067df44dccbefba4ef6b8b65e96cccd0ed56c229d36933379610"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-5-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        419,
+        595,
+        835,
+        1253
+      ],
+      "sha256": "0eaa9d39bd4b9f1f9f831603d9cddccc19f08ea4b3debdbcd6aef916fd98d371"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-5-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        419,
+        595,
+        835,
+        1253
+      ],
+      "sha256": "da5a1358c4678c8813822d8014fe238c7158f95be1c9038d8b3a078e92a861d8"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-6-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "persia",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        837,
+        595,
+        1253,
+        1253
+      ],
+      "sha256": "f4cfaae9b394fd97c1f99614d8541328e8be548fc6bbc6ea11a4130977578be9"
+    },
+    {
+      "file": "civilizations/persia/units/portraits/hero-6-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "persia",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/persia.png",
+      "crop": [
+        837,
+        595,
+        1253,
+        1253
+      ],
+      "sha256": "400fd310a0c4fba81c8a016dff355bf6c0068043ecfd71381193b7a3d5d5e033"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-1-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        1,
+        1,
+        417,
+        626
+      ],
+      "sha256": "32a9d53e09c7792e86559b06ed285875c575113dcfa5ee1c28c0a0b0f81b85e2"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-1-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 1,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        1,
+        1,
+        417,
+        626
+      ],
+      "sha256": "e4acfffc21b63e55731bf2fcfa64da30903d7ea711a7a6020e7ea9a7ad96f1eb"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-2-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        419,
+        1,
+        835,
+        626
+      ],
+      "sha256": "bbe735bcc445b603280f9588723383fc72fbbf5f402930e3ae7023726ba57534"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-2-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 2,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        419,
+        1,
+        835,
+        626
+      ],
+      "sha256": "329e4a04c0d5ff2e41ed2da79fb1de9b89f9a699752d8112a788486c72899d84"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-3-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        626
+      ],
+      "sha256": "a5ba8fd62b13e8bdab82ee2d3437ae97fe4601daee94013f42204b57a7f966af"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-3-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 3,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        837,
+        1,
+        1253,
+        626
+      ],
+      "sha256": "87467acb4243beac96319fc73dd62446629f70eecbc1ff370dffcde0cdd12947"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-4-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        1,
+        628,
+        417,
+        1253
+      ],
+      "sha256": "43b73afa404ba742a5a1d9137bf1eb8e1487da6ca8779fb74c04055ee645e67d"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-4-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 4,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        1,
+        628,
+        417,
+        1253
+      ],
+      "sha256": "3b2f44d857eade667016e94cb0a9155a4da8ffa49b1ea2c4d95390a05d7e4f4b"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-5-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        419,
+        628,
+        835,
+        1253
+      ],
+      "sha256": "c4c1fe3d7a86d07e9896d6786a673279b7952d152712a3126b5f4f9322ccefa3"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-5-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 5,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        419,
+        628,
+        835,
+        1253
+      ],
+      "sha256": "e1ccd836f267ab761c9dcdcb8c76c48fb97327d5026bf4c062e6aa7ecc348667"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-6-realistic-full.webp",
+      "size": [
+        416,
+        624
+      ],
+      "role": "standing",
+      "civilization": "zhongguo",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        837,
+        628,
+        1253,
+        1253
+      ],
+      "sha256": "df6a4a1ab545870526c4da4f6410f511f8227d52115ad696fcd0de82087be72d"
+    },
+    {
+      "file": "civilizations/zhongguo/units/portraits/hero-6-realistic.webp",
+      "size": [
+        160,
+        160
+      ],
+      "role": "roster",
+      "civilization": "zhongguo",
+      "hero": 6,
+      "opaque": true,
+      "source": "tools/art-sources/heroes/zhongguo.png",
+      "crop": [
+        837,
+        628,
+        1253,
+        1253
+      ],
+      "sha256": "72903d4888ea28cf62ff3e76b1a2cce2df222774985fccc4e9919c1024e4a790"
+    }
+  ]
+}

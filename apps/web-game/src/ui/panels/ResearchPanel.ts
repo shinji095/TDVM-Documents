@@ -1,3 +1,4 @@
+import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration } from '../dom';
 import { progressionApi, type Technology } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -19,26 +20,24 @@ export class ResearchPanel {
 
   constructor(options: ResearchPanelOptions) {
     this.options = options;
-    this.element = el('div', { className: 'side-panel' });
+    this.element = el('div', { className: 'side-panel research-panel', attrs: { 'data-panel': 'research' } });
   }
 
   async refresh() {
+    panelLoading(this.element);
     try {
       const { technologies, queue } = await progressionApi.getResearch();
       this.render(technologies, queue !== null);
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể tải nghiên cứu'), 'error');
+      panelError(this.element, error instanceof ApiRequestError ? error.message : t('Không thể tải nghiên cứu'), () => void this.refresh());
     }
   }
 
   private render(technologies: Technology[], busy: boolean) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = el('div', { className: 'side-panel-header' });
-    header.appendChild(el('h3', { text: t('Nghiên Cứu') }));
-    const closeBtn = el('button', { className: 'side-panel-close', text: '✕' });
-    closeBtn.addEventListener('click', () => this.options.onClose());
-    header.appendChild(closeBtn);
+    const header = panelHeader(t('Nghiên Cứu'), () => this.options.onClose(), 'action-research');
     const body = el('div', { className: 'side-panel-body' });
 
     const groups = [...new Set(technologies.map((tech) => tech.building))];
@@ -108,8 +107,7 @@ export class ResearchPanel {
   }
 
   show() {
-    this.element.classList.add('visible');
-    void this.refresh();
+    void revealPanel(this.element, () => this.refresh());
   }
 
   hide() {

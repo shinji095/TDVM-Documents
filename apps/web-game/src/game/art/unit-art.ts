@@ -1,7 +1,7 @@
 /**
- * Soldier portraits and reference stats written by tools/blender/render_units.py. Sprites
- * carry a lot of transparent canvas for their cast shadow, so portraits crop to the solid
- * figure using the bounds in units.json.
+ * Realistic soldier portraits share the original unit IDs with the Blender sprite catalog.
+ * Reference names/stats and map-sprite bounds still come from units.json. UI portraits are
+ * opaque WebP scenes; non-soldier sprites retain their original bounds-based presentation.
  */
 export interface UnitArt {
   id: string;
@@ -33,8 +33,16 @@ export function loadUnitArt(civilizationCode: string): Promise<UnitArt[]> {
   return loading;
 }
 
-/** Fills `box` with the sprite, scaled so the solid figure fits inside it. */
+/** Fills `box` with the realistic portrait, or fits an older sprite using its solid bounds. */
 export function applyPortrait(box: HTMLElement, civilizationCode: string, unit: UnitArt, boxSize: number) {
+  if (isSoldierPortrait(unit.id)) {
+    box.style.backgroundImage = `url("${unitBaseUrl(civilizationCode)}portraits/${unit.id}-realistic.webp")`;
+    box.style.backgroundRepeat = 'no-repeat';
+    box.style.backgroundSize = 'cover';
+    box.style.backgroundPosition = 'center';
+    box.title = unit.name;
+    return;
+  }
   const bounds = unit.bounds ?? { left: 0, top: 0, right: unit.size.width, bottom: unit.size.height };
   const figureWidth = bounds.right - bounds.left;
   const figureHeight = bounds.bottom - bounds.top;
@@ -48,10 +56,16 @@ export function applyPortrait(box: HTMLElement, civilizationCode: string, unit: 
   box.title = unit.name;
 }
 
-/** Close-up from tools/blender/render_portraits.py, drawn over a card's own background. */
-export function portraitUrl(art: string): string | null {
+/** All four civilizations share these soldier portrait keys. */
+export function isSoldierPortrait(art: string): boolean {
+  return /^(?:(?:foot|pike|archer|cavalry)-t[1-4]|special-[12])$/.test(art);
+}
+
+/** Shared by training, troop assignment, research and character lists. */
+export function portraitUrl(art: string, extension: 'png' | 'webp' = 'png'): string | null {
   const civilizationCode = document.body.getAttribute('data-civ');
-  return civilizationCode ? `${unitBaseUrl(civilizationCode)}portraits/${art}.png` : null;
+  if (civilizationCode && (isSoldierPortrait(art) || /^siege-[12]$/.test(art))) return `${unitBaseUrl(civilizationCode)}portraits/${art}-realistic.webp`;
+  return civilizationCode ? `${unitBaseUrl(civilizationCode)}portraits/${art}.${extension}` : null;
 }
 
 /** This civilization's own name for a soldier: the same tier is a Roman Warrior or a Peltast. */
