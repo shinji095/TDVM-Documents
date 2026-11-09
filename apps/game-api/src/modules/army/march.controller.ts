@@ -6,6 +6,10 @@ import { MarchService } from './march.service';
 export class SendMarchDto {
   @IsOptional()
   @IsString()
+  regionSpotId?: string;
+
+  @IsOptional()
+  @IsString()
   npcEnemyId?: string;
 
   @IsOptional()
@@ -41,11 +45,12 @@ export class MarchController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async send(@Req() req: any, @Body() dto: SendMarchDto) {
+    if ([dto.zoneWarId, dto.outpostId, dto.targetCityId, dto.npcEnemyId].filter(Boolean).length !== 1 || (dto.regionSpotId && !dto.npcEnemyId)) throw new BadRequestException('Select exactly one target');
     if (dto.zoneWarId) return this.marchService.sendToWar(req.user.playerId, dto.zoneWarId, dto.units, dto.heroIds);
     if (dto.outpostId) return this.marchService.sendToOutpost(req.user.playerId, dto.outpostId, dto.units, dto.heroIds);
     if (dto.targetCityId) return this.marchService.sendPlunder(req.user.playerId, dto.targetCityId, dto.units, dto.heroIds);
     if (!dto.npcEnemyId) throw new BadRequestException('Chưa chọn mục tiêu');
-    return this.marchService.send(req.user.playerId, dto.npcEnemyId, dto.units, dto.heroIds);
+    return this.marchService.send(req.user.playerId, dto.npcEnemyId, dto.units, dto.heroIds, dto.regionSpotId);
   }
 
   @Get('targets')

@@ -109,6 +109,7 @@ model City {
   player             Player              @relation(fields: [playerId], references: [id], onDelete: Cascade)
   tiles              CityTile[]
   resources          PlayerResource[]
+  regionSpots        RegionSpot[]
   buildings          Building[]
   constructionQueues ConstructionQueue[]
   armyUnits          ArmyUnit[]
@@ -128,6 +129,7 @@ model City {
   temples            Temple[]
 
   @@unique([worldX, worldY])
+  @@index([worldX, worldY], map: "cities_world_viewport_idx")
   @@map("cities")
 }
 
@@ -189,6 +191,8 @@ model Building {
   level        Int      @default(1)
   gridX        Int      @map("grid_x")
   gridY        Int      @map("grid_y")
+  /// CITY: on the city's own ground. REGION: on a plot in the land around it (mines), in region coordinates.
+  area         String   @default("CITY")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -196,6 +200,7 @@ model Building {
   constructionQueues ConstructionQueue[]
 
   @@index([cityId, buildingCode])
+  @@index([cityId, area])
   // Defence pieces also have a partial unique index on the tile, in migration 20261106010000.
   @@index([cityId, gridX, gridY])
   @@map("buildings")
@@ -521,6 +526,7 @@ model Hero {
 }
 
 model March {
+  coordinateSpace String @default("WORLD") @map("coordinate_space")
   id         String    @id @default(uuid())
   cityId     String    @map("city_id")
   heroIds    Json      @default("[]") @map("hero_ids")
@@ -697,4 +703,18 @@ model IdempotencyKey {
 
   @@unique([playerId, idempotencyKey])
   @@map("idempotency_keys")
+}
+
+/// Private Region world positions; building grid coordinates remain logical.
+model RegionSpot {
+  id String @id @default(uuid())
+  cityId String @map("city_id")
+  key String
+  x Int
+  y Int
+  createdAt DateTime @default(now()) @map("created_at")
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  @@unique([cityId, key])
+  @@unique([cityId, x, y])
+  @@map("region_spots")
 }

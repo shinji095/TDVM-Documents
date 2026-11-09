@@ -110,7 +110,7 @@ describe('lairs', () => {
       expect(plots[lair.region].plots.some(([x, y]) => x === lair.x && y === lair.y), lair.code).toBe(true);
     }
     for (const civ of ['ROME', 'EGYPT', 'PERSIA', 'ZHONGGUO']) {
-      expect(lairs.filter((lair) => plots[lair.region].owner === civ).map((lair) => lair.level).sort((a, b) => a - b)).toEqual([10, 20, 30, 40, 50]);
+      expect([...new Set(lairs.filter((lair) => plots[lair.region].owner === civ).map((lair) => lair.level))].sort((a, b) => a - b)).toEqual([10, 20, 30, 40, 50]);
     }
   });
 
@@ -127,6 +127,40 @@ describe('lairs', () => {
         expect(drop.chance).toBeGreaterThan(0);
         expect(drop.chance).toBeLessThanOrEqual(1);
       }
+    }
+  });
+});
+
+describe('region mobs', () => {
+  const mobs = config.region.mobs;
+  const force = (mob) => ({ units: mob.recommended.units.map((code) => army(unit(code), mob.recommended.quantity).units[0]) });
+  const defenders = (mob) => ({ units: Object.entries<number>(mob.composition).map(([code, quantity]) => army(unit(code), quantity).units[0]) });
+
+  it('run from level 1 to 30 with monsters that exist', () => {
+    expect(Math.min(...mobs.map((mob) => mob.level))).toBe(1);
+    expect(Math.max(...mobs.map((mob) => mob.level))).toBe(30);
+    for (const mob of mobs) for (const code of Object.keys(mob.composition)) expect(config.army.monsters.some((m) => m.code === code), code).toBe(true);
+  });
+
+  it('are beaten by their recommended force, which is within the army cap', () => {
+    for (const mob of mobs) {
+      expect(service.simulateBattle(force(mob), defenders(mob), 'balance', config).result, mob.code).toBe('VICTORY');
+      expect(mob.recommended.quantity).toBeLessThan(config.army.max_army_size_per_city);
+    }
+  });
+
+  it('beat half their recommended force, so they are worth respecting', () => {
+    for (const mob of mobs) {
+      const half = { units: mob.recommended.units.map((code) => army(unit(code), Math.floor(mob.recommended.quantity / 2)).units[0]) };
+      expect(service.simulateBattle(half, defenders(mob), 'balance', config).result, mob.code).not.toBe('VICTORY');
+    }
+  });
+
+  it('pay a training reward below a world camp of the same level', () => {
+    const camps = config.npc_enemies.definitions.filter((camp) => camp.kind !== 'LAIR');
+    for (const mob of mobs) {
+      const camp = camps.find((candidate) => candidate.level === mob.level);
+      if (camp) expect(mob.rewards.EXP).toBeLessThanOrEqual(camp.rewards.EXP);
     }
   });
 });

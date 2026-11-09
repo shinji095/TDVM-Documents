@@ -6,6 +6,7 @@
 @import './heroes.css';
 @import './soldiers.css';
 @import './world.css';
+@import './scenes.css';
 
 :where(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 3px; }
 button:disabled { cursor: not-allowed; }

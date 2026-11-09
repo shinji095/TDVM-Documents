@@ -45,7 +45,7 @@ async page => {
   await page.keyboard.press('Escape');
   if (await page.locator('.quick-menu').isVisible()) throw new Error('Escape did not close management menu');
 
-  await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+  await page.locator('.scene-btn[data-scene=world]').click();
   await page.locator('.world-terrain').evaluate(image => image.decode());
   await page.locator('.world-legend').waitFor();
   await page.screenshot({ animations: 'disabled', path: 'docs/ui-preview/world-desktop.png' });

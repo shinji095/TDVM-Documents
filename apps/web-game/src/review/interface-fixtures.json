@@ -1,4 +1,23 @@
 {
+  "worldHomes": {
+    "ROME": {
+      "x": 1827,
+      "y": 287
+    },
+    "EGYPT": {
+      "x": 1872,
+      "y": 1112
+    },
+    "PERSIA": {
+      "x": 2224,
+      "y": 464
+    },
+    "ZHONGGUO": {
+      "x": 2480,
+      "y": 448
+    }
+  },
+  "worldNpcTotal": 2075,
   "buildings": [
     {
       "code": "TOWN_HALL",
@@ -1104,8 +1123,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 190,
-      "y": 76,
+      "x": 1520,
+      "y": 608,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1139,8 +1158,8 @@
       "glory": 50,
       "drops": [],
       "region": "ghana",
-      "x": 186,
-      "y": 97,
+      "x": 1488,
+      "y": 776,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1174,8 +1193,8 @@
       "glory": 50,
       "drops": [],
       "region": "levant",
-      "x": 240,
-      "y": 71,
+      "x": 1920,
+      "y": 568,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1209,8 +1228,8 @@
       "glory": 50,
       "drops": [],
       "region": "arabia",
-      "x": 247,
-      "y": 84,
+      "x": 1976,
+      "y": 672,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1244,8 +1263,8 @@
       "glory": 50,
       "drops": [],
       "region": "anatolia",
-      "x": 234,
-      "y": 61,
+      "x": 1872,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1279,8 +1298,8 @@
       "glory": 50,
       "drops": [],
       "region": "armenia",
-      "x": 248,
-      "y": 54,
+      "x": 1984,
+      "y": 432,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1314,8 +1333,8 @@
       "glory": 50,
       "drops": [],
       "region": "dot_quyet",
-      "x": 288,
-      "y": 44,
+      "x": 2304,
+      "y": 352,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1351,8 +1370,8 @@
       "glory": 50,
       "drops": [],
       "region": "yemen",
-      "x": 253,
-      "y": 93,
+      "x": 2024,
+      "y": 744,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1388,8 +1407,8 @@
       "glory": 50,
       "drops": [],
       "region": "mali",
-      "x": 202,
-      "y": 95,
+      "x": 1616,
+      "y": 760,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1425,8 +1444,8 @@
       "glory": 50,
       "drops": [],
       "region": "carthago",
-      "x": 205,
-      "y": 74,
+      "x": 1640,
+      "y": 592,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1462,8 +1481,8 @@
       "glory": 50,
       "drops": [],
       "region": "tay_vuc",
-      "x": 291,
-      "y": 59,
+      "x": 2328,
+      "y": 472,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1500,8 +1519,8 @@
       "glory": 50,
       "drops": [],
       "region": "libya",
-      "x": 217,
-      "y": 80,
+      "x": 1736,
+      "y": 640,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1538,8 +1557,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_tay",
-      "x": 280,
-      "y": 23,
+      "x": 2240,
+      "y": 184,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1577,8 +1596,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_trung",
-      "x": 309,
-      "y": 21,
+      "x": 2472,
+      "y": 168,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1616,8 +1635,8 @@
       "glory": 50,
       "drops": [],
       "region": "nam_duong",
-      "x": 322,
-      "y": 117,
+      "x": 2576,
+      "y": 936,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1655,8 +1674,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 184,
-      "y": 76,
+      "x": 1472,
+      "y": 608,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1694,8 +1713,8 @@
       "glory": 50,
       "drops": [],
       "region": "libya",
-      "x": 223,
-      "y": 80,
+      "x": 1784,
+      "y": 640,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1733,8 +1752,8 @@
       "glory": 50,
       "drops": [],
       "region": "levant",
-      "x": 240,
-      "y": 65,
+      "x": 1920,
+      "y": 520,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1772,8 +1791,8 @@
       "glory": 50,
       "drops": [],
       "region": "hung_no",
-      "x": 304,
-      "y": 44,
+      "x": 2432,
+      "y": 352,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1811,8 +1830,8 @@
       "glory": 50,
       "drops": [],
       "region": "anatolia",
-      "x": 228,
-      "y": 61,
+      "x": 1824,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1850,8 +1869,8 @@
       "glory": 50,
       "drops": [],
       "region": "tay_tang",
-      "x": 296,
-      "y": 71,
+      "x": 2368,
+      "y": 568,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1888,8 +1907,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_dong",
-      "x": 342,
-      "y": 25,
+      "x": 2736,
+      "y": 200,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1926,8 +1945,8 @@
       "glory": 50,
       "drops": [],
       "region": "arabia",
-      "x": 241,
-      "y": 84,
+      "x": 1928,
+      "y": 672,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1964,8 +1983,8 @@
       "glory": 50,
       "drops": [],
       "region": "vien_dong",
-      "x": 376,
-      "y": 24,
+      "x": 3008,
+      "y": 192,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2003,8 +2022,8 @@
       "glory": 10,
       "drops": [],
       "region": "germania",
-      "x": 207,
-      "y": 38,
+      "x": 1656,
+      "y": 304,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2034,8 +2053,8 @@
       "glory": 20,
       "drops": [],
       "region": "gallia",
-      "x": 197,
-      "y": 52,
+      "x": 1576,
+      "y": 416,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2065,8 +2084,8 @@
       "glory": 30,
       "drops": [],
       "region": "hispania",
-      "x": 187,
-      "y": 58,
+      "x": 1496,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2098,8 +2117,8 @@
       "glory": 40,
       "drops": [],
       "region": "polonia",
-      "x": 226,
-      "y": 31,
+      "x": 1808,
+      "y": 248,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2131,8 +2150,8 @@
       "glory": 50,
       "drops": [],
       "region": "rus",
-      "x": 237,
-      "y": 19,
+      "x": 1896,
+      "y": 152,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2165,8 +2184,8 @@
       "glory": 10,
       "drops": [],
       "region": "ha_ai_cap",
-      "x": 226,
-      "y": 75,
+      "x": 1808,
+      "y": 600,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2196,8 +2215,8 @@
       "glory": 20,
       "drops": [],
       "region": "nubia",
-      "x": 233,
-      "y": 86,
+      "x": 1864,
+      "y": 688,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2227,8 +2246,8 @@
       "glory": 30,
       "drops": [],
       "region": "trung_phi",
-      "x": 217,
-      "y": 106,
+      "x": 1736,
+      "y": 848,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2260,8 +2279,8 @@
       "glory": 40,
       "drops": [],
       "region": "congo",
-      "x": 222,
-      "y": 133,
+      "x": 1776,
+      "y": 1064,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2293,8 +2312,8 @@
       "glory": 50,
       "drops": [],
       "region": "nam_phi",
-      "x": 215,
-      "y": 143,
+      "x": 1720,
+      "y": 1144,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2327,8 +2346,8 @@
       "glory": 10,
       "drops": [],
       "region": "ba_tu",
-      "x": 261,
-      "y": 84,
+      "x": 2088,
+      "y": 672,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2358,8 +2377,8 @@
       "glory": 20,
       "drops": [],
       "region": "parthia",
-      "x": 260,
-      "y": 56,
+      "x": 2080,
+      "y": 448,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2389,8 +2408,8 @@
       "glory": 30,
       "drops": [],
       "region": "bactria",
-      "x": 275,
-      "y": 67,
+      "x": 2200,
+      "y": 536,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2422,8 +2441,8 @@
       "glory": 40,
       "drops": [],
       "region": "sind",
-      "x": 273,
-      "y": 76,
+      "x": 2184,
+      "y": 608,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2455,8 +2474,8 @@
       "glory": 50,
       "drops": [],
       "region": "dekkan",
-      "x": 283,
-      "y": 95,
+      "x": 2264,
+      "y": 760,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2489,8 +2508,8 @@
       "glory": 10,
       "drops": [],
       "region": "quan_trung",
-      "x": 314,
-      "y": 61,
+      "x": 2512,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2520,8 +2539,8 @@
       "glory": 20,
       "drops": [],
       "region": "ba_thuc",
-      "x": 309,
-      "y": 77,
+      "x": 2472,
+      "y": 616,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2551,8 +2570,8 @@
       "glory": 30,
       "drops": [],
       "region": "giang_nam",
-      "x": 326,
-      "y": 73,
+      "x": 2608,
+      "y": 584,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2584,8 +2603,8 @@
       "glory": 40,
       "drops": [],
       "region": "ha_bac",
-      "x": 331,
-      "y": 58,
+      "x": 2648,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2617,8 +2636,8 @@
       "glory": 50,
       "drops": [],
       "region": "linh_nam",
-      "x": 316,
-      "y": 82,
+      "x": 2528,
+      "y": 656,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2651,8 +2670,8 @@
       "glory": 60,
       "drops": [],
       "region": "mauretania",
-      "x": 186,
-      "y": 75,
+      "x": 1488,
+      "y": 600,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2685,8 +2704,8 @@
       "glory": 70,
       "drops": [],
       "region": "ghana",
-      "x": 182,
-      "y": 103,
+      "x": 1456,
+      "y": 824,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2719,8 +2738,8 @@
       "glory": 80,
       "drops": [],
       "region": "mali",
-      "x": 206,
-      "y": 84,
+      "x": 1648,
+      "y": 672,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2753,8 +2772,8 @@
       "glory": 90,
       "drops": [],
       "region": "carthago",
-      "x": 201,
-      "y": 79,
+      "x": 1608,
+      "y": 632,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2787,8 +2806,8 @@
       "glory": 100,
       "drops": [],
       "region": "libya",
-      "x": 215,
-      "y": 77,
+      "x": 1720,
+      "y": 616,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2821,8 +2840,8 @@
       "glory": 60,
       "drops": [],
       "region": "anatolia",
-      "x": 232,
-      "y": 60,
+      "x": 1856,
+      "y": 480,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2855,8 +2874,8 @@
       "glory": 70,
       "drops": [],
       "region": "levant",
-      "x": 235,
-      "y": 70,
+      "x": 1880,
+      "y": 560,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2889,8 +2908,8 @@
       "glory": 80,
       "drops": [],
       "region": "arabia",
-      "x": 244,
-      "y": 79,
+      "x": 1952,
+      "y": 632,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2923,8 +2942,8 @@
       "glory": 90,
       "drops": [],
       "region": "yemen",
-      "x": 258,
-      "y": 91,
+      "x": 2064,
+      "y": 728,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2957,8 +2976,8 @@
       "glory": 100,
       "drops": [],
       "region": "armenia",
-      "x": 244,
-      "y": 61,
+      "x": 1952,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2991,8 +3010,8 @@
       "glory": 60,
       "drops": [],
       "region": "siberia_tay",
-      "x": 284,
-      "y": 21,
+      "x": 2272,
+      "y": 168,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3025,8 +3044,8 @@
       "glory": 70,
       "drops": [],
       "region": "siberia_trung",
-      "x": 314,
-      "y": 27,
+      "x": 2512,
+      "y": 216,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3059,8 +3078,8 @@
       "glory": 80,
       "drops": [],
       "region": "siberia_dong",
-      "x": 326,
-      "y": 13,
+      "x": 2608,
+      "y": 104,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3093,8 +3112,8 @@
       "glory": 90,
       "drops": [],
       "region": "vien_dong",
-      "x": 374,
-      "y": 20,
+      "x": 2992,
+      "y": 160,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3127,8 +3146,8 @@
       "glory": 100,
       "drops": [],
       "region": "dot_quyet",
-      "x": 289,
-      "y": 46,
+      "x": 2312,
+      "y": 368,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3147,6 +3166,3891 @@
       "rewards": {
         "GOLD": 10000,
         "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_01_CRAZY_WARRIORS_LV8",
+      "code": "WORLD_BRITANNIA_01_CRAZY_WARRIORS_LV8",
+      "name": "Chiến Binh Cuồng Nộ",
+      "level": 8,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1485,
+      "y": 305,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 400
+      },
+      "composition": {
+        "INFANTRY_ELITE": 150,
+        "PIKE_ELITE": 80,
+        "ARCHER_ELITE": 80,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 4300,
+        "STONE": 2300,
+        "FOOD": 4300,
+        "GOLD": 1150,
+        "EXP": 2500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_02_CAESAR_LV19",
+      "code": "WORLD_BRITANNIA_02_CAESAR_LV19",
+      "name": "Caesar Đại Đế",
+      "level": 19,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1539,
+      "y": 281,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 4460
+      },
+      "composition": {
+        "ARMORED_KNIGHT": 220,
+        "GLADIATOR": 220,
+        "INFANTRY_IMPERIAL": 500,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 83000,
+        "STONE": 44000,
+        "FOOD": 83000,
+        "GOLD": 22000,
+        "EXP": 20000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_03_LAIR_30_ROME",
+      "code": "WORLD_BRITANNIA_03_LAIR_30_ROME",
+      "name": "Hang Sói",
+      "level": 30,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 30,
+      "drops": [],
+      "region": "britannia",
+      "x": 1617,
+      "y": 237,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 160
+      },
+      "composition": {
+        "WILD_WOLF": 85,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 270,
+        "EXP": 700
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_04_TRIBAL_CHIEF_LV17",
+      "code": "WORLD_BRITANNIA_04_TRIBAL_CHIEF_LV17",
+      "name": "Thủ Lĩnh Bộ Lạc",
+      "level": 17,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1491,
+      "y": 303,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2590
+      },
+      "composition": {
+        "CHU_KO_NU": 150,
+        "MANGUDAI": 120,
+        "INFANTRY_IMPERIAL": 500
+      },
+      "rewards": {
+        "WOOD": 48000,
+        "STONE": 26000,
+        "FOOD": 48000,
+        "GOLD": 12800,
+        "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_05_WARLORD_ARMY_LV5",
+      "code": "WORLD_BRITANNIA_05_WARLORD_ARMY_LV5",
+      "name": "Quân Lãnh Chúa",
+      "level": 5,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1555,
+      "y": 321,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 320
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "ARCHER": 80,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 1500,
+        "STONE": 800,
+        "FOOD": 1500,
+        "GOLD": 400,
+        "EXP": 1000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_06_LAIR_10_ZHONGGUO",
+      "code": "WORLD_BRITANNIA_06_LAIR_10_ZHONGGUO",
+      "name": "Hang Heo Rừng Nhỏ",
+      "level": 10,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 10,
+      "drops": [],
+      "region": "britannia",
+      "x": 1561,
+      "y": 315,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 40
+      },
+      "composition": {
+        "SMALL_BOAR": 5,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 10,
+        "EXP": 100
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_07_BARBARIAN_HORDE_LV4",
+      "code": "WORLD_BRITANNIA_07_BARBARIAN_HORDE_LV4",
+      "name": "Đoàn Man Di",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1559,
+      "y": 329,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 210
+      },
+      "composition": {
+        "INFANTRY": 80,
+        "ARCHER": 50,
+        "CAVALRY": 40
+      },
+      "rewards": {
+        "WOOD": 800,
+        "STONE": 400,
+        "FOOD": 800,
+        "GOLD": 200,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_08_ASSYRIANS_LV13",
+      "code": "WORLD_BRITANNIA_08_ASSYRIANS_LV13",
+      "name": "Quân Assyria",
+      "level": 13,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1551,
+      "y": 307,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 810
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 180,
+        "PIKE_IMPERIAL": 120,
+        "ARCHER_GUARD": 200,
+        "CAVALRY_GUARD": 100
+      },
+      "rewards": {
+        "WOOD": 13000,
+        "STONE": 6900,
+        "FOOD": 13000,
+        "GOLD": 3500,
+        "EXP": 6500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_09_LAIR_40_EGYPT",
+      "code": "WORLD_BRITANNIA_09_LAIR_40_EGYPT",
+      "name": "Hang Sói Dữ",
+      "level": 40,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 40,
+      "drops": [],
+      "region": "britannia",
+      "x": 1543,
+      "y": 305,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 260
+      },
+      "composition": {
+        "WILD_WOLF": 145,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 640,
+        "EXP": 1300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_10_BERBERS_LV11",
+      "code": "WORLD_BRITANNIA_10_BERBERS_LV11",
+      "name": "Quân Berber",
+      "level": 11,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1495,
+      "y": 313,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 610
+      },
+      "composition": {
+        "INFANTRY_GUARD": 200,
+        "PIKE_GUARD": 150,
+        "ARCHER_GUARD": 150,
+        "CAVALRY_ELITE": 80
+      },
+      "rewards": {
+        "WOOD": 10100,
+        "STONE": 5400,
+        "FOOD": 10100,
+        "GOLD": 2700,
+        "EXP": 4500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_11_RAIDERS_LV2",
+      "code": "WORLD_BRITANNIA_11_RAIDERS_LV2",
+      "name": "Toán Đạo Tặc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1533,
+      "y": 295,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 120
+      },
+      "composition": {
+        "INFANTRY": 35,
+        "ARCHER": 20,
+        "CAVALRY": 10
+      },
+      "rewards": {
+        "WOOD": 200,
+        "STONE": 100,
+        "FOOD": 200,
+        "GOLD": 50,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_12_LAIR_20_ROME",
+      "code": "WORLD_BRITANNIA_12_LAIR_20_ROME",
+      "name": "Hang Heo Rừng",
+      "level": 20,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 20,
+      "drops": [],
+      "region": "britannia",
+      "x": 1543,
+      "y": 297,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 90
+      },
+      "composition": {
+        "WILD_BOAR": 25,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 80,
+        "EXP": 300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_13_BANDIT_CAMP_LV1",
+      "code": "WORLD_BRITANNIA_13_BANDIT_CAMP_LV1",
+      "name": "Trại Thổ Phỉ",
+      "level": 1,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1517,
+      "y": 275,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 50
+      },
+      "composition": {
+        "INFANTRY": 20,
+        "ARCHER": 10,
+        "CAVALRY": 0
+      },
+      "rewards": {
+        "WOOD": 100,
+        "STONE": 50,
+        "FOOD": 100,
+        "GOLD": 25,
+        "EXP": 50
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_14_GRAVE_ROBBERS_LV7",
+      "code": "WORLD_BRITANNIA_14_GRAVE_ROBBERS_LV7",
+      "name": "Băng Trộm Mộ",
+      "level": 7,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1539,
+      "y": 315,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 340
+      },
+      "composition": {
+        "PIKE": 100,
+        "ARCHER": 80,
+        "INFANTRY_ELITE": 60,
+        "ARCHER_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2500,
+        "STONE": 1300,
+        "FOOD": 2500,
+        "GOLD": 650,
+        "EXP": 2000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_15_LAIR_50_PERSIA",
+      "code": "WORLD_BRITANNIA_15_LAIR_50_PERSIA",
+      "name": "Hang Voi",
+      "level": 50,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1483,
+      "y": 315,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 420
+      },
+      "composition": {
+        "WILD_ELEPHANT": 190,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 1250,
+        "EXP": 2200
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_16_ANCIENT_LEGION_LV5",
+      "code": "WORLD_BRITANNIA_16_ANCIENT_LEGION_LV5",
+      "name": "Đạo Quân Cổ",
+      "level": 5,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1541,
+      "y": 275,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 290
+      },
+      "composition": {
+        "INFANTRY": 100,
+        "ARCHER": 100,
+        "CAVALRY": 50
+      },
+      "rewards": {
+        "WOOD": 1200,
+        "STONE": 1200,
+        "FOOD": 1200,
+        "GOLD": 500,
+        "EXP": 1000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_17_ELEPHANT_KING_LV16",
+      "code": "WORLD_BRITANNIA_17_ELEPHANT_KING_LV16",
+      "name": "Vua Voi",
+      "level": 16,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1553,
+      "y": 329,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2120
+      },
+      "composition": {
+        "WAR_ELEPHANT": 120,
+        "CAVALRY_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 39000,
+        "STONE": 21000,
+        "FOOD": 39000,
+        "GOLD": 10500,
+        "EXP": 12000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_18_LAIR_30_EGYPT",
+      "code": "WORLD_BRITANNIA_18_LAIR_30_EGYPT",
+      "name": "Hang Sói",
+      "level": 30,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 30,
+      "drops": [],
+      "region": "britannia",
+      "x": 1553,
+      "y": 313,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 160
+      },
+      "composition": {
+        "WILD_WOLF": 85,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 270,
+        "EXP": 700
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_19_HUNS_LV14",
+      "code": "WORLD_BRITANNIA_19_HUNS_LV14",
+      "name": "Kỵ Binh Hung Nô",
+      "level": 14,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1533,
+      "y": 275,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 1040
+      },
+      "composition": {
+        "CAVALRY_GUARD": 300,
+        "CAVALRY_IMPERIAL": 150,
+        "ARCHER_IMPERIAL": 200,
+        "PIKE_IMPERIAL": 100
+      },
+      "rewards": {
+        "WOOD": 19500,
+        "STONE": 10400,
+        "FOOD": 19500,
+        "GOLD": 5200,
+        "EXP": 8000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_20_MOUNTAIN_CLAN_LV3",
+      "code": "WORLD_BRITANNIA_20_MOUNTAIN_CLAN_LV3",
+      "name": "Bộ Tộc Núi",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1497,
+      "y": 327,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 170
+      },
+      "composition": {
+        "INFANTRY": 60,
+        "ARCHER": 25,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 300,
+        "STONE": 500,
+        "FOOD": 300,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_21_LAIR_10_ROME",
+      "code": "WORLD_BRITANNIA_21_LAIR_10_ROME",
+      "name": "Hang Heo Rừng Nhỏ",
+      "level": 10,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 10,
+      "drops": [],
+      "region": "britannia",
+      "x": 1501,
+      "y": 311,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 40
+      },
+      "composition": {
+        "SMALL_BOAR": 5,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 10,
+        "EXP": 100
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_22_DESERT_NOMADS_LV2",
+      "code": "WORLD_BRITANNIA_22_DESERT_NOMADS_LV2",
+      "name": "Du Mục Sa Mạc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1489,
+      "y": 317,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 110
+      },
+      "composition": {
+        "INFANTRY": 25,
+        "ARCHER": 15,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 100,
+        "STONE": 150,
+        "FOOD": 150,
+        "GOLD": 80,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_23_PIRATE_LORDS_LV10",
+      "code": "WORLD_BRITANNIA_23_PIRATE_LORDS_LV10",
+      "name": "Chúa Hải Tặc",
+      "level": 10,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1531,
+      "y": 287,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 530
+      },
+      "composition": {
+        "INFANTRY_GUARD": 120,
+        "PIKE_GUARD": 70,
+        "ARCHER_ELITE": 120,
+        "CAVALRY_ELITE": 60
+      },
+      "rewards": {
+        "WOOD": 5800,
+        "STONE": 3100,
+        "FOOD": 5800,
+        "GOLD": 1550,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_24_LAIR_40_PERSIA",
+      "code": "WORLD_BRITANNIA_24_LAIR_40_PERSIA",
+      "name": "Hang Sói Dữ",
+      "level": 40,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 40,
+      "drops": [],
+      "region": "britannia",
+      "x": 1535,
+      "y": 323,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 260
+      },
+      "composition": {
+        "WILD_WOLF": 145,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 640,
+        "EXP": 1300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_25_CRAZY_WARRIORS_LV8",
+      "code": "WORLD_BRITANNIA_25_CRAZY_WARRIORS_LV8",
+      "name": "Chiến Binh Cuồng Nộ",
+      "level": 8,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1495,
+      "y": 321,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 400
+      },
+      "composition": {
+        "INFANTRY_ELITE": 150,
+        "PIKE_ELITE": 80,
+        "ARCHER_ELITE": 80,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 4300,
+        "STONE": 2300,
+        "FOOD": 4300,
+        "GOLD": 1150,
+        "EXP": 2500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_26_CAESAR_LV19",
+      "code": "WORLD_BRITANNIA_26_CAESAR_LV19",
+      "name": "Caesar Đại Đế",
+      "level": 19,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1571,
+      "y": 331,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 4460
+      },
+      "composition": {
+        "ARMORED_KNIGHT": 220,
+        "GLADIATOR": 220,
+        "INFANTRY_IMPERIAL": 500,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 83000,
+        "STONE": 44000,
+        "FOOD": 83000,
+        "GOLD": 22000,
+        "EXP": 20000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_27_LAIR_20_EGYPT",
+      "code": "WORLD_BRITANNIA_27_LAIR_20_EGYPT",
+      "name": "Hang Heo Rừng",
+      "level": 20,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 20,
+      "drops": [],
+      "region": "britannia",
+      "x": 1619,
+      "y": 227,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 90
+      },
+      "composition": {
+        "WILD_BOAR": 25,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 80,
+        "EXP": 300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_28_TRIBAL_CHIEF_LV17",
+      "code": "WORLD_BRITANNIA_28_TRIBAL_CHIEF_LV17",
+      "name": "Thủ Lĩnh Bộ Lạc",
+      "level": 17,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1521,
+      "y": 261,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2590
+      },
+      "composition": {
+        "CHU_KO_NU": 150,
+        "MANGUDAI": 120,
+        "INFANTRY_IMPERIAL": 500
+      },
+      "rewards": {
+        "WOOD": 48000,
+        "STONE": 26000,
+        "FOOD": 48000,
+        "GOLD": 12800,
+        "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_29_WARLORD_ARMY_LV5",
+      "code": "WORLD_BRITANNIA_29_WARLORD_ARMY_LV5",
+      "name": "Quân Lãnh Chúa",
+      "level": 5,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1537,
+      "y": 289,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 320
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "ARCHER": 80,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 1500,
+        "STONE": 800,
+        "FOOD": 1500,
+        "GOLD": 400,
+        "EXP": 1000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_30_LAIR_50_ZHONGGUO",
+      "code": "WORLD_BRITANNIA_30_LAIR_50_ZHONGGUO",
+      "name": "Hang Voi",
+      "level": 50,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1549,
+      "y": 335,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 420
+      },
+      "composition": {
+        "WILD_ELEPHANT": 190,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 1250,
+        "EXP": 2200
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_31_BARBARIAN_HORDE_LV4",
+      "code": "WORLD_BRITANNIA_31_BARBARIAN_HORDE_LV4",
+      "name": "Đoàn Man Di",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1565,
+      "y": 337,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 210
+      },
+      "composition": {
+        "INFANTRY": 80,
+        "ARCHER": 50,
+        "CAVALRY": 40
+      },
+      "rewards": {
+        "WOOD": 800,
+        "STONE": 400,
+        "FOOD": 800,
+        "GOLD": 200,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_32_ASSYRIANS_LV13",
+      "code": "WORLD_BRITANNIA_32_ASSYRIANS_LV13",
+      "name": "Quân Assyria",
+      "level": 13,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1483,
+      "y": 327,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 810
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 180,
+        "PIKE_IMPERIAL": 120,
+        "ARCHER_GUARD": 200,
+        "CAVALRY_GUARD": 100
+      },
+      "rewards": {
+        "WOOD": 13000,
+        "STONE": 6900,
+        "FOOD": 13000,
+        "GOLD": 3500,
+        "EXP": 6500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_33_LAIR_30_PERSIA",
+      "code": "WORLD_BRITANNIA_33_LAIR_30_PERSIA",
+      "name": "Hang Sói",
+      "level": 30,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 30,
+      "drops": [],
+      "region": "britannia",
+      "x": 1523,
+      "y": 285,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 160
+      },
+      "composition": {
+        "WILD_WOLF": 85,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 270,
+        "EXP": 700
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_34_BERBERS_LV11",
+      "code": "WORLD_BRITANNIA_34_BERBERS_LV11",
+      "name": "Quân Berber",
+      "level": 11,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1531,
+      "y": 313,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 610
+      },
+      "composition": {
+        "INFANTRY_GUARD": 200,
+        "PIKE_GUARD": 150,
+        "ARCHER_GUARD": 150,
+        "CAVALRY_ELITE": 80
+      },
+      "rewards": {
+        "WOOD": 10100,
+        "STONE": 5400,
+        "FOOD": 10100,
+        "GOLD": 2700,
+        "EXP": 4500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_35_RAIDERS_LV2",
+      "code": "WORLD_BRITANNIA_35_RAIDERS_LV2",
+      "name": "Toán Đạo Tặc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "britannia",
+      "x": 1543,
+      "y": 343,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 120
+      },
+      "composition": {
+        "INFANTRY": 35,
+        "ARCHER": 20,
+        "CAVALRY": 10
+      },
+      "rewards": {
+        "WOOD": 200,
+        "STONE": 100,
+        "FOOD": 200,
+        "GOLD": 50,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_BRITANNIA_36_LAIR_10_EGYPT",
+      "code": "WORLD_BRITANNIA_36_LAIR_10_EGYPT",
+      "name": "Hang Heo Rừng Nhỏ",
+      "level": 10,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 10,
+      "drops": [],
+      "region": "britannia",
+      "x": 1537,
+      "y": 307,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 40
+      },
+      "composition": {
+        "SMALL_BOAR": 5,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 10,
+        "EXP": 100
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_01_ELEPHANT_KING_LV16",
+      "code": "WORLD_GALLIA_01_ELEPHANT_KING_LV16",
+      "name": "Vua Voi",
+      "level": 16,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1607,
+      "y": 393,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2120
+      },
+      "composition": {
+        "WAR_ELEPHANT": 120,
+        "CAVALRY_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 39000,
+        "STONE": 21000,
+        "FOOD": 39000,
+        "GOLD": 10500,
+        "EXP": 12000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_02_CORSAIR_FLEET_LV4",
+      "code": "WORLD_GALLIA_02_CORSAIR_FLEET_LV4",
+      "name": "Hải Tặc Lên Bờ",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1607,
+      "y": 407,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 70,
+        "ARCHER": 60,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 600,
+        "STONE": 300,
+        "FOOD": 600,
+        "GOLD": 300,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_03_LAIR_40_ZHONGGUO",
+      "code": "WORLD_GALLIA_03_LAIR_40_ZHONGGUO",
+      "name": "Hang Sói Dữ",
+      "level": 40,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 40,
+      "drops": [],
+      "region": "gallia",
+      "x": 1603,
+      "y": 427,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 260
+      },
+      "composition": {
+        "WILD_WOLF": 145,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 640,
+        "EXP": 1300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_04_MOUNTAIN_CLAN_LV3",
+      "code": "WORLD_GALLIA_04_MOUNTAIN_CLAN_LV3",
+      "name": "Bộ Tộc Núi",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1581,
+      "y": 425,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 170
+      },
+      "composition": {
+        "INFANTRY": 60,
+        "ARCHER": 25,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 300,
+        "STONE": 500,
+        "FOOD": 300,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_05_NUBIANS_LV12",
+      "code": "WORLD_GALLIA_05_NUBIANS_LV12",
+      "name": "Quân Nubia",
+      "level": 12,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1583,
+      "y": 407,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 690
+      },
+      "composition": {
+        "ARCHER_GUARD": 300,
+        "PIKE_GUARD": 200,
+        "CAVALRY_ELITE": 120,
+        "INFANTRY_IMPERIAL": 50
+      },
+      "rewards": {
+        "WOOD": 11100,
+        "STONE": 5900,
+        "FOOD": 11100,
+        "GOLD": 3000,
+        "EXP": 5500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_06_LAIR_20_PERSIA",
+      "code": "WORLD_GALLIA_06_LAIR_20_PERSIA",
+      "name": "Hang Heo Rừng",
+      "level": 20,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 20,
+      "drops": [],
+      "region": "gallia",
+      "x": 1601,
+      "y": 405,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 90
+      },
+      "composition": {
+        "WILD_BOAR": 25,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 80,
+        "EXP": 300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_07_PIRATE_LORDS_LV10",
+      "code": "WORLD_GALLIA_07_PIRATE_LORDS_LV10",
+      "name": "Chúa Hải Tặc",
+      "level": 10,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1597,
+      "y": 371,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 530
+      },
+      "composition": {
+        "INFANTRY_GUARD": 120,
+        "PIKE_GUARD": 70,
+        "ARCHER_ELITE": 120,
+        "CAVALRY_ELITE": 60
+      },
+      "rewards": {
+        "WOOD": 5800,
+        "STONE": 3100,
+        "FOOD": 5800,
+        "GOLD": 1550,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_08_FOREST_BANDITS_LV1",
+      "code": "WORLD_GALLIA_08_FOREST_BANDITS_LV1",
+      "name": "Cướp Rừng",
+      "level": 1,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1617,
+      "y": 379,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 50
+      },
+      "composition": {
+        "INFANTRY": 15,
+        "ARCHER": 15,
+        "CAVALRY": 0
+      },
+      "rewards": {
+        "WOOD": 150,
+        "STONE": 30,
+        "FOOD": 80,
+        "GOLD": 20,
+        "EXP": 50
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_09_LAIR_50_ROME",
+      "code": "WORLD_GALLIA_09_LAIR_50_ROME",
+      "name": "Hang Voi",
+      "level": 50,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1587,
+      "y": 421,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 420
+      },
+      "composition": {
+        "WILD_ELEPHANT": 190,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 1250,
+        "EXP": 2200
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_10_CAESAR_LV19",
+      "code": "WORLD_GALLIA_10_CAESAR_LV19",
+      "name": "Caesar Đại Đế",
+      "level": 19,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1595,
+      "y": 415,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 4460
+      },
+      "composition": {
+        "ARMORED_KNIGHT": 220,
+        "GLADIATOR": 220,
+        "INFANTRY_IMPERIAL": 500,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 83000,
+        "STONE": 44000,
+        "FOOD": 83000,
+        "GOLD": 22000,
+        "EXP": 20000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_11_REBEL_ARMY_LV6",
+      "code": "WORLD_GALLIA_11_REBEL_ARMY_LV6",
+      "name": "Quân Nổi Loạn",
+      "level": 6,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1581,
+      "y": 367,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 310
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "PIKE": 60,
+        "ARCHER": 60,
+        "INFANTRY_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2200,
+        "STONE": 1150,
+        "FOOD": 2200,
+        "GOLD": 600,
+        "EXP": 1500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_12_LAIR_30_ZHONGGUO",
+      "code": "WORLD_GALLIA_12_LAIR_30_ZHONGGUO",
+      "name": "Hang Sói",
+      "level": 30,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 30,
+      "drops": [],
+      "region": "gallia",
+      "x": 1593,
+      "y": 407,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 160
+      },
+      "composition": {
+        "WILD_WOLF": 85,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 270,
+        "EXP": 700
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_13_WARLORD_ARMY_LV5",
+      "code": "WORLD_GALLIA_13_WARLORD_ARMY_LV5",
+      "name": "Quân Lãnh Chúa",
+      "level": 5,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1585,
+      "y": 357,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 320
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "ARCHER": 80,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 1500,
+        "STONE": 800,
+        "FOOD": 1500,
+        "GOLD": 400,
+        "EXP": 1000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_14_TURK_ATTACKERS_LV15",
+      "code": "WORLD_GALLIA_14_TURK_ATTACKERS_LV15",
+      "name": "Quân Thổ Tấn Công",
+      "level": 15,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1601,
+      "y": 395,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 1650
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 400,
+        "PIKE_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300,
+        "CAVALRY_IMPERIAL": 200
+      },
+      "rewards": {
+        "WOOD": 31000,
+        "STONE": 16600,
+        "FOOD": 31000,
+        "GOLD": 8300,
+        "EXP": 10000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_15_LAIR_10_PERSIA",
+      "code": "WORLD_GALLIA_15_LAIR_10_PERSIA",
+      "name": "Hang Heo Rừng Nhỏ",
+      "level": 10,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 10,
+      "drops": [],
+      "region": "gallia",
+      "x": 1611,
+      "y": 373,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 40
+      },
+      "composition": {
+        "SMALL_BOAR": 5,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 10,
+        "EXP": 100
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_16_ASSYRIANS_LV13",
+      "code": "WORLD_GALLIA_16_ASSYRIANS_LV13",
+      "name": "Quân Assyria",
+      "level": 13,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1565,
+      "y": 385,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 810
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 180,
+        "PIKE_IMPERIAL": 120,
+        "ARCHER_GUARD": 200,
+        "CAVALRY_GUARD": 100
+      },
+      "rewards": {
+        "WOOD": 13000,
+        "STONE": 6900,
+        "FOOD": 13000,
+        "GOLD": 3500,
+        "EXP": 6500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_17_MERCENARY_CAMP_LV3",
+      "code": "WORLD_GALLIA_17_MERCENARY_CAMP_LV3",
+      "name": "Trại Lính Đánh Thuê",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1607,
+      "y": 417,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 50,
+        "ARCHER": 35,
+        "CAVALRY": 20
+      },
+      "rewards": {
+        "WOOD": 400,
+        "STONE": 200,
+        "FOOD": 400,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_18_LAIR_40_ROME",
+      "code": "WORLD_GALLIA_18_LAIR_40_ROME",
+      "name": "Hang Sói Dữ",
+      "level": 40,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 40,
+      "drops": [],
+      "region": "gallia",
+      "x": 1537,
+      "y": 381,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 260
+      },
+      "composition": {
+        "WILD_WOLF": 145,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 640,
+        "EXP": 1300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_19_RAIDERS_LV2",
+      "code": "WORLD_GALLIA_19_RAIDERS_LV2",
+      "name": "Toán Đạo Tặc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1611,
+      "y": 431,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 120
+      },
+      "composition": {
+        "INFANTRY": 35,
+        "ARCHER": 20,
+        "CAVALRY": 10
+      },
+      "rewards": {
+        "WOOD": 200,
+        "STONE": 100,
+        "FOOD": 200,
+        "GOLD": 50,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_20_VIKING_BANDITS_LV9",
+      "code": "WORLD_GALLIA_20_VIKING_BANDITS_LV9",
+      "name": "Cướp Biển Viking",
+      "level": 9,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1621,
+      "y": 427,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 400
+      },
+      "composition": {
+        "ARCHER_ELITE": 150,
+        "PIKE_ELITE": 100,
+        "INFANTRY_GUARD": 40,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 4400,
+        "STONE": 2300,
+        "FOOD": 4400,
+        "GOLD": 1150,
+        "EXP": 3000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_21_LAIR_20_ZHONGGUO",
+      "code": "WORLD_GALLIA_21_LAIR_20_ZHONGGUO",
+      "name": "Hang Heo Rừng",
+      "level": 20,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 20,
+      "drops": [],
+      "region": "gallia",
+      "x": 1605,
+      "y": 355,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 90
+      },
+      "composition": {
+        "WILD_BOAR": 25,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 80,
+        "EXP": 300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_22_GRAVE_ROBBERS_LV7",
+      "code": "WORLD_GALLIA_22_GRAVE_ROBBERS_LV7",
+      "name": "Băng Trộm Mộ",
+      "level": 7,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1581,
+      "y": 389,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 340
+      },
+      "composition": {
+        "PIKE": 100,
+        "ARCHER": 80,
+        "INFANTRY_ELITE": 60,
+        "ARCHER_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2500,
+        "STONE": 1300,
+        "FOOD": 2500,
+        "GOLD": 650,
+        "EXP": 2000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_23_ANTHONY_LV18",
+      "code": "WORLD_GALLIA_23_ANTHONY_LV18",
+      "name": "Tướng Anthony",
+      "level": 18,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1617,
+      "y": 413,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 3210
+      },
+      "composition": {
+        "CHARIOT": 150,
+        "ANUBIS_GUARD": 180,
+        "ARCHER_IMPERIAL": 450
+      },
+      "rewards": {
+        "WOOD": 60000,
+        "STONE": 32000,
+        "FOOD": 60000,
+        "GOLD": 16100,
+        "EXP": 16000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_24_LAIR_50_EGYPT",
+      "code": "WORLD_GALLIA_24_LAIR_50_EGYPT",
+      "name": "Hang Voi",
+      "level": 50,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1635,
+      "y": 415,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 420
+      },
+      "composition": {
+        "WILD_ELEPHANT": 190,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 1250,
+        "EXP": 2200
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_25_ELEPHANT_KING_LV16",
+      "code": "WORLD_GALLIA_25_ELEPHANT_KING_LV16",
+      "name": "Vua Voi",
+      "level": 16,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1547,
+      "y": 389,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2120
+      },
+      "composition": {
+        "WAR_ELEPHANT": 120,
+        "CAVALRY_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 39000,
+        "STONE": 21000,
+        "FOOD": 39000,
+        "GOLD": 10500,
+        "EXP": 12000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_26_CORSAIR_FLEET_LV4",
+      "code": "WORLD_GALLIA_26_CORSAIR_FLEET_LV4",
+      "name": "Hải Tặc Lên Bờ",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1623,
+      "y": 403,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 70,
+        "ARCHER": 60,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 600,
+        "STONE": 300,
+        "FOOD": 600,
+        "GOLD": 300,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_27_LAIR_30_ROME",
+      "code": "WORLD_GALLIA_27_LAIR_30_ROME",
+      "name": "Hang Sói",
+      "level": 30,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 30,
+      "drops": [],
+      "region": "gallia",
+      "x": 1573,
+      "y": 393,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 160
+      },
+      "composition": {
+        "WILD_WOLF": 85,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 270,
+        "EXP": 700
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_28_MOUNTAIN_CLAN_LV3",
+      "code": "WORLD_GALLIA_28_MOUNTAIN_CLAN_LV3",
+      "name": "Bộ Tộc Núi",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1619,
+      "y": 393,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 170
+      },
+      "composition": {
+        "INFANTRY": 60,
+        "ARCHER": 25,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 300,
+        "STONE": 500,
+        "FOOD": 300,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_29_NUBIANS_LV12",
+      "code": "WORLD_GALLIA_29_NUBIANS_LV12",
+      "name": "Quân Nubia",
+      "level": 12,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1573,
+      "y": 431,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 690
+      },
+      "composition": {
+        "ARCHER_GUARD": 300,
+        "PIKE_GUARD": 200,
+        "CAVALRY_ELITE": 120,
+        "INFANTRY_IMPERIAL": 50
+      },
+      "rewards": {
+        "WOOD": 11100,
+        "STONE": 5900,
+        "FOOD": 11100,
+        "GOLD": 3000,
+        "EXP": 5500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_30_LAIR_10_ZHONGGUO",
+      "code": "WORLD_GALLIA_30_LAIR_10_ZHONGGUO",
+      "name": "Hang Heo Rừng Nhỏ",
+      "level": 10,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 10,
+      "drops": [],
+      "region": "gallia",
+      "x": 1593,
+      "y": 421,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 40
+      },
+      "composition": {
+        "SMALL_BOAR": 5,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 10,
+        "EXP": 100
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_31_PIRATE_LORDS_LV10",
+      "code": "WORLD_GALLIA_31_PIRATE_LORDS_LV10",
+      "name": "Chúa Hải Tặc",
+      "level": 10,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1631,
+      "y": 395,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 530
+      },
+      "composition": {
+        "INFANTRY_GUARD": 120,
+        "PIKE_GUARD": 70,
+        "ARCHER_ELITE": 120,
+        "CAVALRY_ELITE": 60
+      },
+      "rewards": {
+        "WOOD": 5800,
+        "STONE": 3100,
+        "FOOD": 5800,
+        "GOLD": 1550,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_32_FOREST_BANDITS_LV1",
+      "code": "WORLD_GALLIA_32_FOREST_BANDITS_LV1",
+      "name": "Cướp Rừng",
+      "level": 1,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1623,
+      "y": 419,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 50
+      },
+      "composition": {
+        "INFANTRY": 15,
+        "ARCHER": 15,
+        "CAVALRY": 0
+      },
+      "rewards": {
+        "WOOD": 150,
+        "STONE": 30,
+        "FOOD": 80,
+        "GOLD": 20,
+        "EXP": 50
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_33_LAIR_40_EGYPT",
+      "code": "WORLD_GALLIA_33_LAIR_40_EGYPT",
+      "name": "Hang Sói Dữ",
+      "level": 40,
+      "age": "DARK",
+      "kind": "LAIR",
+      "glory": 40,
+      "drops": [],
+      "region": "gallia",
+      "x": 1615,
+      "y": 349,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 260
+      },
+      "composition": {
+        "WILD_WOLF": 145,
+        "KING_OF_WOLVES": 1
+      },
+      "rewards": {
+        "GOLD": 640,
+        "EXP": 1300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_34_CAESAR_LV19",
+      "code": "WORLD_GALLIA_34_CAESAR_LV19",
+      "name": "Caesar Đại Đế",
+      "level": 19,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1575,
+      "y": 385,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 4460
+      },
+      "composition": {
+        "ARMORED_KNIGHT": 220,
+        "GLADIATOR": 220,
+        "INFANTRY_IMPERIAL": 500,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 83000,
+        "STONE": 44000,
+        "FOOD": 83000,
+        "GOLD": 22000,
+        "EXP": 20000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_35_REBEL_ARMY_LV6",
+      "code": "WORLD_GALLIA_35_REBEL_ARMY_LV6",
+      "name": "Quân Nổi Loạn",
+      "level": 6,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "gallia",
+      "x": 1601,
+      "y": 421,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 310
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "PIKE": 60,
+        "ARCHER": 60,
+        "INFANTRY_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2200,
+        "STONE": 1150,
+        "FOOD": 2200,
+        "GOLD": 600,
+        "EXP": 1500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_GALLIA_36_LAIR_20_ROME",
+      "code": "WORLD_GALLIA_36_LAIR_20_ROME",
+      "name": "Hang Heo Rừng",
+      "level": 20,
+      "age": "SAVAGE",
+      "kind": "LAIR",
+      "glory": 20,
+      "drops": [],
+      "region": "gallia",
+      "x": 1563,
+      "y": 397,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 90
+      },
+      "composition": {
+        "WILD_BOAR": 25,
+        "BULLDROME": 1
+      },
+      "rewards": {
+        "GOLD": 80,
+        "EXP": 300
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_01_RAIDERS_LV2",
+      "code": "WORLD_MAURETANIA_01_RAIDERS_LV2",
+      "name": "Toán Đạo Tặc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1581,
+      "y": 581,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 120
+      },
+      "composition": {
+        "INFANTRY": 35,
+        "ARCHER": 20,
+        "CAVALRY": 10
+      },
+      "rewards": {
+        "WOOD": 200,
+        "STONE": 100,
+        "FOOD": 200,
+        "GOLD": 50,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_02_VIKING_BANDITS_LV9",
+      "code": "WORLD_MAURETANIA_02_VIKING_BANDITS_LV9",
+      "name": "Cướp Biển Viking",
+      "level": 9,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1537,
+      "y": 583,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 400
+      },
+      "composition": {
+        "ARCHER_ELITE": 150,
+        "PIKE_ELITE": 100,
+        "INFANTRY_GUARD": 40,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 4400,
+        "STONE": 2300,
+        "FOOD": 4400,
+        "GOLD": 1150,
+        "EXP": 3000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_03_LAIR_100_CZ2",
+      "code": "WORLD_MAURETANIA_03_LAIR_100_CZ2",
+      "name": "Đồn Lính Hoang",
+      "level": 100,
+      "age": "EMPIRE",
+      "kind": "LAIR",
+      "glory": 100,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1553,
+      "y": 581,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2400
+      },
+      "composition": {
+        "WILD_SOLDIER": 1405,
+        "TRIBAL_CHIEF": 1
+      },
+      "rewards": {
+        "GOLD": 10000,
+        "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_04_GRAVE_ROBBERS_LV7",
+      "code": "WORLD_MAURETANIA_04_GRAVE_ROBBERS_LV7",
+      "name": "Băng Trộm Mộ",
+      "level": 7,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1563,
+      "y": 577,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 340
+      },
+      "composition": {
+        "PIKE": 100,
+        "ARCHER": 80,
+        "INFANTRY_ELITE": 60,
+        "ARCHER_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2500,
+        "STONE": 1300,
+        "FOOD": 2500,
+        "GOLD": 650,
+        "EXP": 2000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_05_ANTHONY_LV18",
+      "code": "WORLD_MAURETANIA_05_ANTHONY_LV18",
+      "name": "Tướng Anthony",
+      "level": 18,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1495,
+      "y": 653,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 3210
+      },
+      "composition": {
+        "CHARIOT": 150,
+        "ANUBIS_GUARD": 180,
+        "ARCHER_IMPERIAL": 450
+      },
+      "rewards": {
+        "WOOD": 60000,
+        "STONE": 32000,
+        "FOOD": 60000,
+        "GOLD": 16100,
+        "EXP": 16000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_06_LAIR_80_CZ3",
+      "code": "WORLD_MAURETANIA_06_LAIR_80_CZ3",
+      "name": "Trại Man Tộc",
+      "level": 80,
+      "age": "CASTLE",
+      "kind": "LAIR",
+      "glory": 80,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1549,
+      "y": 649,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 1150
+      },
+      "composition": {
+        "BARBARIAN": 1170,
+        "ELDERLY_POLITICIAN": 1
+      },
+      "rewards": {
+        "GOLD": 5120,
+        "EXP": 7000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_07_ELEPHANT_KING_LV16",
+      "code": "WORLD_MAURETANIA_07_ELEPHANT_KING_LV16",
+      "name": "Vua Voi",
+      "level": 16,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1567,
+      "y": 553,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2120
+      },
+      "composition": {
+        "WAR_ELEPHANT": 120,
+        "CAVALRY_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 39000,
+        "STONE": 21000,
+        "FOOD": 39000,
+        "GOLD": 10500,
+        "EXP": 12000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_08_CORSAIR_FLEET_LV4",
+      "code": "WORLD_MAURETANIA_08_CORSAIR_FLEET_LV4",
+      "name": "Hải Tặc Lên Bờ",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1517,
+      "y": 589,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 70,
+        "ARCHER": 60,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 600,
+        "STONE": 300,
+        "FOOD": 600,
+        "GOLD": 300,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_09_LAIR_60_CZ1",
+      "code": "WORLD_MAURETANIA_09_LAIR_60_CZ1",
+      "name": "Hang Voi Dữ",
+      "level": 60,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 60,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1549,
+      "y": 547,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 620
+      },
+      "composition": {
+        "WILD_ELEPHANT": 290,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 2160,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_10_MOUNTAIN_CLAN_LV3",
+      "code": "WORLD_MAURETANIA_10_MOUNTAIN_CLAN_LV3",
+      "name": "Bộ Tộc Núi",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1525,
+      "y": 641,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 170
+      },
+      "composition": {
+        "INFANTRY": 60,
+        "ARCHER": 25,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 300,
+        "STONE": 500,
+        "FOOD": 300,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_11_NUBIANS_LV12",
+      "code": "WORLD_MAURETANIA_11_NUBIANS_LV12",
+      "name": "Quân Nubia",
+      "level": 12,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1537,
+      "y": 543,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 690
+      },
+      "composition": {
+        "ARCHER_GUARD": 300,
+        "PIKE_GUARD": 200,
+        "CAVALRY_ELITE": 120,
+        "INFANTRY_IMPERIAL": 50
+      },
+      "rewards": {
+        "WOOD": 11100,
+        "STONE": 5900,
+        "FOOD": 11100,
+        "GOLD": 3000,
+        "EXP": 5500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_12_LAIR_90_CZ1",
+      "code": "WORLD_MAURETANIA_12_LAIR_90_CZ1",
+      "name": "Đồn Lính Đánh Thuê",
+      "level": 90,
+      "age": "EMPIRE",
+      "kind": "LAIR",
+      "glory": 90,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1461,
+      "y": 669,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 1600
+      },
+      "composition": {
+        "MERCENARY": 920,
+        "TRIBAL_CHIEF": 1
+      },
+      "rewards": {
+        "GOLD": 7290,
+        "EXP": 10000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_13_PIRATE_LORDS_LV10",
+      "code": "WORLD_MAURETANIA_13_PIRATE_LORDS_LV10",
+      "name": "Chúa Hải Tặc",
+      "level": 10,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1459,
+      "y": 617,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 530
+      },
+      "composition": {
+        "INFANTRY_GUARD": 120,
+        "PIKE_GUARD": 70,
+        "ARCHER_ELITE": 120,
+        "CAVALRY_ELITE": 60
+      },
+      "rewards": {
+        "WOOD": 5800,
+        "STONE": 3100,
+        "FOOD": 5800,
+        "GOLD": 1550,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_14_FOREST_BANDITS_LV1",
+      "code": "WORLD_MAURETANIA_14_FOREST_BANDITS_LV1",
+      "name": "Cướp Rừng",
+      "level": 1,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1515,
+      "y": 669,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 50
+      },
+      "composition": {
+        "INFANTRY": 15,
+        "ARCHER": 15,
+        "CAVALRY": 0
+      },
+      "rewards": {
+        "WOOD": 150,
+        "STONE": 30,
+        "FOOD": 80,
+        "GOLD": 20,
+        "EXP": 50
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_15_LAIR_70_CZ2",
+      "code": "WORLD_MAURETANIA_15_LAIR_70_CZ2",
+      "name": "Trại Cuồng Binh",
+      "level": 70,
+      "age": "CASTLE",
+      "kind": "LAIR",
+      "glory": 70,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1545,
+      "y": 657,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 850
+      },
+      "composition": {
+        "CRAZY_WARRIOR": 860,
+        "ELDERLY_POLITICIAN": 1
+      },
+      "rewards": {
+        "GOLD": 3430,
+        "EXP": 5000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_16_CAESAR_LV19",
+      "code": "WORLD_MAURETANIA_16_CAESAR_LV19",
+      "name": "Caesar Đại Đế",
+      "level": 19,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1455,
+      "y": 655,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 4460
+      },
+      "composition": {
+        "ARMORED_KNIGHT": 220,
+        "GLADIATOR": 220,
+        "INFANTRY_IMPERIAL": 500,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 83000,
+        "STONE": 44000,
+        "FOOD": 83000,
+        "GOLD": 22000,
+        "EXP": 20000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_17_REBEL_ARMY_LV6",
+      "code": "WORLD_MAURETANIA_17_REBEL_ARMY_LV6",
+      "name": "Quân Nổi Loạn",
+      "level": 6,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1513,
+      "y": 575,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 310
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "PIKE": 60,
+        "ARCHER": 60,
+        "INFANTRY_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2200,
+        "STONE": 1150,
+        "FOOD": 2200,
+        "GOLD": 600,
+        "EXP": 1500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_18_LAIR_100_CZ2",
+      "code": "WORLD_MAURETANIA_18_LAIR_100_CZ2",
+      "name": "Đồn Lính Hoang",
+      "level": 100,
+      "age": "EMPIRE",
+      "kind": "LAIR",
+      "glory": 100,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1555,
+      "y": 667,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2400
+      },
+      "composition": {
+        "WILD_SOLDIER": 1405,
+        "TRIBAL_CHIEF": 1
+      },
+      "rewards": {
+        "GOLD": 10000,
+        "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_19_WARLORD_ARMY_LV5",
+      "code": "WORLD_MAURETANIA_19_WARLORD_ARMY_LV5",
+      "name": "Quân Lãnh Chúa",
+      "level": 5,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1517,
+      "y": 599,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 320
+      },
+      "composition": {
+        "INFANTRY": 120,
+        "ARCHER": 80,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 1500,
+        "STONE": 800,
+        "FOOD": 1500,
+        "GOLD": 400,
+        "EXP": 1000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_20_TURK_ATTACKERS_LV15",
+      "code": "WORLD_MAURETANIA_20_TURK_ATTACKERS_LV15",
+      "name": "Quân Thổ Tấn Công",
+      "level": 15,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1499,
+      "y": 585,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 1650
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 400,
+        "PIKE_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300,
+        "CAVALRY_IMPERIAL": 200
+      },
+      "rewards": {
+        "WOOD": 31000,
+        "STONE": 16600,
+        "FOOD": 31000,
+        "GOLD": 8300,
+        "EXP": 10000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_21_LAIR_80_CZ3",
+      "code": "WORLD_MAURETANIA_21_LAIR_80_CZ3",
+      "name": "Trại Man Tộc",
+      "level": 80,
+      "age": "CASTLE",
+      "kind": "LAIR",
+      "glory": 80,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1545,
+      "y": 581,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 1150
+      },
+      "composition": {
+        "BARBARIAN": 1170,
+        "ELDERLY_POLITICIAN": 1
+      },
+      "rewards": {
+        "GOLD": 5120,
+        "EXP": 7000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_22_ASSYRIANS_LV13",
+      "code": "WORLD_MAURETANIA_22_ASSYRIANS_LV13",
+      "name": "Quân Assyria",
+      "level": 13,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1493,
+      "y": 669,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 810
+      },
+      "composition": {
+        "INFANTRY_IMPERIAL": 180,
+        "PIKE_IMPERIAL": 120,
+        "ARCHER_GUARD": 200,
+        "CAVALRY_GUARD": 100
+      },
+      "rewards": {
+        "WOOD": 13000,
+        "STONE": 6900,
+        "FOOD": 13000,
+        "GOLD": 3500,
+        "EXP": 6500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_23_MERCENARY_CAMP_LV3",
+      "code": "WORLD_MAURETANIA_23_MERCENARY_CAMP_LV3",
+      "name": "Trại Lính Đánh Thuê",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1561,
+      "y": 537,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 50,
+        "ARCHER": 35,
+        "CAVALRY": 20
+      },
+      "rewards": {
+        "WOOD": 400,
+        "STONE": 200,
+        "FOOD": 400,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_24_LAIR_60_CZ1",
+      "code": "WORLD_MAURETANIA_24_LAIR_60_CZ1",
+      "name": "Hang Voi Dữ",
+      "level": 60,
+      "age": "FEUDAL",
+      "kind": "LAIR",
+      "glory": 60,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1553,
+      "y": 603,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 620
+      },
+      "composition": {
+        "WILD_ELEPHANT": 290,
+        "ELEPHANT_KING": 1
+      },
+      "rewards": {
+        "GOLD": 2160,
+        "EXP": 3500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_25_RAIDERS_LV2",
+      "code": "WORLD_MAURETANIA_25_RAIDERS_LV2",
+      "name": "Toán Đạo Tặc",
+      "level": 2,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1457,
+      "y": 645,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 120
+      },
+      "composition": {
+        "INFANTRY": 35,
+        "ARCHER": 20,
+        "CAVALRY": 10
+      },
+      "rewards": {
+        "WOOD": 200,
+        "STONE": 100,
+        "FOOD": 200,
+        "GOLD": 50,
+        "EXP": 120
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_26_VIKING_BANDITS_LV9",
+      "code": "WORLD_MAURETANIA_26_VIKING_BANDITS_LV9",
+      "name": "Cướp Biển Viking",
+      "level": 9,
+      "age": "FEUDAL",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1493,
+      "y": 553,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_GUARD",
+          "PIKE_GUARD",
+          "ARCHER_GUARD",
+          "CAVALRY_ELITE"
+        ],
+        "quantity": 400
+      },
+      "composition": {
+        "ARCHER_ELITE": 150,
+        "PIKE_ELITE": 100,
+        "INFANTRY_GUARD": 40,
+        "CAVALRY": 60
+      },
+      "rewards": {
+        "WOOD": 4400,
+        "STONE": 2300,
+        "FOOD": 4400,
+        "GOLD": 1150,
+        "EXP": 3000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_27_LAIR_90_CZ1",
+      "code": "WORLD_MAURETANIA_27_LAIR_90_CZ1",
+      "name": "Đồn Lính Đánh Thuê",
+      "level": 90,
+      "age": "EMPIRE",
+      "kind": "LAIR",
+      "glory": 90,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1529,
+      "y": 577,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 1600
+      },
+      "composition": {
+        "MERCENARY": 920,
+        "TRIBAL_CHIEF": 1
+      },
+      "rewards": {
+        "GOLD": 7290,
+        "EXP": 10000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_28_GRAVE_ROBBERS_LV7",
+      "code": "WORLD_MAURETANIA_28_GRAVE_ROBBERS_LV7",
+      "name": "Băng Trộm Mộ",
+      "level": 7,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1525,
+      "y": 591,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 340
+      },
+      "composition": {
+        "PIKE": 100,
+        "ARCHER": 80,
+        "INFANTRY_ELITE": 60,
+        "ARCHER_ELITE": 30
+      },
+      "rewards": {
+        "WOOD": 2500,
+        "STONE": 1300,
+        "FOOD": 2500,
+        "GOLD": 650,
+        "EXP": 2000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_29_ANTHONY_LV18",
+      "code": "WORLD_MAURETANIA_29_ANTHONY_LV18",
+      "name": "Tướng Anthony",
+      "level": 18,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1497,
+      "y": 639,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 3210
+      },
+      "composition": {
+        "CHARIOT": 150,
+        "ANUBIS_GUARD": 180,
+        "ARCHER_IMPERIAL": 450
+      },
+      "rewards": {
+        "WOOD": 60000,
+        "STONE": 32000,
+        "FOOD": 60000,
+        "GOLD": 16100,
+        "EXP": 16000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_30_LAIR_70_CZ2",
+      "code": "WORLD_MAURETANIA_30_LAIR_70_CZ2",
+      "name": "Trại Cuồng Binh",
+      "level": 70,
+      "age": "CASTLE",
+      "kind": "LAIR",
+      "glory": 70,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1557,
+      "y": 575,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 850
+      },
+      "composition": {
+        "CRAZY_WARRIOR": 860,
+        "ELDERLY_POLITICIAN": 1
+      },
+      "rewards": {
+        "GOLD": 3430,
+        "EXP": 5000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_31_ELEPHANT_KING_LV16",
+      "code": "WORLD_MAURETANIA_31_ELEPHANT_KING_LV16",
+      "name": "Vua Voi",
+      "level": 16,
+      "age": "EMPIRE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1579,
+      "y": 611,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2120
+      },
+      "composition": {
+        "WAR_ELEPHANT": 120,
+        "CAVALRY_IMPERIAL": 300,
+        "ARCHER_IMPERIAL": 300
+      },
+      "rewards": {
+        "WOOD": 39000,
+        "STONE": 21000,
+        "FOOD": 39000,
+        "GOLD": 10500,
+        "EXP": 12000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_32_CORSAIR_FLEET_LV4",
+      "code": "WORLD_MAURETANIA_32_CORSAIR_FLEET_LV4",
+      "name": "Hải Tặc Lên Bờ",
+      "level": 4,
+      "age": "DARK",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1579,
+      "y": 557,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_ELITE",
+          "PIKE_ELITE",
+          "ARCHER_ELITE"
+        ],
+        "quantity": 190
+      },
+      "composition": {
+        "INFANTRY": 70,
+        "ARCHER": 60,
+        "CAVALRY": 30
+      },
+      "rewards": {
+        "WOOD": 600,
+        "STONE": 300,
+        "FOOD": 600,
+        "GOLD": 300,
+        "EXP": 500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_33_LAIR_100_CZ2",
+      "code": "WORLD_MAURETANIA_33_LAIR_100_CZ2",
+      "name": "Đồn Lính Hoang",
+      "level": 100,
+      "age": "EMPIRE",
+      "kind": "LAIR",
+      "glory": 100,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1461,
+      "y": 651,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_IMPERIAL"
+        ],
+        "quantity": 2400
+      },
+      "composition": {
+        "WILD_SOLDIER": 1405,
+        "TRIBAL_CHIEF": 1
+      },
+      "rewards": {
+        "GOLD": 10000,
+        "EXP": 14000
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_34_MOUNTAIN_CLAN_LV3",
+      "code": "WORLD_MAURETANIA_34_MOUNTAIN_CLAN_LV3",
+      "name": "Bộ Tộc Núi",
+      "level": 3,
+      "age": "SAVAGE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1489,
+      "y": 655,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY"
+        ],
+        "quantity": 170
+      },
+      "composition": {
+        "INFANTRY": 60,
+        "ARCHER": 25,
+        "CAVALRY": 15
+      },
+      "rewards": {
+        "WOOD": 300,
+        "STONE": 500,
+        "FOOD": 300,
+        "GOLD": 100,
+        "EXP": 250
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_35_NUBIANS_LV12",
+      "code": "WORLD_MAURETANIA_35_NUBIANS_LV12",
+      "name": "Quân Nubia",
+      "level": 12,
+      "age": "CASTLE",
+      "kind": "CAMP",
+      "glory": 50,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1487,
+      "y": 577,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 690
+      },
+      "composition": {
+        "ARCHER_GUARD": 300,
+        "PIKE_GUARD": 200,
+        "CAVALRY_ELITE": 120,
+        "INFANTRY_IMPERIAL": 50
+      },
+      "rewards": {
+        "WOOD": 11100,
+        "STONE": 5900,
+        "FOOD": 11100,
+        "GOLD": 3000,
+        "EXP": 5500
+      },
+      "cooldownRemainingSeconds": 0,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "WORLD_MAURETANIA_36_LAIR_80_CZ3",
+      "code": "WORLD_MAURETANIA_36_LAIR_80_CZ3",
+      "name": "Trại Man Tộc",
+      "level": 80,
+      "age": "CASTLE",
+      "kind": "LAIR",
+      "glory": 80,
+      "drops": [],
+      "region": "mauretania",
+      "x": 1497,
+      "y": 615,
+      "distance": 4,
+      "secondsOneWay": 180,
+      "recommended": {
+        "units": [
+          "INFANTRY_IMPERIAL",
+          "PIKE_IMPERIAL",
+          "ARCHER_IMPERIAL",
+          "CAVALRY_GUARD"
+        ],
+        "quantity": 1150
+      },
+      "composition": {
+        "BARBARIAN": 1170,
+        "ELDERLY_POLITICIAN": 1
+      },
+      "rewards": {
+        "GOLD": 5120,
+        "EXP": 7000
       },
       "cooldownRemainingSeconds": 0,
       "createdAt": "2026-01-01T00:00:00Z"
@@ -3298,127 +7202,127 @@
       "code": "mauretania",
       "name": "Mauretania",
       "difficulty": 1,
-      "x": 189,
-      "y": 76
+      "x": 1519,
+      "y": 611
     },
     {
       "code": "ghana",
       "name": "Ghana",
       "difficulty": 1,
-      "x": 185,
-      "y": 96
+      "x": 1485,
+      "y": 775
     },
     {
       "code": "yemen",
       "name": "Yemen",
       "difficulty": 1,
-      "x": 253,
-      "y": 93
+      "x": 2027,
+      "y": 745
     },
     {
       "code": "vien_dong",
       "name": "Viễn Đông",
       "difficulty": 1,
-      "x": 377,
-      "y": 21
+      "x": 3023,
+      "y": 175
     },
     {
       "code": "siberia_dong",
       "name": "Đông Siberia",
       "difficulty": 1,
-      "x": 342,
-      "y": 25
+      "x": 2744,
+      "y": 200
     },
     {
       "code": "carthago",
       "name": "Carthago",
       "difficulty": 2,
-      "x": 204,
-      "y": 74
+      "x": 1637,
+      "y": 593
     },
     {
       "code": "mali",
       "name": "Mali",
       "difficulty": 2,
-      "x": 202,
-      "y": 95
+      "x": 1623,
+      "y": 763
     },
     {
       "code": "arabia",
       "name": "Ả Rập",
       "difficulty": 2,
-      "x": 246,
-      "y": 84
+      "x": 1973,
+      "y": 675
     },
     {
       "code": "tay_tang",
       "name": "Tây Tạng",
       "difficulty": 2,
-      "x": 296,
-      "y": 71
+      "x": 2369,
+      "y": 575
     },
     {
       "code": "siberia_trung",
       "name": "Trung Siberia",
       "difficulty": 2,
-      "x": 309,
-      "y": 21
+      "x": 2479,
+      "y": 173
     },
     {
       "code": "siberia_tay",
       "name": "Tây Siberia",
       "difficulty": 2,
-      "x": 280,
-      "y": 23
+      "x": 2247,
+      "y": 185
     },
     {
       "code": "tay_vuc",
       "name": "Tây Vực",
       "difficulty": 2,
-      "x": 290,
-      "y": 58
+      "x": 2327,
+      "y": 469
     },
     {
       "code": "libya",
       "name": "Libya",
       "difficulty": 3,
-      "x": 217,
-      "y": 80
+      "x": 1743,
+      "y": 645
     },
     {
       "code": "anatolia",
       "name": "Anatolia",
       "difficulty": 3,
-      "x": 233,
-      "y": 61
+      "x": 1869,
+      "y": 491
     },
     {
       "code": "armenia",
       "name": "Armenia",
       "difficulty": 3,
-      "x": 248,
-      "y": 54
+      "x": 1985,
+      "y": 437
     },
     {
       "code": "levant",
       "name": "Levant",
       "difficulty": 3,
-      "x": 239,
-      "y": 71
+      "x": 1919,
+      "y": 569
     },
     {
       "code": "dot_quyet",
       "name": "Đột Quyết",
       "difficulty": 3,
-      "x": 287,
-      "y": 43
+      "x": 2303,
+      "y": 347
     },
     {
       "code": "hung_no",
       "name": "Hung Nô",
       "difficulty": 3,
-      "x": 303,
-      "y": 43
+      "x": 2431,
+      "y": 351
     }
   ],
   "sieges": [
@@ -3427,8 +7331,8 @@
       "civilization": "ROME",
       "size": "CAPITAL",
       "name": "Roma",
-      "x": 210,
-      "y": 56,
+      "x": 1680,
+      "y": 448,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -3444,8 +7348,8 @@
       "civilization": "ROME",
       "size": "FAMOUS",
       "name": "Londinium",
-      "x": 195,
-      "y": 42,
+      "x": 1560,
+      "y": 336,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3461,8 +7365,8 @@
       "civilization": "ROME",
       "size": "FAMOUS",
       "name": "Lutetia",
-      "x": 198,
-      "y": 46,
+      "x": 1584,
+      "y": 368,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3478,8 +7382,8 @@
       "civilization": "ROME",
       "size": "FAMOUS",
       "name": "Novgorod",
-      "x": 231,
-      "y": 32,
+      "x": 1848,
+      "y": 256,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3495,8 +7399,8 @@
       "civilization": "EGYPT",
       "size": "CAPITAL",
       "name": "Cairo",
-      "x": 231,
-      "y": 74,
+      "x": 1848,
+      "y": 592,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -3512,8 +7416,8 @@
       "civilization": "EGYPT",
       "size": "FAMOUS",
       "name": "Thebes",
-      "x": 232,
-      "y": 80,
+      "x": 1856,
+      "y": 640,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3529,8 +7433,8 @@
       "civilization": "EGYPT",
       "size": "FAMOUS",
       "name": "Meroe",
-      "x": 234,
-      "y": 93,
+      "x": 1872,
+      "y": 744,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3546,8 +7450,8 @@
       "civilization": "EGYPT",
       "size": "FAMOUS",
       "name": "Zanzibar",
-      "x": 239,
-      "y": 127,
+      "x": 1912,
+      "y": 1016,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3563,8 +7467,8 @@
       "civilization": "PERSIA",
       "size": "CAPITAL",
       "name": "Persepolis",
-      "x": 256,
-      "y": 74,
+      "x": 2048,
+      "y": 592,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -3580,8 +7484,8 @@
       "civilization": "PERSIA",
       "size": "FAMOUS",
       "name": "Babylon",
-      "x": 246,
-      "y": 70,
+      "x": 1968,
+      "y": 560,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3597,8 +7501,8 @@
       "civilization": "PERSIA",
       "size": "FAMOUS",
       "name": "Samarkand",
-      "x": 272,
-      "y": 60,
+      "x": 2176,
+      "y": 480,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3614,8 +7518,8 @@
       "civilization": "PERSIA",
       "size": "FAMOUS",
       "name": "Pataliputra",
-      "x": 292,
-      "y": 80,
+      "x": 2336,
+      "y": 640,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3631,8 +7535,8 @@
       "civilization": "ZHONGGUO",
       "size": "CAPITAL",
       "name": "Trường An",
-      "x": 319,
-      "y": 67,
+      "x": 2552,
+      "y": 536,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -3648,8 +7552,8 @@
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
       "name": "Tây Ninh",
-      "x": 311,
-      "y": 64,
+      "x": 2488,
+      "y": 512,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3665,8 +7569,8 @@
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
       "name": "Thái Nguyên",
-      "x": 323,
-      "y": 62,
+      "x": 2584,
+      "y": 496,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3682,8 +7586,8 @@
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
       "name": "Đại Lý",
-      "x": 309,
-      "y": 80,
+      "x": 2472,
+      "y": 640,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3699,8 +7603,8 @@
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
       "name": "Trường Sa",
-      "x": 324,
-      "y": 76,
+      "x": 2592,
+      "y": 608,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -3717,8 +7621,8 @@
       "code": "C_ROMA",
       "name": "Roma",
       "kind": "CITY",
-      "x": 210,
-      "y": 56,
+      "x": 1680,
+      "y": 448,
       "goods": [
         "POEM",
         "COTTON"
@@ -3728,8 +7632,8 @@
       "code": "C_LONDINIUM",
       "name": "Londinium",
       "kind": "CITY",
-      "x": 195,
-      "y": 42,
+      "x": 1560,
+      "y": 336,
       "goods": [
         "CORAL",
         "AGATE"
@@ -3739,8 +7643,8 @@
       "code": "C_LUTETIA",
       "name": "Lutetia",
       "kind": "CITY",
-      "x": 198,
-      "y": 46,
+      "x": 1584,
+      "y": 368,
       "goods": [
         "CROWN",
         "STATUE"
@@ -3750,8 +7654,8 @@
       "code": "C_NOVGOROD",
       "name": "Novgorod",
       "kind": "CITY",
-      "x": 231,
-      "y": 32,
+      "x": 1848,
+      "y": 256,
       "goods": [
         "SILVER",
         "CROWN"
@@ -3761,8 +7665,8 @@
       "code": "C_CAIRO",
       "name": "Cairo",
       "kind": "CITY",
-      "x": 231,
-      "y": 74,
+      "x": 1848,
+      "y": 592,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -3772,8 +7676,8 @@
       "code": "C_THEBES",
       "name": "Thebes",
       "kind": "CITY",
-      "x": 232,
-      "y": 80,
+      "x": 1856,
+      "y": 640,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -3783,8 +7687,8 @@
       "code": "C_MEROE",
       "name": "Meroe",
       "kind": "CITY",
-      "x": 234,
-      "y": 93,
+      "x": 1872,
+      "y": 744,
       "goods": [
         "LINEN",
         "COTTON"
@@ -3794,8 +7698,8 @@
       "code": "C_ZANZIBAR",
       "name": "Zanzibar",
       "kind": "CITY",
-      "x": 239,
-      "y": 127,
+      "x": 1912,
+      "y": 1016,
       "goods": [
         "POEM",
         "COTTON"
@@ -3805,8 +7709,8 @@
       "code": "C_PERSEPOLIS",
       "name": "Persepolis",
       "kind": "CITY",
-      "x": 256,
-      "y": 74,
+      "x": 2048,
+      "y": 592,
       "goods": [
         "CORAL",
         "AGATE"
@@ -3816,8 +7720,8 @@
       "code": "C_BABYLON",
       "name": "Babylon",
       "kind": "CITY",
-      "x": 246,
-      "y": 70,
+      "x": 1968,
+      "y": 560,
       "goods": [
         "CROWN",
         "STATUE"
@@ -3827,8 +7731,8 @@
       "code": "C_SAMARKAND",
       "name": "Samarkand",
       "kind": "CITY",
-      "x": 272,
-      "y": 60,
+      "x": 2176,
+      "y": 480,
       "goods": [
         "SILVER",
         "CROWN"
@@ -3838,8 +7742,8 @@
       "code": "C_PATALIPUTRA",
       "name": "Pataliputra",
       "kind": "CITY",
-      "x": 292,
-      "y": 80,
+      "x": 2336,
+      "y": 640,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -3849,8 +7753,8 @@
       "code": "C_TRƯỜNGAN",
       "name": "Trường An",
       "kind": "CITY",
-      "x": 319,
-      "y": 67,
+      "x": 2552,
+      "y": 536,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -3860,8 +7764,8 @@
       "code": "C_TÂYNINH",
       "name": "Tây Ninh",
       "kind": "CITY",
-      "x": 311,
-      "y": 64,
+      "x": 2488,
+      "y": 512,
       "goods": [
         "LINEN",
         "COTTON"
@@ -3871,8 +7775,8 @@
       "code": "C_THÁINGUYÊN",
       "name": "Thái Nguyên",
       "kind": "CITY",
-      "x": 323,
-      "y": 62,
+      "x": 2584,
+      "y": 496,
       "goods": [
         "POEM",
         "COTTON"
@@ -3882,8 +7786,8 @@
       "code": "C_ĐẠILÝ",
       "name": "Đại Lý",
       "kind": "CITY",
-      "x": 309,
-      "y": 80,
+      "x": 2472,
+      "y": 640,
       "goods": [
         "CORAL",
         "AGATE"
@@ -3893,8 +7797,8 @@
       "code": "C_TRƯỜNGSA",
       "name": "Trường Sa",
       "kind": "CITY",
-      "x": 324,
-      "y": 76,
+      "x": 2592,
+      "y": 608,
       "goods": [
         "CROWN",
         "STATUE"
@@ -3904,8 +7808,8 @@
       "code": "V_MAURETANIA",
       "name": "Làng Mauretania",
       "kind": "VILLAGE",
-      "x": 189,
-      "y": 76,
+      "x": 1512,
+      "y": 608,
       "goods": [
         "SILVER",
         "CROWN"
@@ -3915,8 +7819,8 @@
       "code": "V_CARTHAGO",
       "name": "Làng Carthago",
       "kind": "VILLAGE",
-      "x": 204,
-      "y": 74,
+      "x": 1632,
+      "y": 592,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -3926,8 +7830,8 @@
       "code": "V_LIBYA",
       "name": "Làng Libya",
       "kind": "VILLAGE",
-      "x": 217,
-      "y": 80,
+      "x": 1736,
+      "y": 640,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -3937,8 +7841,8 @@
       "code": "V_GHANA",
       "name": "Làng Ghana",
       "kind": "VILLAGE",
-      "x": 185,
-      "y": 96,
+      "x": 1480,
+      "y": 768,
       "goods": [
         "LINEN",
         "COTTON"
@@ -3948,8 +7852,8 @@
       "code": "V_MALI",
       "name": "Làng Mali",
       "kind": "VILLAGE",
-      "x": 202,
-      "y": 95,
+      "x": 1616,
+      "y": 760,
       "goods": [
         "POEM",
         "COTTON"
@@ -3959,8 +7863,8 @@
       "code": "V_ANATOLIA",
       "name": "Làng Anatolia",
       "kind": "VILLAGE",
-      "x": 233,
-      "y": 61,
+      "x": 1864,
+      "y": 488,
       "goods": [
         "CORAL",
         "AGATE"
@@ -3970,8 +7874,8 @@
       "code": "V_ARMENIA",
       "name": "Làng Armenia",
       "kind": "VILLAGE",
-      "x": 248,
-      "y": 54,
+      "x": 1984,
+      "y": 432,
       "goods": [
         "CROWN",
         "STATUE"
@@ -3981,8 +7885,8 @@
       "code": "V_LEVANT",
       "name": "Làng Levant",
       "kind": "VILLAGE",
-      "x": 239,
-      "y": 71,
+      "x": 1912,
+      "y": 568,
       "goods": [
         "SILVER",
         "CROWN"
@@ -3992,8 +7896,8 @@
       "code": "V_ARABIA",
       "name": "Làng Ả Rập",
       "kind": "VILLAGE",
-      "x": 246,
-      "y": 84,
+      "x": 1968,
+      "y": 672,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -4003,8 +7907,8 @@
       "code": "V_YEMEN",
       "name": "Làng Yemen",
       "kind": "VILLAGE",
-      "x": 253,
-      "y": 93,
+      "x": 2024,
+      "y": 744,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -4014,8 +7918,8 @@
       "code": "V_SIBERIA_TAY",
       "name": "Làng Tây Siberia",
       "kind": "VILLAGE",
-      "x": 280,
-      "y": 23,
+      "x": 2240,
+      "y": 184,
       "goods": [
         "LINEN",
         "COTTON"
@@ -4025,8 +7929,8 @@
       "code": "V_SIBERIA_TRUNG",
       "name": "Làng Trung Siberia",
       "kind": "VILLAGE",
-      "x": 309,
-      "y": 21,
+      "x": 2472,
+      "y": 168,
       "goods": [
         "POEM",
         "COTTON"
@@ -4036,8 +7940,8 @@
       "code": "V_SIBERIA_DONG",
       "name": "Làng Đông Siberia",
       "kind": "VILLAGE",
-      "x": 342,
-      "y": 25,
+      "x": 2736,
+      "y": 200,
       "goods": [
         "CORAL",
         "AGATE"
@@ -4047,8 +7951,8 @@
       "code": "V_VIEN_DONG",
       "name": "Làng Viễn Đông",
       "kind": "VILLAGE",
-      "x": 377,
-      "y": 21,
+      "x": 3016,
+      "y": 168,
       "goods": [
         "CROWN",
         "STATUE"
@@ -4058,8 +7962,8 @@
       "code": "V_DOT_QUYET",
       "name": "Làng Đột Quyết",
       "kind": "VILLAGE",
-      "x": 287,
-      "y": 43,
+      "x": 2296,
+      "y": 344,
       "goods": [
         "SILVER",
         "CROWN"
@@ -4069,8 +7973,8 @@
       "code": "V_TAY_VUC",
       "name": "Làng Tây Vực",
       "kind": "VILLAGE",
-      "x": 290,
-      "y": 58,
+      "x": 2320,
+      "y": 464,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -4080,8 +7984,8 @@
       "code": "V_TAY_TANG",
       "name": "Làng Tây Tạng",
       "kind": "VILLAGE",
-      "x": 296,
-      "y": 71,
+      "x": 2368,
+      "y": 568,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -4091,8 +7995,8 @@
       "code": "V_HUNG_NO",
       "name": "Làng Hung Nô",
       "kind": "VILLAGE",
-      "x": 303,
-      "y": 43,
+      "x": 2424,
+      "y": 344,
       "goods": [
         "LINEN",
         "COTTON"
@@ -4102,8 +8006,8 @@
       "code": "V_CAO_LY",
       "name": "Làng Cao Ly",
       "kind": "VILLAGE",
-      "x": 339,
-      "y": 63,
+      "x": 2712,
+      "y": 504,
       "goods": [
         "POEM",
         "COTTON"
@@ -4113,8 +8017,8 @@
       "code": "V_PHU_TANG",
       "name": "Làng Phù Tang",
       "kind": "VILLAGE",
-      "x": 354,
-      "y": 61,
+      "x": 2832,
+      "y": 488,
       "goods": [
         "CORAL",
         "AGATE"
@@ -4124,8 +8028,8 @@
       "code": "V_NAM_DUONG",
       "name": "Làng Nam Dương",
       "kind": "VILLAGE",
-      "x": 322,
-      "y": 117,
+      "x": 2576,
+      "y": 936,
       "goods": [
         "CROWN",
         "STATUE"

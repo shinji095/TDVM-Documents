@@ -6,3 +6,6 @@ node_modules/
 .playwright-mcp/
 .cleanup-backup-*.tgz
 apps/web-game/tools/blender/vendor/
+
+# Reproducible local art staging and render checkpoints
+.art-cache/

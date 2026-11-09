@@ -31,7 +31,7 @@ async page => {
     await page.locator(selector).click(); await page.locator(`[data-panel="${key}"] h3`).waitFor();
     await scan(key); await page.locator(`[data-panel="${key}"] .side-panel-close`).click();
   }
-  await page.getByRole('button', { name: 'Bản đồ', exact: true }).click();
+  await page.locator('.scene-btn[data-scene=world]').click();
   await page.locator('.world-legend').waitFor(); await scan('world-map');
   await page.locator('.world-layer-controls summary').click();
   await page.locator('.world-atlas summary').click();

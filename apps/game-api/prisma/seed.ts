@@ -1,15 +1,18 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 
 const prisma = new PrismaClient();
 
-async function main() {
+async function main(prisma: Prisma.TransactionClient) {
   console.log('🌱 Starting database seed...');
 
   // Load game config
   const configPath = path.join(__dirname, '../../../docs/GAME_CONFIG.seed.json');
   const gameConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+
+  const { assertRegionConfigCompatible } = require('../scripts/region-config-guard.cjs');
+  await assertRegionConfigCompatible(prisma, [gameConfig]);
 
   // Seed civilizations
   console.log('Seeding civilizations...');
@@ -33,7 +36,8 @@ async function main() {
 
   // Seed NPCs
   console.log('Seeding NPCs...');
-  for (const npc of gameConfig.npc_enemies.definitions) {
+  // World camps and lairs, then each Region's mobs: battles read all of them from this table.
+  for (const npc of [...gameConfig.npc_enemies.definitions, ...(gameConfig.region?.mobs ?? [])]) {
     await prisma.nPCEnemy.upsert({
       where: { code: npc.code },
       update: {
@@ -78,7 +82,10 @@ async function main() {
   console.log('✅ Database seeded successfully');
 }
 
-main()
+prisma.$transaction(async (tx) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(73412089)`;
+  await main(tx);
+}, { timeout: 30000 })
   .catch((e) => {
     console.error('❌ Error seeding database:', e);
     process.exit(1);

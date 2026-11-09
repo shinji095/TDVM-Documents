@@ -14,6 +14,14 @@
   ],
   "invariants": {
     "regions.png": "4e7bededfad919ca2bd7ecbf147719af312aeb91561f185856b0e3ad8a10ad18",
-    "world.json": "c68814bdde03bff75f4f4987a71e8fe3f463540d3ada8a17f2698fdb4acda26a"
+    "world.json": "83c38e1bc42bf65e03e32be2cb95bbbadc1867630a3276b15de1e9829869769e"
+  },
+  "worldExpansion": {
+    "revision": 2,
+    "grid": {
+      "width": 3200,
+      "height": 1648
+    },
+    "source": "tools/expand-world.py; geographic image/region IDs unchanged, logical grid expanded 8x"
   }
 }

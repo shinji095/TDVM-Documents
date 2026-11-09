@@ -1,0 +1,29 @@
+{
+  "grid": {
+    "width": 3200,
+    "height": 1648
+  },
+  "targetPlayers": 1000,
+  "verifiedGlobalPlacements": 1000,
+  "minCitySpacing": 12,
+  "capacityByCivilization": {
+    "ROME": 610,
+    "EGYPT": 684,
+    "PERSIA": 487,
+    "ZHONGGUO": 550
+  },
+  "npc": [
+    {
+      "variant": "seed",
+      "npcs": 2075,
+      "camps": 1368,
+      "lairs": 707
+    },
+    {
+      "variant": "fasttest",
+      "npcs": 2075,
+      "camps": 1368,
+      "lairs": 707
+    }
+  ]
+}

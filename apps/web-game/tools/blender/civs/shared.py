@@ -1407,7 +1407,8 @@ def castle(ctx):
 
     # Keep, with a stair to its raised door and a smaller turret on top.
     kx, ky, half, tall = CASTLE_KEEP
-    arch.square_tower(m, kx, ky, base, half, tall)
+    roman_tiled_keep = getattr(ctx.civ, "__name__", "").endswith(".rome") and ctx.at_least("castle")
+    arch.square_tower(m, kx, ky, base, half, tall, crenellated=not roman_tiled_keep)
     arch.stairs(m, "SE", kx + half, ky - 0.12, ky + 0.12, base, base + 0.14, 5)
     arch.arch_opening(m, "SE", kx + half, ky, base + 0.14, 0.13, 0.2, fill=m.wood_dark)
     arch.window(m, "SW", ky - half, kx - 0.14, base + tall * 0.42, 0.07, 0.15)

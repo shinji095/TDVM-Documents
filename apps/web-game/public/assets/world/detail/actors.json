@@ -1,0 +1,56 @@
+{
+  "boar": {
+    "file": "boar.webp",
+    "sourceBounds": [
+      101,
+      91,
+      429,
+      397
+    ]
+  },
+  "wolf": {
+    "file": "wolf.webp",
+    "sourceBounds": [
+      586,
+      97,
+      935,
+      402
+    ]
+  },
+  "barbarian": {
+    "file": "barbarian.webp",
+    "sourceBounds": [
+      1151,
+      19,
+      1419,
+      450
+    ]
+  },
+  "commander": {
+    "file": "commander.webp",
+    "sourceBounds": [
+      103,
+      512,
+      396,
+      993
+    ]
+  },
+  "merchant": {
+    "file": "merchant.webp",
+    "sourceBounds": [
+      541,
+      553,
+      988,
+      993
+    ]
+  },
+  "missionary": {
+    "file": "missionary.webp",
+    "sourceBounds": [
+      1150,
+      522,
+      1422,
+      989
+    ]
+  }
+}

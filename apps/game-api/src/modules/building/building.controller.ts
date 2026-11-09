@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Param, UseGuards, Req, HttpCode, HttpStatus, Delete } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BuildingService } from './building.service';
-import { CreateBuildingDto, CreateDefenseDto } from './dto/create-building.dto';
+import { CreateBuildingDto, CreateDefenseDto, MoveBuildingDto } from './dto/create-building.dto';
 
 @Controller('buildings')
 @UseGuards(JwtAuthGuard)
@@ -38,6 +38,11 @@ export class BuildingController {
   @HttpCode(HttpStatus.CREATED)
   async create(@Req() req, @Body() dto: CreateBuildingDto) {
     return this.buildingService.create(req.user.playerId, dto);
+  }
+
+  @Post(':id/move')
+  async move(@Req() req, @Param('id') id: string, @Body() dto: MoveBuildingDto) {
+    return this.buildingService.move(req.user.playerId, id, dto.gridX, dto.gridY);
   }
 
   @Post(':id/upgrade')

@@ -56,6 +56,8 @@ export interface ProgressionState {
     canBuild: boolean;
     instant: boolean;
     category: string;
+    /** REGION: a mine, built on a plot in the Region rather than in the city. */
+    area: 'CITY' | 'REGION';
   }>;
   units: TrainableUnit[];
   queues: { construction: QueueEntry | null; research: QueueEntry | null; training: QueueEntry | null; marches: QueueEntry[] };

@@ -1,17 +1,22 @@
-import { IsString, IsInt, Min, Max } from 'class-validator';
+import { IsString, IsInt, Min, Max, IsOptional } from 'class-validator';
 
 export class CreateBuildingDto {
+  @IsOptional()
+  @IsString()
+  regionSpotId?: string;
+
   @IsString()
   buildingCode: string;
 
+  /** With regionSpotId these are world coordinates; otherwise legacy logical coordinates. */
   @IsInt()
   @Min(0)
-  @Max(9)
+  @Max(399)
   gridX: number;
 
   @IsInt()
   @Min(0)
-  @Max(9)
+  @Max(205)
   gridY: number;
 }
 
@@ -24,5 +29,12 @@ export class CreateDefenseDto {
   gridX: number;
 
   @IsInt()
+  gridY: number;
+}
+
+export class MoveBuildingDto {
+  @IsInt() @Min(-1) @Max(99)
+  gridX: number;
+  @IsInt() @Min(-1) @Max(99)
   gridY: number;
 }

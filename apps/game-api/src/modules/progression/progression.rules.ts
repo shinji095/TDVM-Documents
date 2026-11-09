@@ -604,9 +604,57 @@ export function carnageRank(config: any, carnage: number) {
   return { index, name: ranks[index][1], from: ranks[index][0], next: next ? { name: next[1], at: next[0] } : null };
 }
 
-/** How many of a building a city may have: one of most, as on the wiki; many pieces of wall. */
-export function buildingLimit(config: any, definition: any): number {
-  return definition.max_count ?? config.city.limits.max_same_building_type;
+/**
+ * How many of a building a city may have: one of most, as on the wiki; many pieces of wall. Mines
+ * stand in the Region, where each kind spreads as the Town Hall grows, given the city's state.
+ */
+export function buildingLimit(config: any, definition: any, state?: CityState): number {
+  const most = definition.max_count ?? config.city.limits.max_same_building_type;
+  if (definition.area === 'REGION' && state) return Math.min(most, regionMineLimit(config, builtLevel(state, 'TOWN_HALL')));
+  return most;
+}
+
+/** Mines of each kind the Region allows at this Town Hall level. */
+export function regionMineLimit(config: any, townHallLevel: number): number {
+  return config.region.mines_per_type.reduce((allowed: number, [level, count]: [number, number]) => (townHallLevel >= level ? count : allowed), 0);
+}
+
+/** The Town Hall level that lets one more mine of each kind into the Region, or null at the top. */
+export function nextRegionMineLevel(config: any, townHallLevel: number): number | null {
+  const next = config.region.mines_per_type.find(([level]: [number, number]) => level > townHallLevel);
+  return next ? next[0] : null;
+}
+
+/** Whether a building goes on a Region plot rather than the city's own ground. */
+export function inRegion(config: any, buildingCode: string): boolean {
+  return config.buildings.definitions.find((definition: any) => definition.code === buildingCode)?.area === 'REGION';
+}
+
+/** An NPC's definition, from the world's camps and lairs or the Region's own mobs. */
+export function npcDefinition(config: any, code: string): any {
+  return config.npc_enemies.definitions.find((definition: any) => definition.code === code)
+    ?? config.region?.mobs?.find((mob: any) => mob.code === code)
+    ?? null;
+}
+
+/** Gate nearest the destination, in the private Region's own coordinates. */
+export function regionLaunchPoint(config: any, x: number, y: number) {
+  const city = config.region.city;
+  return { x: Math.max(city.x, Math.min(city.x + city.width - 1, x)), y: Math.max(city.y, Math.min(city.y + city.height - 1, y)) };
+}
+export function regionDistance(config: any, x: number, y: number): number {
+  const from = regionLaunchPoint(config, x, y);
+  return Math.max(1, tileDistance(from.x, from.y, x, y));
+}
+/** Region has its own time scale; food/carry rules inherit World defaults. */
+export function regionTravelConfig(config: any) {
+  return { ...config, world: { ...config.world, march: { ...config.world.march, ...config.region.march } } };
+}
+
+/** One-way march to a Region mob: short, since it's next door. */
+export function regionMarchSeconds(config: any, distance: number, speed = 0): number {
+  const march = config.region.march;
+  return Math.ceil(Math.max(march.min_seconds, distance * march.seconds_per_tile * (1 - speed)));
 }
 
 /** Whether a tile can take a piece of defences: the city's own ground and the ring around it. */

@@ -14,7 +14,10 @@ import { HeroPanel } from '../panels/HeroPanel';
 import { GuildPanel } from '../panels/GuildPanel';
 import { TradePanel } from '../panels/TradePanel';
 import { ReligionPanel } from '../panels/ReligionPanel';
+import { RegionScreen } from './RegionScreen';
 import { WorldMapScreen } from './WorldMapScreen';
+import { HallScreen } from './HallScreen';
+import { SceneSwitcher, type SceneKey } from '../components/scene-switcher';
 import { AgePanel } from '../panels/AgePanel';
 import { ProgressTracker } from '../components/ProgressTracker';
 import { QuickMenu } from '../components/QuickMenu';
@@ -64,6 +67,10 @@ export class CityHud {
   private realmChip: HTMLElement;
   private placementBanner: HTMLElement;
   private placementText!: HTMLElement;
+  private unsubscribePlacement: () => void;
+  private unsubscribeSaving: () => void;
+  private unsubscribePreview: () => void;
+  private placementGuide='';
   private placementCancel!: HTMLElement;
   private panels: Record<PanelKey, { show: () => void; hide: () => void; refresh: () => Promise<void>; element: HTMLElement; focusBuilding?: (code: string) => void }>;
   private quickMenu: QuickMenu;
@@ -82,15 +89,25 @@ export class CityHud {
   private tracker: ProgressTracker;
   private ageChip: HTMLButtonElement;
   private worldMap: WorldMapScreen | null = null;
+  private regionMap: RegionScreen | null = null;
+  private hall: HallScreen | null = null;
+  /** Hall, City, Region or World: which of the four places the player is in. */
+  private scene: SceneKey = 'city';
+  private switcher: SceneSwitcher;
+  private bottomBar: HTMLElement;
+  private minimapHost = el('div', { className: 'shared-minimap-host' });
+  private contextTools = el('div', { className: 'shared-context-tools' });
+  private cityMinimap: HTMLElement | null = null;
   private panelOpeners = new Map<PanelKey, HTMLElement>();
   private readonly onKey = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || event.defaultPrevented || this.worldMap || document.querySelector('.modal-overlay.visible')) return;
     if (this.activePanel) { event.preventDefault(); this.hidePanel(this.activePanel); }
+    else if (this.scene === 'hall') { event.preventDefault(); this.setScene('city'); }
   };
 
   constructor(options: CityHudOptions) {
     this.options = options;
-    this.root = el('div');
+    this.root = el('div', { className: 'shared-game-shell' });
     getUiRoot().appendChild(this.root);
 
     const topBar = el('div', { className: 'hud-top' });
@@ -108,7 +125,7 @@ export class CityHud {
     topRight.appendChild(this.playerChip);
     topBar.appendChild(topRight);
 
-    this.placementBanner = el('div', { className: 'placement-banner' });
+    this.placementBanner = el('div', { className: 'placement-banner', attrs:{role:'status','aria-live':'polite'} });
     const cancelBtn = el('button', { className: 'small-btn', text: t('Hủy') });
     cancelBtn.addEventListener('click', () => this.cancelPlacement());
     this.placementText = el('span', { text: '' });
@@ -125,8 +142,13 @@ export class CityHud {
     this.panelButtons.set('build', this.hudButton('action-build', t('Xây dựng'), () => this.togglePanel('build')));
     this.panelButtons.set('quests', this.hudButton('action-quest', t('Nhiệm vụ'), () => this.togglePanel('quests')));
     this.panelButtons.set('items', this.hudButton('action-items', t('Túi đồ'), () => this.togglePanel('items')));
-    const mapBtn = this.hudButton('action-map', t('Bản đồ'), () => this.openWorldMap());
-    bottomBar.append(this.panelButtons.get('build')!, menuBtn, mapBtn, this.panelButtons.get('quests')!, this.panelButtons.get('items')!);
+    this.switcher = new SceneSwitcher((scene) => this.setScene(scene));
+    const sceneHost = el('div', { className: 'shared-scene-host' }); sceneHost.append(this.switcher.element);
+    const commonActions = el('div', { className: 'shared-common-actions' });
+    commonActions.append(this.panelButtons.get('build')!, menuBtn, this.panelButtons.get('quests')!, this.panelButtons.get('items')!);
+    const commands = el('div', { className: 'shared-command-column' }); commands.append(commonActions, this.contextTools);
+    bottomBar.append(this.minimapHost, sceneHost, commands);
+    this.bottomBar = bottomBar;
 
     this.quickMenu = new QuickMenu([
       {
@@ -140,8 +162,11 @@ export class CityHud {
         ],
       },
       {
-        title: t('Thế giới'),
+        title: t('Ngoài thành'),
         entries: [
+          { icon: 'action-menu', label: t('Đại sảnh'), hint: t('Mọi văn phòng quản lý'), onSelect: () => this.setScene('hall') },
+          { icon: 'action-world', label: t('Vùng lãnh địa'), hint: t('Quanh thành'), onSelect: () => this.setScene('region') },
+          { icon: 'action-map', label: t('Bản đồ thế giới'), hint: t('Lãnh thổ, vùng tranh chấp'), onSelect: () => this.setScene('world') },
           { icon: 'action-world', label: t('Trại & Hang'), hint: t('Danh sách mục tiêu'), onSelect: () => this.openPanel('world') },
           { icon: 'action-guild', label: t('Bang hội'), hint: t('Vùng tranh chấp'), onSelect: () => this.openPanel('guild') },
         ],
@@ -164,6 +189,15 @@ export class CityHud {
     });
 
     this.buildingCard = new BuildingCard({
+      onMove: (id, code) => {
+        this.clearBuilding();
+        if (this.activePanel) this.hidePanel(this.activePanel);
+        this.placementText.textContent = t('Chọn vị trí mới hoặc dùng phím mũi tên và Enter. Bấm Hủy để giữ nguyên vị trí.');
+        this.placementCancel.textContent = t('Hủy');
+        this.placementBanner.classList.add('visible');
+        this.placementGuide=this.placementText.textContent??'';
+        this.options.placementSystem.startMove(id, code, () => { this.placementBanner.classList.remove('visible'); this.options.onReloadCity(); });
+      },
       onClose: () => this.clearBuilding(),
       onUpgraded: () => {
         void this.refreshResources();
@@ -174,7 +208,9 @@ export class CityHud {
     const buildMenu = new BuildMenuPanel({
       onSelectBuilding: (code, instant) => this.startPlacement(code, instant),
       onClose: () => this.hidePanel('build'),
+      onOpenRegion: () => this.setScene('region'),
     });
+
     const armyPanel = new ArmyPanel({ onClose: () => this.hidePanel('army') });
     const worldPanel = new WorldPanel({ onClose: () => this.hidePanel('world') });
     const questPanel = new QuestPanel({
@@ -246,7 +282,10 @@ export class CityHud {
     this.root.appendChild(agePanel.element);
     this.root.appendChild(this.tracker.element);
 
-    eventBus.on('placement:cancelled', () => this.placementBanner.classList.remove('visible'));
+    this.unsubscribePreview=eventBus.on('placement:preview',point=>{if(this.placementBanner.classList.contains('visible')&&!(this.placementCancel as HTMLButtonElement).disabled)this.placementText.textContent=this.placementGuide+' · '+t('Ô {0}:{1} · {2}',point.x,point.y,point.valid?t('Có thể đặt'):t('Chưa thể đặt'));});
+    this.unsubscribePlacement = eventBus.on('placement:cancelled', () => this.placementBanner.classList.remove('visible'));
+    let hint='';
+    this.unsubscribeSaving=eventBus.on('placement:saving',saving=>{(this.placementCancel as HTMLButtonElement).disabled=saving;if(saving){hint=this.placementText.textContent??'';this.placementText.textContent=t('Đang lưu công trình…');}else if(this.placementBanner.classList.contains('visible'))this.placementText.textContent=hint;});
     // Whatever is open may have just been unlocked or freed up by finished work.
     this.unsubscribeProgress = eventBus.on('progress:changed', ({ finished }) => {
       if (this.activePanel) void this.panels[this.activePanel].refresh();
@@ -258,9 +297,10 @@ export class CityHud {
     });
     this.unsubscribeFocus = eventBus.on('map:focus-camp', ({ campId }) => {
       if (this.activePanel) this.hidePanel(this.activePanel);
-      this.openWorldMap();
+      this.setScene('world');
       this.worldMap?.focusCamp(campId);
     });
+
     this.unsubscribeBackground = eventBus.on('city:background-clicked', () => this.clearBuilding());
     // Battles fought while the player was away are reported on arrival.
     void this.showBattleReports();
@@ -269,6 +309,8 @@ export class CityHud {
     void this.loadPlayerInfo();
     this.startResourcePolling();
     document.addEventListener('keydown', this.onKey);
+    this.root.dataset.scene = this.scene;
+    this.switcher.setActive(this.scene);
   }
 
   private hudButton(icon: IconName, label: string, onClick: () => void, isExit = false): HTMLButtonElement {
@@ -283,15 +325,85 @@ export class CityHud {
     return btn;
   }
 
-  private openWorldMap() {
-    if (this.worldMap) return;
-    this.worldMap = new WorldMapScreen(() => this.closeWorldMap());
-    this.root.appendChild(this.worldMap.element);
+  /**
+   * Moves the player between the Hall (management offices), the City (buildings), the Region
+   * (camps and outposts around the city) and the World (the whole atlas). Region and World
+   * share one map, so switching between them keeps what it has loaded.
+   */
+  setScene(scene: SceneKey) {
+    if (scene === this.scene) {
+      if (scene === 'region') this.regionMap?.focusHome();
+      else if (scene === 'world') this.worldMap?.showWorld();
+      return;
+    }
+    if(scene!=='city')this.options.placementSystem.cancel(true);
+    const previous = this.scene;
+    this.scene = scene;
+    this.quickMenu.close(false);
+    this.clearBuilding();
+    // A panel opened in one place doesn't follow the player to another.
+    if (this.activePanel) this.hidePanel(this.activePanel);
+
+    // Separate scene instances prevent zooming or panning from changing context.
+    this.closeWorldMap();
+    if (scene === 'region') {
+      this.regionMap = new RegionScreen({ onCity: () => this.setScene('city'), onWorld: () => this.setScene('world'), sharedChrome: true });
+      this.root.appendChild(this.regionMap.element);
+      this.regionMap.element.classList.add('uses-shared-chrome');
+      this.minimapHost.replaceChildren(this.regionMap.chrome.minimap);
+      this.contextTools.replaceChildren(this.regionMap.chrome.tools);
+    } else if (scene === 'world') {
+      this.worldMap = new WorldMapScreen(() => this.setScene('city'), {
+        sharedChrome: true, focus: 'world', onEnterCity: () => this.setScene('city'),
+        onOpenRegion: () => this.setScene('region'),
+        onManage: panel => { this.setScene('city'); this.openPanel(panel); },
+      });
+      this.root.appendChild(this.worldMap.element);
+      this.worldMap.element.classList.add('uses-shared-chrome');
+      this.minimapHost.replaceChildren(this.worldMap.chrome.minimap);
+      this.contextTools.replaceChildren(this.worldMap.chrome.tools);
+    }
+
+    if (scene === 'hall') {
+      this.hall = new HallScreen((panel) => {
+        if (panel === 'world') { this.setScene('world'); this.worldMap?.openWarRoom(); }
+        else this.togglePanel(panel);
+      }, {
+        onCity: () => this.setScene('city'),
+        onRegion: () => this.setScene('region'),
+        onWorld: (point) => { this.setScene('world'); if (point) this.worldMap?.navigateTo(point); },
+      });
+      // First in the HUD, so the bars and panels draw over it.
+      this.root.insertBefore(this.hall.element, this.root.firstChild);
+      this.hall.focus();
+    } else if (previous === 'hall') {
+      this.hall?.destroy();
+      this.hall = null;
+    }
+
+    if (scene === 'city' || scene === 'hall') this.mountCityChrome();
+    this.root.dataset.scene = scene;
+    this.switcher.setActive(scene);
+    this.syncButtons();
   }
 
   private closeWorldMap() {
+    this.contextTools.replaceChildren();
+    this.regionMap?.destroy();
+    this.regionMap = null;
     this.worldMap?.destroy();
     this.worldMap = null;
+  }
+
+  setCityMinimap(element: HTMLElement) {
+    this.cityMinimap = element;
+    element.addEventListener('click', () => { if (this.scene === 'hall') this.setScene('city'); }, true);
+    if (this.scene === 'city' || this.scene === 'hall') this.mountCityChrome();
+  }
+
+  private mountCityChrome() {
+    if (this.cityMinimap) this.minimapHost.replaceChildren(this.cityMinimap);
+    this.contextTools.replaceChildren(el('span', { className: 'shared-scene-hint', text: this.scene === 'hall' ? t('Đại sảnh · điều hành vương quốc') : t('Thành · xây dựng và phát triển') }));
   }
 
   private togglePanel(key: PanelKey) {
@@ -352,6 +464,7 @@ export class CityHud {
 
   /** Lights the button for what's open; panels without a button of their own light the quick menu's. */
   private syncButtons() {
+    this.hall?.setActive(this.activePanel);
     this.panelButtons.forEach((button, key) => {
       button.classList.toggle('active', this.activePanel === key);
       button.setAttribute('aria-pressed', String(this.activePanel === key));
@@ -362,11 +475,14 @@ export class CityHud {
   }
 
   private startPlacement(buildingCode: string, instant: boolean) {
+    // Building happens on the city itself.
+    this.setScene('city');
     this.clearBuilding();
     this.hidePanel('build');
     this.placementText.textContent = instant ? t('Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.') : t('Chọn vị trí trên bản đồ để đặt công trình');
     this.placementCancel.textContent = instant ? t('Xong') : t('Hủy');
     this.placementBanner.classList.add('visible');
+    this.placementGuide=this.placementText.textContent??'';
     this.options.placementSystem.start(buildingCode, () => {
       void this.refreshResources();
       if (instant) return;
@@ -486,6 +602,7 @@ export class CityHud {
   }
 
   destroy() {
+    this.unsubscribePlacement();this.unsubscribeSaving();this.unsubscribePreview();
     document.removeEventListener('keydown', this.onKey);
     this.unsubscribeProgress();
     this.unsubscribeFocus();

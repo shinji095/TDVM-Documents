@@ -30,7 +30,7 @@ async page => {
  const world=[];
  for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[320,568],[844,390]]) {
   await page.setViewportSize({width,height});
-  await page.getByRole('button',{name:'Bản đồ',exact:true}).click();
+  await page.locator('.scene-btn[data-scene=world]').click();
   await page.locator('.world-legend summary').waitFor();
   await page.locator('.world-terrain').evaluate(img=>img.decode());
   await page.screenshot({path:`docs/ui-preview/atlas-initial-${width}x${height}.png`,animations:'disabled'});

@@ -49,13 +49,13 @@ for (const civ of civs) {
 }
 
 const generated = new Map();
-for (const name of ['hero', 'soldier', 'interface', 'world']) {
+for (const name of ['hero', 'soldier', 'interface', 'world', 'building', 'scenery']) {
   const manifest = read(resolve(assetsRoot, name + '-art-manifest.json'));
   for (const asset of manifest.assets) {
     const file = requireFile(asset.file);
     if (!file) continue;
     const bytes = readFileSync(file);
-    const size = webpSize(bytes);
+    const size = bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? [bytes.readUInt32BE(16),bytes.readUInt32BE(20)] : webpSize(bytes);
     if (!size || size[0] !== asset.size[0] || size[1] !== asset.size[1]) failures.push('Wrong image dimensions: ' + asset.file);
     if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) failures.push('Image checksum changed: ' + asset.file);
     if (generated.has(asset.file)) failures.push('Duplicate generated asset: ' + asset.file);

@@ -738,9 +738,9 @@ body {
 }
 
 .world-march-lines line {
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
-  vector-effect: non-scaling-stroke;
+  /* The map zooms by CSS transform, which non-scaling-stroke doesn't undo: divide by the zoom instead. */
+  stroke-width: calc(2px / var(--map-zoom, 1));
+  stroke-dasharray: calc(6px / var(--map-zoom, 1)) calc(5px / var(--map-zoom, 1));
 }
 
 .world-march-lines .outbound {
@@ -774,7 +774,7 @@ body {
 
 .world-march-lines .incoming {
   stroke: #e0302a;
-  stroke-width: 3;
+  stroke-width: calc(3px / var(--map-zoom, 1));
 }
 
 .world-march-dot.incoming {

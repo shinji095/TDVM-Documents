@@ -1,0 +1,31 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+const out='/private/tmp/civ-world-detail';await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(20000);
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(()=>localStorage.setItem('civ.lang','vi'));
+try{
+ await page.goto('http://127.0.0.1:5173/interface-review.html');await page.waitForFunction(()=>document.body.dataset.reviewReady==='true');
+ await page.locator('.scene-btn[data-scene=world]').click();
+ await page.waitForFunction(()=>document.querySelector('.world-stage')?.dataset.presentation==='detail'&&Number(document.querySelector('.world-detail-map')?.dataset.objects)>2);
+ await page.waitForTimeout(2500);
+ await page.screenshot({path:`${out}/world-desktop.png`,fullPage:true});
+ console.log(JSON.stringify({phase:'initial',objects:await page.locator('.world-detail-object').count(),errors}));
+ const geometry=await page.evaluate(async()=>{const {isoProject,isoUnproject}=await import('/src/game/map/isometric-world.ts');const view={center:{x:180,y:82},scale:1.2,width:900,height:650};return[{x:0,y:0},{x:3199,y:1647},{x:180,y:82}].map(p=>{const q=isoUnproject(isoProject(p,view),view);return Math.abs(q.x-p.x)<1e-8&&Math.abs(q.y-p.y)<1e-8;});});assert.ok(geometry.every(Boolean));
+ await page.locator('.world-detail-object[data-entity-id="home"]').click();
+ await page.getByRole('button',{name:'Vào thành',exact:true}).waitFor();
+ await page.screenshot({path:`${out}/home-details.png`,fullPage:true});
+ await page.getByRole('button',{name:'Toàn thế giới',exact:true}).click();
+ assert.equal(await page.locator('.world-stage').getAttribute('data-presentation'),'atlas');
+ await page.getByRole('button',{name:'Chi tiết',exact:true}).click();
+ await page.getByRole('tab',{name:'Thương nhân',exact:true}).click();
+ await page.locator('.world-roster-row').first().click();
+ await page.locator('.world-details h3').waitFor();
+ await page.screenshot({path:`${out}/merchant.png`,fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(500);
+ await page.screenshot({path:`${out}/world-mobile.png`,fullPage:true});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,geometry,objects:await page.locator('.world-detail-object').count(),screenshots:out}));
+}catch(e){await page.screenshot({path:`${out}/failure.png`,fullPage:true});console.error(JSON.stringify({errors,body:(await page.locator('body').innerText()).slice(-1200)}));throw e;}finally{await browser.close();}

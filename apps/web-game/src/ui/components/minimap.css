@@ -1,0 +1,39 @@
+.minimap {
+  --minimap-bg: #14231c;
+  --minimap-ink: #f1e6c8;
+  --minimap-line: #bda66c;
+  --minimap-gap: 4px;
+  width: 256px;
+  padding: 8px;
+  color: var(--minimap-ink);
+  background: var(--minimap-bg);
+  border: 1px solid var(--minimap-line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+.minimap strong { display: block; margin-bottom: var(--minimap-gap); }
+.minimap button { color: inherit; background: #263e30; border: 1px solid var(--minimap-line); border-radius: 4px; cursor: pointer; }
+.minimap button:hover { background: #38533d; }
+.minimap button:active { background: #14231c; }
+.minimap button:focus-visible { outline: 3px solid #fff1a8; outline-offset: 3px; }
+.minimap button:disabled { opacity: .6; cursor: default; }
+.minimap-surface { display: block; padding: 0; width: 100%; height: 128px; touch-action: none; overflow: hidden; }
+.minimap-surface svg { display: block; width: 100%; height: 100%; }
+.minimap-viewport { fill: #ffffff18; stroke: #fff1a8; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.minimap-controls { display: flex; gap: var(--minimap-gap); margin-top: var(--minimap-gap); }
+.minimap-controls button { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; }
+.minimap-status { display: block; margin-top: var(--minimap-gap); }
+[data-city-minimap] { position: fixed; right: 16px; bottom: 144px; z-index: 25; }
+body:has(.world-map-overlay) [data-city-minimap],
+body:has(.hall-screen) [data-city-minimap],
+body:has(.side-panel.visible) [data-city-minimap],
+body:has(.building-card.visible) [data-city-minimap] { display: none; }
+@media (max-width: 620px) {
+  [data-city-minimap] { right: 8px; bottom: 140px; width: 256px; }
+  .minimap-surface { height: 88px; }
+}
+
+.minimap-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

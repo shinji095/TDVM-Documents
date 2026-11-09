@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { BuildingService } from '../building/building.service';
@@ -67,7 +68,9 @@ export class CityService {
     for (let y = -ring; y < city.mapHeight + ring; y++) {
       for (let x = -ring; x < city.mapWidth + ring; x++) {
         // Check if this tile has a building
+        // Mines stand in the Region, in its own coordinates.
         const building = city.buildings.find(b => {
+          if (b.area === 'REGION') return false;
           const footprint = footprints[b.buildingCode];
           return (
             x >= b.gridX &&
@@ -118,15 +121,6 @@ export class CityService {
   }
 
   private async loadGameConfig() {
-    const configVersion = await this.prisma.gameConfigVersion.findFirst({
-      where: { status: 'ACTIVE' },
-      orderBy: { version: 'desc' },
-    });
-
-    if (!configVersion) {
-      throw new Error('No active game configuration found');
-    }
-
-    return configVersion.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

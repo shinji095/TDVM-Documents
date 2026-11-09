@@ -43,7 +43,7 @@ export class ProgressionService {
         .map((definition) => {
           const reqs = buildingRequirements(config, definition, 1, state);
           const count = city.buildings.filter((b) => b.buildingCode === definition.code).length;
-          const limit = buildingLimit(config, definition);
+          const limit = buildingLimit(config, definition, state);
           return {
             code: definition.code,
             footprint: config.buildings.footprints[definition.code],
@@ -56,6 +56,7 @@ export class ProgressionService {
             canBuild: allMet(reqs) && count < limit,
             instant: definition.instant ?? false,
             category: definition.category,
+            area: definition.area ?? 'CITY',
           };
         }),
       units: availableTo<any>(config.army.units, civilization).map((unit) => {

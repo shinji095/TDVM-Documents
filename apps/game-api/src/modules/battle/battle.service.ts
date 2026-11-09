@@ -1,4 +1,4 @@
-import { HeroBonus, unitStats } from '../progression/progression.rules';
+import { HeroBonus, npcDefinition, unitStats } from '../progression/progression.rules';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -170,7 +170,7 @@ export class BattleService {
     });
     const npcEnemy = await this.prisma.nPCEnemy.findUnique({ where: { id: npcEnemyId } });
     const armyUnits = Object.entries(units).map(([unitCode, quantity]) => ({ unitCode, quantity }));
-    const definition = gameConfig.npc_enemies.definitions.find((d) => d.code === npcEnemy.code);
+    const definition = npcDefinition(gameConfig, npcEnemy.code);
     const drops: Array<{ code: string; name: string; quantity: number }> = [];
 
     {

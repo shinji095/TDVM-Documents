@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { CivilizationAlreadySelectedException, PrerequisiteNotMetException } from '../../common/exceptions/game.exceptions';
@@ -250,6 +251,21 @@ export class PlayerService {
           });
         }
 
+        // Starter mines, on their plots in the Region.
+        for (const building of gameConfig.city.starter_state.region_buildings ?? []) {
+          const plot = gameConfig.region.deposits.find((deposit) => deposit.id === building.deposit);
+          await tx.building.create({
+            data: {
+              cityId: city.id,
+              buildingCode: building.code,
+              level: building.level,
+              gridX: plot.x,
+              gridY: plot.y,
+              area: 'REGION',
+            },
+          });
+        }
+
         // Create initial army units
         for (const [unitCode, quantity] of Object.entries(gameConfig.city.starter_state.army)) {
           await tx.armyUnit.create({
@@ -334,15 +350,6 @@ export class PlayerService {
   }
 
   private async loadGameConfig() {
-    const configVersion = await this.prisma.gameConfigVersion.findFirst({
-      where: { status: 'ACTIVE' },
-      orderBy: { version: 'desc' },
-    });
-
-    if (!configVersion) {
-      throw new Error('No active game configuration found');
-    }
-
-    return configVersion.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

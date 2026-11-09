@@ -36,7 +36,8 @@
               "x": 9.0,
               "y": 68.0
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "BARRACKS": {
           "file": "dark/barracks.png",
@@ -64,7 +65,8 @@
               "x": 56.3,
               "y": 3.3
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARCHERY_RANGE": {
           "file": "dark/archery-range.png",
@@ -83,11 +85,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 349,
+            "top": 350,
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "STABLE": {
           "file": "dark/stable.png",
@@ -110,7 +113,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "FARM": {
           "file": "dark/farm.png",
@@ -129,11 +133,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 101,
-            "top": 256,
-            "right": 346,
+            "top": 255,
+            "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "SAWMILL": {
           "file": "dark/sawmill.png",
@@ -156,7 +161,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "QUARRY": {
           "file": "dark/quarry.png",
@@ -176,10 +182,11 @@
           "bounds": {
             "left": 101,
             "top": 298,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GOLD_MINE": {
           "file": "dark/gold-mine.png",
@@ -199,7 +206,7 @@
           "bounds": {
             "left": 101,
             "top": 269,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -207,7 +214,8 @@
               "x": -64.0,
               "y": -0.2
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WAREHOUSE": {
           "file": "dark/warehouse.png",
@@ -230,7 +238,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "PRODUCTION_CENTER": {
           "file": "dark/production-center.png",
@@ -253,7 +262,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "MILITARY_CENTER": {
           "file": "dark/military-center.png",
@@ -271,12 +281,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 98,
-            "top": 237,
+            "left": 96,
+            "top": 236,
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TAVERN": {
           "file": "dark/tavern.png",
@@ -299,7 +310,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TRADE_POST": {
           "file": "dark/trade-post.png",
@@ -318,11 +330,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 106,
-            "top": 259,
+            "top": 257,
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "HOLY_PLACE": {
           "file": "dark/holy-place.png",
@@ -341,11 +354,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 106,
-            "top": 236,
+            "top": 233,
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_POST": {
           "file": "dark/wall-post.png",
@@ -368,7 +382,8 @@
             "right": 250,
             "bottom": 389
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_PLUS": {
           "file": "dark/wall-arm-x-plus.png",
@@ -391,7 +406,8 @@
             "right": 295,
             "bottom": 411
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_MINUS": {
           "file": "dark/wall-arm-x-minus.png",
@@ -409,12 +425,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 152,
+            "left": 153,
             "top": 280,
             "right": 212,
             "bottom": 370
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_PLUS": {
           "file": "dark/wall-arm-y-plus.png",
@@ -432,12 +449,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 153,
+            "left": 152,
             "top": 319,
             "right": 212,
             "bottom": 411
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_MINUS": {
           "file": "dark/wall-arm-y-minus.png",
@@ -460,7 +478,8 @@
             "right": 295,
             "bottom": 370
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WATCH_TOWER": {
           "file": "dark/watch-tower.png",
@@ -478,12 +497,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 153,
-            "top": 187,
-            "right": 296,
+            "left": 154,
+            "top": 189,
+            "right": 294,
             "bottom": 403
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_X": {
           "file": "dark/gate-x.png",
@@ -501,12 +521,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 130,
-            "top": 186,
-            "right": 315,
+            "left": 132,
+            "top": 187,
+            "right": 319,
             "bottom": 415
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_Y": {
           "file": "dark/gate-y.png",
@@ -524,12 +545,13 @@
           },
           "scale": 0.5,
           "bounds": {
-            "left": 131,
-            "top": 186,
+            "left": 130,
+            "top": 188,
             "right": 318,
             "bottom": 415
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "CIVILIAN_HOUSE": {
           "file": "dark/civilian-house.png",
@@ -552,7 +574,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARSENAL": {
           "file": "dark/arsenal.png",
@@ -575,21 +598,23 @@
             "right": 683,
             "bottom": 709
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         }
       },
       "environment": {
-        "file": "dark/environment.webp",
+        "file": "../../../scenery/rome-city-v2.webp",
         "size": {
-          "width": 4096,
-          "height": 2048
+          "width": 2048,
+          "height": 1024
         },
-        "scale": 0.8125,
+        "scale": 1.171875,
         "gridCenter": {
           "x": 4.5,
           "y": 4.5
         },
-        "background": "#2e5a1c"
+        "background": "#2e5a1c",
+        "integratedScenery": true
       }
     },
     "feudal": {
@@ -615,7 +640,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "BARRACKS": {
           "file": "feudal/barracks.png",
@@ -638,7 +664,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARCHERY_RANGE": {
           "file": "feudal/archery-range.png",
@@ -661,7 +688,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "STABLE": {
           "file": "feudal/stable.png",
@@ -684,7 +712,8 @@
             "right": 697,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "FARM": {
           "file": "feudal/farm.png",
@@ -704,7 +733,7 @@
           "bounds": {
             "left": 101,
             "top": 243,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -712,7 +741,8 @@
               "x": 7.7,
               "y": -113.3
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "SAWMILL": {
           "file": "feudal/sawmill.png",
@@ -735,7 +765,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "QUARRY": {
           "file": "feudal/quarry.png",
@@ -758,7 +789,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GOLD_MINE": {
           "file": "feudal/gold-mine.png",
@@ -778,7 +810,7 @@
           "bounds": {
             "left": 101,
             "top": 262,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -786,7 +818,8 @@
               "x": -65.3,
               "y": -77.0
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WAREHOUSE": {
           "file": "feudal/warehouse.png",
@@ -809,7 +842,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "PRODUCTION_CENTER": {
           "file": "feudal/production-center.png",
@@ -832,7 +866,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "MILITARY_CENTER": {
           "file": "feudal/military-center.png",
@@ -855,7 +890,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TAVERN": {
           "file": "feudal/tavern.png",
@@ -878,7 +914,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TRADE_POST": {
           "file": "feudal/trade-post.png",
@@ -901,7 +938,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "HOLY_PLACE": {
           "file": "feudal/holy-place.png",
@@ -924,7 +962,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_POST": {
           "file": "feudal/wall-post.png",
@@ -947,7 +986,8 @@
             "right": 273,
             "bottom": 394
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_PLUS": {
           "file": "feudal/wall-arm-x-plus.png",
@@ -970,7 +1010,8 @@
             "right": 318,
             "bottom": 417
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_MINUS": {
           "file": "feudal/wall-arm-x-minus.png",
@@ -993,7 +1034,8 @@
             "right": 235,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_PLUS": {
           "file": "feudal/wall-arm-y-plus.png",
@@ -1014,9 +1056,10 @@
             "left": 130,
             "top": 291,
             "right": 235,
-            "bottom": 417
+            "bottom": 416
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_MINUS": {
           "file": "feudal/wall-arm-y-minus.png",
@@ -1039,7 +1082,8 @@
             "right": 318,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WATCH_TOWER": {
           "file": "feudal/watch-tower.png",
@@ -1062,7 +1106,8 @@
             "right": 295,
             "bottom": 408
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_X": {
           "file": "feudal/gate-x.png",
@@ -1081,11 +1126,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 130,
-            "top": 212,
+            "top": 213,
             "right": 318,
             "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_Y": {
           "file": "feudal/gate-y.png",
@@ -1108,7 +1154,8 @@
             "right": 318,
             "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "CIVILIAN_HOUSE": {
           "file": "feudal/civilian-house.png",
@@ -1131,7 +1178,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARSENAL": {
           "file": "feudal/arsenal.png",
@@ -1154,21 +1202,23 @@
             "right": 683,
             "bottom": 709
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         }
       },
       "environment": {
-        "file": "feudal/environment.webp",
+        "file": "../../../scenery/rome-city-v2.webp",
         "size": {
-          "width": 4096,
-          "height": 2048
+          "width": 2048,
+          "height": 1024
         },
-        "scale": 0.8125,
+        "scale": 1.171875,
         "gridCenter": {
           "x": 4.5,
           "y": 4.5
         },
-        "background": "#2e5a1c"
+        "background": "#2e5a1c",
+        "integratedScenery": true
       }
     },
     "castle": {
@@ -1194,7 +1244,8 @@
             "right": 716,
             "bottom": 719
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "BARRACKS": {
           "file": "castle/barracks.png",
@@ -1213,7 +1264,7 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 357,
+            "top": 358,
             "right": 696,
             "bottom": 717
           },
@@ -1222,7 +1273,8 @@
               "x": 111.4,
               "y": -142.1
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARCHERY_RANGE": {
           "file": "castle/archery-range.png",
@@ -1245,7 +1297,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "STABLE": {
           "file": "castle/stable.png",
@@ -1264,11 +1317,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 388,
+            "top": 387,
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "FARM": {
           "file": "castle/farm.png",
@@ -1288,7 +1342,7 @@
           "bounds": {
             "left": 101,
             "top": 237,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -1296,7 +1350,8 @@
               "x": 7.7,
               "y": -122.7
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "SAWMILL": {
           "file": "castle/sawmill.png",
@@ -1324,7 +1379,8 @@
               "x": 0.0,
               "y": -124.1
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "QUARRY": {
           "file": "castle/quarry.png",
@@ -1347,7 +1403,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GOLD_MINE": {
           "file": "castle/gold-mine.png",
@@ -1367,7 +1424,7 @@
           "bounds": {
             "left": 101,
             "top": 262,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -1375,7 +1432,8 @@
               "x": -65.3,
               "y": -77.0
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WAREHOUSE": {
           "file": "castle/warehouse.png",
@@ -1398,7 +1456,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "PRODUCTION_CENTER": {
           "file": "castle/production-center.png",
@@ -1426,7 +1485,8 @@
               "x": 0.0,
               "y": -136.6
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "MILITARY_CENTER": {
           "file": "castle/military-center.png",
@@ -1446,10 +1506,11 @@
           "bounds": {
             "left": 96,
             "top": 236,
-            "right": 346,
-            "bottom": 437
+            "right": 347,
+            "bottom": 460
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TAVERN": {
           "file": "castle/tavern.png",
@@ -1472,7 +1533,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TRADE_POST": {
           "file": "castle/trade-post.png",
@@ -1495,7 +1557,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "HOLY_PLACE": {
           "file": "castle/holy-place.png",
@@ -1518,7 +1581,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_POST": {
           "file": "castle/wall-post.png",
@@ -1541,7 +1605,8 @@
             "right": 273,
             "bottom": 394
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_PLUS": {
           "file": "castle/wall-arm-x-plus.png",
@@ -1564,7 +1629,8 @@
             "right": 318,
             "bottom": 417
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WATCH_TOWER": {
           "file": "castle/watch-tower.png",
@@ -1587,7 +1653,8 @@
             "right": 308,
             "bottom": 412
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_X": {
           "file": "castle/gate-x.png",
@@ -1608,9 +1675,10 @@
             "left": 125,
             "top": 187,
             "right": 323,
-            "bottom": 420
+            "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_MINUS": {
           "file": "castle/wall-arm-x-minus.png",
@@ -1633,7 +1701,8 @@
             "right": 235,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_PLUS": {
           "file": "castle/wall-arm-y-plus.png",
@@ -1654,9 +1723,10 @@
             "left": 130,
             "top": 279,
             "right": 235,
-            "bottom": 417
+            "bottom": 416
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_MINUS": {
           "file": "castle/wall-arm-y-minus.png",
@@ -1679,7 +1749,8 @@
             "right": 318,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_Y": {
           "file": "castle/gate-y.png",
@@ -1700,9 +1771,10 @@
             "left": 125,
             "top": 187,
             "right": 323,
-            "bottom": 420
+            "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "CIVILIAN_HOUSE": {
           "file": "castle/civilian-house.png",
@@ -1730,7 +1802,8 @@
               "x": 5.1,
               "y": -128.6
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARSENAL": {
           "file": "castle/arsenal.png",
@@ -1753,21 +1826,23 @@
             "right": 683,
             "bottom": 709
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         }
       },
       "environment": {
-        "file": "castle/environment.webp",
+        "file": "../../../scenery/rome-city-v2.webp",
         "size": {
-          "width": 4096,
-          "height": 2048
+          "width": 2048,
+          "height": 1024
         },
-        "scale": 0.8125,
+        "scale": 1.171875,
         "gridCenter": {
           "x": 4.5,
           "y": 4.5
         },
-        "background": "#2e5a1c"
+        "background": "#2e5a1c",
+        "integratedScenery": true
       }
     },
     "empire": {
@@ -1789,11 +1864,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 265,
+            "top": 264,
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "BARRACKS": {
           "file": "empire/barracks.png",
@@ -1812,7 +1888,7 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 357,
+            "top": 358,
             "right": 696,
             "bottom": 717
           },
@@ -1821,7 +1897,8 @@
               "x": 111.4,
               "y": -142.1
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARCHERY_RANGE": {
           "file": "empire/archery-range.png",
@@ -1844,7 +1921,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "STABLE": {
           "file": "empire/stable.png",
@@ -1863,11 +1941,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 200,
-            "top": 388,
+            "top": 387,
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "FARM": {
           "file": "empire/farm.png",
@@ -1890,7 +1969,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "SAWMILL": {
           "file": "empire/sawmill.png",
@@ -1918,7 +1998,8 @@
               "x": 0.0,
               "y": -136.6
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "QUARRY": {
           "file": "empire/quarry.png",
@@ -1941,7 +2022,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GOLD_MINE": {
           "file": "empire/gold-mine.png",
@@ -1961,7 +2043,7 @@
           "bounds": {
             "left": 101,
             "top": 262,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -1969,7 +2051,8 @@
               "x": -65.3,
               "y": -77.0
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WAREHOUSE": {
           "file": "empire/warehouse.png",
@@ -1992,7 +2075,8 @@
             "right": 347,
             "bottom": 437
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "PRODUCTION_CENTER": {
           "file": "empire/production-center.png",
@@ -2012,7 +2096,7 @@
           "bounds": {
             "left": 101,
             "top": 229,
-            "right": 346,
+            "right": 347,
             "bottom": 437
           },
           "smoke": [
@@ -2020,7 +2104,8 @@
               "x": 0.0,
               "y": -142.9
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "MILITARY_CENTER": {
           "file": "empire/military-center.png",
@@ -2040,10 +2125,11 @@
           "bounds": {
             "left": 96,
             "top": 216,
-            "right": 346,
-            "bottom": 437
+            "right": 347,
+            "bottom": 460
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "CASTLE": {
           "file": "empire/castle.png",
@@ -2066,7 +2152,8 @@
             "right": 696,
             "bottom": 716
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TAVERN": {
           "file": "empire/tavern.png",
@@ -2089,7 +2176,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "TRADE_POST": {
           "file": "empire/trade-post.png",
@@ -2112,7 +2200,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "HOLY_PLACE": {
           "file": "empire/holy-place.png",
@@ -2135,7 +2224,8 @@
             "right": 341,
             "bottom": 434
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_POST": {
           "file": "empire/wall-post.png",
@@ -2158,7 +2248,8 @@
             "right": 273,
             "bottom": 394
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_PLUS": {
           "file": "empire/wall-arm-x-plus.png",
@@ -2177,11 +2268,12 @@
           "scale": 0.5,
           "bounds": {
             "left": 213,
-            "top": 269,
+            "top": 270,
             "right": 318,
             "bottom": 417
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_X_MINUS": {
           "file": "empire/wall-arm-x-minus.png",
@@ -2204,7 +2296,8 @@
             "right": 235,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_PLUS": {
           "file": "empire/wall-arm-y-plus.png",
@@ -2225,9 +2318,10 @@
             "left": 130,
             "top": 270,
             "right": 235,
-            "bottom": 417
+            "bottom": 416
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WALL_ARM_Y_MINUS": {
           "file": "empire/wall-arm-y-minus.png",
@@ -2250,7 +2344,8 @@
             "right": 318,
             "bottom": 375
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "WATCH_TOWER": {
           "file": "empire/watch-tower.png",
@@ -2273,7 +2368,8 @@
             "right": 316,
             "bottom": 416
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_X": {
           "file": "empire/gate-x.png",
@@ -2294,9 +2390,10 @@
             "left": 125,
             "top": 165,
             "right": 323,
-            "bottom": 420
+            "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "GATE_Y": {
           "file": "empire/gate-y.png",
@@ -2317,9 +2414,10 @@
             "left": 125,
             "top": 165,
             "right": 323,
-            "bottom": 420
+            "bottom": 419
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "CIVILIAN_HOUSE": {
           "file": "empire/civilian-house.png",
@@ -2347,7 +2445,8 @@
               "x": 5.1,
               "y": -134.9
             }
-          ]
+          ],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         },
         "ARSENAL": {
           "file": "empire/arsenal.png",
@@ -2366,25 +2465,27 @@
           "scale": 0.5,
           "bounds": {
             "left": 213,
-            "top": 385,
+            "top": 384,
             "right": 683,
             "bottom": 709
           },
-          "smoke": []
+          "smoke": [],
+          "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
         }
       },
       "environment": {
-        "file": "empire/environment.webp",
+        "file": "../../../scenery/rome-city-v2.webp",
         "size": {
-          "width": 4096,
-          "height": 2048
+          "width": 2048,
+          "height": 1024
         },
-        "scale": 0.8125,
+        "scale": 1.171875,
         "gridCenter": {
           "x": 4.5,
           "y": 4.5
         },
-        "background": "#2e5a1c"
+        "background": "#2e5a1c",
+        "integratedScenery": true
       }
     }
   },
@@ -2504,5 +2605,7 @@
       },
       "smoke": []
     }
-  }
+  },
+  "renderStyle": "illustrated-materials-v2",
+  "sourceRevision": "3ae49b6434032297c72347b3100656ed1bb253b1deb7675759d7832ec43c141e"
 }

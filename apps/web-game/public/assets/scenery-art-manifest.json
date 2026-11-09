@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "source": "Original terrain plates generated with the built-in image tool; no MoW pixels copied.",
+  "assets": [
+    {
+      "file": "scenery/rome-city-v2.webp",
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256": "16b62c8a7593a76f91d04a9a87d1fa75b004d74db409f0c1c0b635f5e8791565",
+      "source": "apps/web-game/tools/art-sources/scenery/rome-source.png"
+    },
+    {
+      "file": "scenery/egypt-city-v2.webp",
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256": "3143983f4891694b2cf381dcbcf8bfdbeafd65b0455bfa04ea55a7cf6f2f4fc7",
+      "source": "apps/web-game/tools/art-sources/scenery/egypt-source.png"
+    },
+    {
+      "file": "scenery/persia-city-v2.webp",
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256": "2a1f4bb05efa2565fd849d2b93d98961ed7273749c8f984894640c81ac22edfd",
+      "source": "apps/web-game/tools/art-sources/scenery/persia-source.png"
+    },
+    {
+      "file": "scenery/zhongguo-city-v2.webp",
+      "size": [
+        2048,
+        1024
+      ],
+      "sha256": "0d3d16c761323e4c870c9a757b7de56de6e6e48eef4376fe703da5f6d8f08256",
+      "source": "apps/web-game/tools/art-sources/scenery/zhongguo-source.png"
+    },
+    {
+      "file": "scenery/grove-oak.webp",
+      "size": [
+        503,
+        481
+      ],
+      "sha256": "eca797c5191c2e2e6f569755c194dac9ac3c46f5f22274a32186732b7a61edbc",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        9,
+        12,
+        512,
+        493
+      ]
+    },
+    {
+      "file": "scenery/grove-palms.webp",
+      "size": [
+        450,
+        488
+      ],
+      "sha256": "922c8c1bf27a56eb8c287ec4560362758b85cb8d1b43658a5338784287cdedbc",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        537,
+        11,
+        987,
+        499
+      ]
+    },
+    {
+      "file": "scenery/grove-pine.webp",
+      "size": [
+        485,
+        477
+      ],
+      "sha256": "46c38e03730318d996770cb4b20ffc5f30c15005a872009296548c7712186222",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        1030,
+        16,
+        1515,
+        493
+      ]
+    },
+    {
+      "file": "scenery/rocks.webp",
+      "size": [
+        477,
+        353
+      ],
+      "sha256": "d2fe1b629ad86c4f6c39bd320ab38f46dd41f957a7a30b112f45ec3e8c34facd",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        18,
+        610,
+        495,
+        963
+      ]
+    },
+    {
+      "file": "scenery/scrub.webp",
+      "size": [
+        483,
+        337
+      ],
+      "sha256": "b7b4b2a604e521dab650394aaf224ce5ff23d6eb94fe0e698387fe2c2a98fd26",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        528,
+        616,
+        1011,
+        953
+      ]
+    },
+    {
+      "file": "scenery/elephant.webp",
+      "size": [
+        427,
+        377
+      ],
+      "sha256": "16582765bc17f16dfc290b7c736d26bc9237887a4d1190fe27e6287eeb587277",
+      "source": "tools/art-sources/scenery/natural-props-v2-source.png",
+      "sourceBounds": [
+        1078,
+        581,
+        1505,
+        958
+      ]
+    }
+  ]
+}

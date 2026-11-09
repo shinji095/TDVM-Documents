@@ -17,6 +17,8 @@ const RESOURCE_ICONS: Record<ResourceCode, IconName> = {
 export interface BuildMenuPanelOptions {
   onSelectBuilding: (buildingCode: string, instant: boolean) => void;
   onClose: () => void;
+  /** Mines are built on the Region's plots, not in the city. */
+  onOpenRegion?: () => void;
 }
 
 export class BuildMenuPanel {
@@ -42,12 +44,17 @@ export class BuildMenuPanel {
     const body = el('div', { className: 'side-panel-body' });
 
     const groups: [string, typeof state.buildings][] = [
-      [t('Công trình'), state.buildings.filter((building) => !building.instant)],
+      [t('Công trình'), state.buildings.filter((building) => !building.instant && building.area !== 'REGION')],
       [t('Phòng thủ: bấm hoặc kéo để xây theo ý bạn'), state.buildings.filter((building) => building.instant)],
     ];
     for (const [title, buildings] of groups) {
       if (buildings.length) body.appendChild(el('h4', { className: 'panel-group', text: title }));
       for (const building of buildings) body.appendChild(this.row(building, state));
+    }
+    const mines = state.buildings.filter((building) => building.area === 'REGION');
+    if (mines.length) {
+      body.appendChild(el('h4', { className: 'panel-group', text: t('Mỏ tài nguyên: xây trên các mỏ ngoài Vùng') }));
+      for (const building of mines) body.appendChild(this.row(building, state, true));
     }
 
     this.element.appendChild(header);
@@ -55,7 +62,7 @@ export class BuildMenuPanel {
     this.element.scrollTop = scrollTop;
   }
 
-  private row(building: ProgressionState['buildings'][number], state: ProgressionState): HTMLElement {
+  private row(building: ProgressionState['buildings'][number], state: ProgressionState, inRegion = false): HTMLElement {
       const item = el('div', { className: 'list-item art-row' });
       const built = building.count >= building.limit;
       item.appendChild(buildingPreview(building.code, { size: 'large', dim: !building.canBuild && !built, rarity: building.canBuild ? 'gold' : 'white', badge: `${building.count}/${building.limit}` }));
@@ -81,8 +88,14 @@ export class BuildMenuPanel {
 
       const action = el('div', { className: 'list-item-action' });
       const buildBtn = el('button', { className: 'small-btn primary', text: building.canBuild ? t('Chọn vị trí') : built ? t('Đã xây') : t('Khóa') }) as HTMLButtonElement;
-      buildBtn.disabled = !building.canBuild || (!building.instant && state.queues.construction !== null);
-      buildBtn.addEventListener('click', () => this.options.onSelectBuilding(building.code, building.instant));
+      if (inRegion) {
+        // Which plot is the player's choice, on the Region map.
+        buildBtn.textContent = t('Ra Vùng');
+        buildBtn.addEventListener('click', () => this.options.onOpenRegion?.());
+      } else {
+        buildBtn.disabled = !building.canBuild || (!building.instant && state.queues.construction !== null);
+        buildBtn.addEventListener('click', () => this.options.onSelectBuilding(building.code, building.instant));
+      }
       action.appendChild(buildBtn);
 
       item.appendChild(info);

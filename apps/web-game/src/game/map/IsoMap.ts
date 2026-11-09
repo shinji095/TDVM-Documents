@@ -156,6 +156,7 @@ export class IsoMap {
   }
 
   private renderDecorations() {
+    if (this.artKit?.environment?.integratedScenery) return;
     // Keep decoration placement deterministic so the city does not visually
     // shuffle every time a lazy API refresh redraws the map.
     for (const tile of this.tileData.values()) {
@@ -502,6 +503,12 @@ export class IsoMap {
   /** On release, not press, and not at the end of a drag: dragging the city often starts on a building. */
   private bindBuildingClick(sprite: Phaser.GameObjects.GameObject, building: NonNullable<CityMapTile['building']>) {
     sprite.setData('building', true);
+    const placementPoint=(pointer:Phaser.Input.Pointer)=>{
+      const world=this.scene.cameras.main.getWorldPoint(pointer.x,pointer.y);
+      return this.converter.screenToGrid(world.x,world.y);
+    };
+    sprite.on('pointermove',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);this.renderGhost(p.x,p.y);}});
+    sprite.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);eventBus.emit('placement:confirm',p);}});
     sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (this.placementActive || pointer.getDistance() > CLICK_DISTANCE) return;
       eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
@@ -531,11 +538,18 @@ export class IsoMap {
     eventBus.emit('tile:selected', { x, y, isBuildable: tile.isBuildable && !tile.building });
   }
 
-  startPlacement(footprint: { width: number; height: number }, buildingCode: string, paints = false) {
+  private movingBuildingId: string | null = null;
+  private placementBoundary: Phaser.GameObjects.Graphics | null = null;
+
+  startPlacement(footprint: { width: number; height: number }, buildingCode: string, paints = false, movingBuildingId: string | null = null) {
+    this.movingBuildingId = movingBuildingId;
     this.placementActive = true;
     this.placementFootprint = footprint;
     this.placementCode = buildingCode;
     this.placementPaints = paints;
+    this.placementBoundary?.destroy();
+    const edge=paints?1.5:.5, points=[[-edge,-edge],[this.width-1+edge,-edge],[this.width-1+edge,this.height-1+edge],[-edge,this.height-1+edge]].map(([x,y])=>this.converter.gridToScreen(x,y));
+    const outline=this.scene.add.graphics().setDepth(9990);outline.lineStyle(1.5,0xcab582,.65);outline.fillStyle(0xe8d6a4,.025);outline.beginPath();outline.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))outline.lineTo(p.x,p.y);outline.closePath();outline.fillPath();outline.strokePath();this.placementBoundary=outline;
   }
 
   /** Dragging lays the piece being placed, rather than moving the camera. */
@@ -543,7 +557,13 @@ export class IsoMap {
     return this.placementActive && this.placementPaints;
   }
 
+  private placementPoint: {x:number;y:number}|null=null;
+  get placementCursor() { return this.placementPoint; }
+
   stopPlacement() {
+    this.placementBoundary?.destroy();this.placementBoundary=null;
+    this.placementPoint=null;
+    this.movingBuildingId=null;
     this.placementActive = false;
     this.clearGhost();
   }
@@ -554,8 +574,10 @@ export class IsoMap {
   }
 
   private renderGhost(originX: number, originY: number) {
+    this.placementPoint={x:originX,y:originY};
     this.clearGhost();
     const valid = this.isPlacementValid(originX, originY, this.placementFootprint);
+    eventBus.emit('placement:preview',{x:originX,y:originY,valid});
 
     for (let dx = 0; dx < this.placementFootprint.width; dx++) {
       for (let dy = 0; dy < this.placementFootprint.height; dy++) {
@@ -591,12 +613,19 @@ export class IsoMap {
         const gx = originX + dx;
         const gy = originY + dy;
         const tile = this.tileData.get(this.key(gx, gy));
-        if (!tile || !tile.isBuildable || tile.building) return false;
+        const source = this.movingBuildingId ? [...this.tileData.values()].find(t => t.building?.id === this.movingBuildingId) : undefined;
+        const sourceSize = source?.building?.footprint;
+        const own = source && sourceSize && gx >= source.gridX && gy >= source.gridY && gx < source.gridX + sourceSize.width && gy < source.gridY + sourceSize.height;
+        if (!tile || ((!tile.isBuildable || tile.building) && !own)) return false;
         if (tile.outer && !this.placementPaints) return false;
       }
     }
     return true;
   }
+
+  get gridSize() { return { width:this.width,height:this.height }; }
+  getBuildingPosition(id: string) { const t=[...this.tileData.values()].find(t=>t.building?.id===id);return t?{x:t.gridX,y:t.gridY}:null; }
+  previewPlacement(x:number,y:number) { this.renderGhost(x,y); }
 
   screenToGrid(screenX: number, screenY: number) {
     return this.converter.screenToGrid(screenX, screenY);

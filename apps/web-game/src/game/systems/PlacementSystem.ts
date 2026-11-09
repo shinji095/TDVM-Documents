@@ -12,19 +12,34 @@ export class PlacementSystem {
   private unsubscribeConfirm: (() => void) | null = null;
   private onComplete: (() => void) | null = null;
   private instant = false;
+  private movingId: string | null = null;
+  private saving = false;
   private inFlight = new Set<string>();
   private lastError = 0;
+  private cursor = {x:4,y:4};
+  private onKey = (e:KeyboardEvent) => {
+    if(!this.isActive || (e.target as HTMLElement)?.matches('input,select,textarea,[contenteditable=true]'))return;
+    this.cursor=this.isoMap.placementCursor??this.cursor;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();this.cancel();return;}
+    const step:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(e.key==='Enter'){e.preventDefault();e.stopPropagation();void this.confirmPlacement(this.cursor.x,this.cursor.y,BUILDING_FOOTPRINTS[this.activeBuildingCode!]??{width:1,height:1});return;}
+    if(!step[e.key])return;
+    e.preventDefault();e.stopPropagation();const [dx,dy]=step[e.key];this.cursor={x:Math.max(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?-1:0,Math.min(this.isoMap.gridSize.width-(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?0:1),this.cursor.x+dx)),y:Math.max(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?-1:0,Math.min(this.isoMap.gridSize.height-(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?0:1),this.cursor.y+dy))};this.isoMap.previewPlacement(this.cursor.x,this.cursor.y);
+  };
 
   constructor(isoMap: IsoMap) {
     this.isoMap = isoMap;
   }
 
   start(buildingCode: string, onComplete: () => void, instant = false) {
+    if (this.saving) return;
     // Choosing a second building mid-placement must replace the first, not add a listener.
     this.unsubscribeConfirm?.();
+    this.movingId = null;
     this.activeBuildingCode = buildingCode;
     this.onComplete = onComplete;
     this.instant = instant;
+    document.removeEventListener('keydown',this.onKey,true);document.addEventListener('keydown',this.onKey,true);
     const footprint = BUILDING_FOOTPRINTS[buildingCode] ?? { width: 1, height: 1 };
     this.isoMap.startPlacement(footprint, buildingCode, instant);
 
@@ -33,8 +48,17 @@ export class PlacementSystem {
     });
   }
 
+  startMove(buildingId: string, code: string, onComplete: () => void) {
+    if(this.saving)return;
+    this.start(code, onComplete);
+    this.movingId = buildingId;
+    this.isoMap.startPlacement(BUILDING_FOOTPRINTS[code] ?? { width: 1, height: 1 }, code, ['WALL','WATCH_TOWER','GATE'].includes(code), buildingId);
+    this.cursor = this.isoMap.getBuildingPosition(buildingId) ?? {x:4,y:4};
+    this.isoMap.previewPlacement(this.cursor.x,this.cursor.y);
+  }
+
   private async confirmPlacement(x: number, y: number, footprint: { width: number; height: number }) {
-    if (!this.activeBuildingCode) return;
+    if (!this.activeBuildingCode || this.saving) return;
     if (this.instant) {
       await this.placeDefense(x, y, footprint);
       return;
@@ -46,9 +70,14 @@ export class PlacementSystem {
     }
 
     try {
-      await buildingApi.build(this.activeBuildingCode, x, y);
-      showToast(t('Đã bắt đầu xây dựng!'), 'success');
-      this.cancel();
+      this.saving = true;
+      eventBus.emit('placement:saving',true);
+      const moving = Boolean(this.movingId);
+      if (this.movingId) await buildingApi.move(this.movingId, x, y);
+      else await buildingApi.build(this.activeBuildingCode, x, y);
+      if (moving) showToast(t('Đã di chuyển công trình'), 'success');
+      else showToast(t('Đã bắt đầu xây dựng!'), 'success');
+      this.cancel(true);
       this.onComplete?.();
       eventBus.emit('city:reload', undefined);
       eventBus.emit('progress:refresh', undefined);
@@ -56,9 +85,9 @@ export class PlacementSystem {
       if (error instanceof ApiRequestError) {
         showToast(error.message, 'error');
       } else {
-        showToast(t('Không thể xây dựng công trình'), 'error');
+        showToast(t('Không thể lưu vị trí công trình'), 'error');
       }
-    }
+    } finally { this.saving = false;eventBus.emit('placement:saving',false); }
   }
 
   /** Stays in placement afterwards, so a whole line can be laid by dragging. */
@@ -80,10 +109,13 @@ export class PlacementSystem {
     this.inFlight.delete(key);
   }
 
-  cancel() {
+  cancel(force = false) {
+    if (this.saving && !force) return;
     const wasInstant = this.instant && this.activeBuildingCode !== null;
     this.instant = false;
     if (wasInstant) eventBus.emit('city:reload', undefined);
+    document.removeEventListener('keydown',this.onKey,true);
+    this.movingId = null;
     this.activeBuildingCode = null;
     this.isoMap.stopPlacement();
     this.unsubscribeConfirm?.();

@@ -1,0 +1,15 @@
+.region-screen .region-status { margin: 0; }
+.region-screen .region-object-list { background: var(--surface-deep); padding: var(--space-3); border: 1px solid var(--gilt-line); }
+.region-object-list summary { color: var(--gilt-bright); cursor: pointer; padding-block: 8px; }
+.region-locate { display: block; width: 100%; text-align: left; margin-top: 8px; min-height: 44px; }
+.region-screen .world-tools { display: flex; flex-wrap: wrap; }
+.region-screen .world-sidebar { flex-basis: 320px; }
+.region-screen .world-details { display: block; }
+.region-screen .region-mines { padding: 8px 12px; }
+@media(max-width:900px){
+ .region-screen .world-workspace { overflow-y: auto; }
+ .region-screen .world-stage { min-height: 320px; flex: 0 0 45dvh; }
+ .region-screen .world-sidebar { max-height: none; flex-basis: auto; overflow: visible; }
+ .region-screen .world-tools { flex-wrap: nowrap; overflow-x: auto; }
+ .region-screen .world-tools button { flex-shrink: 0; }
+}

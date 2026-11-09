@@ -2,6 +2,7 @@ import { apiGet, apiPost } from './api-client';
 import type { InitiateBattleResponse } from '../../types/api.types';
 
 export interface March {
+  coordinateSpace: 'WORLD' | 'REGION' | 'REGION_LEGACY';
   id: string;
   campName: string;
   kind: 'NPC' | 'PLUNDER';
@@ -36,6 +37,8 @@ export interface HeroRules {
   max_per_march: number;
   food_discount_per_intelligence: number;
   max_food_discount: number;
+  march_speed_cap?: number;
+  food_passive_cap?: number;
 }
 
 export interface PlunderRules {
@@ -87,8 +90,8 @@ export const marchApi = {
   overview() {
     return apiGet<MarchOverview>('/world/marches');
   },
-  send(npcEnemyId: string, units: Record<string, number>, heroIds: string[]) {
-    return apiPost<March>('/world/marches', { npcEnemyId, units, heroIds });
+  send(npcEnemyId: string, units: Record<string, number>, heroIds: string[], regionSpotId?: string) {
+    return apiPost<March>('/world/marches', { npcEnemyId, units, heroIds, regionSpotId });
   },
   plunder(targetCityId: string, units: Record<string, number>, heroIds: string[]) {
     return apiPost<March>('/world/marches', { targetCityId, units, heroIds });

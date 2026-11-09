@@ -10,6 +10,7 @@ without re-rendering the rest. The game reads kit.json at runtime.
 
 import argparse
 import importlib
+import hashlib
 import json
 import os
 import sys
@@ -34,6 +35,8 @@ def parse_args():
     parser.add_argument("--only", default="")
     parser.add_argument("--eras", default="")
     parser.add_argument("--samples", type=int, default=96)
+    parser.add_argument("--resume", action="store_true", help="Reuse completed sprites from the same source revision")
+    parser.add_argument("--output-root", help="Preview/release staging root; defaults to public assets")
     return parser.parse_args(argv)
 
 
@@ -41,6 +44,7 @@ def render_sprite(civ, name, footprint, builder, out_dir, samples, era, folder="
     scene = rig.reset_scene()
     rig.configure_cycles(scene, samples)
     rig.add_lights(scene)
+    rig.configure_building_style(scene)
 
     tiles = footprint[0]
     width, height = CANVAS[tiles]
@@ -56,7 +60,7 @@ def render_sprite(civ, name, footprint, builder, out_dir, samples, era, folder="
     path = os.path.join(out_dir, relative)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     rig.render_to(scene, path)
-    rig.finish_image(path)
+    rig.finish_image(path, paint_radius=1)
     bounds = rig.opaque_bounds(path)
 
     origin = rig.project_to_pixels(scene, camera, (0, 0, 0))
@@ -123,7 +127,8 @@ def render_construction(civ, samples):
 def main():
     args = parse_args()
     civ = importlib.import_module(f"civs.{args.civ}")
-    out_dir = os.path.join(ROOT, "public", "assets", "civilizations", args.civ, "rendered")
+    asset_root = args.output_root or os.path.join(ROOT, "public", "assets")
+    out_dir = os.path.join(asset_root, "civilizations", args.civ, "rendered")
     os.makedirs(out_dir, exist_ok=True)
     manifest_path = os.path.join(out_dir, "kit.json")
 
@@ -134,6 +139,17 @@ def main():
     for era in civ.ERA_ORDER:
         manifest["eras"].setdefault(era, {"buildings": {}, "environment": None})
 
+    source_hash = hashlib.sha256()
+    for parent, dirs, files in os.walk(HERE):
+        dirs[:] = sorted(d for d in dirs if d not in ("__pycache__", "vendor"))
+        for filename in sorted(files):
+            if filename.endswith(".py"):
+                path = os.path.join(parent, filename)
+                source_hash.update(os.path.relpath(path, HERE).encode())
+                with open(path, "rb") as source: source_hash.update(source.read())
+    signature = source_hash.hexdigest()
+    manifest["renderStyle"] = "illustrated-materials-v2"
+    manifest["sourceRevision"] = signature
     only = set(filter(None, args.only.split(",")))
     eras = list(filter(None, args.eras.split(","))) or list(civ.ERA_ORDER)
     wanted = lambda name: not only or name in only  # noqa: E731
@@ -141,8 +157,13 @@ def main():
     for era in eras:
         for name, (code, footprint, builders) in civ.BUILDINGS.items():
             if wanted(name):
+                previous = manifest["eras"][era]["buildings"].get(code)
+                if args.resume and previous and previous.get("sourceRevision") == signature and os.path.isfile(os.path.join(out_dir, previous["file"])):
+                    print(f"== reusing {era} building {name}", flush=True)
+                    continue
                 print(f"== rendering {era} building {name}")
                 manifest["eras"][era]["buildings"][code] = render_sprite(civ, name, footprint, builders[era], out_dir, args.samples, era, era)
+                manifest["eras"][era]["buildings"][code]["sourceRevision"] = signature
                 rig.write_manifest(manifest_path, manifest)
         if wanted("environment"):
             print(f"== rendering {era} environment")

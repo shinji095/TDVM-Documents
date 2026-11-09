@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { buildingEra } from './building-style';
 
 /**
  * Runtime access to a civilization's pre-rendered art kit: the per-era sprites and
@@ -20,6 +21,7 @@ export interface KitSprite {
 }
 
 export interface KitEnvironment {
+  integratedScenery?: boolean;
   file: string;
   size: { width: number; height: number };
   scale: number;
@@ -46,17 +48,18 @@ export function constructionTexture(tiles: number, layer: 'site' | 'scaffold') {
 
 /** Bare timber and earth, so one overlay set serves every civilization. */
 async function loadConstructionKit(scene: Phaser.Scene) {
-  if (constructionKit) return;
-  try {
-    const response = await fetch(`${CONSTRUCTION_URL}kit.json`);
-    if (!response.ok) return;
-    constructionKit = await response.json();
-  } catch {
-    return;
+  if (!constructionKit) {
+    try {
+      const response = await fetch(`${CONSTRUCTION_URL}kit.json`);
+      if (!response.ok) return;
+      constructionKit = await response.json();
+    } catch { return; }
   }
   for (const [tiles, kit] of Object.entries(constructionKit ?? {})) {
-    scene.load.image(constructionTexture(Number(tiles), 'site'), `${CONSTRUCTION_URL}${kit.site.file}`);
-    scene.load.image(constructionTexture(Number(tiles), 'scaffold'), `${CONSTRUCTION_URL}${kit.scaffold.file}`);
+    for (const layer of ['site', 'scaffold'] as const) {
+      const key = constructionTexture(Number(tiles), layer);
+      if (!scene.textures.exists(key)) scene.load.image(key, `${CONSTRUCTION_URL}${kit[layer].file}`);
+    }
   }
 }
 
@@ -97,8 +100,7 @@ export function getCivArtKit(civilizationCode?: string | null): CivArtKit | null
 
 /** Art starts at Dark: a Savage Age city is drawn with the Dark Age kit. */
 export function eraForAge(age: string | undefined): EraId {
-  const era = (age ?? 'DARK').toLowerCase();
-  return ERA_ORDER.includes(era as EraId) ? (era as EraId) : 'dark';
+  return buildingEra(age);
 }
 
 function loadQueued(scene: Phaser.Scene): Promise<void> {
@@ -107,6 +109,16 @@ function loadQueued(scene: Phaser.Scene): Promise<void> {
     scene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
     scene.load.start();
   });
+}
+
+/** Metadata may survive a game instance; GPU textures belong to its texture manager. */
+async function loadSharedKitTextures(scene: Phaser.Scene, kit: CivArtKit) {
+  for (const [name, sprite] of Object.entries(kit.decorations)) {
+    const key = kit.decorationTexture(name);
+    if (!scene.textures.exists(key)) scene.load.image(key, `${kit.baseUrl}${sprite.file}`);
+  }
+  await loadConstructionKit(scene);
+  await loadQueued(scene);
 }
 
 /**
@@ -118,7 +130,7 @@ export async function loadCivArtKit(scene: Phaser.Scene, civilizationCode?: stri
   const baseUrl = KIT_URLS[code];
   if (!baseUrl) return null;
   const cached = loadedKits.get(code);
-  if (cached) return cached;
+  if (cached) { await loadSharedKitTextures(scene, cached); return cached; }
 
   let manifest: KitManifest;
   try {
@@ -150,11 +162,7 @@ export async function loadCivArtKit(scene: Phaser.Scene, civilizationCode?: stri
     },
   };
 
-  for (const [name, sprite] of Object.entries(kit.decorations)) {
-    scene.load.image(kit.decorationTexture(name), `${baseUrl}${sprite.file}`);
-  }
-  await loadConstructionKit(scene);
-  await loadQueued(scene);
+  await loadSharedKitTextures(scene, kit);
 
   loadedKits.set(code, kit);
   return kit;

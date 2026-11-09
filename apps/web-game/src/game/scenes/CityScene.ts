@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { Minimap, type MinimapData } from '../../ui/components/minimap';
+import { BUILDING_LABELS } from '../../types/game.types';
 import { CLICK_DISTANCE, IsoMap } from '../map/IsoMap';
 import { TILE_WIDTH, TILE_HEIGHT } from '../textures/generateTextures';
 import { PlacementSystem } from '../systems/PlacementSystem';
@@ -26,12 +28,14 @@ const CITY_REFRESH_MS = 10000;
 function citySignature(tiles: CityMapTile[], age: string) {
   const buildings = tiles
     .filter((tile) => tile.building)
-    .map((tile) => `${tile.building!.id}:${tile.building!.level}:${tile.building!.construction?.completesAt ?? ''}`);
+    .map((tile) => `${tile.building!.id}:${tile.gridX},${tile.gridY}:${tile.building!.buildingCode}:${tile.building!.level}:${tile.building!.construction?.completesAt ?? ''}`);
   return `${age}|${buildings.join('|')}`;
 }
 
 export class CityScene extends Phaser.Scene {
   private isoMap!: IsoMap;
+  private minimap: Minimap | null = null;
+  private minimapUpdatedAt = -Infinity;
   private placementSystem!: PlacementSystem;
   private hud: CityHud | null = null;
   private unsubscribers: Array<() => void> = [];
@@ -75,6 +79,12 @@ export class CityScene extends Phaser.Scene {
     this.placementSystem = new PlacementSystem(this.isoMap);
 
     this.setupCameraControls();
+    this.minimap = new Minimap({ label: t('Bản đồ thành phố'), onNavigate: ({ x, y }) => {
+      const point = this.isoMap.gridToScreen(Math.min(9, Math.floor(x * 10)), Math.min(9, Math.floor(y * 10)));
+      this.cameras.main.centerOn(point.x, point.y);
+    } });
+    this.minimap.element.dataset.cityMinimap = '';
+    document.getElementById('ui-root')?.append(this.minimap.element);
 
     this.unsubscribers.push(
       eventBus.on('building:clicked', ({ buildingId, buildingCode }) => this.hud?.selectBuilding(buildingId, buildingCode)),
@@ -86,6 +96,7 @@ export class CityScene extends Phaser.Scene {
       placementSystem: this.placementSystem,
       onReloadCity: () => void this.loadCity(),
     });
+    this.hud.setCityMinimap(this.minimap.element);
 
     // The camera frames the environment image, which is known only once the era is.
     await this.loadCity();
@@ -174,6 +185,13 @@ export class CityScene extends Phaser.Scene {
       const kit = getCivArtKit(this.civilizationCode);
       if (kit) await ensureEra(this, kit, eraForAge(map.age));
       this.isoMap.render(map.tiles);
+      this.minimap?.setData({ width: 10, height: 10,
+        markers: map.tiles.filter(tile => tile.building).map(tile => ({
+          x: tile.gridX + (tile.building!.footprint?.width ?? 1) / 2,
+          y: tile.gridY + (tile.building!.footprint?.height ?? 1) / 2,
+          color: '#f1e6c8', label: t(BUILDING_LABELS[tile.building!.buildingCode] ?? tile.building!.buildingCode),
+        })), viewport: cityMinimapViewport(this.isoMap, this.cameras.main),
+      });
     } catch (error) {
       const message = error instanceof ApiRequestError ? error.message : t('Không thể tải bản đồ thành phố');
       showToast(message, 'error');
@@ -206,9 +224,17 @@ export class CityScene extends Phaser.Scene {
 
   update() {
     this.isoMap?.tickConstruction();
+    if (this.minimap && this.game.loop.time - this.minimapUpdatedAt >= 50) {
+      this.minimapUpdatedAt = this.game.loop.time;
+      this.minimap.setViewport(cityMinimapViewport(this.isoMap, this.cameras.main));
+    }
   }
 
   shutdown() {
+    this.placementSystem?.cancel(true);
+    this.minimap?.destroy();
+    this.minimap = null;
+    this.minimapUpdatedAt = -Infinity;
     if (this.refreshHandle !== null) {
       window.clearInterval(this.refreshHandle);
       this.refreshHandle = null;
@@ -218,4 +244,26 @@ export class CityScene extends Phaser.Scene {
     this.hud?.destroy();
     this.hud = null;
   }
+}
+
+/** Invert the map's basis without CoordinateConverter.screenToGrid's cell rounding.
+ * Camera corners use current scroll/zoom directly, avoiding stale pre-render matrices.
+ */
+export function cityMinimapViewport(map: IsoMap, camera: Phaser.Cameras.Scene2D.Camera): MinimapData['viewport'] {
+  const origin = map.gridToScreen(0, 0);
+  const basis = map.gridToScreen(1, 0);
+  const halfW = basis.x - origin.x;
+  const halfH = basis.y - origin.y;
+  const centerX = camera.scrollX + camera.width / 2;
+  const centerY = camera.scrollY + camera.height / 2;
+  const hw = camera.width / camera.zoom / 2;
+  const hh = camera.height / camera.zoom / 2;
+  const polygon = [[centerX - hw, centerY - hh], [centerX + hw, centerY - hh],
+    [centerX + hw, centerY + hh], [centerX - hw, centerY + hh]].map(([x, y]) => ({
+      x: ((x - origin.x) / halfW + (y - origin.y) / halfH) / 2 + .5,
+      y: ((y - origin.y) / halfH - (x - origin.x) / halfW) / 2 + .5,
+    }));
+  const x = Math.min(...polygon.map(p => p.x));
+  const y = Math.min(...polygon.map(p => p.y));
+  return { x, y, width: Math.max(...polygon.map(p => p.x)) - x, height: Math.max(...polygon.map(p => p.y)) - y, polygon };
 }

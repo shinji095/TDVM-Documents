@@ -22,6 +22,10 @@ The target is a warm, textured, readable city scene: hand-painted/illustrated si
 - Lower-left (-Y) walls catch a grazing rake plus cool sky fill.
 - `tools/blender/art_kit/rig.py` is the source of truth for all of the above.
 
+## Building material harmonization
+
+The building-only `illustrated-materials-v2` profile uses AgX rolloff and softer neutral-warm sunlight to match the textured portrait and terrain family. Projection, ground anchors and footprints remain fixed. See [BUILDING_ART_STYLE.md](BUILDING_ART_STYLE.md) for exact values and acceptance checks. Shared world/ID renders retain the original rig.
+
 ## Civilization Identity
 
 | Civilization | Palette | Shape language |

@@ -1,0 +1,47 @@
+import {chromium,request} from 'playwright';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+const output='/private/tmp/civ-world-v2';await mkdir(output,{recursive:true});
+const api=await request.newContext({baseURL:'http://localhost:3000/api/v1/'});
+const username=`map_${Date.now()}`,password=`TestA1${randomBytes(10).toString('hex')}`;
+const register=await api.post('auth/register',{data:{username,email:`${username}@example.test`,password}});assert.equal(register.status(),201);
+const data=(await register.json()).data,tokens=data.tokens,headers={Authorization:`Bearer ${tokens.accessToken}`};
+await writeFile('/Users/test/TDVM-Documents/.art-cache/world-v2/test-account.json',JSON.stringify({username,password,tokens}),{mode:0o600});
+const read=async path=>{const r=await api.get(path,{headers});assert.equal(r.status(),200);return(await r.json()).data;};
+const civilizations=await read('civilizations');const civ=civilizations.civilizations.find(c=>c.code==='ROME');
+const selected=await api.post('players/civilization',{headers,data:{civilizationId:civ.id}});assert.equal(selected.status(),201);
+const buildings=(await read('buildings')).buildings,hall=buildings.find(b=>b.buildingCode==='TOWN_HALL');assert.ok(hall);
+const region=await read('region');assert.ok(region.home.x>400||region.home.y>206);assert.equal(region.coordinateSpace,'REGION');
+const oldSpots=region.deposits.concat(region.mobs).map(p=>[p.worldSpotId,p.x,p.y]);
+const all=await read('world/npcs');assert.equal(all.total,2075);assert.ok(all.enemies.length<=300);
+const bbox={x0:region.home.x-70,y0:region.home.y-70,x1:region.home.x+70,y1:region.home.y+70};
+const nearby=await read(`world/npcs?${new URLSearchParams(bbox)}`);assert.ok(nearby.enemies.every(n=>n.x>=bbox.x0&&n.x<=bbox.x1&&n.y>=bbox.y0&&n.y<=bbox.y1));
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(tokens=>{localStorage.setItem('civ.lang','vi');localStorage.setItem('civ.accessToken',tokens.accessToken);localStorage.setItem('civ.refreshToken',tokens.refreshToken);localStorage.setItem('civ.expiresAt',String(Date.now()+3600e3));},tokens);
+try{
+ await page.goto('http://localhost:5173');await page.locator('.scene-btn[data-scene=city]').waitFor();
+ await page.waitForTimeout(1000);
+ const openHall=async()=>{
+  await page.locator('canvas').first().click({position:{x:720,y:410}});
+  await page.getByRole('button',{name:'Di chuyển công trình',exact:true}).waitFor();
+ };
+ await openHall();await page.getByRole('button',{name:'Di chuyển công trình',exact:true}).click();
+ await page.keyboard.press('ArrowRight');await page.keyboard.press('Escape');
+ assert.deepEqual((await read('buildings')).buildings.find(b=>b.id===hall.id).gridX,hall.gridX);
+ await openHall();await page.getByRole('button',{name:'Di chuyển công trình',exact:true}).click();
+ await page.keyboard.press('ArrowRight');
+ await page.screenshot({path:`${output}/moving-preview.png`});
+ const sent=page.waitForResponse(r=>r.url().endsWith(`/buildings/${hall.id}/move`)&&r.request().method()==='POST');
+ await page.keyboard.press('Enter');const response=await sent;assert.equal(response.status(),201);
+ assert.equal(response.request().postDataJSON().gridX,hall.gridX+1);
+ let moved=(await read('buildings')).buildings.find(b=>b.id===hall.id);assert.equal(moved.gridX,hall.gridX+1);assert.equal(moved.level,hall.level);
+ await page.reload();await page.locator('.scene-btn[data-scene=city]').waitFor();await page.waitForTimeout(500);
+ moved=(await read('buildings')).buildings.find(b=>b.id===hall.id);assert.equal(moved.gridX,hall.gridX+1);
+ const fresh=await read('region');assert.deepEqual(fresh.deposits.concat(fresh.mobs).map(p=>[p.worldSpotId,p.x,p.y]),oldSpots);
+ await page.screenshot({path:`${output}/city-live.png`});
+ await page.locator('.scene-btn[data-scene=region]').click();await page.locator('.region-screen [data-entity-id=region-home]').waitFor();await page.waitForTimeout(1000);await page.screenshot({path:`${output}/region-live.png`});
+ await page.locator('.scene-btn[data-scene=world]').click();await page.locator('.world-detail-object[data-entity-id=home]').waitFor();await page.waitForTimeout(1000);await page.screenshot({path:`${output}/world-live.png`});
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,checks:['keyboard-move','cancel-preserves-position','persisted-reload','level-preserved','Region-spots-preserved','expanded-world','bounded-NPCs'],npcs:all.total,screenshots:output}));
+}catch(error){await page.screenshot({path:`${output}/failure.png`});console.error(JSON.stringify({errors}));throw error;}finally{await browser.close();await api.dispose();}

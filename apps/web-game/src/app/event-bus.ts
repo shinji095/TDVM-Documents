@@ -9,6 +9,8 @@ export type GameEventMap = {
   'building:placed': { buildingId: string };
   'building:clicked': { buildingId: string; buildingCode: string };
   'placement:cancelled': void;
+  'placement:saving': boolean;
+  'placement:preview': { x:number; y:number; valid:boolean };
   'placement:confirm': { x: number; y: number };
   'city:reload': void;
   'progress:refresh': void;

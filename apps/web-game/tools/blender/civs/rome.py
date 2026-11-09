@@ -241,8 +241,23 @@ def town_hall_empire(ctx):
     for y in (-0.3, 0.3):
         props.statue(m, 0.88, y, 0.016, 0.8)
 
+def dress(ctx, name):
+    """Roman roof and standard details on shared military silhouettes."""
+    if not ctx.at_least("castle"):
+        return
+    m = ctx.mats
+    if name == "castle":
+        from civs.shared import CASTLE_KEEP
+        kx, ky, half, tall = CASTLE_KEEP
+        base = 0.014
+        arch.hip_roof(m, kx-half-.025, ky-half-.025, kx+half+.025, ky+half+.025, base+tall+.055, .22)
+        for y in (-.75, .75):
+            props.banner(m, .75, y, base, height=.9, width=.065, face="SE")
+    elif name in ("barracks", "military-center"):
+        props.banner(m, .72, -.68, .04, height=.7, width=.075, face="SE")
+
 BUILDINGS = build_registry({
     "dark": town_hall_dark, "feudal": town_hall_feudal, "castle": town_hall_castle, "empire": town_hall_empire,
-})
+}, dress)
 DECORATIONS = DEFAULT_DECORATIONS
 ENVIRONMENT = environment_spec("#2e5a1c")

@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -6,9 +7,9 @@ import { ArmyService } from './army.service';
 import { HeroService } from '../hero/hero.service';
 import { WarService } from './war.service';
 import { addCarnage, asCounts, loseSoldiers, total } from '../city/civic';
-import { PLOTS, zoneCenter } from './zones';
+import { PLOTS, isLand, zoneCenter } from './zones';
 import { PrerequisiteNotMetException, InsufficientArmyException } from '../../common/exceptions/game.exceptions';
-import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, heroPassives, outbound, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, siegeCity, siegeHolder, tileDistance } from '../progression/progression.rules';
+import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, heroPassives, outbound, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, siegeCity, siegeHolder, tileDistance, npcDefinition, regionLaunchPoint, regionTravelConfig } from '../progression/progression.rules';
 
 @Injectable()
 export class MarchService {
@@ -33,32 +34,55 @@ export class MarchService {
     return { x, y };
   }
 
+  /** Persistent owner-local positions. Other cities may use the same Region coordinates. */
+  async regionTiles(cityId: string, _home: { x: number; y: number }, config: any) {
+    const definitions = [...config.region.deposits.map(p => ({ key: p.id, x: p.x, y: p.y })), ...config.region.mobs.map(p => ({ key: p.code, x: p.x, y: p.y }))];
+    const stored = await this.prisma.regionSpot.findMany({ where: { cityId } });
+    const persisted = new Map(stored.map(p => [p.key, p]));
+    if (definitions.every(p => persisted.has(p.key))) return persisted;
+    return this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cityId}))`;
+      const known = new Map((await tx.regionSpot.findMany({ where: { cityId } })).map(p => [p.key, p]));
+      for (const p of definitions) if (!known.has(p.key)) {
+        const spot = await tx.regionSpot.create({ data: { cityId, ...p } });
+        known.set(p.key, spot);
+      }
+      return known;
+    });
+  }
+
   /** Cities get a place on the map the first time it matters, in their own civilization's land. */
   async ensureCoordinates(cityId: string): Promise<{ x: number; y: number }> {
-    const city = await this.prisma.city.findUnique({ where: { id: cityId }, include: { player: { include: { civilization: true } } } });
-    if (city.worldX !== null && city.worldY !== null) return { x: city.worldX, y: city.worldY };
+    const assigned = await this.prisma.city.findUnique({where:{id:cityId},select:{worldX:true,worldY:true}});
+    if(!assigned)throw new NotFoundException('City not found');
+    if(typeof assigned.worldX==='number'&&typeof assigned.worldY==='number')return{x:assigned.worldX,y:assigned.worldY};
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(73412089)`;
+      const city = await tx.city.findUnique({ where: { id: cityId }, include: { player: { include: { civilization: true } } } });
+      if (!city) throw new NotFoundException('City not found');
+      if (city.worldX !== null && city.worldY !== null) return { x: city.worldX, y: city.worldY };
 
-    const code = city.player.civilization?.code;
-    const plots = Object.values(PLOTS.provinces).filter((province) => province.owner === code).flatMap((province) => province.plots);
-    if (plots.length === 0) throw new PrerequisiteNotMetException('Hãy chọn nền văn minh trước');
-    const config = await this.loadConfig();
-    const camps = new Set(config.npc_enemies.definitions.map((camp) => `${camp.x}:${camp.y}`));
-    const taken = await this.prisma.city.findMany({ where: { worldX: { not: null } }, select: { worldX: true, worldY: true } });
-    const occupied = new Set(taken.map((row) => `${row.worldX}:${row.worldY}`));
-    const free = plots.filter(([x, y]) => !occupied.has(`${x}:${y}`) && !camps.has(`${x}:${y}`));
-    if (free.length === 0) throw new PrerequisiteNotMetException('Lãnh thổ đã hết chỗ trống');
-
-    // The unique index settles two players picked for one tile at the same moment.
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const [x, y] = free[Math.floor(Math.random() * free.length)];
-      try {
-        await this.prisma.city.update({ where: { id: cityId }, data: { worldX: x, worldY: y } });
-        return { x, y };
-      } catch {
-        continue;
+      const code = city.player.civilization?.code;
+      const plots = Object.values(PLOTS.provinces).filter((province) => province.owner === code).flatMap((province) => province.plots);
+      if (plots.length === 0) throw new PrerequisiteNotMetException('Hãy chọn nền văn minh trước');
+      const config = await this.loadConfig();
+      const camps = new Set(config.npc_enemies.definitions.map((camp) => `${camp.x}:${camp.y}`));
+      const taken = await tx.city.findMany({ where: { worldX: { not: null } }, select: { worldX: true, worldY: true } });
+      const occupied = new Set(taken.map((row) => `${row.worldX}:${row.worldY}`));
+      const publicTiles = [...await tx.temple.findMany({ select: { x: true, y: true } }), ...await tx.outpost.findMany({ select: { x: true, y: true } }), ...(config.trade?.places ?? [])];
+      for (const tile of publicTiles) occupied.add(`${tile.x}:${tile.y}`);
+      const spacing = config.world.population?.min_city_spacing ?? 1;
+      const start = Math.floor(Math.random() * plots.length);
+      let found: [number, number] | null = null;
+      for (let i = 0; i < plots.length; i++) {
+        const point = plots[(start+i)%plots.length];
+        if (!occupied.has(`${point[0]}:${point[1]}`) && !camps.has(`${point[0]}:${point[1]}`) && taken.every(c => Math.hypot(point[0]-c.worldX,point[1]-c.worldY)>=spacing)) { found = point; break; }
       }
-    }
-    throw new PrerequisiteNotMetException('Không tìm được vị trí, hãy thử lại');
+      if (!found) throw new PrerequisiteNotMetException('Khu vực đã đủ thành. Hãy chọn khu vực hoặc máy chủ khác.');
+      const [x,y] = found;
+      await tx.city.update({ where: { id: cityId }, data: { worldX: x, worldY: y } });
+      return { x, y };
+    });
   }
 
   /**
@@ -85,7 +109,7 @@ export class MarchService {
     return heroes;
   }
 
-  async send(playerId: string, npcEnemyId: string, requested: Record<string, number>, heroIds: string[]) {
+  async send(playerId: string, npcEnemyId: string, requested: Record<string, number>, heroIds: string[], regionSpotId?: string) {
     const city = await this.prisma.city.findUnique({ where: { playerId }, include: { player: true } });
     if (!city) throw new NotFoundException('City not found');
     await this.armyService.settleTraining(city.id);
@@ -94,7 +118,7 @@ export class MarchService {
     const config = await this.loadConfig();
     this.checkParty(requested);
     const npc = await this.prisma.nPCEnemy.findUnique({ where: { id: npcEnemyId } });
-    const camp = config.npc_enemies.definitions.find((definition) => definition.code === npc?.code);
+    const camp = npc ? npcDefinition(config, npc.code) : null;
     if (!npc || !npc.isActive || !camp) throw new NotFoundException('NPC enemy not found or inactive');
 
     const units = Object.entries(requested).filter(([, quantity]) => quantity > 0);
@@ -116,6 +140,14 @@ export class MarchService {
     }
 
     const heroes = await this.checkHeroes(city.id, heroIds, units, config, camp.kind === 'LAIR');
+    if (camp.kind === 'REGION') {
+      const home = await this.ensureCoordinates(city.id);
+      const spot = (await this.regionTiles(city.id, home, config)).get(camp.code);
+      if (!spot || (regionSpotId && regionSpotId !== spot.id)) throw new NotFoundException('Region spot not found');
+      const from = regionLaunchPoint(config, spot.x, spot.y);
+      return this.depart(city.id, from, spot, units, heroes, { kind: 'NPC', npcEnemyId: npc.id, coordinateSpace: 'REGION' }, npc.name, config, true);
+    }
+    if (regionSpotId) throw new NotFoundException('Region spot does not match target');
     const from = await this.launchFrom(city.id, { x: camp.x, y: camp.y });
     return this.depart(city.id, from, { x: camp.x, y: camp.y }, units, heroes, { kind: 'NPC', npcEnemyId: npc.id }, npc.name, config);
   }
@@ -254,7 +286,7 @@ export class MarchService {
       .slice(0, limit)
       .map(async ({ other, distance }) => ({
         ...this.publicCity(other),
-        distance: Math.round(distance),
+        distance,
         secondsOneWay: marchSeconds(config, distance),
         block: plunderBlock(this.side(city), this.side(other)),
         cooldownSeconds: await this.plunderCooldown(city.id, other.id, config),
@@ -279,15 +311,17 @@ export class MarchService {
     };
   }
 
-  private async depart(cityId: string, from: { x: number; y: number }, to: { x: number; y: number }, units: [string, number][], heroes: any[], target: object, targetName: string, config: any) {
+  /** All marches use their actual world endpoints for time and round-trip food. */
+  private async depart(cityId: string, from: { x: number; y: number }, to: { x: number; y: number }, units: [string, number][], heroes: any[], target: object, targetName: string, config: any, inRegion = false) {
+    const travelConfig = inRegion ? regionTravelConfig(config) : config;
     const distance = tileDistance(from.x, from.y, to.x, to.y);
     const headcount = units.reduce((sum, [, quantity]) => sum + quantity, 0);
-    const food = marchFood(config, headcount, distance, heroFoodDiscount(config, heroes));
-    const maxFood = config.world.march.max_food * heroes.length;
+    const food = marchFood(travelConfig, headcount, distance, heroFoodDiscount(config, heroes));
+    const maxFood = travelConfig.world.march.max_food * heroes.length;
     if (food > maxFood) {
       throw new PrerequisiteNotMetException(`Cần ${food} lương thực, các anh hùng này mang được ${maxFood}. Hãy gửi ít lính hơn.`);
     }
-    const seconds = marchSeconds(config, distance, heroPassives(config, heroes).march_speed);
+    const seconds = marchSeconds(travelConfig, distance, heroPassives(config, heroes).march_speed);
 
     return this.prisma.$transaction(async (tx) => {
       for (const [unitCode, quantity] of units) {
@@ -349,7 +383,7 @@ export class MarchService {
       const heroIds = (march.heroIds ?? []) as string[];
       const { summary, survivors } = await this.battleService.fight(tx, march.cityId, march.npcEnemyId, march.units, config, await this.heroService.bonus(heroIds, config, march.cityId));
       const alive = Object.values(survivors).reduce((sum: number, quantity: number) => sum + quantity, 0);
-      const camp = config.npc_enemies.definitions.find((d) => d.name === (summary as any).npcEnemy.name && d.level === (summary as any).npcEnemy.level);
+      const camp = [...config.npc_enemies.definitions, ...(config.region?.mobs ?? [])].find((d) => d.name === (summary as any).npcEnemy.name && d.level === (summary as any).npcEnemy.level);
       const won = (summary as any).result === 'VICTORY';
       (summary as any).heroes = await this.heroService.reward(tx, heroIds, won ? camp?.rewards?.EXP ?? 0 : 0, config, camp?.kind === 'LAIR');
       if (alive === 0) await this.heroService.wound(tx, heroIds, config);
@@ -567,7 +601,7 @@ export class MarchService {
       launchPoints: await this.launchPoints(city.id),
       params: { ...config.world.march },
       plunder: { ...config.world.plunder },
-      heroRules: { base_capacity: config.heroes.base_capacity, capacity_per_command: config.heroes.capacity_per_command, max_per_march: config.heroes.max_per_march, food_discount_per_intelligence: config.heroes.food_discount_per_intelligence, max_food_discount: config.heroes.max_food_discount },
+      heroRules: { base_capacity: config.heroes.base_capacity, capacity_per_command: config.heroes.capacity_per_command, max_per_march: config.heroes.max_per_march, food_discount_per_intelligence: config.heroes.food_discount_per_intelligence, max_food_discount: config.heroes.max_food_discount, march_speed_cap: config.heroes.passive_caps?.march_speed ?? 1, food_passive_cap: config.heroes.passive_caps?.food ?? 1 },
       marches: marches.map((march) => this.describe(march, march.targetName ?? names.get(march.npcEnemyId))),
       defenses: defenses.map((march) => ({ id: march.id, report: march.defenderReport })),
       incoming: incoming.map((march) => ({ id: march.id, from: { x: march.fromX, y: march.fromY }, to: { x: march.toX, y: march.toY }, departedAt: march.departedAt, arrivesAt: march.arrivesAt })),
@@ -623,6 +657,7 @@ export class MarchService {
       id: march.id,
       campName,
       kind: march.kind,
+      coordinateSpace: march.coordinateSpace ?? 'WORLD',
       npcEnemyId: march.npcEnemyId,
       targetCityId: march.targetCityId,
       loot: march.loot ?? null,
@@ -637,13 +672,12 @@ export class MarchService {
       arrivesAt: march.arrivesAt,
       returnsAt: march.returnsAt,
       report: march.reportSeen ? null : seenReport,
+      distance: tileDistance(march.fromX, march.fromY, march.toX, march.toY),
       secondsOneWay: outbound(march),
     };
   }
 
   private async loadConfig() {
-    const version = await this.prisma.gameConfigVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { version: 'desc' } });
-    if (!version) throw new Error('No active game configuration found');
-    return version.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

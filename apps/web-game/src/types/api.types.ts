@@ -299,7 +299,7 @@ export interface NPCEnemySummary {
   name: string;
   level: number;
   age: string;
-  kind: 'CAMP' | 'LAIR';
+  kind: 'CAMP' | 'LAIR' | 'REGION';
   glory: number;
   drops: { name: string; chance: number }[];
   /** World map region this camp stands in. */
@@ -317,6 +317,9 @@ export interface NPCEnemySummary {
 }
 
 export interface NPCListResponse {
+  total?: number;
+  matched?: number;
+  truncated?: boolean;
   lairs: { cooldownSeconds: number; usedToday: number; dailyLimit: number } | null;
   enemies: NPCEnemySummary[];
 }

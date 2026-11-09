@@ -1,0 +1,75 @@
+.world-detail-map {
+  --detail-brass: #c5ae76;
+  --detail-ink: #f0e6cc;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: #75814c;
+  touch-action: none;
+}
+.world-detail-map canvas, .world-detail-hits { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world-detail-object { position: absolute; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; color: transparent; }
+.world-detail-object:focus-visible { outline: 2px solid #fff1a8; outline-offset: 2px; border-radius: 4px; }
+.world-detail-object:active { background: #f4d68c16; }
+.world-stage[data-presentation='detail'] > .world-layer { visibility: hidden; pointer-events: none; }
+.world-stage[data-presentation='detail'] > .world-tooltip { display: none; }
+.world-map-overlay[data-presentation='detail'] .world-country { display: none; }
+.world-presentation { display: flex; gap: var(--space-1); }
+.world-presentation [aria-pressed='true'] { color: #1a2019; background: var(--gilt-bright); border-color: var(--gilt-bright); }
+.world-detail-compass { position: absolute; z-index: 5; left: 16px; top: 16px; display: grid; grid-template-columns: repeat(3, 36px); gap: 2px; }
+.world-detail-compass button { min-height: 36px; background: #182d26ed; border: 1px solid #a69464; color: #efdfb7; cursor: pointer; font: 700 15px var(--font-display); }
+.world-detail-compass button:hover { border-color: #ffe4a5; background: #355040; }
+.world-detail-compass button:focus-visible { outline: 2px solid #fff1a8; outline-offset: 2px; }
+.world-detail-compass [data-direction='north'] { grid-column: 2; }
+.world-detail-compass [data-direction='west'] { grid-column: 1; }
+.world-detail-compass [data-direction='south'] { grid-column: 2; }
+.world-detail-compass [data-direction='east'] { grid-column: 3; grid-row: 2; }
+.world-detail-compass [data-direction='home'] { grid-column: 2; grid-row: 2; }
+.world-detail-compass [data-direction='south'] { grid-row: 3; }
+@media (max-width: 900px) { .world-detail-compass { left: 8px; top: 8px; grid-template-columns: repeat(3, 32px); } .world-detail-compass button { min-height: 32px; } }
+.world-hud { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: #11231fe8; border-bottom: 1px solid var(--gilt-line); }
+.world-hud-resources { display: flex; align-items: center; gap: var(--space-4); }
+.world-resource { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.world-resource .icon { width: 24px; height: 24px; }
+.world-hud-age { color: var(--gilt-bright); font-family: var(--font-display); }
+.world-roster { flex: none; background: #142720; border: 1px solid var(--gilt-line); }
+.world-roster-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.world-roster-tabs button { min-width: 0; min-height: 36px; padding: 5px 2px; color: var(--ink-dim); background: #12201b; border: 0; border-bottom: 2px solid transparent; font: 600 10px var(--font-ui); cursor: pointer; }
+.world-roster-tabs [aria-selected='true'] { border-bottom-color: var(--gilt-bright); background: #384332; color: var(--gilt-bright); }
+.world-roster-tabs button:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: -2px; }
+.world-roster-list { max-height: 200px; overflow: auto; overscroll-behavior: contain; }
+.world-roster-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid #b8aa6b35; color: var(--ink); cursor: pointer; text-align: left; }
+.world-roster-row:hover { background: #3a4c32; }
+.world-roster-row:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: -2px; }
+.world-roster-row img { width: 38px; height: 42px; object-fit: cover; border: 1px solid var(--gilt-line); }
+.world-roster-row > span:not(.world-roster-locate):not(.world-roster-seal) { min-width: 0; flex: 1; }
+.world-roster-row strong,.world-roster-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.world-roster-row strong { color: #a8d690; font-size: 12px; }
+.world-roster-row small { margin-top: 3px; color: var(--ink-dim); font-size: 10px; }
+.world-roster-locate { color: var(--gilt-bright); font-size: 24px; }
+.world-roster-seal { display: grid; place-items: center; width: 38px; height: 42px; color: var(--gilt-bright); font-size: 28px; }
+.world-detail-territory { display: flex; gap: 3px; flex-wrap: wrap; }
+.world-detail-territory button[aria-pressed='true'] { border-color: var(--gilt-bright); color: var(--gilt-bright); }
+.world-map-overlay[data-presentation='detail'] .world-sidebar { flex-basis: 288px; }
+@media(max-width:900px){
+ .world-map-overlay[data-presentation='detail'] .world-sidebar { flex-basis: auto; }
+ .world-hud { gap: 4px; padding: 4px 8px; flex-wrap: wrap; }
+ .world-hud-resources { gap: 10px; }
+ .world-resource { font-size: 10px; gap: 3px; }
+ .world-resource .icon { width: 18px; height: 18px; }
+ .world-hud-age { font-size: 11px; }
+ .world-roster-list { max-height: 130px; }
+ .world-roster-tabs button { min-height: 44px; }
+}
+
+@media(max-width:600px){
+ .world-map-overlay .world-tools { flex-wrap: nowrap; overflow-x: auto; min-height: 60px; }
+ .world-tools > * { flex-shrink: 0; }
+ .world-tools .small-btn { white-space: nowrap; }
+ .world-map-overlay .world-stage { min-height: 300px; }
+ .world-map-overlay .world-workspace { overflow-y: auto; }
+ .world-map-overlay .world-sidebar { max-height: none; }
+ .world-header { min-height: 40px; }
+ .world-header h2 { margin-block: 2px; }
+}

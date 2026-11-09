@@ -25,7 +25,7 @@ npcs = [{
     'kind': n.get('kind', 'CAMP'), 'glory': n.get('glory', 50), 'drops': [], 'region': n.get('region'),
     'x': n.get('x'), 'y': n.get('y'), 'distance': 4, 'secondsOneWay': 180, 'recommended': n.get('recommended'),
     'composition': n['composition'], 'rewards': n['rewards'], 'cooldownRemainingSeconds': 0, 'createdAt': '2026-01-01T00:00:00Z',
-} for n in c['npc_enemies']['definitions']]
+} for n in c['npc_enemies']['definitions'] if not n.get('template_code') or n.get('region') in ['mauretania','gallia','britannia','dalmatia']]
 items = [{**x, 'quantity': 3, 'seconds': x.get('seconds', 900)} for x in c['items']['definitions'] if x['kind'] in ['CHEST', 'SPEEDUP']]
 ages = [{'code': a['code'], 'name': a['name'], 'glory': a['glory'], 'unlocks': a.get('unlocks', [])} for a in c['progression']['ages']]
 plots = json.loads((ROOT.parent / 'game-api/src/modules/army/world-plots.json').read_text())['provinces']
@@ -42,7 +42,11 @@ for city in c['sieges']['cities']:
     sieges.append({**city, 'name': place['name'], 'x': place['x'], 'y': place['y'],
                    'label': size['label'], 'garrison': size['garrison'], 'centerHp': size['center_hp'],
                    'treasuryPerHour': size['treasury_gold_per_hour']})
-data = {'buildings': buildings, 'technologies': technologies, 'quests': quests, 'npcs': npcs, 'items': items, 'ages': ages,
+homes = {}
+for civ in ['ROME','EGYPT','PERSIA','ZHONGGUO']:
+    points = [p for v in plots.values() if v['owner']==civ for p in v['plots']]
+    x,y = points[len(points)//2]; homes[civ] = {'x':x,'y':y}
+data = {'worldHomes': homes, 'worldNpcTotal':len(c['npc_enemies']['definitions']), 'buildings': buildings, 'technologies': technologies, 'quests': quests, 'npcs': npcs, 'items': items, 'ages': ages,
         'zones': zones, 'sieges': sieges, 'tradePlaces': c['trade']['places']}
 (ROOT / 'src/review/interface-fixtures.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 print('Built local review fixtures; no accounts or game data modified.')

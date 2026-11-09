@@ -97,6 +97,22 @@ def add_lights(scene):
     background.inputs["Strength"].default_value = SKY_STRENGTH
 
 
+def configure_building_style(scene):
+    """Textured historical materials without clipped highlights; opt-in for buildings only."""
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.35
+    sun = bpy.data.objects.get("sun")
+    if sun:
+        sun.data.energy = 3.0
+        sun.data.color = (1.0, 0.91, 0.78)
+        sun.data.angle = math.radians(5)
+    background = scene.world.node_tree.nodes.get("Background")
+    if background:
+        background.inputs["Color"].default_value = (0.7, 0.77, 0.85, 1)
+        background.inputs["Strength"].default_value = 0.38
+
+
 def add_camera(scene, width_px, height_px, anchor_y_px, density=SUPERSAMPLE):
     """Orthographic camera framing `width_px` x `height_px` with the world origin
     projected onto (centre, anchor_y_px)."""

@@ -1,0 +1,305 @@
+/* The four places: Hall, City, Region, World. */
+
+.scene-switcher {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: linear-gradient(180deg, var(--wood-2), var(--wood-1));
+  border: 1px solid var(--gilt-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+}
+/* In the city and the hall it ends the action bar. */
+.hud-bottom { width: min(920px, calc(100vw - 16px)); }
+.hud-bottom > .scene-switcher { margin-left: auto; align-self: center; box-shadow: none; }
+/* On the map it rides in the header, left of the title. */
+.world-header .scene-switcher {
+  position: absolute;
+  left: 0;
+  box-shadow: none;
+}
+
+.scene-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 4px 6px;
+  font: 600 11px var(--font-ui);
+  color: var(--ink-dim);
+  background: var(--surface-deep);
+  border: 1px solid var(--gilt-hair);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  transition: border-color var(--duration), color var(--duration);
+}
+.scene-btn .icon { width: 22px; height: 22px; }
+.scene-btn:hover { color: var(--ink); border-color: var(--gilt); }
+.scene-btn.active {
+  color: var(--gilt-bright);
+  border-color: var(--gilt-bright);
+  box-shadow: inset 0 -3px 0 var(--gilt-bright);
+}
+.world-header .scene-btn { flex-direction: row; min-height: 36px; gap: 4px; }
+.world-header .scene-btn .icon { width: 18px; height: 18px; }
+
+/* Placing and inspecting buildings happens on the city itself. */
+[data-scene='hall'] > .placement-banner,
+[data-scene='hall'] > .building-card { display: none; }
+
+/* ---------- Hall ---------- */
+.hall-screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The Hall owns its operations ledger; only the resource bar needs clearing. */
+  padding: 110px var(--space-6) 120px;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 11, 0.82), rgba(8, 12, 11, 0.94)),
+    var(--hall-art, none) center / cover no-repeat,
+    var(--surface-deep);
+}
+.hall-inner {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 980px;
+  margin: 0 auto;
+}
+.hall-heading h2 {
+  margin: 0;
+  font: 700 var(--step-heading) var(--font-display);
+  color: var(--gilt-bright);
+  letter-spacing: 0.04em;
+}
+.hall-heading p { margin: var(--space-1) 0 0; color: var(--ink-dim); font-size: var(--step-body); }
+.hall-court h3 {
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-1);
+  font: 700 var(--step-label) var(--font-display);
+  color: var(--ink);
+  border-bottom: 1px solid var(--gilt-hair);
+}
+.hall-offices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+.hall-office {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  min-height: 64px;
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--gilt-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--duration);
+}
+.hall-office:hover { border-color: var(--gilt); }
+.hall-office.active { border-color: var(--gilt-bright); box-shadow: inset 3px 0 0 var(--gilt-bright); }
+.hall-office .icon-medallion {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface-deep);
+  border: 1px solid var(--gilt-line);
+  border-radius: var(--radius);
+}
+.hall-office .icon { width: 34px; height: 34px; }
+.hall-office-label { font: 700 15px var(--font-display); }
+.hall-office-hint { font-size: var(--step-small); color: var(--ink-faint); }
+
+/* ---------- Region ---------- */
+.world-nearby { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); background: var(--surface-deep); }
+.world-nearby h3 { margin: 0 0 var(--space-1); font: 700 var(--step-label) var(--font-display); color: var(--ink); }
+.world-nearby-row {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2);
+  text-align: left;
+  font-size: var(--step-small);
+  color: var(--ink-dim);
+  background: var(--surface);
+  border: 1px solid var(--gilt-hair);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+.world-nearby-row:hover, .world-nearby-row.selected { border-color: var(--gilt-bright); color: var(--ink); }
+.world-nearby-row.cooling { opacity: 0.7; }
+
+@media (max-width: 900px) {
+  .world-header { flex-wrap: wrap; height: auto; gap: var(--space-2); padding-top: var(--space-1); }
+  .world-header .scene-switcher { position: static; order: 2; width: 100%; justify-content: center; }
+  .world-header .scene-btn { flex: 1 1 0; min-width: 0; justify-content: center; padding: 4px 2px; white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  /* Narrow screens: the switcher takes its own row above the actions. */
+  .hud-bottom { flex-wrap: wrap; }
+  .hud-bottom > .scene-switcher { order: -1; width: 100%; margin: 0; padding: 0; border: 0; background: none; }
+  .hud-bottom > .scene-switcher .scene-btn { flex: 1 1 0; min-width: 0; flex-direction: row; justify-content: center; gap: 3px; min-height: 36px; padding: 4px 2px; white-space: nowrap; }
+  .hud-bottom > .scene-switcher .scene-btn .icon { width: 16px; height: 16px; flex: none; }
+  .quick-menu, .building-card { bottom: 132px; }
+  .hall-screen { padding: 150px var(--space-4) 150px; }
+  .hall-offices { grid-template-columns: 1fr; }
+}
+
+/* ---------- The Region, on the world map ---------- */
+.world-region { position: absolute; inset: 0; pointer-events: none; }
+.world-layer:not(.show-region) .world-region,
+.hide-region .world-region { display: none; }
+.world-region-spot {
+  --spot-color: #c9a35b;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--map-zoom, 1)));
+  font: 700 12px Georgia, 'Times New Roman', serif;
+  color: #1a120b;
+  background: color-mix(in srgb, var(--spot-color) 30%, #1a120b);
+  border: 2px dashed var(--spot-color);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px #000a;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.world-region-spot .icon { width: 18px; height: 18px; }
+.world-region-spot.wood { --spot-color: #7fbf6a; }
+.world-region-spot.stone { --spot-color: #c8c2b2; }
+.world-region-spot.food { --spot-color: #e8c35a; }
+.world-region-spot.gold { --spot-color: #f3d24a; }
+/* A mine standing: solid, with its level. */
+.world-region-spot.built { border-style: solid; background: color-mix(in srgb, var(--spot-color) 70%, #1a120b); }
+.world-region-level {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  min-width: 15px;
+  padding: 0 3px;
+  font: 700 10px/15px var(--font-ui);
+  color: #fff3c4;
+  background: #1a120b;
+  border: 1px solid var(--spot-color);
+  border-radius: 8px;
+}
+.world-region-spot.mob {
+  color: #ffd9a8;
+  background: #3c1a10;
+  border: 2px solid #d9763b;
+  border-radius: 50%;
+}
+.world-region-spot.mob.cooling { filter: grayscale(0.9) brightness(0.7); }
+.world-region-spot.mob.underway { box-shadow: 0 0 0 3px #f4d68c88, 0 1px 3px #000a; }
+.world-region-spot:hover,
+.world-region-spot.selected { outline: 3px solid #f4d68c; outline-offset: 2px; }
+.world-enter-city { width: 100%; margin: var(--space-2) 0; }
+
+/* Mines in the map's side panel. */
+.region-mines { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.region-mine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-1); }
+.region-mine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--step-small);
+  color: var(--ink-dim);
+  background: var(--surface-deep);
+  border: 1px solid var(--gilt-hair);
+  border-radius: var(--radius-small);
+}
+.region-mine-count { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.region-mine.full .region-mine-count { color: var(--gilt-bright); }
+.region-selected { display: grid; gap: var(--space-2); }
+.region-selected .warn { color: var(--danger, #e2875f); }
+/* The building card, set into the panel rather than floating over the city. */
+.building-card.inline { position: static; display: flex; width: auto; transform: none; box-shadow: none; }
+
+[data-scene='hall'] > .progress-tracker { visibility: hidden; pointer-events: none; }
+/* Persistent chrome for every scene. */
+.shared-game-shell { --shell-top:72px; --shell-bottom:188px; position:absolute; inset:0; pointer-events:none !important; }
+.shared-game-shell > * { pointer-events:auto; }
+.shared-game-shell > .hud-top { z-index:85; height:var(--shell-top); box-sizing:border-box; padding:8px 12px; background:var(--surface-deep); border-bottom:1px solid var(--gilt-line); }
+.shared-game-shell > .hud-bottom { z-index:85; left:0; right:0; bottom:0; width:100%; height:var(--shell-bottom); transform:none; margin:0; padding:8px; box-sizing:border-box; display:flex; flex-wrap:nowrap; justify-content:flex-start; align-items:stretch; gap:12px; border-width:2px 0 0; border-image:none; background:var(--surface-deep); }
+.shared-minimap-host { flex:0 0 224px; min-width:0; }
+.shared-game-shell .shared-minimap-host .minimap { position:static; display:block; width:100%; padding:0; border:0; }
+.shared-minimap-host .minimap > strong { display:none; }
+.shared-minimap-host .minimap-surface { height:104px; }
+.shared-minimap-host .minimap-controls { margin-top:4px; }
+.shared-minimap-host .minimap-status { margin:0; }
+.shared-scene-host { flex:0 0 124px; }
+.shared-scene-host .scene-switcher { display:grid; grid-template-columns:1fr; width:100%; height:100%; padding:0; border:0; margin:0; background:none; gap:4px; box-shadow:none; }
+.shared-scene-host .scene-btn { flex-direction:row; min-height:36px; justify-content:flex-start; padding:4px 8px; gap:6px; }
+.shared-scene-host .scene-btn .icon { width:18px; height:18px; }
+.shared-command-column { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.shared-common-actions { display:flex; flex:none; gap:8px; }
+.shared-common-actions .hud-btn { min-width:76px; min-height:52px; padding:4px 12px; }
+.shared-context-tools { min-height:0; flex:1; overflow-y:auto; }
+.shared-scene-hint { color:var(--ink-dim); font-size:var(--step-small); }
+.shared-context-tools .world-dock-commands { gap:4px; }
+.shared-context-tools .world-tools { position:static; flex-wrap:wrap; padding:0; border:0; background:transparent; overflow:visible; }
+.shared-context-tools .world-tools .small-btn,.shared-context-tools .world-dock-actions .small-btn { min-height:36px; }
+.shared-context-tools .world-dock-actions > button:not(.world-faith-toggle) { display:none; }
+.shared-context-tools .world-load-state { min-height:20px; padding:0; }
+.shared-context-tools .world-advanced-body { position:fixed; top:auto; bottom:var(--shell-bottom); left:auto; right:16px; max-width:calc(100vw - 32px); }
+.shared-context-tools .world-dock-menu > summary { display:none; }
+.shared-game-shell > .uses-shared-chrome { position:absolute; inset:var(--shell-top) 0 var(--shell-bottom); border:0; padding:0; }
+.shared-game-shell > .world-command-view.uses-shared-chrome { --world-top:0px; --world-bottom:0px; }
+.uses-shared-chrome > .world-command-dock,.uses-shared-chrome > .world-hud,.uses-shared-chrome > .world-header { display:none; }
+.world-command-view.uses-shared-chrome .world-workspace { inset:0; }
+.world-command-view .world-people { left:auto; right:8px; }
+.world-command-view .world-sidebar { right:auto; left:8px; }
+.world-command-view .world-detail-compass { right:auto; left:16px; }
+.world-command-view .world-stage[data-location]::after { right:auto; left:172px; }
+.shared-game-shell > .hall-screen { top:var(--shell-top); bottom:var(--shell-bottom); padding:24px; }
+.shared-game-shell > .side-panel { z-index:100; top:calc(var(--shell-top) + 8px); bottom:calc(var(--shell-bottom) + 8px); max-height:none; }
+.shared-game-shell > .quick-menu { z-index:100; bottom:calc(var(--shell-bottom) + 8px); }
+.shared-game-shell > .placement-banner { z-index:90; bottom:calc(var(--shell-bottom) + 8px); }
+@media(max-width:1100px){
+ .shared-game-shell { --shell-top:112px; }
+ .shared-game-shell > .hud-top { flex-wrap:wrap; gap:4px; align-content:center; }
+ .shared-game-shell .hud-top-right { margin-left:auto; }
+}
+@media(max-width:600px){
+ .shared-game-shell { --shell-top:112px; --shell-bottom:264px; }
+ .shared-game-shell > .hud-top { flex-direction:column; align-items:stretch; padding:4px 8px; gap:4px; }
+ .shared-game-shell .resource-bar { flex-wrap:nowrap; gap:4px; }
+ .shared-game-shell .resource-chip { flex:1; min-width:0; padding:2px 4px; gap:4px; }
+ .shared-game-shell .resource-chip .icon-medallion { width:24px; height:24px; }
+ .shared-game-shell .resource-chip .icon { width:20px; height:20px; }
+ .shared-game-shell .resource-chip .amount { font-size:11px; }
+ .shared-game-shell .resource-chip .rate { font-size:9px; }
+ .shared-game-shell .hud-top-right { width:100%; gap:4px; margin:0; min-height:44px; }
+ .shared-game-shell .hud-top-right > * { min-width:0; flex:1; padding:2px 4px; font-size:10px; overflow:hidden; }
+ .shared-game-shell > .hud-bottom { display:grid; grid-template-columns:136px minmax(0,1fr); grid-template-rows:44px minmax(0,1fr); gap:8px; }
+ .shared-minimap-host { grid-column:1; grid-row:2; }
+ .shared-minimap-host .minimap-surface { height:128px; }
+ .shared-minimap-host .minimap-controls { display:none; }
+ .shared-scene-host { grid-column:1 / -1; grid-row:1; }
+ .shared-scene-host .scene-switcher { display:flex; gap:4px; }
+ .shared-scene-host .scene-btn { flex:1; min-width:0; min-height:44px; padding:4px; font-size:10px; white-space:nowrap; justify-content:center; }
+ .shared-command-column { grid-column:2; grid-row:2; gap:4px; }
+ .shared-common-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+ .shared-common-actions .hud-btn { min-width:0; min-height:44px; padding:2px; flex-direction:row; gap:4px; font-size:10px; }
+ .shared-common-actions .hud-btn .icon { width:20px; height:20px; }
+ .shared-context-tools .world-dock-commands { overflow:visible; }
+ .shared-context-tools .world-mobile-quick { display:flex; flex-wrap:wrap; gap:4px; }
+ .shared-context-tools .world-mobile-quick .small-btn { flex:1; min-height:36px; }
+ .shared-context-tools .world-dock-menu > summary { display:block; min-height:36px; padding:8px; }
+ .shared-context-tools .world-dock-menu[open] { position:fixed; bottom:var(--shell-bottom); right:8px; width:min(320px,calc(100vw - 16px)); max-height:50dvh; overflow-y:auto; z-index:95; background:var(--surface-deep); border:1px solid var(--gilt-line); }
+ .shared-context-tools .world-dock-menu .world-advanced-body { position:static; }
+ .world-command-view .world-detail-compass { right:auto; left:8px; }
+ .shared-game-shell > .hall-screen { padding:16px; }
+}

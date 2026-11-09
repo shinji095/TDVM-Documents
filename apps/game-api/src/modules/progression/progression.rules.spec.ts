@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ageIndexForLevel, carnageFor, techMaxLevel, engineStats, resolveSiege, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, defenseBonus, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
+  nextRegionMineLevel, npcDefinition, regionDistance, regionMarchSeconds, regionLaunchPoint, inRegion,
   heroMaxVitals, heroVitals, heroSkillSlots, drinkPotion, heroAutoDrink, heroCastSkills, heroStrength, sixSlots, heroSkillList, skillEffect, skillMp, skillLevelNeed, heroPassives, sumBonus,
 } from './progression.rules';
 
@@ -525,10 +526,21 @@ describe('building limits and defences', () => {
   const definition = (code) => config.buildings.definitions.find((candidate) => candidate.code === code);
 
   it('allows one of each ordinary building, as on the wiki', () => {
-    // Civilian Houses are the wiki's one exception, at ten.
-    for (const candidate of config.buildings.definitions.filter((item) => !item.instant && item.code !== 'CIVILIAN_HOUSE')) {
+    // Civilian Houses are the wiki's one exception, at ten; mines live in the Region.
+    for (const candidate of config.buildings.definitions.filter((item) => !item.instant && item.code !== 'CIVILIAN_HOUSE' && item.area !== 'REGION')) {
       expect(buildingLimit(config, candidate), candidate.code).toBe(1);
     }
+  });
+
+  it('spreads mines through the Region as the Town Hall grows', () => {
+    const sawmill = definition('SAWMILL');
+    const at = (level: number) => buildingLimit(config, sawmill, { age: 'SAVAGE', buildings: [{ buildingCode: 'TOWN_HALL', level }], research: [] });
+    expect(at(1)).toBe(1);
+    expect(at(3)).toBe(2);
+    expect(at(20)).toBe(5);
+    for (let level = 2; level <= 20; level++) expect(at(level)).toBeGreaterThanOrEqual(at(level - 1));
+    expect(nextRegionMineLevel(config, 1)).toBe(3);
+    expect(nextRegionMineLevel(config, 20)).toBeNull();
   });
 
   it('allows many pieces of wall', () => {
@@ -761,5 +773,59 @@ describe('hero vitals, potions and skills', () => {
   it('weakens a hero with no health left', () => {
     expect(heroStrength(config, { hp: 0, mp: 0, maxHp: 100, maxMp: 1 })).toBe(config.heroes.vitals.strength_at_zero_hp);
     expect(heroStrength(config, { hp: 100, mp: 0, maxHp: 100, maxMp: 1 })).toBe(1);
+  });
+});
+
+describe('the Region', () => {
+  const region = config.region;
+
+  it('launches local expeditions at the nearest gate without any World projection', () => {
+    for (const mob of region.mobs) {
+      const gate = regionLaunchPoint(config, mob.x, mob.y);
+      expect(gate.x).toBeGreaterThanOrEqual(region.city.x);
+      expect(gate.x).toBeLessThan(region.city.x + region.city.width);
+      expect(gate.y).toBeGreaterThanOrEqual(region.city.y);
+      expect(gate.y).toBeLessThan(region.city.y + region.city.height);
+      expect(regionDistance(config, mob.x, mob.y)).toBe(Math.hypot(mob.x - gate.x, mob.y - gate.y));
+    }
+  });
+  const inCity = (x: number, y: number) => x >= region.city.x && x < region.city.x + region.city.width && y >= region.city.y && y < region.city.y + region.city.height;
+
+  it('has five plots of each resource, each for its own mine, inside the grid and off the city', () => {
+    const seen = new Set<string>();
+    for (const resource of ['WOOD', 'STONE', 'FOOD', 'GOLD']) expect(region.deposits.filter((d) => d.resource === resource)).toHaveLength(5);
+    for (const plot of [...region.deposits, ...region.mobs]) {
+      expect(plot.x).toBeGreaterThanOrEqual(0);
+      expect(plot.y).toBeGreaterThanOrEqual(0);
+      expect(plot.x).toBeLessThan(region.width);
+      expect(plot.y).toBeLessThan(region.height);
+      expect(inCity(plot.x, plot.y)).toBe(false);
+      expect(seen.has(`${plot.x}:${plot.y}`)).toBe(false);
+      seen.add(`${plot.x}:${plot.y}`);
+    }
+    for (const plot of region.deposits) expect(inRegion(config, plot.building)).toBe(true);
+    expect(inRegion(config, 'BARRACKS')).toBe(false);
+  });
+
+  it('starts every city with its mines on Region plots, none on the city ground', () => {
+    const starter = config.city.starter_state;
+    expect(starter.buildings.some((b) => inRegion(config, b.code))).toBe(false);
+    for (const building of starter.region_buildings) {
+      expect(region.deposits.find((d) => d.id === building.deposit)?.building).toBe(building.code);
+    }
+  });
+
+  it('finds Region mobs alongside world camps, and marches to them quickly', () => {
+    expect(npcDefinition(config, region.mobs[0].code)?.kind).toBe('REGION');
+    expect(npcDefinition(config, config.npc_enemies.definitions[0].code)).toBe(config.npc_enemies.definitions[0]);
+    for (const mob of region.mobs) {
+      const distance = regionDistance(config, mob.x, mob.y);
+      expect(distance).toBeGreaterThanOrEqual(1);
+      expect(regionMarchSeconds(config, distance)).toBeLessThan(marchSeconds(config, 1) * 2);
+    }
+    // The further out, the harder.
+    const near = region.mobs.find((mob) => mob.level === 1);
+    const far = region.mobs.find((mob) => mob.level === 30);
+    expect(regionDistance(config, far.x, far.y)).toBeGreaterThan(regionDistance(config, near.x, near.y));
   });
 });

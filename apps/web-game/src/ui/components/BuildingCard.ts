@@ -18,6 +18,7 @@ const STATUS_LABELS: Record<string, string> = {
 export interface BuildingCardOptions {
   onClose: () => void;
   onUpgraded: () => void;
+  onMove?: (id: string, code: string) => void;
 }
 
 /**
@@ -82,6 +83,14 @@ export class BuildingCard {
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
     this.element.appendChild(header);
+
+    if (this.options.onMove && !['SAWMILL','FARM','QUARRY','GOLD_MINE'].includes(code)) {
+      const move = el('button', { className: 'small-btn building-card-action', text: t('Di chuyển công trình') });
+      move.disabled = !['ACTIVE','COMPLETED'].includes(status);
+      if (move.disabled) move.title = t('Chờ công trình xây hoặc nâng cấp xong trước khi di chuyển');
+      move.onclick = () => { if (this.buildingId) this.options.onMove?.(this.buildingId, code); };
+      this.element.append(move);
+    }
 
     if (DEFENSES.has(code)) {
       this.element.appendChild(el('p', { className: 'unit-subtitle', text: t('Tường, tháp và cổng giúp quân giữ thành chống lại kẻ cướp phá.') }));

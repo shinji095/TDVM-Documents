@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { MarchService } from '../army/march.service';
@@ -155,8 +156,6 @@ export class SiegeService {
   }
 
   private async loadConfig() {
-    const version = await this.prisma.gameConfigVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { version: 'desc' } });
-    if (!version) throw new Error('No active game configuration found');
-    return version.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

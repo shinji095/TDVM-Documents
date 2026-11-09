@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -19,6 +20,30 @@ export class BuildingService {
     private prisma: PrismaService,
     private resourceService: ResourceService,
   ) {}
+
+  async move(playerId: string, buildingId: string, gridX: number, gridY: number) {
+    const city = await this.prisma.city.findUnique({ where: { playerId } });
+    if (!city) throw new NotFoundException('City not found');
+    await this.settleConstruction(city.id);
+    const config = await this.loadGameConfig();
+    return this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${city.id}))`;
+      const buildings = await tx.building.findMany({ where: { cityId: city.id } });
+      const building = buildings.find(b => b.id === buildingId);
+      if (!building) throw new NotFoundException('Building not found');
+      if (building.area === 'REGION') throw new PrerequisiteNotMetException('Mỏ tài nguyên phải ở đúng vị trí trong ngoại thành');
+      const queue = await tx.constructionQueue.findFirst({ where: { buildingId, status: 'IN_PROGRESS' } });
+      if (queue || building.level < 1) throw new PrerequisiteNotMetException('Chờ công trình xây hoặc nâng cấp xong trước khi di chuyển');
+      const footprint = config.buildings.footprints[building.buildingCode];
+      const others = buildings.filter(b => b.id !== buildingId && b.area !== 'REGION');
+      if (['WALL','WATCH_TOWER','GATE'].includes(building.buildingCode)) {
+        if (!inDefenseArea(config, gridX, gridY)) throw new InvalidPositionException('Phòng thủ phải nằm trong khu vực thành');
+        if (others.some(b => this.checkOverlap(gridX,gridY,footprint.width,footprint.height,b.gridX,b.gridY,config.buildings.footprints[b.buildingCode].width,config.buildings.footprints[b.buildingCode].height))) throw new BuildingOverlapException();
+      } else this.validatePlacement(gridX, gridY, footprint, others, config);
+      const moved = await tx.building.update({ where: { id: building.id }, data: { gridX, gridY } });
+      return { building: { id: moved.id, buildingCode: moved.buildingCode, gridX: moved.gridX, gridY: moved.gridY, level: moved.level, area: moved.area } };
+    });
+  }
 
   async findAll(playerId: string) {
     const city = await this.prisma.city.findUnique({
@@ -46,6 +71,7 @@ export class BuildingService {
           level: building.level,
           gridX: building.gridX,
           gridY: building.gridY,
+          area: building.area,
           footprint: gameConfig.buildings.footprints[building.buildingCode],
           status: this.statusOf(building, queue),
           productionResource: buildingDef?.production_resource || null,
@@ -115,6 +141,18 @@ export class BuildingService {
     };
   }
 
+  /** Resolve a private world deposit to canonical legacy storage coordinates. */
+  private async resolveBuildPlacement(tx: any, cityId: string, dto: CreateBuildingDto, config: any) {
+    if (!dto.regionSpotId) return { gridX: dto.gridX, gridY: dto.gridY };
+    const spot = await tx.regionSpot.findFirst({ where: { id: dto.regionSpotId, cityId } });
+    const deposit = spot && config.region?.deposits.find((p: any) => p.id === spot.key);
+    const definition = this.getBuildingDefinition(dto.buildingCode, config);
+    if (!spot || !deposit || deposit.building !== dto.buildingCode || definition?.area !== 'REGION' || dto.gridX !== spot.x || dto.gridY !== spot.y) {
+      throw new NotFoundException('Region deposit not found or mismatched');
+    }
+    return { gridX: deposit.x, gridY: deposit.y };
+  }
+
   async create(playerId: string, dto: CreateBuildingDto) {
     const city = await this.prisma.city.findUnique({
       where: { playerId },
@@ -141,6 +179,9 @@ export class BuildingService {
     const { state } = await this.loadCityState(playerId);
 
     return await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${city.id}))`;
+      city.buildings = await tx.building.findMany({ where: { cityId: city.id } });
+      const placement = await this.resolveBuildPlacement(tx, city.id, dto, gameConfig);
       // 1. Check construction queue
       const activeQueue = await tx.constructionQueue.findFirst({
         where: {
@@ -169,14 +210,23 @@ export class BuildingService {
         throw new PrerequisiteNotMetException(`Chưa đủ điều kiện: ${unmetLabels(requirements)}`);
       }
 
-      // 4. Validate placement
+      // 4. Validate placement: mines on a free plot of their kind in the Region, the rest on the city's ground.
+      const area = buildingDef.area === 'REGION' ? 'REGION' : 'CITY';
       const footprint = gameConfig.buildings.footprints[dto.buildingCode];
-      this.validatePlacement(dto.gridX, dto.gridY, footprint, city.buildings, gameConfig);
+      if (area === 'REGION') {
+        this.validateRegionPlot(placement.gridX, placement.gridY, dto.buildingCode, city.buildings, gameConfig);
+      } else {
+        this.validatePlacement(placement.gridX, placement.gridY, footprint, city.buildings.filter((b) => b.area !== 'REGION'), gameConfig);
+      }
 
       // 5. Check building limit
       const sameTypeCount = city.buildings.filter(b => b.buildingCode === dto.buildingCode).length;
-      const maxSameType = buildingLimit(gameConfig, buildingDef);
+      const maxSameType = buildingLimit(gameConfig, buildingDef, state);
       if (sameTypeCount >= maxSameType) {
+        if (area === 'REGION' && maxSameType < buildingLimit(gameConfig, buildingDef)) {
+          const next = gameConfig.region.mines_per_type.find(([, count]: [number, number]) => count > maxSameType);
+          throw new BuildingLimitReachedException(`Cần ${BUILDING_NAMES.TOWN_HALL} cấp ${next[0]} để xây thêm ${BUILDING_NAMES[dto.buildingCode] ?? dto.buildingCode}`);
+        }
         throw new BuildingLimitReachedException(`Chỉ được có ${maxSameType} ${BUILDING_NAMES[dto.buildingCode] ?? dto.buildingCode}`);
       }
       // Defences go up piece by piece at once, through their own route.
@@ -196,8 +246,9 @@ export class BuildingService {
           cityId: city.id,
           buildingCode: dto.buildingCode,
           level: 0,
-          gridX: dto.gridX,
-          gridY: dto.gridY,
+          gridX: placement.gridX,
+          gridY: placement.gridY,
+          area,
         },
       });
 
@@ -211,8 +262,8 @@ export class BuildingService {
           buildingId: building.id,
           buildingCode: dto.buildingCode,
           targetLevel: 1,
-          gridX: dto.gridX,
-          gridY: dto.gridY,
+          gridX: placement.gridX,
+          gridY: placement.gridY,
           status: 'IN_PROGRESS',
           startedAt: now,
           completesAt,
@@ -237,6 +288,7 @@ export class BuildingService {
           level: 0,
           gridX: building.gridX,
           gridY: building.gridY,
+          area,
           status: 'UNDER_CONSTRUCTION',
           createdAt: building.createdAt,
         },
@@ -286,6 +338,7 @@ export class BuildingService {
     const settled = state.buildings.find(b => (b as any).id === buildingId) ?? building;
 
     return await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${city.id}))`;
       // 1. Check construction queue
       const activeQueue = await tx.constructionQueue.findFirst({
         where: {
@@ -508,6 +561,7 @@ export class BuildingService {
     if (!inDefenseArea(gameConfig, gridX, gridY)) throw new InvalidPositionException('Ngoài khu vực xây tường');
     const footprints = gameConfig.buildings.footprints;
     const taken = city.buildings.some((b) => {
+      if (b.area === 'REGION') return false;
       const footprint = footprints[b.buildingCode];
       return gridX >= b.gridX && gridX < b.gridX + footprint.width && gridY >= b.gridY && gridY < b.gridY + footprint.height;
     });
@@ -516,6 +570,10 @@ export class BuildingService {
     const limit = buildingLimit(gameConfig, definition);
     if (count >= limit) throw new BuildingLimitReachedException(`Chỉ được có ${limit} ${BUILDING_NAMES[buildingCode] ?? buildingCode}`);
     return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${city.id}))`;
+      const fresh = await tx.building.findMany({where:{cityId:city.id}});
+      if(fresh.some(b=>b.area!=='REGION' && this.checkOverlap(gridX,gridY,1,1,b.gridX,b.gridY,footprints[b.buildingCode].width,footprints[b.buildingCode].height)))throw new BuildingOverlapException();
+      if(fresh.filter(b=>b.buildingCode===buildingCode).length>=limit)throw new BuildingLimitReachedException('Đã đủ số công trình loại này');
       await this.resourceService.deductResources(city.id, this.calculateCost(buildingCode, 1, gameConfig), tx);
       const building = await tx.building.create({ data: { cityId: city.id, buildingCode, level: 1, gridX, gridY } });
       return { building: { id: building.id, buildingCode, level: 1, gridX, gridY, footprint: footprints[buildingCode], construction: null } };
@@ -537,6 +595,7 @@ export class BuildingService {
     const share = gameConfig.buildings.defense.refund_share;
     const refund = Object.fromEntries(Object.entries<number>(this.calculateCost(building.buildingCode, 1, gameConfig)).map(([code, amount]) => [code, Math.floor(amount * share)]));
     return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${city.id}))`;
       // deleteMany, so a second click finds nothing and refunds nothing.
       const removed = await tx.building.deleteMany({ where: { id: building.id } });
       if (removed.count === 0) throw new NotFoundException('Building not found');
@@ -570,6 +629,16 @@ export class BuildingService {
       )) {
         throw new BuildingOverlapException();
       }
+    }
+  }
+
+  /** A mine goes on a Region plot of its own kind that nothing stands on yet. */
+  private validateRegionPlot(gridX: number, gridY: number, buildingCode: string, existingBuildings: any[], gameConfig: any) {
+    const plot = gameConfig.region.deposits.find((deposit: any) => deposit.x === gridX && deposit.y === gridY);
+    if (!plot) throw new InvalidPositionException('Chỉ xây mỏ trên ô mỏ của Vùng');
+    if (plot.building !== buildingCode) throw new InvalidPositionException(`Ô này dành cho ${BUILDING_NAMES[plot.building] ?? plot.building}`);
+    if (existingBuildings.some((b) => b.area === 'REGION' && b.gridX === gridX && b.gridY === gridY)) {
+      throw new BuildingOverlapException();
     }
   }
 
@@ -646,15 +715,6 @@ export class BuildingService {
   }
 
   async loadGameConfig() {
-    const configVersion = await this.prisma.gameConfigVersion.findFirst({
-      where: { status: 'ACTIVE' },
-      orderBy: { version: 'desc' },
-    });
-
-    if (!configVersion) {
-      throw new Error('No active game configuration found');
-    }
-
-    return configVersion.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

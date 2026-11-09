@@ -20,6 +20,7 @@ import { GuildModule } from './modules/guild/guild.module';
 import { TradeModule } from './modules/trade/trade.module';
 import { ReligionModule } from './modules/religion/religion.module';
 import { ProgressionModule } from './modules/progression/progression.module';
+import { RegionModule } from './modules/region/region.module';
 import { HealthController } from './health/health.controller';
 import configuration from './config/configuration';
 
@@ -42,6 +43,7 @@ import configuration from './config/configuration';
     WorldModule,
     AdminModule,
     ProgressionModule,
+    RegionModule,
     ItemModule,
     HeroModule,
     GuildModule,

@@ -7,6 +7,7 @@ stay in `apps/web-game/tools/art-sources/`; only normalized runtime images ship 
 | Runtime path | Content | Source |
 |---|---|---|
 | `civilizations/<civ>/rendered/` | Four eras of buildings, ground and decoration | `tools/blender/render.py` |
+| `building-art-manifest.json` | Building dimensions, alpha/bounds checks, source revisions and hashes | Native Blender family audit |
 | `construction/` | Sites and scaffolds with anchors | Blender building pipeline |
 | `world/` | Terrain, region IDs and named map data | `tools/blender/render_world_map.py` |
 | `civilizations/<civ>/units/portraits/*-realistic*.webp` | Heroes, soldiers, siege engines, merchants and missionaries | Three atlas normalizers |
@@ -50,3 +51,5 @@ reviewed at `/interface-review.html` using local sample data, with no account or
 Building geometry, world region IDs, anchors and picking data use their active original art.
 They are not replaced by static UI illustrations. The fallback procedural city textures are
 retained for missing-kit recovery.
+
+The harmonized building release uses staged renders and a preflight publisher; see [BUILDING_ART_STYLE.md](BUILDING_ART_STYLE.md). Runtime consumers continue sharing the existing civilization kit paths.

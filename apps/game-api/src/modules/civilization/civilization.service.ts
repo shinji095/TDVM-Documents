@@ -1,3 +1,4 @@
+import { activeGameConfig } from '../../database/active-config';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 
@@ -62,15 +63,6 @@ export class CivilizationService {
   }
 
   private async loadGameConfig() {
-    const configVersion = await this.prisma.gameConfigVersion.findFirst({
-      where: { status: 'ACTIVE' },
-      orderBy: { version: 'desc' },
-    });
-
-    if (!configVersion) {
-      throw new Error('No active game configuration found');
-    }
-
-    return configVersion.config as any;
+    return activeGameConfig(this.prisma);
   }
 }

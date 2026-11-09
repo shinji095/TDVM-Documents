@@ -1,8 +1,8 @@
 async page => {
  const errors=[],missing=[],apiRequests=[];page.on('request',r=>{if(r.url().includes('/api/v1/'))apiRequests.push(r.url());});page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))missing.push(r.url());});
  await page.goto('http://localhost:5173/interface-review.html');await page.waitForFunction(()=>document.body.dataset.reviewReady==='true');
- await page.setViewportSize({width:1440,height:900});await page.getByRole('button',{name:'Bản đồ',exact:true}).click();
- await page.locator('.world-place.siege-city').first().waitFor();
+ await page.setViewportSize({width:1440,height:900});await page.locator('.scene-btn[data-scene=world]').click();
+ await page.getByRole('button',{name:'Toàn thế giới',exact:true}).click();await page.locator('.world-place.siege-city').first().waitFor();
  const pixels=await page.evaluate(async()=>{
   const {territoryPixels,TERRITORY_COLORS}=await import('/src/ui/components/territory-map.ts');const w=24,h=16,ids=new Uint8ClampedArray(w*h*4);
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)ids[(y*w+x)*4]=x<12?1:2;
@@ -39,7 +39,7 @@ async page => {
  await page.getByRole('searchbox',{name:'Tìm địa điểm trên bản đồ'}).fill('not-a-real-place');if(!await page.locator('.world-atlas .empty-state').isVisible())throw Error('Empty search');
  await page.locator('.world-map-overlay .side-panel-close').click();
  for(const [width,height]of [[1440,900],[1024,768],[390,844],[320,568],[844,390]]){
-  await page.setViewportSize({width,height});await page.getByRole('button',{name:'Bản đồ',exact:true}).click();await page.locator('.world-place.siege-city').first().waitFor();
+  await page.setViewportSize({width,height});await page.locator('.scene-btn[data-scene=world]').click();await page.getByRole('button',{name:'Toàn thế giới',exact:true}).click();await page.locator('.world-place.siege-city').first().waitFor();
   await page.getByRole('button',{name:'Xem toàn bản đồ',exact:true}).click();await page.screenshot({path:`docs/ui-preview/political-${width}x${height}.png`,animations:'disabled'});
   await page.locator('.world-atlas summary').click();await page.getByRole('combobox',{name:'Loại địa điểm'}).selectOption('zones');
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error(`Overflow ${width}`);

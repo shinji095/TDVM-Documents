@@ -8,6 +8,8 @@ import { SetUserRoleDto } from './dto/set-user-role.dto';
 import { ActivateConfigDto } from './dto/activate-config.dto';
 import { UpdateGameConfigDto } from './dto/update-game-config.dto';
 
+const { assertRegionConfigCompatible, RegionConfigConflictError } = require('../../../scripts/region-config-guard.cjs');
+
 const RESOURCE_CODES = ['WOOD', 'STONE', 'FOOD', 'GOLD'] as const;
 
 @Injectable()
@@ -306,10 +308,17 @@ export class AdminService {
   }
 
   async activateConfigVersion(dto: ActivateConfigDto) {
-    const target = await this.prisma.gameConfigVersion.findUnique({ where: { version: dto.version } });
-    if (!target) throw new NotFoundException('Config version not found');
-
     await this.prisma.$transaction(async (tx) => {
+      // Serialize compatibility checks and activation with Region/world placement.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(73412089)`;
+      const target = await tx.gameConfigVersion.findUnique({ where: { version: dto.version } });
+      if (!target) throw new NotFoundException('Config version not found');
+      try {
+        await assertRegionConfigCompatible(tx, [target.config]);
+      } catch (error) {
+        if (error instanceof RegionConfigConflictError) throw new BadRequestException(error.message);
+        throw error;
+      }
       await tx.gameConfigVersion.updateMany({ data: { status: 'INACTIVE' } });
       await tx.gameConfigVersion.update({
         where: { version: dto.version },

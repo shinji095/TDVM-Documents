@@ -1,0 +1,56 @@
+{
+  "grove-oak": {
+    "file": "grove-oak.webp",
+    "sourceBounds": [
+      9,
+      12,
+      512,
+      493
+    ]
+  },
+  "grove-palms": {
+    "file": "grove-palms.webp",
+    "sourceBounds": [
+      537,
+      11,
+      987,
+      499
+    ]
+  },
+  "grove-pine": {
+    "file": "grove-pine.webp",
+    "sourceBounds": [
+      1030,
+      16,
+      1515,
+      493
+    ]
+  },
+  "rocks": {
+    "file": "rocks.webp",
+    "sourceBounds": [
+      18,
+      610,
+      495,
+      963
+    ]
+  },
+  "scrub": {
+    "file": "scrub.webp",
+    "sourceBounds": [
+      528,
+      616,
+      1011,
+      953
+    ]
+  },
+  "elephant": {
+    "file": "elephant.webp",
+    "sourceBounds": [
+      1078,
+      581,
+      1505,
+      958
+    ]
+  }
+}

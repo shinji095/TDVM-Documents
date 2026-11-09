@@ -27,3 +27,9 @@ not the shipping portrait pipeline. Render experiments to a separate output dire
 shipping `units.json` catalog is maintained by `tools/clean-legacy-art.py` and points to WebP portraits.
 Some MakeHuman/MPFB helpers are shared with procedural figures and are retained as authoring code.
 The gitignored `vendor/` folder is a local authoring dependency, not shipped game content.
+
+## Harmonized building family
+
+Buildings opt into `configure_building_style`: AgX highlight rolloff, neutral warm sunlight, subdued sky fill, wider shadow penumbra and a gentle radius-1 painterly finish. Camera, 2x resolution, footprints, anchors, smoke markers and alpha are still derived from the native models. World region-ID renders do not opt into this profile. Rome's later fortress keeps have a terracotta hip roof and red standards; other civilizations keep their authored domes, obelisks and roof forms.
+
+Use `--output-root .art-cache/buildings-v2 --resume` for resumable staging. Each completed sprite records a SHA-256 revision of the authoring sources. `--resume` reuses only sprites from that exact revision. Stage all 25 building pieces through four eras for each civilization, then verify with `tools/verify-building-sprites.py` in Blender. `tools/publish-building-art.py` refuses incomplete audits, changed images or altered gameplay footprints/anchors before updating runtime assets.
