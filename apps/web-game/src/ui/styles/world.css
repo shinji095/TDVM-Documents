@@ -235,3 +235,24 @@
   .world-command-view .world-dock-menu[open] > summary { color: var(--gilt-bright); }
   .world-command-view .world-dock-menu .world-advanced-body { position: static; max-width: none; padding: 8px; }
 }
+
+/* Contested zones: the war room list and the zone's own panel. */
+.world-room-row.world-zone-row { border-left-color: var(--gilt-hair); gap: 1px; }
+.world-room-row.world-zone-row.ready { border-left-color: #2ea84a; }
+.world-room-row.world-zone-row.joinable { border-left-color: #e2572f; background: rgba(226, 87, 47, 0.12); }
+.world-room-row.world-zone-row.at-war { border-left-color: #e6c02e; }
+.world-zone-status { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.world-zone-row.joinable .world-zone-status, .world-zone-row.ready .world-zone-status { color: var(--gilt-bright); }
+.world-back { margin-bottom: var(--space-2); }
+.world-zone-facts { display: grid; gap: 2px; margin: var(--space-2) 0; }
+.world-zone-facts > div { display: flex; justify-content: space-between; gap: var(--space-2); }
+.world-zone-facts dt { color: var(--ink-dim); }
+.world-zone-facts dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.world-war-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: var(--space-2) 0; padding: 0; list-style: none; counter-reset: war-step; }
+.world-war-steps li { counter-increment: war-step; padding: 4px 2px; color: var(--ink-dim); font-size: 11px; text-align: center; background: var(--surface-deep); border-bottom: 2px solid var(--gilt-hair); }
+.world-war-steps li::before { content: counter(war-step) ". "; }
+.world-war-steps li[aria-current] { color: var(--gilt-bright); font-weight: 700; border-bottom-color: var(--gilt-bright); }
+.world-zone-headline { font-weight: 600; font-variant-numeric: tabular-nums; }
+.world-zone-sent { color: var(--gilt-bright); font-weight: 600; }
+.world-zone-confirm { display: flex; gap: var(--space-1); }
+.world-zone-confirm .world-attack { flex: 1; }

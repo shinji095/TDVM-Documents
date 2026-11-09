@@ -72,8 +72,8 @@ export function installReviewApi(civ: string, state: ReviewState) {
   const npcs = { lairs: { cooldownSeconds: 0, usedToday: 0, dailyLimit: 10 }, enemies: empty ? [] : catalog.npcs };
   const zones = empty ? [] : catalog.zones.map((zone, index) => ({ ...zone,
     garrison: { INFANTRY: 600 }, owner: index % 5 === 4 ? null : { civilization: CIVS[index % 4], guildId: `sample-guild-${index % 4}`, guildName: ['Đại Bàng', 'Sông Nile', 'Bất Tử', 'Thiên Long'][index % 4] },
-    war: index === 1 ? { id: 'sample-zone-war', attackerGuild: 'Đại Bàng', attackerCiv: 'ROME', startsInSeconds: 3600, mySide: null } : null,
-    declareBlock: 'Bản xem trước không thay đổi dữ liệu game.', outpostBlock: 'Bản xem trước không thay đổi dữ liệu game.',
+    war: index === 1 ? { id: 'sample-zone-war', attackerGuild: 'Đại Bàng', attackerCiv: 'ROME', startsInSeconds: 3600, mySide: 'ATTACK' } : null,
+    declareBlock: index === 2 ? null : 'Bản xem trước không thay đổi dữ liệu game.', outpostBlock: 'Bản xem trước không thay đổi dữ liệu game.',
   }));
   const siegeCities = empty ? [] : catalog.sieges.map((city, index) => ({ ...city,
     holder: { civilization: city.civilization, guildId: index === 1 ? 'sample-guild' : null, guildName: index === 1 ? 'Đại Bàng' : null, since: null },
@@ -100,7 +100,7 @@ export function installReviewApi(civ: string, state: ReviewState) {
     [armyApi, { getAll: () => ({ units: empty ? [] : units.map(unit => ({ unitCode: unit.code, name: unit.name, class: unit.line, quantity: 120, stats: unit.stats, updatedAt: now })), totalSize: empty ? 0 : 2400, marching: 0, maxSize: 10000 }), getTrainingQueue: () => ({ queue: null }) }],
     [heroApi, { overview: () => heroes }], [itemApi, { list: () => ({ items: empty ? [] : catalog.items }) }], [questApi, { getAll: () => ({ quests: empty ? [] : catalog.quests }) }],
     [worldApi, { listNpcs: (min: any, max: any, bounds: any) => ({...npcs,total:catalog.worldNpcTotal,enemies:npcs.enemies.filter(n=>(min===undefined||n.level>=min)&&(max===undefined||n.level<=max)&&(!bounds || (n.x>=bounds.x0&&n.x<=bounds.x1&&n.y>=bounds.y0&&n.y<=bounds.y1))).slice(0,300)}) }], [regionApi, { overview: () => region }], [tradeApi, { overview: () => trade }], [religionApi, { overview: () => religion }],
-    [guildApi, { overview: () => guild, zones: () => ({ zones, outposts: [], outpostCost: 1000, declareGold: 10000 }), sieges: () => ({ cities: siegeCities, rules: { declareGold: 10000, prepSeconds: 3600, winGlory: 1000, capitalRequiresHeld: 2 } }) }],
+    [guildApi, { overview: () => guild, zones: () => ({ zones, outposts: [], outpostCost: 1000, declareGold: 10000, prepSeconds: 7200 }), sieges: () => ({ cities: siegeCities, rules: { declareGold: 10000, prepSeconds: 3600, winGlory: 1000, capitalRequiresHeld: 2 } }) }],
     [marchApi, { overview: () => marches, targets: () => ({ targets: [] }), cities: () => ({ cities: [] }) }],
     [resourceApi, { getAll: () => ({ resources: ['WOOD', 'STONE', 'FOOD', 'GOLD'].map(resourceCode => ({ resourceCode, amount: 45000, productionPerHour: 1200, storageCapacity: 100000, productionRemainder: 0, updatedAt: now })), lastUpdateAt: now }) }],
     [cityApi, { getOverview: () => ({ city: { id: 'sample-city', name: profile.cityName }, buildingCount: 14, armySize: 2400 }) }],

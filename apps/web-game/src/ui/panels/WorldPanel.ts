@@ -26,7 +26,7 @@ export class WorldPanel {
   }
 
   private buildHeader(): HTMLElement {
-    const header = panelHeader(t('Thế Giới — NPC'), () => this.options.onClose(), 'action-world');
+    const header = panelHeader(t('Trại & Hang'), () => this.options.onClose(), 'action-world');
     return header;
   }
 

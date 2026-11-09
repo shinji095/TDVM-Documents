@@ -100,6 +100,8 @@ export interface ZonesOverview {
   outposts: OutpostInfo[];
   outpostCost: number;
   declareGold: number;
+  /** How long after a declaration the battle is fought. */
+  prepSeconds: number;
 }
 
 export const guildApi = {

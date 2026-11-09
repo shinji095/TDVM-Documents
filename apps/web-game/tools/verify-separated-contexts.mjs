@@ -33,8 +33,8 @@ try {
  await page.getByRole('button',{name:'Vào thành',exact:true}).first().click();
  assert.equal(await page.locator('.region-screen').count(),0);
  assert.equal(await page.locator('.scene-btn[data-scene=city]').getAttribute('aria-current'),'page');
- await page.locator('.scene-btn[data-scene=hall]').click();await page.locator('.hall-metrics').waitFor();
- assert.equal(await page.getByRole('tab').count(),4);
+ assert.equal(await page.locator('.scene-btn').count(),3);
+ assert.equal(await page.locator('.kingdom-rail .world-roster-tabs [role=tab]').count(),4);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({ok:true,checks:['four-contexts','private-local-region','world-excludes-private-spots','local-distance','explicit-scene-navigation','mobile','hall'],screenshots:out}));
+ console.log(JSON.stringify({ok:true,checks:['three-contexts','private-local-region','world-excludes-private-spots','local-distance','explicit-scene-navigation','mobile','kingdom-rail'],screenshots:out}));
 }catch(e){await page.screenshot({path:`${out}/failure.png`});throw e;}finally{await browser.close();}

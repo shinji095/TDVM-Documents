@@ -657,6 +657,7 @@ export class MarchService {
       id: march.id,
       campName,
       kind: march.kind,
+      zoneWarId: march.zoneWarId ?? null,
       coordinateSpace: march.coordinateSpace ?? 'WORLD',
       npcEnemyId: march.npcEnemyId,
       targetCityId: march.targetCityId,

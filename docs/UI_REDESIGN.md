@@ -88,3 +88,14 @@ world scale. Current zone owners drive colors and unique-province counts; owners
 replace one legend. Nine map layers and a searchable place finder expose the existing zone,
 siege, temple, outpost, trade, NPC and saved-coordinate interactions. Source findings, version
 limits and supported-feature mapping are in `docs/MINISTRY_OF_WAR_MAP_RESEARCH.md`.
+
+## Ministry shell
+
+The Hall scene and the management menu are gone; each feature now has one name and one main way in. It supersedes the Hall/City/Region/World switcher in `WORLD_COMMAND_LAYOUT.md`.
+
+- Three places sit next to the minimap: City, Region, World.
+- Four ministries on the dock open tabbed panels: Interior (Buildings, Research, Age), Military (Troops, Heroes), War (Camps & Lairs, War Room), Foreign affairs (Guild, Merchants, Religion). A building opens its ministry's tab.
+- `components/kingdom-rail.ts` is the left column in every scene: next objective, running and idle queues, roster. World mounts its live roster there.
+- Panels open where the player is; only the War Room moves to the World map. Escape closes a panel in every scene.
+- The Hall's content moved: metrics to Profile, queues and roster to the rail, offices to the ministries. Language and logout are on Profile; the bag is in the top bar.
+- Badges mark heroes and missionaries with unspent points; an incoming march raises an alert in the top bar.

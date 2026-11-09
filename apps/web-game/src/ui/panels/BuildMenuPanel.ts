@@ -39,7 +39,7 @@ export class BuildMenuPanel {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
 
-    const header = panelHeader(t('Xây Dựng Công Trình'), () => this.options.onClose(), 'action-build');
+    const header = panelHeader(t('Công Trình'), () => this.options.onClose(), 'action-build');
 
     const body = el('div', { className: 'side-panel-body' });
 

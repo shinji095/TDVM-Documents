@@ -27,11 +27,11 @@ try {
   await page.locator('.scene-btn[data-scene=world]').click();await page.locator('[data-entity-id=home]').waitFor();await page.waitForTimeout(800);
   await page.screenshot({path:`${out}/${civ.toLowerCase()}-desktop.png`});
  }
- await page.setViewportSize({width:390,height:844});await page.locator('.world-people').evaluate(e=>e.open=false);await page.waitForTimeout(400);
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(400);
  await page.screenshot({path:`${out}/mobile.png`});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- await page.locator('.world-people > summary').click();
+ await page.locator('.rail-toggle').click();
  // The roster can be collapsed for touch without losing access to any group.
- await page.locator('.world-people > summary').click();
+ await page.locator('.rail-toggle').click();
  await page.locator('.scene-btn[data-scene=region]').click();await page.locator('[data-entity-id=region-home]').waitFor();
  await page.locator('.scene-btn[data-scene=world]').click();await page.locator('[data-entity-id=home]').waitFor();
  assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,layout,checks:['map-fills-width','left-roster-three-groups','bottom-minimap-scenes','faith-overlay-changes-pixels','intel-open-close','four-biomes-civilizations','mobile-no-overflow','context-switch'],screenshots:out}));

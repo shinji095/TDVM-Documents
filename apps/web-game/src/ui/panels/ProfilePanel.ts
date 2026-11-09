@@ -5,12 +5,11 @@ import { artFrame, personArt } from '../art';
 import { playerApi, type PlayerOverview, type Tally } from '../../services/api/player-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
-import { locale, t } from '../../i18n';
+import { getLang, LANGUAGES, locale, setLang, t } from '../../i18n';
 
 export interface ProfilePanelOptions {
   onClose: () => void;
-  /** Opens another of the HUD's panels: the heroes or the guild, from here. */
-  onOpen: (panel: 'heroes' | 'guild' | 'army') => void;
+  onLogout: () => void;
 }
 
 /** The lord's own page, like Ministry of War's personal information: standing, realm, forces and record. */
@@ -111,11 +110,14 @@ export class ProfilePanel {
     ]));
 
     const actions = el('div', { className: 'profile-actions' });
-    for (const [label, panel] of [[t('Anh hùng'), 'heroes'], [t('Quân đội'), 'army'], [t('Bang hội'), 'guild']] as const) {
-      const button = el('button', { className: 'small-btn', text: label });
-      button.addEventListener('click', () => this.options.onOpen(panel));
+    for (const lang of LANGUAGES.filter((entry) => entry.code !== getLang())) {
+      const button = el('button', { className: 'small-btn', text: lang.label });
+      button.addEventListener('click', () => setLang(lang.code));
       actions.appendChild(button);
     }
+    const logout = el('button', { className: 'small-btn', text: t('Đăng xuất') });
+    logout.addEventListener('click', () => this.options.onLogout());
+    actions.appendChild(logout);
     body.appendChild(actions);
 
     this.element.appendChild(body);

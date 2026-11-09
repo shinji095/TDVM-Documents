@@ -27,10 +27,7 @@
 .minimap-controls button { flex: 1; min-width: 0; min-height: 44px; font-size: 18px; }
 .minimap-status { display: block; margin-top: var(--minimap-gap); }
 [data-city-minimap] { position: fixed; right: 16px; bottom: 144px; z-index: 25; }
-body:has(.world-map-overlay) [data-city-minimap],
-body:has(.hall-screen) [data-city-minimap],
-body:has(.side-panel.visible) [data-city-minimap],
-body:has(.building-card.visible) [data-city-minimap] { display: none; }
+body:has(.world-map-overlay) [data-city-minimap] { display: none; }
 @media (max-width: 620px) {
   [data-city-minimap] { right: 8px; bottom: 140px; width: 256px; }
   .minimap-surface { height: 88px; }

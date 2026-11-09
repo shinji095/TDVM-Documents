@@ -51,9 +51,9 @@ try {
   assert.ok(before.includes(`${expectedTime} mỗi chiều`),`${before} vs ${duration}`);
   const food = new Intl.NumberFormat('vi-VN').format(march.foodSpent);
   assert.ok(before.includes(`${food} lương thực`),`${before} vs ${food}`);
-  await page.reload(); await page.locator('.scene-btn[data-scene=hall]').click();
-  await page.locator('.hall-metrics').waitFor();
+  await page.reload(); await page.locator('.player-chip').click();
+  await page.locator('.profile-highlights').waitFor();
   assert.deepEqual(spots(await read('region')),spots(region));
-  await page.screenshot({path:'/private/tmp/civ-unified-map/hall-live.png',fullPage:true});
-  console.log(JSON.stringify({ok:true,checks:['private-policy','persisted-reload','local-distance','region-target-payload','preview-time-food-match','live-hall'],distance:march.distance,seconds:duration,food:march.foodSpent}));
+  await page.screenshot({path:'/private/tmp/civ-unified-map/profile-live.png',fullPage:true});
+  console.log(JSON.stringify({ok:true,checks:['private-policy','persisted-reload','local-distance','region-target-payload','preview-time-food-match','live-profile'],distance:march.distance,seconds:duration,food:march.foodSpent}));
 } finally { await browser.close(); await api.dispose(); }

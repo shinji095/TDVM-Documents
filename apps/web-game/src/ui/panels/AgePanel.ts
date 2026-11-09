@@ -33,7 +33,7 @@ export class AgePanel {
   private render(state: ProgressionState) {
     const scrollTop = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = panelHeader(t('Thời Kỳ'), () => this.options.onClose(), 'action-world');
+    const header = panelHeader(t('Thời Đại'), () => this.options.onClose(), 'action-world');
     const body = el('div', { className: 'side-panel-body' });
 
     const ladder = el('ol', { className: 'age-ladder' });

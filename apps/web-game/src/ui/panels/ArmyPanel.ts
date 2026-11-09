@@ -78,7 +78,7 @@ export class ArmyPanel {
   }
 
   private buildHeader(): HTMLElement {
-    const header = panelHeader(t('Quân Đội'), () => this.options.onClose(), 'action-army');
+    const header = panelHeader(t('Binh Lính'), () => this.options.onClose(), 'action-army');
     return header;
   }
 

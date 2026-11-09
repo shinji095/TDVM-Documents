@@ -1,4 +1,14 @@
 async page => {
+  const MINISTRY_OF = { build: 'interior', research: 'interior', army: 'military', heroes: 'military', world: 'war', guild: 'foreign', trade: 'foreign', religion: 'foreign' };
+  const TAB_LABEL = { build: 'Công trình', army: 'Binh lính' };
+  async function openMinistry(page, key, label) {
+    await page.locator(`[data-ministry="${MINISTRY_OF[key]}"]`).click();
+    await page.locator('.ministry-tab').filter({ hasText: new RegExp(`^${TAB_LABEL[key] ?? label}`) }).click();
+  }
+  async function openQuests(page) {
+    if (await page.locator('.kingdom-rail.collapsed').count()) await page.locator('.rail-toggle').click();
+    await page.locator('.rail-objective-open').click();
+  }
   const errors = [], missing = [], apiRequests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400 && response.url().includes('/assets/')) missing.push(response.url()); });
@@ -8,16 +18,16 @@ async page => {
   const ready = () => page.waitForFunction(() => document.body.dataset.reviewReady === 'true');
   await ready();
   const definitions = [
-    ['build', 'Xây dựng', false], ['research', 'Nghiên cứu', true], ['army', 'Quân đội', true],
+    ['build', 'Công trình', true], ['research', 'Nghiên cứu', true], ['army', 'Quân đội', true],
     ['heroes', 'Anh hùng', true], ['trade', 'Thương nhân', true], ['religion', 'Tôn giáo', true],
     ['guild', 'Bang hội', true], ['world', 'Trại & Hang', true], ['quest', 'Nhiệm vụ', false], ['item', 'Túi đồ', false],
     ['age', 'age', false], ['profile', 'profile', false],
   ];
   async function openPanel(key, label, menu) {
     if (menu) {
-      await page.getByRole('button', { name: 'Quản lý', exact: true }).click();
-      await page.locator('.quick-menu-tile').filter({ hasText: label }).click();
-    } else if (key === 'age') await page.locator('.age-chip:not(.realm-chip)').click();
+      await openMinistry(page, key, label);
+    } else if (key === 'quest') await openQuests(page);
+    else if (key === 'age') await page.locator('.age-chip:not(.realm-chip)').click();
     else if (key === 'profile') await page.locator('.player-chip').click();
     else await page.getByRole('button', { name: label, exact: true }).click();
     const panel = page.locator(`[data-panel="${key}"]`);
@@ -41,12 +51,13 @@ async page => {
     if (await panel.isVisible()) throw new Error(`Panel did not close: ${key}`);
     checked.push(key);
   }
-  await page.getByRole('button', { name: 'Quản lý', exact: true }).click();
+  await openMinistry(page, 'army', 'Binh lính');
   await page.keyboard.press('Escape');
-  if (await page.locator('.quick-menu').isVisible()) throw new Error('Escape did not close management menu');
+  if (await page.locator('.army-panel').isVisible() || await page.locator('.ministry-tabs').isVisible()) throw new Error('Escape did not close the ministry');
 
   await page.locator('.scene-btn[data-scene=world]').click();
   await page.locator('.world-terrain').evaluate(image => image.decode());
+  await page.locator('.world-command-view').evaluate(view => view.classList.add('intel-open'));
   await page.locator('.world-legend').waitFor();
   await page.screenshot({ animations: 'disabled', path: 'docs/ui-preview/world-desktop.png' });
   await page.keyboard.press('Escape');
@@ -105,8 +116,7 @@ async page => {
   await page.selectOption('#review-screen', 'city'); await ready();
   for (const mode of ['empty', 'error']) {
     await page.selectOption('#review-state', mode); await ready();
-    await page.getByRole('button', { name: 'Quản lý', exact: true }).click();
-    await page.locator('.quick-menu-tile').filter({ hasText: 'Thương nhân' }).click();
+    await openMinistry(page, 'trade', 'Thương nhân');
     const expected = mode === 'empty' ? '.trade-panel .empty-state' : '.trade-panel .panel-error';
     await page.locator(expected).waitFor();
   }

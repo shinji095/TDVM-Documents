@@ -13,7 +13,7 @@ export interface QuestPanelOptions {
 }
 
 /** Quest objectives and rewards come from the config as codes; these are what the player reads. */
-const OBJECTIVE_LABELS: Record<string, string> = {
+export const OBJECTIVE_LABELS: Record<string, string> = {
   SELECT_CIVILIZATION: t('Chọn nền văn minh'),
   BUILD: t('Xây dựng'),
   UPGRADE: t('Nâng cấp'),

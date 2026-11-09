@@ -1,0 +1,91 @@
+import { el } from '../dom';
+import { iconMarkup, type IconName } from '../icons';
+import { t } from '../../i18n';
+
+export type MinistryPanel = 'build' | 'research' | 'age' | 'army' | 'heroes' | 'world' | 'guild' | 'trade' | 'religion';
+/** A tab opens a panel where the player is, except the War Room, which lives on the world map. */
+export type MinistryTarget = MinistryPanel | 'war-room';
+
+interface Ministry {
+  key: string;
+  icon: IconName;
+  label: string;
+  tabs: Array<{ target: MinistryTarget; label: string }>;
+}
+
+const MINISTRIES: Ministry[] = [
+  { key: 'interior', icon: 'action-build', label: t('Nội chính'), tabs: [
+    { target: 'build', label: t('Công trình') }, { target: 'research', label: t('Nghiên cứu') }, { target: 'age', label: t('Thời đại') },
+  ] },
+  { key: 'military', icon: 'action-army', label: t('Quân đội'), tabs: [
+    { target: 'army', label: t('Binh lính') }, { target: 'heroes', label: t('Anh hùng') },
+  ] },
+  { key: 'war', icon: 'action-map', label: t('Chiến tranh'), tabs: [
+    { target: 'world', label: t('Trại & Hang') }, { target: 'war-room', label: t('Phòng chiến tranh') },
+  ] },
+  { key: 'foreign', icon: 'action-guild', label: t('Đối ngoại'), tabs: [
+    { target: 'guild', label: t('Bang hội') }, { target: 'trade', label: t('Thương nhân') }, { target: 'religion', label: t('Tôn giáo') },
+  ] },
+];
+
+/** The four ministries on the dock, and the tabs of whichever one is open. */
+export class MinistryBar {
+  readonly element = el('nav', { className: 'ministry-bar', attrs: { 'aria-label': t('Các bộ') } });
+  readonly tabs = el('nav', { className: 'ministry-tabs', attrs: { 'aria-label': t('Chức năng của bộ') } });
+  private readonly buttons = new Map<string, HTMLButtonElement>();
+  private readonly lastTab = new Map<string, MinistryTarget>();
+  private active: Ministry | null = null;
+  private target: string | null = null;
+  private badges: Partial<Record<MinistryTarget, number>> = {};
+
+  constructor(private readonly onSelect: (target: MinistryTarget) => void, private readonly onClose: () => void) {
+    for (const ministry of MINISTRIES) {
+      const button = el('button', { className: 'ministry-btn', attrs: { type: 'button', 'data-ministry': ministry.key, 'aria-pressed': 'false' } }) as HTMLButtonElement;
+      button.append(el('span', { className: 'icon', html: iconMarkup(ministry.icon) }), el('span', { text: ministry.label }));
+      button.addEventListener('click', () => {
+        if (this.active === ministry) this.onClose();
+        else this.onSelect(this.lastTab.get(ministry.key) ?? ministry.tabs[0].target);
+      });
+      this.buttons.set(ministry.key, button);
+      this.element.appendChild(button);
+    }
+    this.tabs.hidden = true;
+  }
+
+  /** Lights what's open. Returns whether the panel belongs to a ministry and so shows the tabs. */
+  setActive(panel: string | null): boolean {
+    const ministry = MINISTRIES.find((candidate) => candidate.tabs.some((tab) => tab.target === panel)) ?? null;
+    if (ministry && panel && panel !== 'war-room') this.lastTab.set(ministry.key, panel as MinistryTarget);
+    this.active = ministry;
+    this.target = panel;
+    this.buttons.forEach((button, key) => {
+      button.classList.toggle('active', key === ministry?.key);
+      button.setAttribute('aria-pressed', String(key === ministry?.key));
+    });
+    this.renderTabs();
+    return ministry !== null;
+  }
+
+  setBadges(badges: Partial<Record<MinistryTarget, number>>) {
+    this.badges = badges;
+    for (const ministry of MINISTRIES) {
+      const button = this.buttons.get(ministry.key)!;
+      button.querySelector('.hud-badge')?.remove();
+      const count = ministry.tabs.reduce((sum, tab) => sum + (badges[tab.target] ?? 0), 0);
+      if (count) button.appendChild(el('span', { className: 'hud-badge', text: String(count), attrs: { title: t('{0} việc cần xử lý', count) } }));
+    }
+    this.renderTabs();
+  }
+
+  private renderTabs() {
+    this.tabs.hidden = !this.active;
+    this.tabs.replaceChildren();
+    for (const tab of this.active?.tabs ?? []) {
+      const button = el('button', { className: 'ministry-tab', text: tab.label, attrs: { type: 'button' } });
+      if (tab.target === this.target) button.setAttribute('aria-current', 'page');
+      if (this.badges[tab.target]) button.appendChild(el('span', { className: 'hud-badge', text: String(this.badges[tab.target]) }));
+      button.addEventListener('click', () => this.onSelect(tab.target));
+      this.tabs.appendChild(button);
+    }
+  }
+}

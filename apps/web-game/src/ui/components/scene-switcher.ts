@@ -3,14 +3,12 @@ import { iconMarkup, type IconName } from '../icons';
 import { t } from '../../i18n';
 
 /**
- * The four places the game is played in, as in the classic browser strategy layout:
- * the Hall (the court where the realm is run), the City (buildings), the Region
- * (the land around the city) and the World (the whole atlas).
+ * The three places the game is played in, as in the classic browser strategy layout:
+ * the City (buildings), the Region (the land around the city) and the World (the whole atlas).
  */
-export type SceneKey = 'hall' | 'city' | 'region' | 'world';
+export type SceneKey = 'city' | 'region' | 'world';
 
 const SCENES: Array<{ key: SceneKey; icon: IconName; label: string; hint: string }> = [
-  { key: 'hall', icon: 'action-menu', label: t('Đại sảnh'), hint: t('Triều chính, anh hùng, nghiên cứu, bang hội') },
   { key: 'city', icon: 'action-build', label: t('Thành'), hint: t('Công trình và tuyển quân') },
   { key: 'region', icon: 'action-world', label: t('Vùng'), hint: t('Ngoại thành riêng: mỏ tài nguyên và quái nhỏ') },
   { key: 'world', icon: 'action-map', label: t('Thế giới'), hint: t('Lãnh thổ, vùng tranh chấp, công thành') },

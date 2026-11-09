@@ -211,6 +211,7 @@ export class GuildService {
       outposts: await this.outposts.describeAll(city, player, config),
       outpostCost: config.outposts.cost_gold,
       declareGold: config.guilds.declare_gold,
+      prepSeconds: config.guilds.prep_seconds,
     };
   }
 

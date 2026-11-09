@@ -5,7 +5,9 @@ export interface March {
   coordinateSpace: 'WORLD' | 'REGION' | 'REGION_LEGACY';
   id: string;
   campName: string;
-  kind: 'NPC' | 'PLUNDER';
+  kind: 'NPC' | 'PLUNDER' | 'WAR';
+  /** Set when this army was sent to a declared zone war or siege. */
+  zoneWarId?: string | null;
   npcEnemyId: string | null;
   targetCityId: string | null;
   loot: Record<string, number> | null;

@@ -27,6 +27,8 @@ export interface MarchTarget {
   cooldownLabel: string;
   forLair?: boolean;
   blocked?: string;
+  /** Seconds until the army must have arrived, checked against the chosen heroes' speed. */
+  deadlineSeconds?: () => number;
   underway: boolean;
   spent: boolean;
   verb: string;
@@ -79,8 +81,10 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     summary.textContent = t('{0}/{1} lính · {2} mỗi chiều · {3} lương thực', formatNumber(heads), formatNumber(capacity), formatDuration(seconds), formatNumber(food))
       + (tooMuch ? t(' (tối đa {0})', formatNumber(maxFood)) : '')
       + (leaders.length === 0 ? t(' · cần anh hùng dẫn quân') : tooMany ? t(' · quá sức chỉ huy') : '');
-    summary.classList.toggle('over', tooMuch || tooMany || leaders.length === 0);
-    send.disabled = heads === 0 || leaders.length === 0 || tooMany || tooMuch || cooling || underway || spent || Boolean(target.blocked);
+    const tooLate = target.deadlineSeconds !== undefined && seconds > target.deadlineSeconds();
+    if (tooLate) summary.textContent += t(' · không kịp đến trước giờ giao tranh');
+    summary.classList.toggle('over', tooMuch || tooMany || leaders.length === 0 || tooLate);
+    send.disabled = heads === 0 || leaders.length === 0 || tooMany || tooMuch || cooling || underway || spent || tooLate || Boolean(target.blocked);
   };
 
   const picker = el('div', { className: 'hero-picker' });
