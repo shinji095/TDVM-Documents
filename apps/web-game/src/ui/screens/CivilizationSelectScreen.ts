@@ -4,7 +4,7 @@ import { playerApi } from '../../services/api/player-api';
 import { civilizationIllustration } from '../../game/art/asset-urls';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
-import type { CivilizationSummary } from '../../types/api.types';
+import type { CivilizationSummary, Gender } from '../../types/api.types';
 import { t } from '../../i18n';
 
 export interface CivilizationSelectOptions { onSelected: () => void }
@@ -18,6 +18,7 @@ const CIVILIZATION_COPY: Record<string, [string, string]> = {
 export class CivilizationSelectScreen {
   private root: HTMLElement;
   private selected: CivilizationSummary | null = null;
+  private gender: Gender = 'FEMALE';
   private busy = false;
 
   constructor(private options: CivilizationSelectOptions) {
@@ -65,7 +66,22 @@ export class CivilizationSelectScreen {
       grid.appendChild(card);
     }
     confirm.addEventListener('click', () => void this.handleSelect(confirm));
-    this.root.append(grid, confirm);
+    this.root.append(grid, this.genderPicker(), confirm);
+  }
+
+  private genderPicker() {
+    const group = el('div', { className: 'civ-gender', attrs: { role: 'group', 'aria-label': t('Giới tính anh hùng chính') } });
+    group.appendChild(el('span', { text: t('Anh hùng chính') }));
+    for (const [value, label] of [['FEMALE', t('Nữ')], ['MALE', t('Nam')]] as [Gender, string][]) {
+      const button = el('button', { className: 'small-btn', text: label, attrs: { type: 'button', 'aria-pressed': String(value === this.gender), 'data-gender': value } });
+      button.addEventListener('click', () => {
+        if (this.busy) return;
+        this.gender = value;
+        group.querySelectorAll('button').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      });
+      group.appendChild(button);
+    }
+    return group;
   }
 
   private showError(message: string) {
@@ -81,7 +97,7 @@ export class CivilizationSelectScreen {
     confirm.textContent = t('Đang thiết lập thành phố...');
     this.root.setAttribute('aria-busy', 'true');
     try {
-      await playerApi.selectCivilization(this.selected.id);
+      await playerApi.selectCivilization(this.selected.id, this.gender);
       showToast(t('Đã chọn {0}! Thành phố của bạn đã được thiết lập.', this.selected.name), 'success');
       this.options.onSelected();
     } catch (error) {

@@ -5,6 +5,7 @@ import { CivilizationAlreadySelectedException, PrerequisiteNotMetException } fro
 import { ResourceService } from '../resource/resource.service';
 import { adjustLoyalty } from '../city/civic';
 import { carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed } from '../progression/progression.rules';
+import type { Gender } from '../hero/character-names';
 
 @Injectable()
 export class PlayerService {
@@ -23,7 +24,7 @@ export class PlayerService {
       include: {
         civilization: true,
         guildMember: { include: { guild: { select: { name: true } } } },
-        city: { include: { buildings: true, armyUnits: true, heroes: { select: { level: true, marchId: true } }, outposts: { select: { garrison: true } }, temples: { select: { id: true } } } },
+        city: { include: { buildings: true, armyUnits: true, heroes: { select: { level: true, marchId: true, isMain: true, gender: true } }, outposts: { select: { garrison: true } }, temples: { select: { id: true } } } },
       },
     });
     if (!player?.city) throw new NotFoundException('Player not found');
@@ -51,6 +52,7 @@ export class PlayerService {
     const stationed = city.outposts.reduce((sum, outpost) => sum + count(outpost.garrison as any), 0);
     return {
       name: player.username,
+      mainHeroGender: city.heroes.find((hero) => hero.isMain)?.gender ?? 'FEMALE',
       cityName: city.name,
       civilization: player.civilization ? { code: player.civilization.code, name: player.civilization.name } : null,
       level: player.level,
@@ -173,7 +175,7 @@ export class PlayerService {
     };
   }
 
-  async selectCivilization(playerId: string, civilizationId: string) {
+  async selectCivilization(playerId: string, civilizationId: string, gender: Gender = 'FEMALE') {
     // Check if player already has civilization
     const player = await this.prisma.player.findUnique({
       where: { id: playerId },
@@ -276,6 +278,11 @@ export class PlayerService {
             },
           });
         }
+      }
+
+      const main = gameConfig.heroes.main;
+      if (!(await tx.hero.findFirst({ where: { cityId: city.id, isMain: true } }))) {
+        await tx.hero.create({ data: { cityId: city.id, name: player.username, gender, rarity: main.rarity, isMain: true, ...main.attributes } });
       }
 
       return { player: updatedPlayer, city };

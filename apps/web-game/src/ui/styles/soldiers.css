@@ -123,15 +123,17 @@
 
 .unit-stats {
   display: grid;
-  gap: 3px;
+  /* One shared set of columns: the longest label and value size them, in any language. */
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 3px 6px;
   margin-bottom: 7px;
 }
 
 .unit-stat {
   display: grid;
-  grid-template-columns: 30px 1fr 38px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 6px;
   font-size: 11px;
   color: #cbbd9f;
 }
@@ -228,7 +230,7 @@
 .army-panel .unit-rank { top: auto; bottom: 0; left: 0; clip-path: none; min-width: 28px; }
 .army-panel .unit-name { font-family: var(--font-display); font-size: var(--soldier-title); line-height: 1.2; }
 .army-panel .unit-subtitle { color: var(--soldier-muted); font-size: var(--soldier-small); }
-.army-panel .unit-stat { color: var(--soldier-text); grid-template-columns: 28px minmax(0, 1fr) 32px; }
+.army-panel .unit-stat { color: var(--soldier-text); }
 .army-panel .cost-row { gap: var(--soldier-space-1); }
 .army-panel .cost-chip { font-size: var(--soldier-small); padding: 2px var(--soldier-space-1); border-radius: var(--soldier-radius); }
 .army-panel .unit-action { flex-wrap: wrap; justify-content: flex-start; gap: var(--soldier-space-2); }

@@ -164048,62 +164048,320 @@
       ]
     ],
     "names": {
-      "ROME": [
-        "Marcus",
-        "Lucius",
-        "Gaius",
-        "Titus",
-        "Quintus",
-        "Aurelius",
-        "Decimus",
-        "Flavius",
-        "Tiberius",
-        "Valerius",
-        "Cassius",
-        "Septimus"
-      ],
-      "EGYPT": [
-        "Ahmose",
-        "Thutmose",
-        "Ramses",
-        "Horemheb",
-        "Amenhotep",
-        "Seti",
-        "Khafre",
-        "Imhotep",
-        "Merneith",
-        "Hatshepsut",
-        "Kamose",
-        "Sneferu"
-      ],
-      "PERSIA": [
-        "Cyrus",
-        "Darius",
-        "Xerxes",
-        "Artaxerxes",
-        "Rustam",
-        "Mithridates",
-        "Bahram",
-        "Khosrow",
-        "Arash",
-        "Farhad",
-        "Shapur",
-        "Ardashir"
-      ],
-      "ZHONGGUO": [
-        "Hàn Tín",
-        "Vệ Thanh",
-        "Lý Tĩnh",
-        "Nhạc Phi",
-        "Quan Vũ",
-        "Trương Phi",
-        "Triệu Vân",
-        "Mã Siêu",
-        "Hoàng Trung",
-        "Tôn Vũ",
-        "Bạch Khởi",
-        "Mông Điềm"
-      ]
+      "ROME": {
+        "HERO": {
+          "MALE": [
+            "Marcus",
+            "Lucius",
+            "Gaius",
+            "Titus",
+            "Quintus",
+            "Aurelius",
+            "Decimus",
+            "Flavius",
+            "Tiberius",
+            "Valerius",
+            "Cassius",
+            "Septimus"
+          ],
+          "FEMALE": [
+            "Aurelia",
+            "Valeria",
+            "Livia",
+            "Octavia",
+            "Agrippina",
+            "Cornelia",
+            "Fulvia",
+            "Claudia",
+            "Julia",
+            "Antonia",
+            "Hortensia",
+            "Drusilla"
+          ]
+        },
+        "MERCHANT": {
+          "MALE": [
+            "Caecilius",
+            "Umbricius",
+            "Rabirius",
+            "Vestorius",
+            "Cluvius",
+            "Sestius",
+            "Oppius",
+            "Faberius",
+            "Naevius",
+            "Sittius"
+          ],
+          "FEMALE": [
+            "Eumachia",
+            "Naevoleia",
+            "Plotia",
+            "Lollia",
+            "Annia",
+            "Vibia",
+            "Sestia",
+            "Helvia"
+          ]
+        },
+        "MISSIONARY": {
+          "MALE": [
+            "Numa",
+            "Spurinna",
+            "Scaevola",
+            "Cotta",
+            "Metellus",
+            "Lentulus",
+            "Attus",
+            "Nigidius",
+            "Albinus",
+            "Verrius"
+          ],
+          "FEMALE": [
+            "Occia",
+            "Licinia",
+            "Fonteia",
+            "Tuccia",
+            "Junia",
+            "Minucia",
+            "Aemilia",
+            "Postumia"
+          ]
+        }
+      },
+      "EGYPT": {
+        "HERO": {
+          "MALE": [
+            "Ahmose",
+            "Thutmose",
+            "Ramses",
+            "Horemheb",
+            "Amenhotep",
+            "Seti",
+            "Khafre",
+            "Kamose",
+            "Sneferu",
+            "Psamtik",
+            "Taharqa",
+            "Mentuhotep"
+          ],
+          "FEMALE": [
+            "Merneith",
+            "Hatshepsut",
+            "Ahhotep",
+            "Sobekneferu",
+            "Tausret",
+            "Nefertiti",
+            "Tiye",
+            "Neithhotep",
+            "Nitocris",
+            "Arsinoe"
+          ]
+        },
+        "MERCHANT": {
+          "MALE": [
+            "Harkhuf",
+            "Weni",
+            "Wenamun",
+            "Nehsi",
+            "Henenu",
+            "Sabni",
+            "Mekhu",
+            "Pepinakht",
+            "Khnumhotep",
+            "Senbi"
+          ],
+          "FEMALE": [
+            "Naunakhte",
+            "Meryt",
+            "Nofret",
+            "Senet",
+            "Henut",
+            "Tuya",
+            "Tahat",
+            "Baketamun"
+          ]
+        },
+        "MISSIONARY": {
+          "MALE": [
+            "Imhotep",
+            "Ptahhotep",
+            "Bakenkhonsu",
+            "Menkheperre",
+            "Pinedjem",
+            "Manetho",
+            "Nebwenenef",
+            "Hapuseneb",
+            "Petosiris",
+            "Herihor"
+          ],
+          "FEMALE": [
+            "Shepenwepet",
+            "Amenirdis",
+            "Neferure",
+            "Karomama",
+            "Henuttawy",
+            "Maatkare",
+            "Isetemkheb",
+            "Nesikhons"
+          ]
+        }
+      },
+      "PERSIA": {
+        "HERO": {
+          "MALE": [
+            "Cyrus",
+            "Darius",
+            "Xerxes",
+            "Artaxerxes",
+            "Rustam",
+            "Mithridates",
+            "Bahram",
+            "Khosrow",
+            "Arash",
+            "Farhad",
+            "Shapur",
+            "Ardashir"
+          ],
+          "FEMALE": [
+            "Artemisia",
+            "Apranik",
+            "Gordiya",
+            "Banu",
+            "Youtab",
+            "Gurdafarid",
+            "Purandokht",
+            "Azarmidokht",
+            "Atossa",
+            "Pantea"
+          ]
+        },
+        "MERCHANT": {
+          "MALE": [
+            "Mahyar",
+            "Farrukh",
+            "Behzad",
+            "Zarmihr",
+            "Dadbeh",
+            "Mehrdad",
+            "Piruz",
+            "Burzin",
+            "Homayun",
+            "Kaveh"
+          ],
+          "FEMALE": [
+            "Golnar",
+            "Parisa",
+            "Mahin",
+            "Nasrin",
+            "Yasaman",
+            "Mahrokh",
+            "Simin",
+            "Laleh"
+          ]
+        },
+        "MISSIONARY": {
+          "MALE": [
+            "Zartosht",
+            "Kartir",
+            "Tansar",
+            "Adurbad",
+            "Jamasp",
+            "Frashoshtra",
+            "Medyomah",
+            "Ostanes",
+            "Mazdak",
+            "Mani"
+          ],
+          "FEMALE": [
+            "Pouruchista",
+            "Hvovi",
+            "Freni",
+            "Thriti",
+            "Dughdova",
+            "Arnavaz",
+            "Shahrnaz",
+            "Zarin"
+          ]
+        }
+      },
+      "ZHONGGUO": {
+        "HERO": {
+          "MALE": [
+            "Hàn Tín",
+            "Vệ Thanh",
+            "Lý Tĩnh",
+            "Nhạc Phi",
+            "Quan Vũ",
+            "Trương Phi",
+            "Triệu Vân",
+            "Mã Siêu",
+            "Hoàng Trung",
+            "Tôn Vũ",
+            "Bạch Khởi",
+            "Mông Điềm"
+          ],
+          "FEMALE": [
+            "Phàn Lê Hoa",
+            "Hoa Mộc Lan",
+            "Lương Hồng Ngọc",
+            "Tần Lương Ngọc",
+            "Bình Dương",
+            "Mục Quế Anh",
+            "Phụ Hảo",
+            "Tôn Thượng Hương",
+            "Tuân Quán",
+            "Lã Mẫu"
+          ]
+        },
+        "MERCHANT": {
+          "MALE": [
+            "Phạm Lãi",
+            "Lã Bất Vi",
+            "Đoan Mộc Tứ",
+            "Bạch Khuê",
+            "Y Đốn",
+            "Mi Trúc",
+            "Thạch Sùng",
+            "Thẩm Vạn Tam",
+            "Huyền Cao",
+            "Tang Hoằng Dương"
+          ],
+          "FEMALE": [
+            "Ba Thanh",
+            "Hoàng Đạo Bà",
+            "Trác Văn Quân",
+            "Luy Tổ",
+            "Tiết Đào",
+            "Tô Huệ",
+            "Tiết Linh Vân",
+            "Lư Mi Nương"
+          ]
+        },
+        "MISSIONARY": {
+          "MALE": [
+            "Huyền Trang",
+            "Cưu Ma La Thập",
+            "Pháp Hiển",
+            "Đạt Ma",
+            "Trương Đạo Lăng",
+            "Cát Hồng",
+            "Khâu Xứ Cơ",
+            "Giám Chân",
+            "Nghĩa Tịnh",
+            "Huệ Năng"
+          ],
+          "FEMALE": [
+            "Ngư Huyền Cơ",
+            "Ngụy Hoa Tồn",
+            "Tôn Bất Nhị",
+            "Trí Tiên",
+            "Tịnh Kiểm",
+            "Lý Quý Lan",
+            "Tạ Tự Nhiên",
+            "Diệu Thiện"
+          ]
+        }
+      }
     },
     "slots": {
       "HELM": "Mũ",

@@ -179,7 +179,7 @@
 .ministry-btn .hud-badge { position:absolute; top:3px; right:3px; }
 .ministry-tab .hud-badge { margin-left:6px; }
 
-.ministry-tabs { position:absolute; z-index:101; top:calc(var(--shell-top) + 8px); right:16px; width:var(--ministry-width); height:calc(var(--ministry-tabs) - 4px); display:flex; gap:4px; }
+.ministry-tabs { position:absolute; z-index:101; top:calc(var(--shell-top) + 8px); left:16px; width:var(--ministry-width); height:calc(var(--ministry-tabs) - 4px); display:flex; gap:4px; }
 .ministry-tab { flex:1; min-width:0; padding:4px 8px; color:var(--ink-dim); font:600 13px var(--font-ui); white-space:nowrap; background:var(--surface-deep); border:1px solid var(--gilt-line); border-radius:var(--radius-small) var(--radius-small) 0 0; cursor:pointer; }
 .ministry-tab:hover { color:var(--ink); border-color:var(--gilt); }
 .ministry-tab[aria-current] { color:var(--gilt-bright); border-color:var(--gilt-bright); box-shadow:inset 0 -3px 0 var(--gilt-bright); }
@@ -193,11 +193,11 @@
 .shared-context-tools .world-advanced-body { position:fixed; top:auto; bottom:var(--shell-bottom); left:auto; right:16px; max-width:calc(100vw - 32px); }
 .shared-context-tools .world-dock-menu > summary { display:none; }
 
-.kingdom-rail { position:absolute; z-index:84; top:calc(var(--shell-top) + 8px); bottom:calc(var(--shell-bottom) + 8px); left:8px; width:var(--rail-width); max-width:calc(100vw - 16px); display:flex; flex-direction:column; gap:6px; pointer-events:none !important; }
+.kingdom-rail { position:absolute; z-index:84; top:calc(var(--shell-top) + 8px); bottom:calc(var(--shell-bottom) + 8px); right:8px; width:var(--rail-width); max-width:calc(100vw - 16px); display:flex; flex-direction:column; gap:6px; pointer-events:none !important; }
 .kingdom-rail > * { pointer-events:auto; flex:none; }
 .kingdom-rail.collapsed { width:auto; }
 .kingdom-rail.collapsed > :not(.rail-toggle) { display:none; }
-.rail-toggle { align-self:flex-start; display:flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; color:var(--gilt-bright); font:600 12px var(--font-ui); background:var(--surface-deep); border:1px solid var(--gilt-line); border-radius:var(--radius-small); cursor:pointer; }
+.rail-toggle { align-self:flex-end; display:flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; color:var(--gilt-bright); font:600 12px var(--font-ui); background:var(--surface-deep); border:1px solid var(--gilt-line); border-radius:var(--radius-small); cursor:pointer; }
 .kingdom-rail .rail-card, .kingdom-rail .progress-tracker { position:static; width:auto; box-sizing:border-box; padding:8px; color:var(--ink); background:var(--surface-deep); border:1px solid var(--gilt-line); border-image:none; border-radius:var(--radius-small); box-shadow:none; }
 .rail-objective { display:grid; gap:6px; }
 .rail-objective.ready { border-color:var(--gilt-bright); }
@@ -226,18 +226,19 @@
 .shared-game-shell > .world-command-view.uses-shared-chrome { --world-top:0px; --world-bottom:0px; }
 .uses-shared-chrome > .world-command-dock,.uses-shared-chrome > .world-hud,.uses-shared-chrome > .world-header { display:none; }
 .world-command-view.uses-shared-chrome .world-workspace { inset:0; }
-.uses-shared-chrome .world-map-help { left:calc(var(--rail-width) + 16px); }
 
 .shared-game-shell > .side-panel, .shared-game-shell > .hero-window { z-index:100; top:calc(var(--shell-top) + 8px); bottom:calc(var(--shell-bottom) + 8px); max-height:none; }
-.shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window { top:calc(var(--shell-top) + 8px + var(--ministry-tabs)); right:16px; left:auto; width:var(--ministry-width); height:auto; transform:none; }
+/* Panels open on the side the kingdom rail is not on. */
+.shared-game-shell > .side-panel { left:16px; right:auto; }
+.shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window { top:calc(var(--shell-top) + 8px + var(--ministry-tabs)); left:16px; right:auto; width:var(--ministry-width); height:auto; transform:none; }
 .shared-game-shell.has-ministry > .side-panel.army-panel { max-height:none; }
 .shared-game-shell > .building-card { z-index:86; bottom:calc(var(--shell-bottom) + 8px); }
-.shared-game-shell.has-ministry > .building-card { z-index:101; right:16px; left:auto; width:var(--ministry-width); transform:none; }
+.shared-game-shell.has-ministry > .building-card { z-index:101; left:16px; right:auto; width:var(--ministry-width); transform:none; }
 .shared-game-shell.has-ministry > .building-card.visible { flex-flow:row wrap; align-items:center; gap:8px; }
 .shared-game-shell.has-ministry > .building-card > * { flex:1 1 auto; margin:0; }
 .shared-game-shell.has-ministry > .building-card > :first-child { flex-basis:100%; }
 .shared-game-shell.has-ministry.has-building-card:not(.has-army-building) > .side-panel, .shared-game-shell.has-ministry.has-building-card:not(.has-army-building) > .hero-window { bottom:calc(var(--shell-bottom) + var(--building-card-height, 180px) + 16px); }
-.shared-game-shell > .placement-banner { z-index:90; bottom:calc(var(--shell-bottom) + 8px); }
+.shared-game-shell > .placement-banner { z-index:90; top:auto; bottom:calc(var(--shell-bottom) + 8px); box-sizing:border-box; width:max-content; max-width:calc(100vw - 16px); }
 
 @media(max-width:1180px){
  .shared-game-shell { --shell-bottom:160px; }
@@ -277,8 +278,8 @@
  .ministry-btn { flex-direction:column; gap:0; padding:2px; font-size:10px; min-height:44px; }
  .ministry-btn .icon { width:22px; height:22px; }
  .shared-context-tools { grid-column:2; grid-row:3; }
- .ministry-tabs { right:8px; }
- .shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window, .shared-game-shell.has-ministry > .building-card { right:8px; }
+ .ministry-tabs { left:8px; }
+ .shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window, .shared-game-shell.has-ministry > .building-card { left:8px; }
  .shared-context-tools .world-dock-commands { overflow:visible; }
  .shared-context-tools .world-mobile-quick { display:flex; flex-wrap:wrap; gap:4px; }
  .shared-context-tools .world-mobile-quick .small-btn { flex:1; min-height:36px; }
@@ -287,8 +288,6 @@
  .shared-context-tools .world-dock-menu .world-advanced-body { position:static; }
  .uses-shared-chrome .world-map-help { display:none; }
 }
-.region-screen.uses-shared-chrome .world-load-state { padding-left:calc(var(--rail-width) + 16px); }
-@media(max-width:1100px){ .region-screen.uses-shared-chrome .world-load-state { padding-left:130px; } }
 /* Phones held sideways: everything on one short row so panels keep their height. */
 @media(max-height:520px) and (min-width:601px){
  .shared-game-shell { --shell-top:52px; --shell-bottom:60px; --ministry-tabs:40px; }

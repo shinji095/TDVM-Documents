@@ -224,6 +224,8 @@
 .hero-dismiss { align-self: flex-start; }
 .hero-rename { display: flex; gap: 6px; }
 .hero-rename input { flex: 1; min-width: 0; }
+.hero-gender { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hero-gender select { min-height: 36px; }
 .hero-bag { display: flex; flex-direction: column; gap: 10px; }
 .hero-bag-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .hero-bag-chip { padding: 4px 10px; font: inherit; font-size: 12px; color: var(--ink-dim); background: var(--well); border: 1px solid var(--gilt-hair); border-radius: 999px; cursor: pointer; }

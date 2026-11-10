@@ -40,7 +40,7 @@ export class ProfilePanel {
 
     const body = el('div', { className: 'side-panel-body' });
     const top = el('div', { className: 'profile-top' });
-    top.appendChild(artFrame(personArt('hero', data.name, true), { size: 'large', portrait: true, rarity: 'gold', badge: `Lv.${data.level}` }));
+    top.appendChild(artFrame(personArt('hero', data.name, data.mainHeroGender, true), { size: 'large', portrait: true, rarity: 'gold', badge: `Lv.${data.level}` }));
     const who = el('div', { className: 'profile-who' });
     who.appendChild(el('h4', { className: 'profile-name', text: data.name }));
     who.appendChild(el('p', { text: t('{0} · Thành {1}', CIVILIZATION_LABELS[data.civilization?.code ?? ''] ?? data.civilization?.name ?? t('Chưa chọn nước'), data.cityName) }));

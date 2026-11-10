@@ -69,7 +69,7 @@ export class KingdomRail {
 
   private renderToggle() {
     const collapsed = this.element.classList.contains('collapsed');
-    this.toggle.replaceChildren(el('span', { text: t('Vương quốc') }), el('span', { text: collapsed ? '›' : '‹', attrs: { 'aria-hidden': 'true' } }));
+    this.toggle.replaceChildren(el('span', { text: t('Vương quốc') }), el('span', { text: collapsed ? '‹' : '›', attrs: { 'aria-hidden': 'true' } }));
     this.toggle.setAttribute('aria-label', collapsed ? t('Mở cột vương quốc') : t('Thu gọn cột vương quốc'));
     if (this.claimable) this.toggle.appendChild(el('span', { className: 'hud-badge', text: '!', attrs: { title: t('Có thưởng chưa nhận') } }));
   }
@@ -102,21 +102,21 @@ export class KingdomRail {
       const march = marchData?.marches.find((entry) => entry.status !== 'DONE' && entry.heroIds.includes(hero.id));
       const status = hero.busy ? t('Đang làm nhiệm vụ') : hero.woundedSeconds > 0 ? t('Đang hồi phục') : hero.lairRestSeconds > 0 ? t('Đang nghỉ') : t('Sẵn sàng');
       data.heroes.push({
-        id: hero.id, name: hero.name, portrait: personArt('hero', hero.name, hero.isMain), subtitle: `Lv.${hero.level} · ${status}`,
+        id: hero.id, name: hero.name, portrait: personArt('hero', hero.name, hero.gender, hero.isMain), subtitle: `Lv.${hero.level} · ${status}`,
         onSelect: march?.coordinateSpace?.startsWith('REGION') ? () => this.options.onLocate({ kind: 'region' }) : locate(march ? (march.status === 'RETURNING' ? march.from : march.to) : home),
       });
     }
     for (const missionary of religionData?.missionaries ?? []) {
       const temple = religionData?.temples.find((entry) => entry.id === missionary.templeId);
       data.missionaries.push({
-        id: missionary.id, name: missionary.name, portrait: personArt('missionary', missionary.name),
+        id: missionary.id, name: missionary.name, portrait: personArt('missionary', missionary.name, missionary.gender),
         subtitle: `Lv.${missionary.level} · ${missionary.busySeconds > 0 ? formatDuration(missionary.busySeconds) : temple ? `${temple.x}:${temple.y}` : t('Chưa phân công')}`,
         onSelect: locate(temple ?? home),
       });
     }
     for (const merchant of tradeData?.merchants ?? []) {
       data.merchants.push({
-        id: merchant.id, name: merchant.name, portrait: personArt('merchant', merchant.name),
+        id: merchant.id, name: merchant.name, portrait: personArt('merchant', merchant.name, merchant.gender),
         subtitle: `Lv.${merchant.level} · ${merchant.travelling ? t('Đang đến {0}', merchant.travelling.toName) : merchant.locationName ?? `${merchant.x}:${merchant.y}`}`,
         onSelect: locate({ x: merchant.x, y: merchant.y }),
       });

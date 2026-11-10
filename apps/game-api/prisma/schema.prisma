@@ -314,6 +314,8 @@ model Agent {
   cityId     String    @map("city_id")
   kind       String
   name       String
+  /// MALE or FEMALE; decides the portrait.
+  gender     String    @default("MALE")
   rarity     String
   level      Int       @default(1)
   exp        Int       @default(0)
@@ -492,6 +494,8 @@ model Hero {
   id           String    @id @default(uuid())
   cityId       String    @map("city_id")
   name         String
+  /// MALE or FEMALE; decides the portrait.
+  gender       String    @default("MALE")
   rarity       String
   isMain       Boolean   @default(false) @map("is_main")
   level        Int       @default(1)

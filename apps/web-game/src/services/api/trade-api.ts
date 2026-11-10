@@ -1,8 +1,10 @@
+import type { Gender } from '../../types/api.types';
 import { apiGet, apiPost } from './api-client';
 
 export interface AgentOffer {
   offerKey: string;
   name: string;
+  gender: Gender;
   rarity: string;
   rarityName: string;
   pointsPerLevel: number;
@@ -29,6 +31,7 @@ export interface TradeGood {
 export interface Merchant {
   id: string;
   name: string;
+  gender: Gender;
   rarity: string;
   rarityName: string;
   level: number;

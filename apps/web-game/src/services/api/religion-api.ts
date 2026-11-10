@@ -1,3 +1,4 @@
+import type { Gender } from '../../types/api.types';
 import { apiGet, apiPost } from './api-client';
 import type { AgentOffer } from './trade-api';
 import { t } from '../../i18n';
@@ -8,6 +9,7 @@ export type MissionaryAttribute = keyof typeof MISSIONARY_ATTRIBUTES;
 export interface Missionary {
   id: string;
   name: string;
+  gender: Gender;
   rarity: string;
   rarityName: string;
   level: number;

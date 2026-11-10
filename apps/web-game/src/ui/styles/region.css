@@ -4,6 +4,8 @@
 .region-locate { display: block; width: 100%; text-align: left; margin-top: 8px; min-height: 44px; }
 .region-screen .world-tools { display: flex; flex-wrap: wrap; }
 .region-screen .world-sidebar { flex-basis: 320px; }
+/* The object list sits on the side the kingdom rail is not on. */
+@media (min-width: 901px) { .region-screen .world-workspace { flex-direction: row-reverse; } }
 .region-screen .world-details { display: block; }
 .region-screen .region-mines { padding: 8px 12px; }
 @media(max-width:900px){

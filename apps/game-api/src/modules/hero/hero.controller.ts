@@ -1,5 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
+import { GENDERS, Gender } from './character-names';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { HeroService } from './hero.service';
 
@@ -28,6 +30,11 @@ export class EquipDto {
 export class RenameDto {
   @IsString()
   name: string;
+}
+
+export class GenderDto {
+  @IsIn(GENDERS)
+  gender: Gender;
 }
 
 export class LearnDto {
@@ -102,6 +109,12 @@ export class HeroController {
   @HttpCode(HttpStatus.OK)
   async rename(@Req() req: any, @Param('id') id: string, @Body() dto: RenameDto) {
     return this.heroService.rename(req.user.playerId, id, dto.name);
+  }
+
+  @Post(':id/gender')
+  @HttpCode(HttpStatus.OK)
+  async setGender(@Req() req: any, @Param('id') id: string, @Body() dto: GenderDto) {
+    return this.heroService.setMainGender(req.user.playerId, id, dto.gender);
   }
 
   @Post(':id/skills')

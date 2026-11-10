@@ -1,3 +1,4 @@
+import type { Gender } from '../../types/api.types';
 import { apiGet, apiPost } from './api-client';
 import type { PlayerProfile, SelectCivilizationResponse } from '../../types/api.types';
 
@@ -7,6 +8,7 @@ export interface Tally {
 }
 
 export interface PlayerOverview {
+  mainHeroGender: Gender;
   name: string;
   cityName: string;
   civilization: { code: string; name: string } | null;
@@ -41,7 +43,7 @@ export const playerApi = {
     return apiGet<PlayerProfile>('/players/me');
   },
 
-  selectCivilization(civilizationId: string) {
-    return apiPost<SelectCivilizationResponse>('/players/civilization', { civilizationId });
+  selectCivilization(civilizationId: string, gender: Gender) {
+    return apiPost<SelectCivilizationResponse>('/players/civilization', { civilizationId, gender });
   },
 };

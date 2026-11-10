@@ -2,6 +2,7 @@ import { el } from './dom';
 import { portraitUrl } from '../game/art/unit-art';
 import { getCivArtKit, type KitSprite } from '../game/art/civ-art-kit';
 import { iconUrl as icon } from '../game/art/asset-urls';
+import type { Gender } from '../types/api.types';
 
 
 const TECH_ICONS: Record<string, string> = {
@@ -41,7 +42,12 @@ const GOOD_ICONS: Record<string, string> = {
   LINEN: 'linen',
 };
 
-const PEOPLE = { hero: 6, merchant: 2, missionary: 2 } as const;
+/** Which numbered portraits show a man and which a woman. */
+const PORTRAITS = {
+  hero: { FEMALE: [1, 3, 5], MALE: [2, 4, 6] },
+  merchant: { MALE: [1], FEMALE: [2] },
+  missionary: { MALE: [1], FEMALE: [2] },
+} as const;
 
 /** Technologies that improve one soldier show that soldier. */
 export function techArt(tech: { code: string; art?: string | null }): string | null {
@@ -79,13 +85,15 @@ const SKILL_ICONS: Record<string, string> = {
 export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book');
 
 /**
- * The same name always gets the same face. A player's main hero is the commander in the first
- * picture. Heroes use the approved realistic portrait family; other people retain their renders.
+ * The same name and gender always get the same face. A player's main hero is the commander, the
+ * first picture of their gender. Heroes use the approved realistic portrait family; other people
+ * retain their renders.
  */
-export function personArt(kind: keyof typeof PEOPLE, name: string, main = false, full = false): string | null {
+export function personArt(kind: keyof typeof PORTRAITS, name: string, gender: Gender, main = false, full = false): string | null {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  const stem = `${kind}-${main ? 1 : (hash % PEOPLE[kind]) + 1}`;
+  const faces: readonly number[] = PORTRAITS[kind][gender];
+  const stem = `${kind}-${main ? faces[0] : faces[hash % faces.length]}`;
   if (kind === 'hero') return portraitUrl(`${stem}-realistic${full ? '-full' : ''}`, 'webp');
   return portraitUrl(`${stem}-realistic`, 'webp');
 }

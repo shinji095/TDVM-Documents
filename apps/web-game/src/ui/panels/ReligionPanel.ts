@@ -140,7 +140,7 @@ export class ReligionPanel {
   private missionary(missionary: Missionary, data: ReligionOverview) {
     const card = el('div', { className: `hero-card rarity-${missionary.rarity.toLowerCase()}` });
     const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('missionary', missionary.name), { size: 'large', portrait: true, rarity: missionary.rarity, badge: `Lv.${missionary.level}` }));
+    top.appendChild(artFrame(personArt('missionary', missionary.name, missionary.gender), { size: 'large', portrait: true, rarity: missionary.rarity, badge: `Lv.${missionary.level}` }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: missionary.name }));
     const temple = data.temples.find((candidate) => candidate.id === missionary.templeId);
@@ -171,7 +171,7 @@ export class ReligionPanel {
   private offer(offer: AgentOffer, full: boolean) {
     const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
     const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('missionary', offer.name), { portrait: true, rarity: offer.rarity }));
+    top.appendChild(artFrame(personArt('missionary', offer.name, offer.gender), { portrait: true, rarity: offer.rarity }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
     head.appendChild(el('p', { className: 'hero-status', text: t('+{0} điểm mỗi cấp', offer.pointsPerLevel) }));

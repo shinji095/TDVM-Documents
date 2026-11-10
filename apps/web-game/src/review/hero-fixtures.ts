@@ -9,18 +9,18 @@ const names: Record<string, string[]> = {
 const slots = { HELM: 'Mũ', ARMOR: 'Giáp', BELT: 'Đai', PANTS: 'Hộ chân', BOOTS: 'Giày', EARRING: 'Khuyên', NECKLACE: 'Dây chuyền', RING: 'Nhẫn', GLOVES: 'Găng', WEAPON: 'Vũ khí' };
 
 // Choose fixture names that exercise every real name-to-portrait mapping, not six copies.
-function nameForPortrait(name: string, portrait: number) {
+function nameForPortrait(name: string, face: number) {
   for (let suffix = 0; ; suffix++) {
     const candidate = suffix ? `${name} ${suffix}` : name;
     let hash = 0;
     for (const char of candidate) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    if (hash % 6 + 1 === portrait) return candidate;
+    if (hash % 3 === face) return candidate;
   }
 }
 
 export function makeOverview(civ: string): HeroOverview {
   const heroes: Hero[] = names[civ].map((name, index) => ({
-    id: `review-${index}`, name: index ? nameForPortrait(name, index + 1) : name,
+    id: `review-${index}`, name: index ? nameForPortrait(name, Math.floor(index / 2)) : name, gender: index % 2 ? 'MALE' : 'FEMALE',
     rarity: index < 3 ? 'PURPLE' : 'BLUE', rarityName: index < 3 ? 'Tím' : 'Lam', isMain: index === 0,
     level: 75, exp: 39825655, expToNext: 43000000,
     base: { power: 438, command: 47, physique: 418, intelligence: 53 },

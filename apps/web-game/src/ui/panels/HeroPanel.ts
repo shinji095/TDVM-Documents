@@ -1,3 +1,4 @@
+import type { Gender } from '../../types/api.types';
 import { revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, equipmentRarity, itemArt, personArt, potionArt, skillArt, slotArt } from '../art';
@@ -114,7 +115,7 @@ export class HeroPanel {
     const column = el('div', { className: 'hero-list' });
     for (const hero of data.overview.heroes) {
       const row = el('button', { className: `hero-list-row${hero.id === this.selected && !this.tavern ? ' selected' : ''}`, attrs: { 'aria-pressed': String(hero.id === this.selected && !this.tavern), 'data-hero-focus': `hero-${hero.id}` } });
-      row.appendChild(artFrame(personArt('hero', hero.name, hero.isMain), { size: 'small', portrait: true, rarity: hero.rarity }));
+      row.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'small', portrait: true, rarity: hero.rarity }));
       const text = el('span', { className: 'hero-list-text' });
       text.appendChild(el('span', { className: `hero-list-name rarity-${hero.rarity.toLowerCase()}`, text: hero.name }));
       text.appendChild(el('span', { className: 'hero-list-meta', text: `Lv.${hero.level} · ${this.status(hero)}` }));
@@ -160,7 +161,7 @@ export class HeroPanel {
     const right = el('div', { className: 'hero-slot-column' });
     slots.forEach(([slot, label], index) => (index < half ? left : right).appendChild(this.slot(hero, slot, label, data)));
     const portrait = el('div', { className: 'hero-portrait' });
-    portrait.appendChild(artFrame(personArt('hero', hero.name, hero.isMain, true), { size: 'large', portrait: true, rarity: hero.rarity }));
+    portrait.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain, true), { size: 'large', portrait: true, rarity: hero.rarity }));
     const image = portrait.querySelector('img');
     if (image) { image.alt = `${hero.name} · ${this.civilization()}`; image.loading = 'eager'; }
     portrait.appendChild(el('span', { className: 'hero-portrait-level', text: String(hero.level) }));
@@ -553,6 +554,16 @@ export class HeroPanel {
     name.append(input, rename);
     box.appendChild(name);
 
+    if (hero.isMain) {
+      const look = el('label', { className: 'hero-gender' });
+      const gender = el('select', { attrs: { 'aria-label': t('Giới tính anh hùng chính') } }) as HTMLSelectElement;
+      gender.append(new Option(t('Nữ'), 'FEMALE'), new Option(t('Nam'), 'MALE'));
+      gender.value = hero.gender;
+      gender.addEventListener('change', () => void this.act(gender, () => heroApi.setGender(hero.id, gender.value as Gender)));
+      look.append(el('span', { text: t('Giới tính') }), gender);
+      box.appendChild(look);
+    }
+
     const points = el('div', { className: 'hero-points' });
     points.appendChild(el('span', { text: t('Điểm chưa cộng') }));
     points.appendChild(el('strong', { text: String(hero.unspent) }));
@@ -722,7 +733,7 @@ export class HeroPanel {
 
   private offer(offer: HeroOffer, full: boolean, data: Data) {
     const card = el('div', { className: `hero-offer rarity-${offer.rarity.toLowerCase()}` });
-    card.appendChild(artFrame(personArt('hero', offer.name, false, true), { size: 'large', portrait: true, rarity: offer.rarity }));
+    card.appendChild(artFrame(personArt('hero', offer.name, offer.gender, false, true), { size: 'large', portrait: true, rarity: offer.rarity }));
     card.appendChild(el('h4', { className: `rarity-${offer.rarity.toLowerCase()}`, text: offer.name }));
     card.appendChild(el('p', { className: 'unit-subtitle', text: t('Phẩm {0} · +{1} điểm mỗi cấp', offer.rarityName, offer.pointsPerLevel) }));
     const attributes = el('div', { className: 'hero-offer-attrs' });
@@ -741,7 +752,7 @@ export class HeroPanel {
     return card;
   }
 
-  private async act(control: HTMLButtonElement, action: () => Promise<unknown>, done?: () => void) {
+  private async act(control: HTMLButtonElement | HTMLSelectElement, action: () => Promise<unknown>, done?: () => void) {
     control.disabled = true;
     try {
       await action();

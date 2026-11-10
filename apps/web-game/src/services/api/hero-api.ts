@@ -1,3 +1,4 @@
+import type { Gender } from '../../types/api.types';
 import { apiDelete, apiGet, apiPost } from './api-client';
 import { t } from '../../i18n';
 
@@ -8,6 +9,7 @@ export type HeroAttribute = keyof typeof HERO_ATTRIBUTES;
 export interface Hero {
   id: string;
   name: string;
+  gender: Gender;
   rarity: HeroRarity;
   rarityName: string;
   isMain: boolean;
@@ -71,6 +73,7 @@ export interface HeroKit {
 export interface HeroOffer {
   offerKey: string;
   name: string;
+  gender: Gender;
   rarity: HeroRarity;
   rarityName: string;
   pointsPerLevel: number;
@@ -126,6 +129,9 @@ export const heroApi = {
   },
   troops(id: string, troops: Record<string, number>) {
     return apiPost<Hero>(`/heroes/${id}/troops`, { troops });
+  },
+  setGender(id: string, gender: Gender) {
+    return apiPost<Hero>(`/heroes/${id}/gender`, { gender });
   },
   rename(id: string, name: string) {
     return apiPost<Hero>(`/heroes/${id}/rename`, { name });

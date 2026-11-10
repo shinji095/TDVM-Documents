@@ -232,6 +232,7 @@ export class IsoMap {
     sprite.setScale(TILE_WIDTH / 80); // the drawn buildings were sized for an 80px tile
     const label = this.scene.add
       .text(0, 6, `${BUILDING_LABELS[building.buildingCode] ?? building.buildingCode} Lv.${building.level}`, {
+        resolution: 1 / this.scene.scale.zoom,
         fontSize: '11px',
         color: '#ffffff',
         backgroundColor: '#102019e8',
@@ -510,7 +511,7 @@ export class IsoMap {
     sprite.on('pointermove',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);this.renderGhost(p.x,p.y);}});
     sprite.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);eventBus.emit('placement:confirm',p);}});
     sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-      if (this.placementActive || pointer.getDistance() > CLICK_DISTANCE) return;
+      if (this.placementActive || pointer.getDistance() > CLICK_DISTANCE / this.scene.scale.zoom) return;
       eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
     });
   }

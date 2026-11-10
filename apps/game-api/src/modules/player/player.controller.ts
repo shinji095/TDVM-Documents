@@ -25,6 +25,6 @@ export class PlayerController {
 
   @Post('civilization')
   async selectCivilization(@Req() req, @Body() dto: SelectCivilizationDto) {
-    return this.playerService.selectCivilization(req.user.playerId, dto.civilizationId);
+    return this.playerService.selectCivilization(req.user.playerId, dto.civilizationId, dto.gender);
   }
 }

@@ -95,7 +95,7 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
       text: `${hero.name} Lv.${hero.level}${reason ? ` (${reason})` : t(' · {0} lính', formatNumber(hero.capacity))}`,
     }) as HTMLButtonElement;
     chip.disabled = reason !== null;
-    chip.prepend(artFrame(personArt('hero', hero.name, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }));
+    chip.prepend(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }));
     chip.addEventListener('click', () => {
       if (ctx.pickedHeroes.has(hero.id)) ctx.pickedHeroes.delete(hero.id);
       else if (ctx.pickedHeroes.size < (ctx.heroRules?.max_per_march ?? 3)) ctx.pickedHeroes.add(hero.id);

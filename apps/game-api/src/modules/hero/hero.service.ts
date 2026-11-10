@@ -1,4 +1,3 @@
-import { createHash } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
@@ -8,15 +7,12 @@ import {
   heroAttributes, heroAutoDrink, heroBonus, heroCapacity, heroCastSkills, heroExpToNext, heroFoodDiscount, heroGainExp, heroSkill, heroSkillList, heroSkillSlots, heroStrength, heroPassives, skillLevelNeed,
   heroVitals, drinkPotion, sixSlots, sumBonus, tavernSlots, withTerritory, type BeltSlot,
 } from '../progression/progression.rules';
+import { Gender, namesInCity, pickIdentity, roll } from './character-names';
 
 const ATTRIBUTES = ['power', 'command', 'physique', 'intelligence'] as const;
 const HOUR = 60 * 60 * 1000;
 
 /** A number in 0-1 fixed by the key: an hour's tavern list looks the same however often it's read. */
-function roll(key: string): number {
-  return createHash('sha256').update(key).digest().readUInt32BE(0) / 0xffffffff;
-}
-
 @Injectable()
 export class HeroService {
   constructor(
@@ -32,7 +28,7 @@ export class HeroService {
     const config = await this.buildingService.loadGameConfig();
     const city = await this.prisma.city.findUnique({ where: { id: cityId }, include: { player: true } });
     const main = config.heroes.main;
-    return this.prisma.hero.create({ data: { cityId, name: city.player.username, rarity: main.rarity, isMain: true, ...main.attributes } });
+    return this.prisma.hero.create({ data: { cityId, name: city.player.username, gender: 'FEMALE', rarity: main.rarity, isMain: true, ...main.attributes } });
   }
 
   async overview(playerId: string) {
@@ -82,6 +78,7 @@ export class HeroService {
     return {
       id: hero.id,
       name: hero.name,
+      gender: hero.gender,
       rarity: hero.rarity,
       rarityName: config.heroes.rarities[hero.rarity].name,
       isMain: hero.isMain,
@@ -118,15 +115,16 @@ export class HeroService {
     const count = tavernSlots(config, tavern);
     const hired = await this.prisma.hero.findMany({ where: { cityId: city.id, offerKey: { not: null } }, select: { offerKey: true } });
     const taken = new Set(hired.map((hero) => hero.offerKey));
+    const used = await namesInCity(this.prisma, city.id);
     const list = [];
     for (let index = 0; index < count; index++) {
       const key = `${hour}:${tavern}:${index}`;
-      if (!taken.has(key)) list.push(this.offerFor(city, key, tavern, config));
+      if (!taken.has(key)) list.push(this.offerFor(city, key, tavern, config, used));
     }
     return list;
   }
 
-  private offerFor(city: any, key: string, tavern: number, config: any) {
+  private offerFor(city: any, key: string, tavern: number, config: any, used: Set<string>) {
     const rules = config.heroes;
     const seed = `${city.id}:${key}`;
     // A better tavern shifts the odds; the wiki reports purple at about 1 in 100 at level 20.
@@ -141,10 +139,9 @@ export class HeroService {
     const definition = rules.rarities[rarity];
     const [low, high] = definition.attributes;
     const attributes = Object.fromEntries(ATTRIBUTES.map((name) => [name, low + Math.floor(roll(`${seed}:${name}`) * (high - low + 1))]));
-    const names = rules.names[city.player.civilization?.code] ?? rules.names.ROME;
     return {
       offerKey: key,
-      name: names[Math.floor(roll(`${seed}:name`) * names.length)],
+      ...pickIdentity(config, city.player.civilization?.code, 'HERO', seed, used),
       rarity,
       rarityName: definition.name,
       pointsPerLevel: definition.points_per_level,
@@ -165,7 +162,7 @@ export class HeroService {
     if (!offer) throw new NotFoundException('Anh hùng này không còn ở quán');
     return this.prisma.$transaction(async (tx) => {
       await this.resourceService.deductResources(city.id, { GOLD: offer.gold }, tx);
-      const hero = await tx.hero.create({ data: { cityId: city.id, name: offer.name, rarity: offer.rarity, offerKey, ...offer.attributes } });
+      const hero = await tx.hero.create({ data: { cityId: city.id, name: offer.name, gender: offer.gender, rarity: offer.rarity, offerKey, ...offer.attributes } });
       return this.describe(hero, config);
     });
   }
@@ -235,7 +232,17 @@ export class HeroService {
     const clean = (name ?? '').trim().replace(/\s+/g, ' ');
     if (clean.length < 2 || clean.length > 20) throw new BadRequestException('Tên dài 2 đến 20 ký tự');
     if (hero.isMain) throw new PrerequisiteNotMetException('Anh hùng chính mang tên của lãnh chúa');
+    const taken = await namesInCity(this.prisma, hero.cityId);
+    taken.delete(hero.name);
+    if ([...taken].some((other) => other.toLowerCase() === clean.toLowerCase())) throw new PrerequisiteNotMetException('Trong thành đã có người mang tên này');
     return this.describe(await this.prisma.hero.update({ where: { id: hero.id }, data: { name: clean } }), config);
+  }
+
+  /** The main hero stands for the player, who can pick how they look. Hired heroes keep theirs. */
+  async setMainGender(playerId: string, heroId: string, gender: Gender) {
+    const { hero, config } = await this.hero(playerId, heroId);
+    if (!hero.isMain) throw new PrerequisiteNotMetException('Chỉ anh hùng chính mới đổi được giới tính');
+    return this.describe(await this.prisma.hero.update({ where: { id: hero.id }, data: { gender } }), config);
   }
 
   /**

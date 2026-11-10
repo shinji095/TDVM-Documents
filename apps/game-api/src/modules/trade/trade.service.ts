@@ -4,6 +4,7 @@ import { ResourceService } from '../resource/resource.service';
 import { MarchService } from '../army/march.service';
 import { PrerequisiteNotMetException } from '../../common/exceptions/game.exceptions';
 import { agentOffers, nextOffersInSeconds } from '../hero/agent-offers';
+import { namesInCity } from '../hero/character-names';
 import { agentSlots, heroExpToNext, heroGainExp, merchantCapacity, merchantReach, nationBonus, tileDistance, tradeSale, tradeSeconds } from '../progression/progression.rules';
 
 const HOME = 'HOME';
@@ -48,7 +49,7 @@ export class TradeService {
       home,
       goods: config.trade.goods,
       places: config.trade.places,
-      offers: level > 0 ? agentOffers(config, { ...city, player }, 'MERCHANT', level, hired) : [],
+      offers: level > 0 ? agentOffers(config, { ...city, player }, 'MERCHANT', level, hired, await namesInCity(this.prisma, city.id)) : [],
       nextOffersInSeconds: nextOffersInSeconds(),
       merchants: merchants.map((merchant) => this.describe(merchant, player, home, config)),
     };
@@ -62,6 +63,7 @@ export class TradeService {
     return {
       id: merchant.id,
       name: merchant.name,
+      gender: merchant.gender,
       rarity: merchant.rarity,
       rarityName: config.heroes.rarities[merchant.rarity].name,
       level: merchant.level,
@@ -128,11 +130,11 @@ export class TradeService {
     if (level <= 0) throw new PrerequisiteNotMetException('Cần xây Trạm Buôn');
     const merchants = await this.prisma.agent.findMany({ where: { cityId: city.id, kind: 'MERCHANT' }, select: { offerKey: true } });
     if (merchants.length >= agentSlots(config, level)) throw new PrerequisiteNotMetException('Trạm Buôn đã hết chỗ, hãy nâng cấp');
-    const offer = agentOffers(config, { ...city, player }, 'MERCHANT', level, new Set(merchants.map((row) => row.offerKey))).find((candidate) => candidate.offerKey === offerKey);
+    const offer = agentOffers(config, { ...city, player }, 'MERCHANT', level, new Set(merchants.map((row) => row.offerKey)), await namesInCity(this.prisma, city.id)).find((candidate) => candidate.offerKey === offerKey);
     if (!offer) throw new NotFoundException('Thương nhân này không còn ở đây');
     await this.prisma.$transaction(async (tx) => {
       await this.resourceService.deductResources(city.id, { GOLD: offer.gold }, tx);
-      await tx.agent.create({ data: { cityId: city.id, kind: 'MERCHANT', name: offer.name, rarity: offer.rarity, offerKey } });
+      await tx.agent.create({ data: { cityId: city.id, kind: 'MERCHANT', name: offer.name, gender: offer.gender, rarity: offer.rarity, offerKey } });
     });
     return { ok: true };
   }

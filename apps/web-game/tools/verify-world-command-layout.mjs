@@ -10,7 +10,7 @@ try {
  await page.goto('http://localhost:5173/interface-review.html');await page.waitForFunction(()=>document.body.dataset.reviewReady==='true');
  await page.locator('.scene-btn[data-scene=world]').click();await page.locator('[data-entity-id=home]').waitFor();await page.waitForTimeout(800);
  const layout=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom}};return{map:rect('.world-stage'),people:rect('.world-people'),minimap:rect('.world-minimap'),scenes:rect('.world-scene-host'),dock:rect('.world-command-dock'),world:rect('.world-command-view'),overflow:document.documentElement.scrollWidth>innerWidth};});
- assert.ok(layout.map.width/layout.world.width>.95);assert.ok(layout.map.height/layout.world.height>.65);assert.ok(layout.people.x<layout.map.width*.2);assert.ok(layout.scenes.y>=layout.dock.y);assert.ok(layout.minimap.y>=layout.dock.y);assert.equal(layout.overflow,false);
+ assert.ok(layout.map.width/layout.world.width>.95);assert.ok(layout.map.height/layout.world.height>.65);assert.ok(layout.people.x>layout.map.width*.6);assert.ok(layout.scenes.y>=layout.dock.y);assert.ok(layout.minimap.y>=layout.dock.y);assert.equal(layout.overflow,false);
  assert.equal(await page.locator('.world-sidebar').isVisible(),false);
  await page.getByRole('tab',{name:'Giáo sĩ',exact:true}).click();assert.ok(await page.locator('.world-people .world-roster-row').count());
  await page.getByRole('tab',{name:'Thương nhân',exact:true}).click();assert.ok(await page.locator('.world-people .world-roster-row').count());
@@ -34,5 +34,5 @@ try {
  await page.locator('.rail-toggle').click();
  await page.locator('.scene-btn[data-scene=region]').click();await page.locator('[data-entity-id=region-home]').waitFor();
  await page.locator('.scene-btn[data-scene=world]').click();await page.locator('[data-entity-id=home]').waitFor();
- assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,layout,checks:['map-fills-width','left-roster-three-groups','bottom-minimap-scenes','faith-overlay-changes-pixels','intel-open-close','four-biomes-civilizations','mobile-no-overflow','context-switch'],screenshots:out}));
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({ok:true,layout,checks:['map-fills-width','right-roster-three-groups','bottom-minimap-scenes','faith-overlay-changes-pixels','intel-open-close','four-biomes-civilizations','mobile-no-overflow','context-switch'],screenshots:out}));
 } catch(e){await page.screenshot({path:`${out}/failure.png`});throw e;}finally{await browser.close();}

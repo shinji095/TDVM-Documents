@@ -68,7 +68,7 @@ export class TradePanel {
   private card(merchant: Merchant, data: TradeOverview) {
     const card = el('div', { className: `hero-card rarity-${merchant.rarity.toLowerCase()}` });
     const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('merchant', merchant.name), { size: 'large', portrait: true, rarity: merchant.rarity, badge: `Lv.${merchant.level}` }));
+    top.appendChild(artFrame(personArt('merchant', merchant.name, merchant.gender), { size: 'large', portrait: true, rarity: merchant.rarity, badge: `Lv.${merchant.level}` }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: merchant.name }));
     head.appendChild(el('p', {
@@ -148,7 +148,7 @@ export class TradePanel {
   private offer(offer: AgentOffer, full: boolean) {
     const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
     const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('merchant', offer.name), { portrait: true, rarity: offer.rarity }));
+    top.appendChild(artFrame(personArt('merchant', offer.name, offer.gender), { portrait: true, rarity: offer.rarity }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
     head.appendChild(el('p', { className: 'hero-status', text: t('Sức chở tăng x{0} mỗi cấp', offer.pointsPerLevel) }));

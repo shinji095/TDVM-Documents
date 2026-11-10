@@ -456,6 +456,8 @@ export const VI_EN: Record<string, string> = {
   'Không có trang bị ở vị trí này': 'No equipment in this slot',
   'Tên dài 2 đến 20 ký tự': 'Names are 2 to 20 characters long',
   'Anh hùng chính mang tên của lãnh chúa': 'The main hero bears the lord\'s name',
+  'Trong thành đã có người mang tên này': 'Someone in this city already has that name',
+  'Chỉ anh hùng chính mới đổi được giới tính': 'Only the main hero\'s gender can be changed',
   'Không có sách kỹ năng này': 'You do not have that skill book',
   'Kỹ năng không tồn tại': 'That skill does not exist',
   '{0} đã đạt cấp tối đa': '{0} is at maximum level',

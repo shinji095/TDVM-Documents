@@ -180,7 +180,7 @@ export class CityHud {
     });
     const heroPanel = new HeroPanel({
       onClose: () => this.hidePanel('heroes'),
-      onChanged: () => void this.refreshResources(),
+      onChanged: () => { void this.refreshResources(); void this.loadPlayerInfo(); },
     });
     const guildPanel = new GuildPanel({
       onClose: () => this.hidePanel('guild'),
@@ -501,7 +501,7 @@ export class CityHud {
   private renderPlayerChip(data: Awaited<ReturnType<typeof playerApi.getOverview>>) {
     this.playerChip.innerHTML = '';
     const portrait = el('span', { className: 'lord-portrait' });
-    portrait.appendChild(artFrame(personArt('hero', data.name, true), { size: 'small', portrait: true, rarity: 'gold' }));
+    portrait.appendChild(artFrame(personArt('hero', data.name, data.mainHeroGender, true), { size: 'small', portrait: true, rarity: 'gold' }));
     portrait.appendChild(el('span', { className: 'level-badge', text: String(data.level) }));
     this.playerChip.appendChild(portrait);
     const text = el('span', { className: 'lord-text' });

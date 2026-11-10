@@ -5,6 +5,7 @@ import { MarchService } from '../army/march.service';
 import { isLand } from '../army/zones';
 import { PrerequisiteNotMetException } from '../../common/exceptions/game.exceptions';
 import { agentOffers, nextOffersInSeconds } from '../hero/agent-offers';
+import { namesInCity } from '../hero/character-names';
 import { agentSlots, heroExpToNext, heroGainExp, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance } from '../progression/progression.rules';
 
 const ATTRIBUTES = ['pray', 'missionize', 'defame', 'pious'] as const;
@@ -115,10 +116,11 @@ export class ReligionService {
       worshipSeconds: config.religion.worship_seconds,
       worship: config.religion.worship,
       nextOffersInSeconds: nextOffersInSeconds(),
-      offers: level > 0 ? agentOffers(config, { ...city, player }, 'MISSIONARY', level, hired, [...ATTRIBUTES]) : [],
+      offers: level > 0 ? agentOffers(config, { ...city, player }, 'MISSIONARY', level, hired, await namesInCity(this.prisma, city.id), [...ATTRIBUTES]) : [],
       missionaries: missionaries.map((missionary) => ({
         id: missionary.id,
         name: missionary.name,
+        gender: missionary.gender,
         rarity: missionary.rarity,
         rarityName: config.heroes.rarities[missionary.rarity].name,
         level: missionary.level,
@@ -193,11 +195,11 @@ export class ReligionService {
     if (level <= 0) throw new PrerequisiteNotMetException('Cần xây Thánh Đường');
     const existing = await this.prisma.agent.findMany({ where: { cityId: city.id, kind: 'MISSIONARY' }, select: { offerKey: true } });
     if (existing.length >= agentSlots(config, level)) throw new PrerequisiteNotMetException('Thánh Đường đã hết chỗ, hãy nâng cấp');
-    const offer = agentOffers(config, { ...city, player }, 'MISSIONARY', level, new Set(existing.map((row) => row.offerKey)), [...ATTRIBUTES]).find((candidate) => candidate.offerKey === offerKey);
+    const offer = agentOffers(config, { ...city, player }, 'MISSIONARY', level, new Set(existing.map((row) => row.offerKey)), await namesInCity(this.prisma, city.id), [...ATTRIBUTES]).find((candidate) => candidate.offerKey === offerKey);
     if (!offer) throw new NotFoundException('Giáo sĩ này không còn ở đây');
     await this.prisma.$transaction(async (tx) => {
       await this.resourceService.deductResources(city.id, { GOLD: offer.gold }, tx);
-      await tx.agent.create({ data: { cityId: city.id, kind: 'MISSIONARY', name: offer.name, rarity: offer.rarity, offerKey, attributes: offer.attributes } });
+      await tx.agent.create({ data: { cityId: city.id, kind: 'MISSIONARY', name: offer.name, gender: offer.gender, rarity: offer.rarity, offerKey, attributes: offer.attributes } });
     });
     return { ok: true };
   }

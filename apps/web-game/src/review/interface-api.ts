@@ -39,7 +39,7 @@ export function installReviewApi(civ: string, state: ReviewState) {
   const progression = { age: { code: 'EMPIRE', name: 'Đế Chế', index: 4, total: 5, maxBuildingLevel: 20 },
     glory: 45000, ages: catalog.ages, nextAge: null, buildings: catalog.buildings.map(b => ({ ...b, area: ['SAWMILL','QUARRY','FARM','GOLD_MINE'].includes(b.code) ? 'REGION' : 'CITY' })), units,
     queues: { construction: empty ? null : queue, research: null, training: null, marches: [] } };
-  const profile = { name: 'Aurelia', cityName: 'Thành Bình Minh', civilization, level: 25, exp: 12500, expRequired: 20000, glory: 45000,
+  const profile = { name: 'Aurelia', mainHeroGender: 'FEMALE' as const, cityName: 'Thành Bình Minh', civilization, level: 25, exp: 12500, expRequired: 20000, glory: 45000,
     age: { code: 'EMPIRE', name: 'Đế Chế', index: 4, of: 5 }, rank: { position: 8, of: 320 }, guild: { name: 'Đại Bàng', role: 'LEADER' },
     coordinates: { x: coordinates.x, y: coordinates.y }, territory: 240, joinedAt: '2026-01-01T00:00:00Z',
     realm: { buildings: 14, buildingLevels: 128, defenses: 24, outposts: 2, temples: 3, items: 14 },
@@ -49,16 +49,16 @@ export function installReviewApi(civ: string, state: ReviewState) {
     loyalty: { value: 92, production: 1, fullAt: 80, zeroAt: 10, decayPerDay: 1, donate: { gold: 500, points: 10, waitSeconds: 0 } },
     title: { index: 3, name: 'Đại Tướng', from: 10000, carnage: 24000, next: { name: 'Thống Soái', at: 50000 } } };
   const goods = [{ code: 'LINEN', name: 'Vải lanh', price: 40, weight: 1 }, { code: 'AGATE', name: 'Mã não', price: 120, weight: 2 }];
-  const offer = { offerKey: 'sample-offer', name: 'Cassia', rarity: 'PURPLE', rarityName: 'Tím', pointsPerLevel: 4, gold: 500, attributes: { pray: 30, missionize: 20, defame: 15, pious: 40 } };
+  const offer = { offerKey: 'sample-offer', name: 'Cassia', gender: 'FEMALE', rarity: 'PURPLE', rarityName: 'Tím', pointsPerLevel: 4, gold: 500, attributes: { pray: 30, missionize: 20, defame: 15, pious: 40 } };
   const trade = { level: empty ? 0 : 4, slots: 4, home: profile.coordinates, goods, places: [{ code: 'village', name: 'Thị trấn ven sông', kind: 'VILLAGE', x: coordinates.x, y: coordinates.y, goods: ['LINEN', 'AGATE'] }],
     offers: [offer], nextOffersInSeconds: 300, merchants: empty ? [] : [
-      { id: 'merchant-1', name: 'Lucius', rarity: 'PURPLE', rarityName: 'Tím', level: 20, exp: 400, expToNext: 1000, gold: 3500,
+      { id: 'merchant-1', name: 'Lucius', gender: 'MALE', rarity: 'PURPLE', rarityName: 'Tím', level: 20, exp: 400, expToNext: 1000, gold: 3500,
         capacity: 800, load: 100, cargo: [{ good: 'LINEN', name: 'Vải lanh', quantity: 100, price: 40, saleEach: 60 }], location: 'village', locationName: 'Thị trấn ven sông', canSell: true,
         travelling: null, x: coordinates.x, y: coordinates.y, destinations: [{ code: 'city', name: 'Thành Bình Minh', kind: 'CITY', distance: 12, seconds: 360 }] },
     ] };
   const religion = { level: empty ? 0 : 4, slots: 4, territory: 240, bonus: .08, nextTier: [500, .12], templeLimit: 5, templeCount: 1, templeGold: 1000,
     worshipSeconds: 3600, worship: { DAILY: { name: 'Lễ cầu phúc', gold: 200, spirit_per_hour: 50 }, GRAND: { name: 'Đại lễ', gold: 1000, spirit_per_hour: 300 } },
-    nextOffersInSeconds: 300, offers: [offer], missionaries: empty ? [] : [{ id: 'missionary-1', name: 'Selene', rarity: 'PURPLE', rarityName: 'Tím', level: 18, exp: 400, expToNext: 1000,
+    nextOffersInSeconds: 300, offers: [offer], missionaries: empty ? [] : [{ id: 'missionary-1', name: 'Selene', gender: 'FEMALE', rarity: 'PURPLE', rarityName: 'Tím', level: 18, exp: 400, expToNext: 1000,
       unspent: 0, attributes: { pray: 60, missionize: 45, defame: 20, pious: 80 }, templeId: 'temple-1', busySeconds: 0 }],
     temples: empty ? [] : [{ id: 'temple-1', x: coordinates.x, y: coordinates.y, isHome: true, spirit: 2400, influence: 40, radius: 12, worshipType: null, worshipSeconds: 0, defamedBy: null, defamedAt: null }],
     world: empty ? [] : [{ id: 'temple-1', x: coordinates.x, y: coordinates.y, isHome: true, spirit: 2400, radius: 5, mine: true, owner: 'Aurelia', civilization: civ, defameBlock: null, destroyBlock: null }, { id: 'temple-neighbor', x: coordinates.x + 48, y: coordinates.y + 24, isHome: false, spirit: 2800, radius: 5, mine: false, owner: 'Cassius', civilization: 'PERSIA', defameBlock: 'Dữ liệu xem trước', destroyBlock: 'Dữ liệu xem trước' }], taxable: [], taxGold: 500 };

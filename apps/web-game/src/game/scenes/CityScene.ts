@@ -18,8 +18,8 @@ import type { CityMapTile } from '../../types/api.types';
 import { ensureEra, eraForAge, getCivArtKit, loadCivArtKit } from '../art/civ-art-kit';
 import { t } from '../../i18n';
 
-// The kit's environment image is sized to fill a 1080p viewport at MIN_ZOOM; sprites
-// are authored at 2x, which is what keeps them sharp up to MAX_ZOOM.
+// In CSS pixels per world pixel. Sprites are authored at 2x, which keeps them sharp up to MAX_ZOOM.
+// A city with an environment painting zooms out only until the painting just fills the screen.
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 1.8;
 
@@ -70,7 +70,7 @@ export class CityScene extends Phaser.Scene {
       document.body.setAttribute('data-civ', civilizationCode);
     }
 
-    const loadingLabel = this.add.text(width / 2, height / 2, t('Đang tải thành phố...'), { fontSize: '18px', color: '#f1e6c8' }).setOrigin(0.5);
+    const loadingLabel = this.add.text(width / 2, height / 2, t('Đang tải thành phố...'), { fontSize: '18px', color: '#f1e6c8' }).setOrigin(0.5).setScale(this.renderScale);
     await loadCivArtKit(this, civilizationCode);
 
     this.isoMap = new IsoMap(this, 10, 10, originX, originY, civilizationCode);
@@ -107,6 +107,21 @@ export class CityScene extends Phaser.Scene {
     this.refreshHandle = window.setInterval(() => void this.refreshIfCityChanged(), CITY_REFRESH_MS);
   }
 
+  /** Canvas pixels per CSS pixel: pointer positions and camera zoom are both in canvas pixels. */
+  private get renderScale() {
+    return 1 / this.scale.zoom;
+  }
+
+  private get minZoom() {
+    const environment = this.isoMap.environmentBounds;
+    if (!environment) return MIN_ZOOM * this.renderScale;
+    return Math.max(this.cameras.main.width / environment.width, this.cameras.main.height / environment.height);
+  }
+
+  private keepCameraFramed = () => {
+    if (this.isoMap && this.cameras.main.zoom < this.minZoom) this.cameras.main.setZoom(this.minZoom);
+  };
+
   private setupCamera() {
     const camera = this.cameras.main;
     const environment = this.isoMap.environmentBounds;
@@ -119,8 +134,10 @@ export class CityScene extends Phaser.Scene {
       const marginY = this.scale.height + TILE_HEIGHT * 5;
       camera.setBounds(center.x - marginX, center.y - marginY, marginX * 2, marginY * 2);
     }
-    camera.setZoom(1);
+    camera.setZoom(environment ? this.minZoom : this.renderScale);
     camera.centerOn(center.x, center.y);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.keepCameraFramed);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.keepCameraFramed));
   }
 
   private setupCameraControls() {
@@ -146,9 +163,9 @@ export class CityScene extends Phaser.Scene {
       }
       const dx = pointer.x - dragStart.x;
       const dy = pointer.y - dragStart.y;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-        this.cameras.main.scrollX = cameraStart.x - dx;
-        this.cameras.main.scrollY = cameraStart.y - dy;
+      if (Math.abs(dx) > 4 * this.renderScale || Math.abs(dy) > 4 * this.renderScale) {
+        this.cameras.main.scrollX = cameraStart.x - dx / this.cameras.main.zoom;
+        this.cameras.main.scrollY = cameraStart.y - dy / this.cameras.main.zoom;
       }
     });
 
@@ -159,7 +176,7 @@ export class CityScene extends Phaser.Scene {
     };
     // A plain click on open ground puts away whatever a building had opened.
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (pointer.getDistance() <= CLICK_DISTANCE && !over.some((object) => object.getData('building'))) {
+      if (pointer.getDistance() <= CLICK_DISTANCE * this.renderScale && !over.some((object) => object.getData('building'))) {
         eventBus.emit('city:background-clicked', undefined);
       }
     });
@@ -173,7 +190,7 @@ export class CityScene extends Phaser.Scene {
     });
 
     this.input.on('wheel', (_pointer: unknown, _objects: unknown, _dx: number, dy: number) => {
-      const newZoom = Phaser.Math.Clamp(this.cameras.main.zoom - dy * 0.001, MIN_ZOOM, MAX_ZOOM);
+      const newZoom = Phaser.Math.Clamp(this.cameras.main.zoom - dy * 0.001 * this.renderScale, this.minZoom, MAX_ZOOM * this.renderScale);
       this.cameras.main.setZoom(newZoom);
     });
   }
