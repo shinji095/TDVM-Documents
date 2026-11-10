@@ -450,7 +450,7 @@ export class CityHud {
     this.setScene('city');
     this.clearBuilding();
     this.hidePanel('build');
-    this.placementText.textContent = instant ? t('Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.') : t('Chọn vị trí trên bản đồ để đặt công trình');
+    this.placementText.textContent = instant ? t('Bấm hoặc kéo trên đất để xây, kéo chuột phải để di chuyển bản đồ. Bấm Xong khi vừa ý.') : t('Chọn vị trí trên bản đồ để đặt công trình');
     this.placementCancel.textContent = instant ? t('Xong') : t('Hủy');
     this.placementBanner.classList.add('visible');
     this.placementGuide=this.placementText.textContent??'';

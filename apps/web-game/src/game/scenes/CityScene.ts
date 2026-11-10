@@ -120,22 +120,67 @@ export class CityScene extends Phaser.Scene {
 
   private keepCameraFramed = () => {
     if (this.isoMap && this.cameras.main.zoom < this.minZoom) this.cameras.main.setZoom(this.minZoom);
+    this.frameCamera();
   };
+
+  /** CSS pixels along each screen edge that the HUD bars and the kingdom rail cover. */
+  private coveredEdges() {
+    const shell = document.querySelector('.shared-game-shell');
+    const style = shell ? getComputedStyle(shell) : null;
+    const length = (name: string) => parseFloat(style?.getPropertyValue(name) ?? '') || 0;
+    const rail = document.querySelector('.kingdom-rail:not(.collapsed)')?.getBoundingClientRect();
+    return { top: length('--shell-top'), bottom: length('--shell-bottom'), left: 0, right: rail?.width ? Math.max(0, window.innerWidth - rail.left) : 0 };
+  }
+
+  /**
+   * Lets the camera go past the painting's edge by as much as the HUD covers there, so every tile of
+   * the wall ground, corners included, can be brought out from under the bars and the rail.
+   */
+  private frameCamera() {
+    const environment = this.isoMap?.environmentBounds;
+    if (!environment) return;
+    const camera = this.cameras.main;
+    const edges = this.coveredEdges();
+    const toWorld = this.renderScale / camera.zoom;
+    camera.setBounds(
+      environment.x - edges.left * toWorld,
+      environment.y - edges.top * toWorld,
+      environment.width + (edges.left + edges.right) * toWorld,
+      environment.height + (edges.top + edges.bottom) * toWorld,
+    );
+  }
+
+  /** Pans just enough to bring a tile out from under the HUD, as the keyboard cursor walks to an edge. */
+  private keepTileInView(x: number, y: number) {
+    const camera = this.cameras.main;
+    const point = this.isoMap.gridToScreen(x, y);
+    const toCss = camera.zoom / this.renderScale;
+    const screenX = (point.x - camera.worldView.x) * toCss;
+    const screenY = (point.y - camera.worldView.y) * toCss;
+    const edges = this.coveredEdges();
+    const margin = 56;
+    const shiftX = Math.min(0, screenX - edges.left - margin) + Math.max(0, screenX - (window.innerWidth - edges.right - margin));
+    const shiftY = Math.min(0, screenY - edges.top - margin) + Math.max(0, screenY - (window.innerHeight - edges.bottom - margin));
+    if (!shiftX && !shiftY) return;
+    this.frameCamera();
+    camera.setScroll(camera.scrollX + shiftX / toCss, camera.scrollY + shiftY / toCss);
+  }
 
   private setupCamera() {
     const camera = this.cameras.main;
     const environment = this.isoMap.environmentBounds;
     const center = this.isoMap.mapCenter;
-    if (environment) {
-      camera.setBounds(environment.x, environment.y, environment.width, environment.height);
-    } else {
+    if (!environment) {
       // Margins scale with the map so the whole city stays reachable at any tile size.
       const marginX = this.scale.width + TILE_WIDTH * 5;
       const marginY = this.scale.height + TILE_HEIGHT * 5;
       camera.setBounds(center.x - marginX, center.y - marginY, marginX * 2, marginY * 2);
     }
     camera.setZoom(environment ? this.minZoom : this.renderScale);
+    this.frameCamera();
     camera.centerOn(center.x, center.y);
+    const offPreview = eventBus.on('placement:cursor', ({ x, y }) => this.keepTileInView(x, y));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPreview);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.keepCameraFramed);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.keepCameraFramed));
   }
@@ -145,8 +190,12 @@ export class CityScene extends Phaser.Scene {
     let dragStart = { x: 0, y: 0 };
     let cameraStart = { x: 0, y: 0 };
 
+    // The right button always moves the map: while walls are laid, the left button draws them.
+    this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (pointer.rightButtonDown() || this.isoMap.paintingDefenses) return;
+      if (!pointer.rightButtonDown() && this.isoMap.paintingDefenses) return;
+      // The rail may have been opened or closed since the bounds were set.
+      this.frameCamera();
       isDragging = true;
       dragStart = { x: pointer.x, y: pointer.y };
       cameraStart = { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY };
@@ -156,7 +205,7 @@ export class CityScene extends Phaser.Scene {
       if (!isDragging) return;
       // The browser's own record of the button, for a release outside the window that nothing heard.
       const event = pointer.event as MouseEvent | TouchEvent;
-      const held = 'buttons' in event ? (event.buttons & 1) !== 0 : pointer.isDown;
+      const held = 'buttons' in event ? (event.buttons & 3) !== 0 : pointer.isDown;
       if (!held) {
         isDragging = false;
         return;
@@ -192,6 +241,7 @@ export class CityScene extends Phaser.Scene {
     this.input.on('wheel', (_pointer: unknown, _objects: unknown, _dx: number, dy: number) => {
       const newZoom = Phaser.Math.Clamp(this.cameras.main.zoom - dy * 0.001 * this.renderScale, this.minZoom, MAX_ZOOM * this.renderScale);
       this.cameras.main.setZoom(newZoom);
+      this.frameCamera();
     });
   }
 

@@ -24,7 +24,11 @@ export class PlacementSystem {
     const step:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
     if(e.key==='Enter'){e.preventDefault();e.stopPropagation();void this.confirmPlacement(this.cursor.x,this.cursor.y,BUILDING_FOOTPRINTS[this.activeBuildingCode!]??{width:1,height:1});return;}
     if(!step[e.key])return;
-    e.preventDefault();e.stopPropagation();const [dx,dy]=step[e.key];this.cursor={x:Math.max(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?-1:0,Math.min(this.isoMap.gridSize.width-(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?0:1),this.cursor.x+dx)),y:Math.max(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?-1:0,Math.min(this.isoMap.gridSize.height-(['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?0:1),this.cursor.y+dy))};this.isoMap.previewPlacement(this.cursor.x,this.cursor.y);
+    e.preventDefault();e.stopPropagation();const [dx,dy]=step[e.key];
+    // Walls may go anywhere in the ring around the city; buildings stay on the city's own ground.
+    const size=BUILDING_FOOTPRINTS[this.activeBuildingCode!]??{width:1,height:1};
+    const area=['WALL','WATCH_TOWER','GATE'].includes(this.activeBuildingCode!)?this.isoMap.defenseArea:{minX:0,minY:0,maxX:this.isoMap.gridSize.width-1,maxY:this.isoMap.gridSize.height-1};
+    this.cursor={x:Math.max(area.minX,Math.min(area.maxX-size.width+1,this.cursor.x+dx)),y:Math.max(area.minY,Math.min(area.maxY-size.height+1,this.cursor.y+dy))};this.isoMap.previewPlacement(this.cursor.x,this.cursor.y);eventBus.emit('placement:cursor',this.cursor);
   };
 
   constructor(isoMap: IsoMap) {

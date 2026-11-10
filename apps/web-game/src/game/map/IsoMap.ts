@@ -104,10 +104,10 @@ export class IsoMap {
       sprite.on('pointerover', (pointer: Phaser.Input.Pointer) => {
         this.handleTileHover(tile.gridX, tile.gridY, true);
         // Laying a wall: drag across the ground and it goes up behind the cursor.
-        if (this.placementActive && this.placementPaints && pointer.isDown) eventBus.emit('placement:confirm', { x: tile.gridX, y: tile.gridY });
+        if (this.placementActive && this.placementPaints && pointer.leftButtonDown()) eventBus.emit('placement:confirm', { x: tile.gridX, y: tile.gridY });
       });
       sprite.on('pointerout', () => this.handleTileHover(tile.gridX, tile.gridY, false));
-      sprite.on('pointerdown', () => this.handleTileClick(tile.gridX, tile.gridY));
+      sprite.on('pointerdown', (pointer: Phaser.Input.Pointer) => { if (!pointer.rightButtonDown()) this.handleTileClick(tile.gridX, tile.gridY); });
 
       this.tileSprites.set(this.key(tile.gridX, tile.gridY), sprite);
 
@@ -509,7 +509,7 @@ export class IsoMap {
       return this.converter.screenToGrid(world.x,world.y);
     };
     sprite.on('pointermove',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);this.renderGhost(p.x,p.y);}});
-    sprite.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive){const p=placementPoint(pointer);eventBus.emit('placement:confirm',p);}});
+    sprite.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{if(this.placementActive&&!pointer.rightButtonDown()){const p=placementPoint(pointer);eventBus.emit('placement:confirm',p);}});
     sprite.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (this.placementActive || pointer.getDistance() > CLICK_DISTANCE / this.scene.scale.zoom) return;
       eventBus.emit('building:clicked', { buildingId: building.id, buildingCode: building.buildingCode });
@@ -549,7 +549,7 @@ export class IsoMap {
     this.placementCode = buildingCode;
     this.placementPaints = paints;
     this.placementBoundary?.destroy();
-    const edge=paints?1.5:.5, points=[[-edge,-edge],[this.width-1+edge,-edge],[this.width-1+edge,this.height-1+edge],[-edge,this.height-1+edge]].map(([x,y])=>this.converter.gridToScreen(x,y));
+    const edge=paints?.5-this.defenseArea.minX:.5, points=[[-edge,-edge],[this.width-1+edge,-edge],[this.width-1+edge,this.height-1+edge],[-edge,this.height-1+edge]].map(([x,y])=>this.converter.gridToScreen(x,y));
     const outline=this.scene.add.graphics().setDepth(9990);outline.lineStyle(1.5,0xcab582,.65);outline.fillStyle(0xe8d6a4,.025);outline.beginPath();outline.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))outline.lineTo(p.x,p.y);outline.closePath();outline.fillPath();outline.strokePath();this.placementBoundary=outline;
   }
 
@@ -625,6 +625,12 @@ export class IsoMap {
   }
 
   get gridSize() { return { width:this.width,height:this.height }; }
+  /** The tiles walls may stand on: the city and the ring of ground around it. */
+  get defenseArea() {
+    const tiles = [...this.tileData.values()];
+    const xs = tiles.map((tile) => tile.gridX), ys = tiles.map((tile) => tile.gridY);
+    return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+  }
   getBuildingPosition(id: string) { const t=[...this.tileData.values()].find(t=>t.building?.id===id);return t?{x:t.gridX,y:t.gridY}:null; }
   previewPlacement(x:number,y:number) { this.renderGhost(x,y); }
 

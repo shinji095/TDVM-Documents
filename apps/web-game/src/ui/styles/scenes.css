@@ -153,12 +153,30 @@
 .building-card.inline { position: static; display: flex; width: auto; transform: none; box-shadow: none; }
 
 /* Persistent chrome for every scene: one top row, the rail on the left, the dock below. */
-.shared-game-shell { --shell-top:64px; --shell-bottom:112px; --rail-width:248px; --ministry-tabs:48px; --ministry-width:min(860px,calc(100vw - 32px)); position:absolute; inset:0; pointer-events:none !important; }
+.shared-game-shell { --shell-top:54px; --shell-bottom:112px; --rail-width:248px; --ministry-tabs:48px; --ministry-width:min(860px,calc(100vw - 32px)); position:absolute; inset:0; pointer-events:none !important; }
 .shared-game-shell > * { pointer-events:auto; }
 .shared-game-shell > .hud-top { z-index:85; height:var(--shell-top); box-sizing:border-box; padding:6px 12px; flex-wrap:nowrap; background:var(--surface-deep); border-bottom:1px solid var(--gilt-line); }
 .top-icon-btn { flex:none; width:44px; height:44px; padding:6px; background:var(--surface-deep); border:1px solid var(--gilt-line); border-radius:var(--radius-small); cursor:pointer; }
 .top-icon-btn .icon { display:block; width:100%; height:100%; }
 .top-icon-btn:hover, .top-icon-btn.active { border-color:var(--gilt-bright); }
+/* A slimmer top bar: smaller chips, icons and numbers. Narrow screens tighten it further below. */
+.shared-game-shell > .hud-top { padding-block:5px; }
+.shared-game-shell :is(.resource-chip, .age-chip, .player-chip) { min-height:34px; padding-block:2px; }
+.shared-game-shell .resource-chip { gap:6px; padding-left:4px; padding-right:10px; }
+.shared-game-shell .resource-chip .icon-medallion { width:26px; height:26px; }
+.shared-game-shell .resource-chip .amount { font-size:13.5px; }
+.shared-game-shell .resource-chip .rate { font-size:10px; }
+.shared-game-shell .resource-chip .amount-group { line-height:1.15; }
+.shared-game-shell .age-chip { font-size:13px; }
+.shared-game-shell .realm-chip { font-size:12px; }
+.shared-game-shell .top-icon-btn { width:36px; height:36px; padding:4px; }
+.shared-game-shell .lord-avatar { gap:8px; padding:2px 10px 2px 2px; }
+.shared-game-shell .lord-portrait .art-frame { width:32px; height:32px; }
+.shared-game-shell .lord-portrait .level-badge { width:17px; height:17px; font-size:10px; }
+.shared-game-shell .lord-text { gap:1px; }
+.shared-game-shell .lord-name .civ-name { font-size:13px; }
+.shared-game-shell .lord-meta { font-size:10px; }
+.shared-game-shell .lord-exp { height:3px; }
 .attack-alert { position:absolute; z-index:86; top:calc(var(--shell-top) + 8px); left:50%; transform:translateX(-50%); min-height:40px; padding:6px 16px; color:#fff; font:700 14px var(--font-ui); font-variant-numeric:tabular-nums; white-space:nowrap; background:#a32d24; border:1px solid #f09a8a; border-radius:var(--radius-small); cursor:pointer; }
 
 .shared-game-shell > .hud-bottom { z-index:85; left:0; right:0; bottom:0; width:100%; height:var(--shell-bottom); transform:none; margin:0; padding:8px; box-sizing:border-box; display:grid; grid-template-columns:150px 104px auto minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:8px; border-width:2px 0 0; border-image:none; background:var(--surface-deep); }

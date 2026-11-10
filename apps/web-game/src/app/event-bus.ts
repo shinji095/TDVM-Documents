@@ -11,6 +11,8 @@ export type GameEventMap = {
   'placement:cancelled': void;
   'placement:saving': boolean;
   'placement:preview': { x:number; y:number; valid:boolean };
+  /** The keyboard moved the placement cursor; the camera follows it. */
+  'placement:cursor': { x: number; y: number };
   'placement:confirm': { x: number; y: number };
   'city:reload': void;
   'progress:refresh': void;

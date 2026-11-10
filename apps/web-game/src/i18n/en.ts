@@ -402,7 +402,7 @@ export const EN: Record<string, string> = {
   'Danh sách mục tiêu': 'Target list',
   'Tài khoản': 'Account',
   'Đăng xuất': 'Log out',
-  'Bấm hoặc kéo trên đất để xây. Bấm Xong khi vừa ý.': 'Click or drag on the ground to build. Click Done when you are happy.',
+  'Bấm hoặc kéo trên đất để xây, kéo chuột phải để di chuyển bản đồ. Bấm Xong khi vừa ý.': 'Click or drag on the ground to build; drag with the right button to move the map. Click Done when you are happy.',
   'Chọn vị trí trên bản đồ để đặt công trình': 'Choose a spot on the map to place the building',
   '{0} · Hạng #{1}': '{0} · Rank #{1}',
   '{0}/{1} kinh nghiệm': '{0}/{1} experience',

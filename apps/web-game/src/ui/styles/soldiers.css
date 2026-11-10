@@ -210,6 +210,13 @@
 .army-building-context summary { padding: var(--soldier-space-3); cursor: pointer; color: var(--soldier-text); }
 .army-building-context .building-card { position: static; width: auto; transform: none; border: 0; box-shadow: none; margin: 0; max-height: none; }
 .army-panel .side-panel-body > h4 { margin: var(--soldier-space-2) 0; }
+/* A tight top: header, total and tabs stay close so the soldiers start high. */
+.army-panel .side-panel-header { min-height: 48px; padding-block: 6px; }
+.army-panel .side-panel-header .panel-emblem { width: 30px; height: 30px; }
+.army-panel .side-panel-header .side-panel-close { width: 32px; height: 32px; }
+.army-panel .side-panel-body { padding-top: var(--soldier-space-2); gap: var(--soldier-space-2); }
+.army-panel .side-panel-body > h4 { margin: 0; line-height: 1.3; }
+.army-panel .unit-tabs { margin: 0; }
 .army-panel .unit-tabs { gap: var(--soldier-space-1); border-color: var(--soldier-line); border-radius: var(--soldier-radius); background: var(--soldier-deep); flex-wrap: wrap; }
 .army-panel .unit-tab { border-radius: var(--soldier-radius); min-height: 40px; white-space: nowrap; }
 .army-unit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--soldier-space-3); }
@@ -240,6 +247,23 @@
 .army-panel .unit-stat-value { overflow-wrap: anywhere; }
 .army-panel :is(button, input):focus-visible { outline: 2px solid var(--soldier-text); outline-offset: 2px; }
 .army-panel button:disabled { cursor: not-allowed; }
+/* Compact cards, so a whole line of soldiers fits in view. */
+@media (min-width: 801px) {
+  .army-unit-grid { grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: var(--soldier-space-2); }
+  .army-panel .unit-card { padding: var(--soldier-space-2); gap: var(--soldier-space-2); }
+  .army-panel .unit-frame { width: 92px; height: 116px; }
+  .army-panel .unit-name { font-size: 15px; }
+  .army-panel .unit-card .unit-subtitle { margin: 0 0 4px; font-size: 10px; }
+  .army-panel .unit-stats { gap: 1px 6px; margin-bottom: 4px; }
+  .army-panel .unit-stat { font-size: 10px; }
+  .army-panel .unit-stat-track { height: 4px; }
+  .army-panel .cost-chip { padding: 1px 3px; font-size: 10px; }
+  .army-panel .unit-action { margin-top: 4px; gap: var(--soldier-space-1); }
+  .army-panel .unit-action .small-btn { min-height: 30px; padding-block: 2px; }
+  .army-panel .unit-action input { width: 56px; min-height: 30px; }
+  .army-panel .unit-tab { min-height: 34px; }
+  .army-panel .unit-count { font-size: 12px; }
+}
 @media (max-width: 800px) {
   .side-panel.army-panel { width: min(480px, calc(100vw - 24px)); right: 12px; }
   .army-unit-grid { grid-template-columns: minmax(0, 1fr); }
