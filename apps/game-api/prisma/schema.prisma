@@ -560,11 +560,38 @@ model March {
   reportSeen Boolean   @default(false) @map("report_seen")
   createdAt  DateTime  @default(now()) @map("created_at")
 
-  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  city        City         @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  fieldBattle FieldBattle?
 
   @@index([cityId, status])
   @@index([targetCityId, status])
   @@map("marches")
+}
+
+/// A battle the player commands by hand. The server keeps the setup, the commands received so far
+/// and the state they lead to, so it can finish the fight itself if the player stops sending.
+model FieldBattle {
+  id          String    @id @default(uuid())
+  marchId     String    @unique @map("march_id")
+  cityId      String    @map("city_id")
+  /// OPEN while it is being fought, DONE once it has a result.
+  status      String    @default("OPEN")
+  /// Seed, both armies and the rules: everything the engine needs to replay the battle.
+  setup       Json
+  /// The engine's state at `tick`, reached by replaying `log`.
+  state       Json
+  log         Json      @default("[]")
+  tick        Int       @default(0)
+  outcome     Json?
+  openedAt    DateTime  @map("opened_at")
+  /// Past this the computer takes over from the last checkpoint.
+  deadlineAt  DateTime  @map("deadline_at")
+  completedAt DateTime? @map("completed_at")
+
+  march March @relation(fields: [marchId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, status])
+  @@map("field_battles")
 }
 
 model Battle {

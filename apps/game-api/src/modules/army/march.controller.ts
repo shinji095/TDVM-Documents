@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { IsArray, IsObject, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsInt, IsObject, IsOptional, IsString, Min } from 'class-validator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { MarchService } from './march.service';
 
@@ -32,6 +32,22 @@ export class SendMarchDto {
   heroIds: string[];
 }
 
+/** A checkpoint of a battle by hand: the orders given since the last one, and how far the client has played. */
+export class BattleCommandsDto {
+  @IsOptional()
+  @IsArray()
+  commands?: unknown[];
+
+  @IsInt()
+  @Min(0)
+  uptoTick: number;
+
+  /** True to let the computer fight the rest. */
+  @IsOptional()
+  @IsBoolean()
+  handOver?: boolean;
+}
+
 @Controller('world/marches')
 @UseGuards(JwtAuthGuard)
 export class MarchController {
@@ -62,5 +78,28 @@ export class MarchController {
   @HttpCode(HttpStatus.OK)
   async seen(@Req() req: any, @Param('id') id: string) {
     return this.marchService.markSeen(req.user.playerId, id);
+  }
+
+  @Get(':id/battle')
+  async battle(@Req() req: any, @Param('id') id: string) {
+    return this.marchService.battle(req.user.playerId, id);
+  }
+
+  @Post(':id/battle')
+  @HttpCode(HttpStatus.OK)
+  async openBattle(@Req() req: any, @Param('id') id: string) {
+    return this.marchService.openBattle(req.user.playerId, id);
+  }
+
+  @Post(':id/battle/commands')
+  @HttpCode(HttpStatus.OK)
+  async battleCommands(@Req() req: any, @Param('id') id: string, @Body() dto: BattleCommandsDto) {
+    return this.marchService.battleCommands(req.user.playerId, id, dto.commands, dto.uptoTick, dto.handOver ?? false);
+  }
+
+  @Post(':id/battle/auto')
+  @HttpCode(HttpStatus.OK)
+  async autoBattle(@Req() req: any, @Param('id') id: string) {
+    return this.marchService.autoBattle(req.user.playerId, id);
   }
 }

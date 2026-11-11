@@ -11,7 +11,7 @@ export async function soldierCount(db: any, config: any, cityId: string): Promis
   const weigh = (units: any) => Object.entries<number>(units ?? {}).reduce((sum, [code, quantity]) => sum + (quantity || 0) * unitPopulation(config, code), 0);
   const [units, marches, outposts, training] = await Promise.all([
     db.armyUnit.findMany({ where: { cityId }, select: { unitCode: true, quantity: true } }),
-    db.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'FIGHTING', 'RALLIED', 'RETURNING'] } }, select: { status: true, units: true, survivors: true } }),
+    db.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'ENGAGED', 'FIGHTING', 'RALLIED', 'RETURNING'] } }, select: { status: true, units: true, survivors: true } }),
     db.outpost.findMany({ where: { cityId }, select: { garrison: true } }),
     db.trainingQueue.findMany({ where: { cityId, status: 'IN_PROGRESS' }, select: { unitCode: true, quantity: true } }),
   ]);

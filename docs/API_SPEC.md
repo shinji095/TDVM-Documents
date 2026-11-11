@@ -2093,6 +2093,37 @@ All require authentication.
 
 `POST /world/marches` also takes `zoneWarId` to join a war (a zone war or a siege) or `outpostId` to attack an outpost. `GET /world/marches` adds `launchPoints`, and a march may have status `RALLIED` while it waits for a war to start.
 
+## Battles by hand
+
+All require authentication. Off unless `combat.field.enabled` is true in the game config; while off, a march fights the moment it arrives, as before.
+
+When a march reaches an NPC camp, or another player's city on a raid (`PLUNDER`), and its player is looking, it takes status `ENGAGED` and waits `combat.field.choice_seconds` (30). `GET /world/marches` gives each such march a `choiceUntil`. If nobody chooses in time the fight is resolved automatically. A raid waiting this way still shows as incoming to the city raided, and that city looking after `choiceUntil` settles it too; the city raided looking first, before the raider's player, gets the instant fight.
+
+The battle itself runs in `packages/battle-engine`: fixed ticks (10 a second), whole numbers, a seeded generator. The client runs it to draw the fight; the server replays the commands it is sent and only its own result counts.
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| GET | `/world/marches/:id/battle` | | `{ marchStatus, choiceUntil, battle }`; `battle` is null until opened |
+| POST | `/world/marches/:id/battle` | | Take command. Returns the battle: `setup` (seed, both armies, rules), `state`, `log`, `tick`, `hash`, `deadlineAt`. Calling again returns the same battle, so a reload can resume |
+| POST | `/world/marches/:id/battle/commands` | `{ commands, uptoTick, handOver? }` | A checkpoint. Replays `commands` up to `uptoTick` and returns `{ tick, hash, result, state }`; once the battle has a result the response also carries `outcome` and the march `report` |
+| POST | `/world/marches/:id/battle/auto` | | Don't command it. Before the battle is opened this is the instant fight; after, the computer finishes from the last checkpoint |
+
+A command is `{ tick, type, squadIds, x?, y?, targetId?, skill? }` with `type` one of `MOVE`, `ATTACK`, `HOLD`, `STOP`, `RETREAT`, `CAST`. Squad ids are the indexes in `state.squads`: the player's squads first, in `setup.attacker` order. The side is always the player's; orders for enemy squads are ignored.
+
+Heroes who march with the army take the field in person, each as a squad with `heroId` (the hero and its bodyguard), after the soldiers. Each has `mp`, `maxMp` and `skills` (its active skills, in slot order, each with `mp`, `cooldownTicks`, `durationTicks`, `radius`, `attackPermille`, `defensePermille`, `healPermille` and an optional `troop`). `CAST` takes the one hero in `squadIds`, `skill` (an index in its skills) and the point `x, y`; a point beyond `rules.castRange` from the hero lands at the edge of that reach. It is ignored without the mana or while the skill is cooling down. Every friendly squad inside the circle (of the skill's `troop` type, if it has one) gains the bonus for `durationTicks`, or is healed by `healPermille` of its full strength; casting the same skill again on a squad replaces its earlier effect. On the field, heroes cast nothing by themselves until the player hands over. Afterwards each hero keeps the health and mana it ended with, and one who fell goes home wounded.
+
+On a raid by hand, the defending city's best heroes at home (up to `heroes.max_per_march`, not wounded) fight in person on the computer's side and cast their skills when it pays. Walls and towers count as the bonus they always gave. The city loses only the soldiers that died in the battle.
+
+Rules the server enforces on a checkpoint:
+
+- `tick` of every command must be at or after the last checkpoint and before `uptoTick`: history can't be rewritten.
+- `uptoTick` may not be ahead of the wall clock (two seconds of slack), nor past the time limit.
+- Sending an `uptoTick` already reached changes nothing and returns the current checkpoint.
+- Compare the returned `hash` with the client's own at that tick; if they differ, reload from `GET .../battle`.
+- `handOver: true` gives the rest of the fight to the computer. So does passing `deadlineAt` (time limit plus `combat.field.grace_seconds`) without finishing: the server resolves from the last checkpoint.
+
+The time limit is 3 minutes (`maxTicks` 1800); when it runs out the camp has held and the march is defeated. A squad ordered to `RETREAT` that reaches its own edge leaves the field alive. Any engine default can be overridden under `combat.field.rules`. How heroes are put on the field is set under `combat.field.hero`: a hero takes the field with a bodyguard of `guard` (20) heads sharing its current health times `hp_scale` (1), each striking with `attack_base` (15) plus `attack_per_power` (0.4) per power and guarding with `defense_base` (5) plus `defense_per_physique` (0.25) per physique. Skills are set under `combat.field.skills`: `scale` (3) times the skill's listed effect times its level, at most `max_permille` (800, that is +80%), lasting `duration_seconds` (15), ready again after `cooldown_seconds` (30), within `radius` (250). A skill's `hp` effect becomes a heal.
+
 ## Trade
 
 All require authentication.

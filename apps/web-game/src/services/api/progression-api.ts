@@ -18,7 +18,7 @@ export interface QueueEntry {
   buildingCode?: string;
   unitCode?: string;
   quantity?: number;
-  phase?: 'MARCHING' | 'RALLIED' | 'RETURNING' | 'INCOMING';
+  phase?: 'MARCHING' | 'ENGAGED' | 'RALLIED' | 'RETURNING' | 'INCOMING';
 }
 
 export interface TrainableUnit {

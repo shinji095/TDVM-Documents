@@ -22,13 +22,13 @@ function fixture() {
     city: { findMany: vi.fn(async () => cities) }, temple: { findMany: vi.fn(async () => []) }, outpost: { findMany: vi.fn(async () => []) },
   };
   const db: any = { regionSpot: { findMany: vi.fn(async ({ where }) => rows.filter(r => r.cityId === where.cityId)) }, $transaction: vi.fn(async (fn) => fn(tx)) };
-  const service = new MarchService(db, {} as any, {} as any, {} as any, {} as any, {} as any);
+  const service = new MarchService(db, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
   return { service, db, tx, rows, cities };
 }
 describe('persistent private Region positions', () => {
   it('reads assigned World coordinates without serializing all viewers on an allocation lock', async () => {
     const db:any={city:{findUnique:vi.fn(async()=>({worldX:1600,worldY:700}))},$transaction:vi.fn()};
-    const service=new MarchService(db,{} as any,{} as any,{} as any,{} as any,{} as any);
+    const service=new MarchService(db,{} as any,{} as any,{} as any,{} as any,{} as any,{} as any);
     expect(await service.ensureCoordinates('owner')).toEqual({x:1600,y:700});
     expect(db.$transaction).not.toHaveBeenCalled();
   });

@@ -7,6 +7,7 @@ import {
   heroAttributes, heroAutoDrink, heroBonus, heroCapacity, heroCastSkills, heroExpToNext, heroFoodDiscount, heroGainExp, heroSkill, heroSkillList, heroSkillSlots, heroStrength, heroPassives, skillLevelNeed,
   heroVitals, drinkPotion, sixSlots, sumBonus, tavernSlots, withTerritory, type BeltSlot,
 } from '../progression/progression.rules';
+import { heroHpAfter } from '../battle/field-heroes';
 import { Gender, namesInCity, pickIdentity, roll } from './character-names';
 
 const ATTRIBUTES = ['power', 'command', 'physique', 'intelligence'] as const;
@@ -424,6 +425,40 @@ export class HeroService {
       await this.prisma.hero.update({ where: { id: hero.id }, data: { hp: drink.vitals.hp, mp: cast.mp, vitalsAt: now, belt: drink.belt as any } });
     }
     return withTerritory(config, sumBonus(heroBonus(config, fighting), skills), city.player, war);
+  }
+
+  /**
+   * Heroes going onto the field in person. They drink from the belt as before, but cast nothing
+   * yet: their skills are the player's to use in the battle. Their attributes still lead the army.
+   */
+  async fieldLeaders(heroIds: string[], config: any, cityId: string) {
+    const heroes = await this.prisma.hero.findMany({ where: { id: { in: heroIds } } });
+    const city = await this.prisma.city.findUnique({ where: { id: cityId }, include: { player: { include: { civilization: true } } } });
+    const now = new Date();
+    const leaders: Array<{ hero: any; vitals: ReturnType<typeof heroVitals> }> = [];
+    for (const hero of heroes) {
+      const drink = heroAutoDrink(config, heroVitals(config, hero, now), sixSlots<BeltSlot>(hero.belt, config.heroes.belt.slots), heroSkillList(hero.skills));
+      leaders.push({ hero: { ...hero, strength: heroStrength(config, drink.vitals) }, vitals: drink.vitals });
+      await this.prisma.hero.update({ where: { id: hero.id }, data: { hp: drink.vitals.hp, mp: drink.vitals.mp, vitalsAt: now, belt: drink.belt as any } });
+    }
+    return { leaders, bonus: withTerritory(config, heroBonus(config, leaders.map((leader) => leader.hero)), city.player) };
+  }
+
+  /**
+   * After a battle on the field: each hero keeps the health and mana it ended with. One who fell
+   * goes home at once, wounded, as when a whole army is lost.
+   */
+  async afterField(tx: any, heroes: Array<{ heroId: string; hp: number; mp: number; down: boolean }>, config: any) {
+    const now = new Date();
+    for (const result of heroes) {
+      await tx.hero.updateMany({
+        where: { id: result.heroId },
+        data: {
+          hp: heroHpAfter(config, result.hp), mp: Math.max(0, result.mp), vitalsAt: now,
+          ...(result.down ? { marchId: null, woundedUntil: new Date(now.getTime() + config.heroes.wound_seconds * 1000) } : {}),
+        },
+      });
+    }
   }
 
   /** Too hurt to lead an army out. */

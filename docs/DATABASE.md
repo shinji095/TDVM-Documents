@@ -485,6 +485,27 @@ Reward application, resource updates, EXP update và battle result phải nằm 
 
 Không cho phép claim lại cùng một battle.
 
+### 11.5 field_battles
+
+Một trận người chơi tự chỉ huy. Chỉ được đọc/ghi khi `combat.field.enabled` bật.
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| id | UUID | PK | ID |
+| march_id | UUID | FK marches.id, UNIQUE | Đạo quân đang giao chiến |
+| city_id | UUID | NOT NULL | Thành của người chơi |
+| status | TEXT | DEFAULT 'OPEN' | OPEN, DONE |
+| setup | JSONB | NOT NULL | Seed, hai đạo quân và luật: đủ để chạy lại trận |
+| state | JSONB | NOT NULL | Trạng thái engine tại `tick` |
+| log | JSONB | DEFAULT '[]' | Các lệnh đã nhận |
+| tick | INT | DEFAULT 0 | Mốc đã chạy tới |
+| outcome | JSONB | NULL | Kết quả khi xong |
+| opened_at | TIMESTAMP | NOT NULL | Lúc vào trận |
+| deadline_at | TIMESTAMP | NOT NULL | Quá mốc này máy đánh tiếp từ mốc cuối |
+| completed_at | TIMESTAMP | NULL | Lúc có kết quả |
+
+Kết thúc trận, cập nhật `field_battles`, ghi `battles` và phần thưởng, và chuyển trạng thái `marches` nằm trong cùng một transaction; việc giành quyền dựa trên `marches.status` (`ENGAGED` → `FIGHTING`).
+
 ---
 
 ## 12. NPC World

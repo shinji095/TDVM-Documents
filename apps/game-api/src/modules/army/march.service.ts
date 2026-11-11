@@ -1,15 +1,28 @@
 import { activeGameConfig } from '../../database/active-config';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
 import { BattleService } from '../battle/battle.service';
 import { ArmyService } from './army.service';
 import { HeroService } from '../hero/hero.service';
 import { WarService } from './war.service';
+import { FieldBattleService, choiceUntil, fieldSettings } from './field-battle.service';
 import { addCarnage, asCounts, loseSoldiers, total } from '../city/civic';
 import { PLOTS, isLand, zoneCenter } from './zones';
 import { PrerequisiteNotMetException, InsufficientArmyException } from '../../common/exceptions/game.exceptions';
-import { ageIndex, defenseBonus, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, heroPassives, outbound, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, siegeCity, siegeHolder, tileDistance, npcDefinition, regionLaunchPoint, regionTravelConfig } from '../progression/progression.rules';
+import type { BattleOutcome } from '@tdvm/battle-engine';
+import { ageIndex, defenseBonus, heroStrength, heroVitals, sumBonus, heroBonus, heroCapacity, heroFoodDiscount, heroPassives, outbound, killExp, marchFood, nearestPoint, outpostLimit, withTerritory, marchSeconds, plunderBlock, plunderLoot, siegeCity, siegeHolder, tileDistance, npcDefinition, regionLaunchPoint, regionTravelConfig } from '../progression/progression.rules';
+
+/** A battle the engine decided, in the shape the instant fight between players gives. */
+function fieldFight(outcome: BattleOutcome) {
+  const lost = (side: BattleOutcome['attacker']) => side.units.map((unit) => ({ unitCode: unit.code, lost: unit.lost }));
+  const left = (side: BattleOutcome['attacker']) => Object.fromEntries(side.units.map((unit) => [unit.code, unit.left]));
+  return {
+    result: outcome.result, totalRounds: 0,
+    attackerLost: lost(outcome.attacker), defenderLost: lost(outcome.defender),
+    attackerLeft: left(outcome.attacker), defenderLeft: left(outcome.defender),
+  };
+}
 
 @Injectable()
 export class MarchService {
@@ -20,6 +33,7 @@ export class MarchService {
     private armyService: ArmyService,
     private heroService: HeroService,
     private warService: WarService,
+    private fieldBattles: FieldBattleService,
   ) {}
 
   /** Where armies can set out from: home and every outpost. The wiki's saving of time and food. */
@@ -123,15 +137,16 @@ export class MarchService {
 
     const units = Object.entries(requested).filter(([, quantity]) => quantity > 0);
 
-    const active = await this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'RETURNING'] } } });
-    if (active.some((march) => march.status === 'MARCHING' && march.npcEnemyId === npc.id)) {
+    const active = await this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'ENGAGED', 'RETURNING'] } } });
+    const underway = (march: any) => march.status === 'MARCHING' || march.status === 'ENGAGED';
+    if (active.some((march) => underway(march) && march.npcEnemyId === npc.id)) {
       throw new PrerequisiteNotMetException('Đã có đạo quân đang tiến về đó');
     }
     if (camp.kind === 'LAIR') {
       const lair = await this.battleService.lairStatus(city.id, config);
       // Lairs already marched on count toward the day, or several heroes could overrun the limit at once.
       const lairCodes = config.npc_enemies.definitions.filter((d) => d.kind === 'LAIR').map((d) => d.code);
-      const marching = active.filter((m) => m.status === 'MARCHING' && m.npcEnemyId).map((m) => m.npcEnemyId);
+      const marching = active.filter((m) => underway(m) && m.npcEnemyId).map((m) => m.npcEnemyId);
       const inFlight = await this.prisma.nPCEnemy.count({ where: { id: { in: marching }, code: { in: lairCodes } } });
       if (lair.usedToday + inFlight >= lair.dailyLimit) throw new PrerequisiteNotMetException(`Hôm nay đã đánh đủ ${lair.dailyLimit} hang`);
     } else {
@@ -167,8 +182,8 @@ export class MarchService {
     const block = plunderBlock(this.side(city), this.side(target));
     if (block) throw new PrerequisiteNotMetException(block);
 
-    const active = await this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'RETURNING'] } } });
-    if (active.some((march) => march.status === 'MARCHING' && march.targetCityId === targetCityId)) {
+    const active = await this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'ENGAGED', 'RETURNING'] } } });
+    if (active.some((march) => ['MARCHING', 'ENGAGED'].includes(march.status) && march.targetCityId === targetCityId)) {
       throw new PrerequisiteNotMetException('Đã có đạo quân đang tiến về thành này');
     }
     const cooldown = await this.plunderCooldown(city.id, targetCityId, config);
@@ -365,27 +380,162 @@ export class MarchService {
     if (due.length) {
       const config = await this.loadConfig();
       for (const march of due) {
-        if (march.kind === 'PLUNDER') await this.raidOnArrival(march, config);
-        else if (march.kind === 'OUTPOST') await this.outpostOnArrival(march, config);
+        if (march.kind === 'OUTPOST') await this.outpostOnArrival(march, config);
         else if (march.kind === 'WAR') await this.prisma.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'RALLIED' } });
-        else await this.fightOnArrival(march, config);
+        // An army that has only just arrived waits a moment for its player to take command. Only
+        // its own player looking can make it wait: a defender looking first gets the fight at once.
+        else if (march.cityId === cityId && fieldSettings(config).enabled && now < choiceUntil(march, config)) {
+          await this.prisma.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'ENGAGED' } });
+        } else await this.resolveInstantly(march, config);
       }
     }
+    await this.settleEngaged(cityId, now);
     await this.warService.resolveDue();
     const home = await this.prisma.march.findMany({ where: { cityId, status: 'RETURNING', returnsAt: { lte: now } } });
     for (const march of home) await this.comeHome(march);
   }
 
-  private async fightOnArrival(march: any, config: any) {
+  /** Marches waiting on their player: nobody took command in time, or the one who did went quiet. */
+  private async settleEngaged(cityId: string, now: Date) {
+    // The battle table is only read for marches that are waiting, so nothing else depends on it.
+    // A raid waiting on its raider is settled by the city it hit looking too.
+    const engaged = await this.prisma.march.findMany({ where: { status: 'ENGAGED', OR: [{ cityId }, { targetCityId: cityId }] } });
+    if (engaged.length === 0) return;
+    const config = await this.loadConfig();
+    for (const march of engaged) {
+      const battle = await this.fieldBattles.find(march.id);
+      if (battle) {
+        if (now >= battle.deadlineAt) await this.finishField(march, battle, config, battle.deadlineAt);
+      } else if (now >= choiceUntil(march, config)) {
+        await this.resolveInstantly(march, config, choiceUntil(march, config));
+      }
+    }
+  }
+
+  /** The player's march, waiting at its target for them to take command or wave it on. */
+  private async engaged(playerId: string, marchId: string) {
+    const city = await this.prisma.city.findUnique({ where: { playerId } });
+    if (!city) throw new NotFoundException('City not found');
+    await this.settle(city.id);
+    const found = await this.prisma.march.findFirst({ where: { id: marchId, cityId: city.id } });
+    if (!found) throw new NotFoundException('March not found');
+    return { march: { ...found, fieldBattle: await this.fieldBattles.find(found.id) }, config: await this.loadConfig() };
+  }
+
+  /** Where a march's battle stands: still to be chosen, being fought, or over. */
+  async battle(playerId: string, marchId: string) {
+    const { march, config } = await this.engaged(playerId, marchId);
+    return {
+      marchStatus: march.status,
+      choiceUntil: march.status === 'ENGAGED' && !march.fieldBattle ? choiceUntil(march, config) : null,
+      battle: march.fieldBattle ? this.fieldBattles.describe(march.fieldBattle) : null,
+    };
+  }
+
+  /** Takes command: lines both armies up and starts the clock. Heroes drink and cast here, once. */
+  async openBattle(playerId: string, marchId: string) {
+    const { march, config } = await this.engaged(playerId, marchId);
+    if (march.fieldBattle) return this.fieldBattles.describe(march.fieldBattle);
+    if (march.status !== 'ENGAGED') throw new ConflictException('Đạo quân này không chờ lệnh giao chiến');
+    const { leaders, bonus } = await this.heroService.fieldLeaders((march.heroIds ?? []) as string[], config, march.cityId);
+    const setup = march.kind === 'PLUNDER'
+      ? await this.plunderSetup(march, config, bonus, leaders)
+      : await this.battleService.fieldSetup(march.cityId, march.npcEnemyId, march.units as Record<string, number>, config, bonus, leaders);
+    return this.fieldBattles.describe(await this.fieldBattles.open(march, setup, config));
+  }
+
+  /** A checkpoint: the commands given since the last one. Ends the march's battle if they decide it. */
+  async battleCommands(playerId: string, marchId: string, commands: unknown, uptoTick: number, handOver = false) {
+    const { march, config } = await this.engaged(playerId, marchId);
+    const battle = march.fieldBattle;
+    if (!battle) throw new ConflictException('Chưa vào trận');
+    if (battle.status !== 'OPEN') return { ...this.fieldBattles.describe(battle), report: march.report };
+    const checkpoint = await this.fieldBattles.advance(battle, commands, uptoTick);
+    if (!checkpoint.result && !handOver) return checkpoint;
+    // Over, or the player has handed the rest to the computer.
+    await this.finishField(march, { ...battle, state: checkpoint.state, tick: checkpoint.tick }, config, new Date());
+    const done = await this.prisma.march.findUnique({ where: { id: march.id } });
+    return { ...this.fieldBattles.describe(await this.fieldBattles.find(march.id)), report: done.report };
+  }
+
+  /** Waves the army on without commanding it. Before the battle opens this is the old instant fight. */
+  async autoBattle(playerId: string, marchId: string) {
+    const { march, config } = await this.engaged(playerId, marchId);
+    if (march.status !== 'ENGAGED') throw new ConflictException('Đạo quân này không chờ lệnh giao chiến');
+    if (march.fieldBattle) await this.finishField(march, march.fieldBattle, config, new Date());
+    else await this.resolveInstantly(march, config, new Date());
+    const done = await this.prisma.march.findUnique({ where: { id: march.id } });
+    return { marchStatus: done.status, report: done.report };
+  }
+
+  private finishField(march: any, battle: any, config: any, endedAt: Date) {
+    const { outcome, state } = this.fieldBattles.conclude(battle);
+    const field = { battleId: battle.id, seed: battle.setup.seed, outcome, state };
+    return march.kind === 'PLUNDER' ? this.raidOnArrival(march, config, endedAt, field) : this.fightOnArrival(march, config, endedAt, field);
+  }
+
+  /** The fight as it always was, decided on the spot, for an army nobody is commanding. */
+  private resolveInstantly(march: any, config: any, foughtAt: Date = march.arrivesAt) {
+    return march.kind === 'PLUNDER' ? this.raidOnArrival(march, config, foughtAt) : this.fightOnArrival(march, config, foughtAt);
+  }
+
+  /**
+   * A raid on the field: the raider's army against everything at home in the target city, its best
+   * heroes leading it in person with the computer in command. Walls and towers still stand behind
+   * the defenders as the bonus they always gave.
+   */
+  private async plunderSetup(march: any, config: any, bonus: any, leaders: Array<{ hero: any; vitals: any }>) {
+    await this.resourceService.updateProduction(march.targetCityId);
+    await this.armyService.settleTraining(march.targetCityId);
+    const load = (id: string) => this.prisma.city.findUnique({
+      where: { id },
+      include: { armyUnits: true, research: true, buildings: true, player: { include: { civilization: true } } },
+    });
+    const [attacker, defender] = await Promise.all([load(march.cityId), load(march.targetCityId)]);
+    const now = new Date();
+    const guards = (await this.guards(defender.id, config)).map((hero) => ({ hero, vitals: heroVitals(config, hero, now) }))
+      .filter(({ hero, vitals }) => vitals.hp > 0 && !(hero.woundedUntil && hero.woundedUntil > now))
+      .map(({ hero, vitals }) => ({ hero: { ...hero, strength: heroStrength(config, vitals) }, vitals }));
+    const home = Object.fromEntries(defender.armyUnits.map((unit) => [unit.unitCode, unit.quantity]));
+    return this.battleService.playerFieldSetup(
+      { units: march.units, civilization: attacker.player.civilization, research: attacker.research, heroes: bonus },
+      {
+        units: home, civilization: defender.player.civilization, research: defender.research,
+        heroes: sumBonus(withTerritory(config, heroBonus(config, guards.map((guard) => guard.hero)), defender.player), defenseBonus(config, defender.buildings)),
+      },
+      config, leaders, guards,
+    );
+  }
+
+  /** Heroes at home lead a city's defence, the best few of them. */
+  private guards(cityId: string, config: any) {
+    return this.prisma.hero.findMany({ where: { cityId, marchId: null }, orderBy: { level: 'desc' }, take: config.heroes.max_per_march });
+  }
+
+  /**
+   * Settles a march's fight with a camp. `foughtAt` is when the fight ended, which the way home is
+   * counted from. With `field` the engine has already decided it; otherwise it is resolved here.
+   */
+  private async fightOnArrival(march: any, config: any, foughtAt: Date = march.arrivesAt, field?: { battleId: string; seed: string; outcome: any; state: any }) {
     await this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'FIGHTING' } });
+      const claimed = await tx.march.updateMany({ where: { id: march.id, status: { in: ['MARCHING', 'ENGAGED'] } }, data: { status: 'FIGHTING' } });
       if (claimed.count === 0) return;
       const heroIds = (march.heroIds ?? []) as string[];
-      const { summary, survivors } = await this.battleService.fight(tx, march.cityId, march.npcEnemyId, march.units, config, await this.heroService.bonus(heroIds, config, march.cityId));
+      if (field) {
+        await tx.fieldBattle.update({
+          where: { id: field.battleId },
+          data: { status: 'DONE', state: field.state, tick: field.outcome.ticks, outcome: field.outcome, completedAt: foughtAt },
+        });
+      }
+      const { summary, survivors } = field
+        ? await this.battleService.recordField(tx, march.cityId, march.npcEnemyId, field.outcome, field.seed, config)
+        : await this.battleService.fight(tx, march.cityId, march.npcEnemyId, march.units, config, await this.heroService.bonus(heroIds, config, march.cityId));
       const alive = Object.values(survivors).reduce((sum: number, quantity: number) => sum + quantity, 0);
       const camp = [...config.npc_enemies.definitions, ...(config.region?.mobs ?? [])].find((d) => d.name === (summary as any).npcEnemy.name && d.level === (summary as any).npcEnemy.level);
       const won = (summary as any).result === 'VICTORY';
       (summary as any).heroes = await this.heroService.reward(tx, heroIds, won ? camp?.rewards?.EXP ?? 0 : 0, config, camp?.kind === 'LAIR');
+      // On the field each hero ends with what it fought to; otherwise the usual wear applies.
+      if (field) await this.heroService.afterField(tx, field.outcome.attacker.heroes ?? [], config);
       if (alive === 0) await this.heroService.wound(tx, heroIds, config);
       await loseSoldiers(tx, config, march.cityId, total(asCounts((summary as any).casualties?.attacker)));
       const seconds = outbound(march);
@@ -395,14 +545,14 @@ export class MarchService {
           status: alive > 0 ? 'RETURNING' : 'DONE',
           survivors,
           report: summary as any,
-          // Counted from when it should have arrived, not from when someone looked.
-          returnsAt: new Date(march.arrivesAt.getTime() + seconds * 1000),
+          // Counted from when the fight was over, not from when someone looked.
+          returnsAt: new Date(foughtAt.getTime() + seconds * 1000),
         },
       });
     }, { timeout: 30000 });
   }
 
-  private async raidOnArrival(march: any, config: any) {
+  private async raidOnArrival(march: any, config: any, foughtAt: Date = march.arrivesAt, field?: { battleId: string; seed: string; outcome: BattleOutcome; state: any }) {
     const load = (id: string) => this.prisma.city.findUnique({
       where: { id },
       include: { armyUnits: true, research: true, buildings: true, player: { include: { civilization: true } } },
@@ -411,25 +561,39 @@ export class MarchService {
     await this.armyService.settleTraining(march.targetCityId);
     const [attacker, defender] = await Promise.all([load(march.cityId), load(march.targetCityId)]);
     const heroIds = (march.heroIds ?? []) as string[];
-    const [attackerBonus, guards] = await Promise.all([
-      this.heroService.bonus(heroIds, config, march.cityId),
-      // Heroes at home lead the defence, the best few of them.
-      this.prisma.hero.findMany({ where: { cityId: defender.id, marchId: null }, orderBy: { level: 'desc' }, take: config.heroes.max_per_march }),
-    ]);
+    // On the field the heroes already drank and the guards already stood: the battle has them.
+    const [attackerBonus, guards] = field
+      ? [null, field.outcome.defender.heroes.map((hero) => ({ id: hero.heroId }))]
+      : await Promise.all([this.heroService.bonus(heroIds, config, march.cityId), this.guards(defender.id, config)]);
     const oneWay = outbound(march);
-    const returnsAt = new Date(march.arrivesAt.getTime() + oneWay * 1000);
+    const returnsAt = new Date(foughtAt.getTime() + oneWay * 1000);
 
     await this.prisma.$transaction(async (tx) => {
-      const claimed = await tx.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'FIGHTING' } });
+      const claimed = await tx.march.updateMany({ where: { id: march.id, status: { in: ['MARCHING', 'ENGAGED'] } }, data: { status: 'FIGHTING' } });
       if (claimed.count === 0) return;
-      const home = Object.fromEntries(defender.armyUnits.map((unit) => [unit.unitCode, unit.quantity]));
-      const fight = this.battleService.fightPlayers(
-        { units: march.units, civilization: attacker.player.civilization, research: attacker.research, heroes: attackerBonus },
-        { units: home, civilization: defender.player.civilization, research: defender.research, heroes: sumBonus(withTerritory(config, heroBonus(config, guards), defender.player), defenseBonus(config, defender.buildings)) },
-        config,
-      );
-      for (const [unitCode, quantity] of Object.entries<number>(fight.defenderLeft)) {
-        await tx.armyUnit.updateMany({ where: { cityId: defender.id, unitCode }, data: { quantity } });
+      let fight: ReturnType<BattleService['fightPlayers']>;
+      if (field) {
+        await tx.fieldBattle.update({
+          where: { id: field.battleId },
+          data: { status: 'DONE', state: field.state, tick: field.outcome.ticks, outcome: field.outcome as any, completedAt: foughtAt },
+        });
+        fight = fieldFight(field.outcome);
+        // Soldiers trained or lost at home while the battle went on are not the battle's: take only its dead.
+        for (const { unitCode, lost } of fight.defenderLost) {
+          if (lost <= 0) continue;
+          const row = await tx.armyUnit.findFirst({ where: { cityId: defender.id, unitCode } });
+          if (row) await tx.armyUnit.update({ where: { id: row.id }, data: { quantity: Math.max(0, row.quantity - lost) } });
+        }
+      } else {
+        const home = Object.fromEntries(defender.armyUnits.map((unit) => [unit.unitCode, unit.quantity]));
+        fight = this.battleService.fightPlayers(
+          { units: march.units, civilization: attacker.player.civilization, research: attacker.research, heroes: attackerBonus },
+          { units: home, civilization: defender.player.civilization, research: defender.research, heroes: sumBonus(withTerritory(config, heroBonus(config, guards), defender.player), defenseBonus(config, defender.buildings)) },
+          config,
+        );
+        for (const [unitCode, quantity] of Object.entries<number>(fight.defenderLeft)) {
+          await tx.armyUnit.updateMany({ where: { cityId: defender.id, unitCode }, data: { quantity } });
+        }
       }
 
       // Only a win takes anything. Loot leaves the target now and reaches the raider when they get home.
@@ -448,6 +612,7 @@ export class MarchService {
       const killScore = (losses: { unitCode: string; lost: number }[]) => killExp(config, Object.fromEntries(losses.map((loss) => [loss.unitCode, loss.lost])));
       const raidHeroes = await this.heroService.reward(tx, heroIds, killScore(fight.defenderLost), config, false);
       const guardHeroes = await this.heroService.reward(tx, guards.map((hero) => hero.id), killScore(fight.attackerLost), config, false);
+      if (field) await this.heroService.afterField(tx, [...field.outcome.attacker.heroes, ...field.outcome.defender.heroes], config);
       if (carriers === 0) await this.heroService.wound(tx, heroIds, config);
       const sameCivilization = attacker.player.civilization?.code === defender.player.civilization?.code;
       await addCarnage(tx, config, attacker.playerId, asCounts(fight.defenderLost), sameCivilization);
@@ -466,6 +631,7 @@ export class MarchService {
           returnsAt,
           report: {
             kind: 'PLUNDER', result: fight.result, totalRounds: fight.totalRounds,
+            ...(field ? { mode: 'FIELD', seconds: Math.ceil(field.outcome.ticks / (field.state.rules?.ticksPerSecond ?? 10)) } : {}),
             npcEnemy: { name: `Thành ${defender.name}`, level: defender.player.level },
             casualties: { attacker: fight.attackerLost, defender: fight.defenderLost },
             reward: won ? lowered : null, glory: won ? glory : 0, heroes: raidHeroes,
@@ -590,19 +756,23 @@ export class MarchService {
     const config = await this.loadConfig();
     const me = await this.ensureCoordinates(city.id);
     const marches = await this.prisma.march.findMany({
-      where: { cityId: city.id, OR: [{ status: { in: ['MARCHING', 'RALLIED', 'RETURNING'] } }, { reportSeen: false, status: 'DONE' }] },
+      where: { cityId: city.id, OR: [{ status: { in: ['MARCHING', 'ENGAGED', 'RALLIED', 'RETURNING'] } }, { reportSeen: false, status: 'DONE' }] },
       orderBy: { departedAt: 'asc' },
     });
     const names = await this.campNames(marches.map((march) => march.npcEnemyId));
     const defenses = await this.prisma.march.findMany({ where: { targetCityId: city.id, defenderSeen: false, status: { in: ['RETURNING', 'DONE'] } }, orderBy: { arrivesAt: 'asc' } });
-    const incoming = await this.prisma.march.findMany({ where: { targetCityId: city.id, status: 'MARCHING' } });
+    const incoming = await this.prisma.march.findMany({ where: { targetCityId: city.id, status: { in: ['MARCHING', 'ENGAGED'] } } });
     return {
       me,
       launchPoints: await this.launchPoints(city.id),
       params: { ...config.world.march },
       plunder: { ...config.world.plunder },
       heroRules: { base_capacity: config.heroes.base_capacity, capacity_per_command: config.heroes.capacity_per_command, max_per_march: config.heroes.max_per_march, food_discount_per_intelligence: config.heroes.food_discount_per_intelligence, max_food_discount: config.heroes.max_food_discount, march_speed_cap: config.heroes.passive_caps?.march_speed ?? 1, food_passive_cap: config.heroes.passive_caps?.food ?? 1 },
-      marches: marches.map((march) => this.describe(march, march.targetName ?? names.get(march.npcEnemyId))),
+      marches: marches.map((march) => ({
+        ...this.describe(march, march.targetName ?? names.get(march.npcEnemyId)),
+        // While this runs the player may still take command; after it the army fights on its own.
+        choiceUntil: march.status === 'ENGAGED' ? choiceUntil(march, config) : null,
+      })),
       defenses: defenses.map((march) => ({ id: march.id, report: march.defenderReport })),
       incoming: incoming.map((march) => ({ id: march.id, from: { x: march.fromX, y: march.fromY }, to: { x: march.toX, y: march.toY }, departedAt: march.departedAt, arrivesAt: march.arrivesAt })),
     };
@@ -618,13 +788,19 @@ export class MarchService {
 
   /** Marches in motion, in the shape the progress tracker shows every other queue. */
   async activeQueue(cityId: string) {
-    const marches = await this.prisma.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'RALLIED', 'RETURNING'] } }, orderBy: { departedAt: 'asc' } });
+    const marches = await this.prisma.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'ENGAGED', 'RALLIED', 'RETURNING'] } }, orderBy: { departedAt: 'asc' } });
+    const waiting = marches.filter((march) => march.status === 'ENGAGED');
+    const config = waiting.length ? await this.loadConfig() : null;
+    const deadlines = new Map<string, Date>();
+    for (const march of waiting) deadlines.set(march.id, (await this.fieldBattles.find(march.id))?.deadlineAt ?? choiceUntil(march, config));
     const names = await this.campNames(marches.map((march) => march.npcEnemyId));
     const wars = await this.prisma.zoneWar.findMany({ where: { id: { in: marches.map((march) => march.zoneWarId).filter(Boolean) } } });
     const warStart = new Map(wars.map((war) => [war.id, war.startsAt]));
     const own = marches.map((march) => {
       const outbound = march.status === 'MARCHING';
-      const completesAt = outbound ? march.arrivesAt : march.status === 'RALLIED' ? warStart.get(march.zoneWarId) ?? march.arrivesAt : march.returnsAt;
+      const completesAt = outbound ? march.arrivesAt
+        : march.status === 'ENGAGED' ? deadlines.get(march.id)
+        : march.status === 'RALLIED' ? warStart.get(march.zoneWarId) ?? march.arrivesAt : march.returnsAt;
       return {
         id: `${march.id}:${march.status}`,
         name: march.targetName ?? names.get(march.npcEnemyId) ?? '',
@@ -635,7 +811,7 @@ export class MarchService {
       };
     });
     // A warning belongs in the same list: a defender deserves the time to react.
-    const incoming = await this.prisma.march.findMany({ where: { targetCityId: cityId, status: 'MARCHING' }, include: { city: { select: { name: true } } } });
+    const incoming = await this.prisma.march.findMany({ where: { targetCityId: cityId, status: { in: ['MARCHING', 'ENGAGED'] } }, include: { city: { select: { name: true } } } });
     return [...own, ...incoming.map((march) => ({
       id: `${march.id}:INCOMING`,
       name: march.city.name,

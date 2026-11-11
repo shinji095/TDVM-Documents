@@ -12,7 +12,7 @@ describe.skipIf(process.env.RUN_REGION_DB !== '1')('Region PostgreSQL guards', (
         const cities = await tx.city.findMany({ take: 2 });
         const version = await tx.gameConfigVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { version: 'desc' } });
         if (cities.length < 2 || !version) throw new Error('Two seeded cities/config required');
-        const service = new MarchService({ regionSpot: tx.regionSpot, $transaction: (fn: any) => fn(tx) } as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+        const service = new MarchService({ regionSpot: tx.regionSpot, $transaction: (fn: any) => fn(tx) } as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
         const home = { x: 180, y: 82 }, config = version.config as any;
         const before = await service.regionTiles(cities[0].id, home, config);
         expect([...(await service.regionTiles(cities[0].id, home, config))]).toEqual([...before]);

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chiến trường · Xem trước</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/styles/game.css" />
+    <style>
+      .review-controls { position: fixed; inset: 0 0 auto; z-index: 200; height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: #0b1515; border-bottom: 1px solid #826536; }
+      .review-controls select, .review-controls button { min-height: 32px; }
+      .review-controls span { margin-left: auto; color: #c5b68f; font-size: 11px; }
+      .battlefield-overlay { top: 44px; }
+      .modal-overlay { position: fixed; top: 44px; }
+    </style>
+  </head>
+  <body>
+    <header class="review-controls">
+      <select id="review-scenario" aria-label="Kịch bản"><option value="mixed">Trận hỗn hợp</option><option value="small">Trận nhỏ</option>
+        <option value="heroes">Có tướng và kỹ năng</option><option value="outnumbered">Bị áp đảo</option></select>
+      <select id="review-start" aria-label="Bắt đầu từ"><option value="choice">Hộp chọn khi quân tới</option><option value="battle">Vào thẳng trận</option></select>
+      <button id="review-restart" class="small-btn" type="button">Chạy lại</button>
+      <span>Dữ liệu mẫu cục bộ · Engine thật, máy chủ giả lập trong trình duyệt.</span>
+    </header>
+    <main id="ui-root"></main>
+    <script type="module" src="/src/review/battle.ts"></script>
+  </body>
+</html>

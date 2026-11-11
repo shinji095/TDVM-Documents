@@ -1564,6 +1564,26 @@
     ]
   },
   "combat": {
+    "field": {
+      "enabled": true,
+      "choice_seconds": 30,
+      "grace_seconds": 20,
+      "hero": {
+        "guard": 20,
+        "hp_scale": 1,
+        "attack_base": 15,
+        "attack_per_power": 0.4,
+        "defense_base": 5,
+        "defense_per_physique": 0.25
+      },
+      "skills": {
+        "scale": 3,
+        "max_permille": 800,
+        "duration_seconds": 15,
+        "cooldown_seconds": 30,
+        "radius": 250
+      }
+    },
     "mode": "AUTO_BATTLE",
     "authority": "SERVER",
     "max_rounds": 10,

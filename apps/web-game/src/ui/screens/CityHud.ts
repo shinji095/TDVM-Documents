@@ -26,7 +26,11 @@ import { artFrame, personArt } from '../art';
 import { BuildingCard } from '../components/BuildingCard';
 import { BattleResultModal } from '../modals/BattleResultModal';
 import { eventBus } from '../../app/event-bus';
-import { marchApi } from '../../services/api/march-api';
+import { showToast } from '../components/Toast';
+import { marchApi, type March } from '../../services/api/march-api';
+import { battleApi, type FieldBattle } from '../../services/api/battle-api';
+import { BattleChoiceModal } from '../modals/BattleChoiceModal';
+import { BattlefieldScreen } from './BattlefieldScreen';
 import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
 import { t } from '../../i18n';
@@ -84,6 +88,8 @@ export class CityHud {
   private unsubscribeProgress: () => void;
   private unsubscribeFocus: () => void;
   private reporting = false;
+  /** Arrived marches whose battle this player has already passed on, so they aren't asked twice. */
+  private passedBattles = new Set<string>();
   private activePanel: PanelKey | null = null;
   private resourcePollHandle: number | null = null;
   private options: CityHudOptions;
@@ -255,8 +261,9 @@ export class CityHud {
       if (finished) {
         void this.refreshResources();
         void this.loadPlayerInfo();
-        void this.showBattleReports();
       }
+      // Also when something only started: an army may have arrived and be waiting for its commander.
+      void this.showBattleReports();
     });
     this.unsubscribeFocus = eventBus.on('map:focus-camp', ({ campId }) => {
       if (this.activePanel) this.hidePanel(this.activePanel);
@@ -472,6 +479,9 @@ export class CityHud {
     this.reporting = true;
     try {
       const { marches, defenses } = await marchApi.overview();
+      // An army that has just arrived comes first: its player has seconds to take command.
+      const waiting = marches.find((march) => march.status === 'ENGAGED' && !this.passedBattles.has(march.id));
+      if (waiting && await this.offerBattle(waiting)) return;
       const next = [...defenses, ...marches].find((entry) => entry.report);
       if (!next?.report) {
         this.reporting = false;
@@ -487,6 +497,61 @@ export class CityHud {
     } catch {
       this.reporting = false;
     }
+  }
+
+  /** True if the player is now choosing or fighting; `reporting` stays set until that is over. */
+  private async offerBattle(march: March): Promise<boolean> {
+    const { battle, choiceUntil } = await battleApi.get(march.id);
+    // A battle already open is one the player was fighting before a reload.
+    if (battle?.status === 'OPEN') {
+      this.enterBattle(march, battle);
+      return true;
+    }
+    if (!choiceUntil || Date.parse(choiceUntil) <= Date.now()) return false;
+    const modal = new BattleChoiceModal(march.campName, Date.parse(choiceUntil), async (choice) => {
+      this.passedBattles.add(march.id);
+      try {
+        if (choice === 'command') {
+          this.enterBattle(march, await battleApi.open(march.id));
+          return;
+        }
+        if (choice === 'auto') await battleApi.auto(march.id);
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : t('Không vào được trận đánh'), 'error');
+      }
+      this.afterBattle();
+    });
+    this.root.appendChild(modal.element);
+    return true;
+  }
+
+  private enterBattle(march: March, battle: FieldBattle) {
+    this.passedBattles.add(march.id);
+    const screen = new BattlefieldScreen({
+      enemyName: march.campName,
+      battle,
+      transport: {
+        checkpoint: (commands, uptoTick, handOver) => battleApi.checkpoint(march.id, commands, uptoTick, handOver),
+        reload: async () => {
+          const current = (await battleApi.get(march.id)).battle;
+          if (!current) throw new Error('Battle not found');
+          return current;
+        },
+      },
+      onEnd: () => {
+        screen.destroy();
+        this.afterBattle();
+      },
+    });
+    this.root.appendChild(screen.element);
+  }
+
+  /** Back to the ordinary flow: the tracker learns the march has moved on, and its report is shown. */
+  private afterBattle() {
+    this.reporting = false;
+    eventBus.emit('progress:refresh', undefined);
+    void this.refreshResources();
+    void this.showBattleReports();
   }
 
   private async loadPlayerInfo() {

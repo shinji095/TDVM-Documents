@@ -2,9 +2,12 @@ import { resolve } from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // The battle engine is shared with the API and lives outside this app; the client compiles its source.
+  resolve: { alias: { '@tdvm/battle-engine': resolve(__dirname, '../../packages/battle-engine/src/index.ts') } },
   server: {
     port: 5173,
     open: true,
+    fs: { allow: ['.', resolve(__dirname, '../../packages/battle-engine')] },
   },
   build: {
     outDir: 'dist',
@@ -17,6 +20,7 @@ export default defineConfig({
         heroReview: resolve(__dirname, 'hero-review.html'),
         soldierReview: resolve(__dirname, 'soldier-review.html'),
         interfaceReview: resolve(__dirname, 'interface-review.html'),
+        battleReview: resolve(__dirname, 'battle-review.html'),
       },
     },
   },

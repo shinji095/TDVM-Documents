@@ -1,0 +1,18 @@
+{
+  "name": "@tdvm/battle-engine",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Deterministic real-time battle simulation shared by the game client and the API.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  }
+}

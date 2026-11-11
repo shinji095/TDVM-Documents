@@ -113,6 +113,11 @@ export class ProgressTracker {
         this.endings.set(march.id, t('Chiến sự tại {0} đã diễn ra', march.name));
         continue;
       }
+      if (march.phase === 'ENGAGED') {
+        add(t('Giao chiến'), 'march', march, (q) => t('tại {0}', q.name));
+        this.endings.set(march.id, t('Trận đánh tại {0} đã ngã ngũ', march.name));
+        continue;
+      }
       const outbound = march.phase === 'MARCHING';
       add(outbound ? t('Hành quân') : t('Trở về'), 'march', march, (q) => (outbound ? `→ ${q.name}` : t('từ {0}', q.name)));
       this.endings.set(march.id, outbound ? t('Quân đã đến {0}', march.name) : t('Quân đã về từ {0}', march.name));

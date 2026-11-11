@@ -12,7 +12,9 @@ export interface March {
   targetCityId: string | null;
   loot: Record<string, number> | null;
   heroIds: string[];
-  status: 'MARCHING' | 'RALLIED' | 'RETURNING' | 'DONE';
+  status: 'MARCHING' | 'ENGAGED' | 'RALLIED' | 'RETURNING' | 'DONE';
+  /** While ENGAGED: until when the player may still take command of the battle. */
+  choiceUntil?: string | null;
   units: Record<string, number>;
   survivors: Record<string, number> | null;
   foodSpent: number;

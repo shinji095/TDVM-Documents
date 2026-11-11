@@ -1,8 +1,10 @@
-import { HeroBonus, npcDefinition, unitStats } from '../progression/progression.rules';
+import { HeroBonus, HeroVitals, npcDefinition, unitStats } from '../progression/progression.rules';
+import { heroSquad } from './field-heroes';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
 import { randomBytes } from 'crypto';
+import { rulesFromConfig, type BattleOutcome, type BattleSetup, type SquadSetup } from '@tdvm/battle-engine';
 
 export interface BattleSide {
   units: Record<string, number>;
@@ -164,25 +166,79 @@ export class BattleService {
    * from it here: losses are simply soldiers who aren't in `survivors` when the march goes home.
    */
   async fight(tx: any, cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes: HeroBonus = { attack: 0, hp: 0, defense: 0 }) {
+    const { city, npcEnemy, attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
+    const randomSeed = randomBytes(16).toString('hex');
+    const battleResult = this.simulateBattle(attackerArmy, defenderArmy, randomSeed, gameConfig);
+    return this.record(tx, city, npcEnemy, battleResult, randomSeed, gameConfig);
+  }
+
+  /** The same two armies `fight` would resolve, laid out for a battle the player commands. */
+  async fieldSetup(
+    cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes: HeroBonus,
+    leaders: Array<{ hero: any; vitals: HeroVitals }> = [],
+  ): Promise<BattleSetup> {
+    const { attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
+    const squads = (army: { units: any[] }) => this.squads(army, gameConfig);
+    const rules = rulesFromConfig(gameConfig);
+    const heroSquads = leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
+    return { seed: randomBytes(16).toString('hex'), attacker: [...squads(attackerArmy), ...heroSquads], defender: squads(defenderArmy), rules };
+  }
+
+  /** A battle between players on the field: both armies at their full stats, heroes in person on each side. */
+  playerFieldSetup(
+    attacker: BattleSide, defender: BattleSide, gameConfig: any,
+    attackerLeaders: Array<{ hero: any; vitals: HeroVitals }> = [], defenderLeaders: Array<{ hero: any; vitals: HeroVitals }> = [],
+  ): BattleSetup {
+    const army = (side: BattleSide) => this.preparePlayerArmy(
+      Object.entries(side.units ?? {}).filter(([, quantity]) => quantity > 0).map(([unitCode, quantity]) => ({ unitCode, quantity })),
+      side.civilization, gameConfig, side.research, side.heroes,
+    );
+    const rules = rulesFromConfig(gameConfig);
+    const heroes = (leaders: Array<{ hero: any; vitals: HeroVitals }>) => leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
+    return {
+      seed: randomBytes(16).toString('hex'),
+      attacker: [...this.squads(army(attacker), gameConfig), ...heroes(attackerLeaders)],
+      defender: [...this.squads(army(defender), gameConfig), ...heroes(defenderLeaders)],
+      rules,
+    };
+  }
+
+  private squads(army: { units: any[] }, gameConfig: any): SquadSetup[] {
+    const names = new Map<string, string>([...gameConfig.army.units, ...(gameConfig.army.monsters ?? [])].map((unit) => [unit.code, unit.name]));
+    return army.units.map((unit) => ({
+      code: unit.code, troopType: unit.troopType, quantity: unit.quantity, hp: unit.hp, attack: unit.attack, defense: unit.defense, name: names.get(unit.code),
+    }));
+  }
+
+  /** Books a battle the engine decided exactly as `fight` books its own: record, rewards, glory, drops. */
+  async recordField(tx: any, cityId: string, npcEnemyId: string, outcome: BattleOutcome, seed: string, gameConfig: any) {
+    const { city, npcEnemy } = await this.lineUp(cityId, npcEnemyId, {}, gameConfig);
+    const units = (side: BattleOutcome['attacker']) => ({ units: side.units.map((unit) => ({ code: unit.code, initialQuantity: unit.initial, quantity: unit.left })) });
+    const booked = await this.record(tx, city, npcEnemy, { result: outcome.result, rounds: [], attacker: units(outcome.attacker), defender: units(outcome.defender) }, seed, gameConfig);
+    Object.assign(booked.summary, { mode: 'FIELD', seconds: Math.ceil(outcome.ticks / rulesFromConfig(gameConfig).ticksPerSecond) });
+    return booked;
+  }
+
+  private async lineUp(cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes?: HeroBonus) {
     const city = await this.prisma.city.findUnique({
       where: { id: cityId },
       include: { research: true, player: { include: { civilization: true } } },
     });
     const npcEnemy = await this.prisma.nPCEnemy.findUnique({ where: { id: npcEnemyId } });
+    await this.resourceService.updateProduction(city.id);
     const armyUnits = Object.entries(units).map(([unitCode, quantity]) => ({ unitCode, quantity }));
+    return {
+      city,
+      npcEnemy,
+      attackerArmy: this.preparePlayerArmy(armyUnits, city.player.civilization, gameConfig, city.research, heroes),
+      defenderArmy: this.prepareNPCArmy(npcEnemy.composition as any, gameConfig),
+    };
+  }
+
+  private async record(tx: any, city: any, npcEnemy: any, battleResult: any, randomSeed: string, gameConfig: any) {
     const definition = npcDefinition(gameConfig, npcEnemy.code);
     const drops: Array<{ code: string; name: string; quantity: number }> = [];
-
     {
-      await this.resourceService.updateProduction(city.id);
-
-      const attackerArmy = this.preparePlayerArmy(armyUnits, city.player.civilization, gameConfig, city.research, heroes);
-      const defenderArmy = this.prepareNPCArmy(npcEnemy.composition as any, gameConfig);
-
-      // 4. Simulate battle
-      const randomSeed = randomBytes(16).toString('hex');
-      const battleResult = this.simulateBattle(attackerArmy, defenderArmy, randomSeed, gameConfig);
-
       // 5. Create battle record
       const now = new Date();
       const battle = await tx.battle.create({

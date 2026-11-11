@@ -24,6 +24,23 @@
         "start:dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "web-game-review",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "BROWSER=none",
+        "npm",
+        "--prefix",
+        "apps/web-game",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5183",
+        "--strictPort"
+      ],
+      "port": 5183
     }
   ]
 }

@@ -326,7 +326,7 @@ export class ArmyService {
   }
 
   private async marchingSize(cityId: string): Promise<number> {
-    const marches = await this.prisma.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'FIGHTING', 'RALLIED', 'RETURNING'] } } });
+    const marches = await this.prisma.march.findMany({ where: { cityId, status: { in: ['MARCHING', 'ENGAGED', 'FIGHTING', 'RALLIED', 'RETURNING'] } } });
     return marches.reduce((sum, march) => {
       const party = (march.status === 'RETURNING' ? march.survivors : march.units) as Record<string, number>;
       return sum + Object.values(party ?? {}).reduce((total, quantity) => total + quantity, 0);

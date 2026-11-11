@@ -36,7 +36,7 @@ export class PlayerService {
     const [above, players, marches, battles, raids, defenses, items] = await Promise.all([
       this.prisma.player.count({ where: { glory: { gt: player.glory } } }),
       this.prisma.player.count(),
-      this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'FIGHTING', 'RALLIED', 'RETURNING'] } }, select: { status: true, units: true, survivors: true } }),
+      this.prisma.march.findMany({ where: { cityId: city.id, status: { in: ['MARCHING', 'ENGAGED', 'FIGHTING', 'RALLIED', 'RETURNING'] } }, select: { status: true, units: true, survivors: true } }),
       this.prisma.battle.groupBy({ by: ['result'], where: { cityId: city.id }, _count: true }),
       this.prisma.$queryRaw<{ result: string; n: number }[]>`select report->>'result' as result, count(*)::int as n from marches where city_id = ${city.id} and kind = 'PLUNDER' and report is not null group by 1`,
       this.prisma.$queryRaw<{ result: string; n: number }[]>`select defender_report->>'result' as result, count(*)::int as n from marches where target_city_id = ${city.id} and defender_report is not null group by 1`,
