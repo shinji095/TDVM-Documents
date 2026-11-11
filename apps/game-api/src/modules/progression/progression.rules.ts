@@ -492,54 +492,6 @@ export function zoneGarrison(config: any, zoneCode: string, held: boolean): Reco
   return Object.fromEntries(Object.entries<number>(zones.garrisons[zone.difficulty]).map(([code, quantity]) => [code, Math.ceil(quantity * share)]));
 }
 
-export interface WarWave {
-  units: Record<string, number>;
-  lost: Record<string, number>;
-  killed: Record<string, number>;
-}
-
-export function warWave(units: Record<string, number>): WarWave {
-  return { units: { ...units }, lost: {}, killed: {} };
-}
-
-const headcount = (units: Record<string, number>) => Object.values(units).reduce((sum, quantity) => sum + quantity, 0);
-
-/**
- * Armies meet in turn, one pair at a time, and a winner fights on with what it has left, as the
- * wiki's queue of heroes does. The attacker has to clear every defender: a tie goes to the defence.
- */
-export function resolveWaves(
-  attackers: WarWave[],
-  defenders: WarWave[],
-  duel: (attacker: WarWave, defender: WarWave) => { attackerLeft: Record<string, number>; defenderLeft: Record<string, number> },
-): boolean {
-  const apply = (wave: WarWave, left: Record<string, number>, foe: WarWave) => {
-    for (const [code, before] of Object.entries(wave.units)) {
-      const now = left[code] ?? 0;
-      wave.units[code] = now;
-      if (before > now) {
-        wave.lost[code] = (wave.lost[code] ?? 0) + before - now;
-        foe.killed[code] = (foe.killed[code] ?? 0) + before - now;
-      }
-    }
-  };
-  let a = 0;
-  let d = 0;
-  while (a < attackers.length && d < defenders.length) {
-    const attacker = attackers[a];
-    const defender = defenders[d];
-    if (headcount(defender.units) === 0) { d++; continue; }
-    const outcome = duel(attacker, defender);
-    apply(attacker, outcome.attackerLeft, defender);
-    apply(defender, outcome.defenderLeft, attacker);
-    const brokeThrough = headcount(defender.units) === 0;
-    if (brokeThrough) d++;
-    // An attacker who won't break through in the time allowed gives way to the next, like one who fell.
-    if (!brokeThrough || headcount(attacker.units) === 0) a++;
-  }
-  return attackers.length > 0 && defenders.slice(d).every((defender) => headcount(defender.units) === 0);
-}
-
 /** Experience for kills in fights between armies. */
 export function killExp(config: any, killed: Record<string, number>): number {
   return Object.entries(killed).reduce((sum, [code, lost]) => {
@@ -675,17 +627,6 @@ export function sumBonus(a: HeroBonus, b: HeroBonus): HeroBonus {
     }
   }
   return { attack: a.attack + b.attack, hp: a.hp + b.hp, defense: a.defense + b.defense, ...(Object.keys(troops).length ? { troops } : {}) };
-}
-
-/** What a city's own walls, gates and towers add to the soldiers defending it. */
-export function defenseBonus(config: any, buildings: { buildingCode: string }[]): HeroBonus {
-  const rules = config.buildings.defense;
-  const count = (code: string) => buildings.filter((building) => building.buildingCode === code).length;
-  return {
-    attack: Math.min(rules.max_bonus, count('WATCH_TOWER') * rules.attack_per_tower),
-    defense: Math.min(rules.max_bonus, count('WALL') * rules.defense_per_wall + count('GATE') * rules.gate_defense),
-    hp: 0,
-  };
 }
 
 /** Agents a building of this level has room for, by the wiki's kind of table. */
@@ -921,8 +862,6 @@ export function engineStats(config: any, unit: any, research: CityState['researc
   return { hp: stats.hp, defense: stats.defense, damage: unit.building_damage * assault * nation };
 }
 
-export type SiegeWave = WarWave & { engines: Record<string, EngineStats> };
-
 export interface SiegeOutcome {
   won: boolean;
   /** DEFENDERS when every defender fell, CENTER when the centre was knocked down. */
@@ -932,82 +871,9 @@ export interface SiegeOutcome {
   centerHp: number;
   centerLeft: number;
   damage: number;
+  /** Stretches of wall, the gate among them, and how many lay in ruins at the end. */
+  walls?: number;
+  breaches?: number;
+  gateDown?: boolean;
 }
 
-/**
- * A siege, from the wiki's Contested Zone battle: the attacker wins by destroying the centre or by
- * killing every defender, and a time-out goes to the defence. Each attacking army in turn:
- * the towers still standing shoot at its siege engines; the engines left batter the towers, then the
- * centre; its other troops fight the next defending army as in resolveWaves. If those troops fall
- * while defenders remain, the engines are overrun and lost.
- */
-export function resolveSiege(
-  config: any,
-  code: string,
-  attackers: SiegeWave[],
-  defenders: WarWave[],
-  duel: (attacker: WarWave, defender: WarWave) => { attackerLeft: Record<string, number>; defenderLeft: Record<string, number> },
-): SiegeOutcome {
-  const city = siegeCity(config, code);
-  const tower = config.sieges.tower;
-  let towerHp = city.towers * tower.hp;
-  let centerHp = city.center_hp;
-  let damage = 0;
-  const towersUp = () => Math.ceil(towerHp / tower.hp);
-  const lose = (wave: WarWave, unitCode: string, count: number, foe?: WarWave) => {
-    if (count <= 0) return;
-    wave.units[unitCode] -= count;
-    wave.lost[unitCode] = (wave.lost[unitCode] ?? 0) + count;
-    if (foe) foe.killed[unitCode] = (foe.killed[unitCode] ?? 0) + count;
-  };
-  const engineCodes = (wave: SiegeWave) => Object.keys(wave.engines).filter((unit) => (wave.units[unit] ?? 0) > 0);
-  const result = (won: boolean, cause: SiegeOutcome['cause']): SiegeOutcome => ({
-    won, cause, towers: city.towers, towersLeft: towersUp(), centerHp: city.center_hp, centerLeft: Math.max(0, Math.ceil(centerHp)), damage: Math.round(damage),
-  });
-
-  let d = 0;
-  const fired = new Set<SiegeWave>();
-  for (let a = 0; a < attackers.length;) {
-    while (d < defenders.length && headcount(defenders[d].units) === 0) d++;
-    if (d >= defenders.length) return result(true, 'DEFENDERS');
-    const wave = attackers[a];
-    if (!fired.has(wave)) {
-      fired.add(wave);
-      // The towers' volleys, shared over the engines by number.
-      const engines = engineCodes(wave);
-      const crews = engines.reduce((sum, unit) => sum + wave.units[unit], 0);
-      const volley = towersUp() * tower.attack * tower.volleys;
-      for (const unit of engines) {
-        const stats = wave.engines[unit];
-        const share = (volley * wave.units[unit]) / crews;
-        lose(wave, unit, Math.min(wave.units[unit], Math.floor((share * 100) / (100 + stats.defense) / stats.hp)));
-      }
-      // What's left of them strikes the towers first, then the centre.
-      const blow = engineCodes(wave).reduce((sum, unit) => sum + wave.units[unit] * wave.engines[unit].damage, 0);
-      damage += blow;
-      const onTowers = Math.min(towerHp, blow);
-      towerHp -= onTowers;
-      centerHp -= blow - onTowers;
-      if (centerHp <= 0) return result(true, 'CENTER');
-    }
-    const defender = defenders[d];
-    const escort = Object.fromEntries(Object.entries(wave.units).filter(([unit, quantity]) => !wave.engines[unit] && quantity > 0));
-    if (headcount(escort) === 0) {
-      // Engines with nobody to guard them are taken.
-      for (const unit of engineCodes(wave)) lose(wave, unit, wave.units[unit], defender);
-      a++;
-      continue;
-    }
-    const outcome = duel({ ...wave, units: escort }, defender);
-    for (const [unit, before] of Object.entries(escort)) lose(wave, unit, before - (outcome.attackerLeft[unit] ?? 0), defender);
-    for (const [unit, before] of Object.entries({ ...defender.units })) lose(defender, unit, before - (outcome.defenderLeft[unit] ?? 0), wave);
-    const escortLeft = Object.keys(escort).reduce((sum, unit) => sum + wave.units[unit], 0);
-    const brokeThrough = headcount(defender.units) === 0;
-    if (escortLeft === 0 && !brokeThrough) {
-      for (const unit of engineCodes(wave)) lose(wave, unit, wave.units[unit], defender);
-    }
-    if (!brokeThrough || escortLeft === 0) a++;
-  }
-  while (d < defenders.length && headcount(defenders[d].units) === 0) d++;
-  return d >= defenders.length && attackers.length > 0 ? result(true, 'DEFENDERS') : result(false, null);
-}

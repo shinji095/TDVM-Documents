@@ -919,6 +919,8 @@ DamageMultiplier = 0.80
 
 ## 8.3. Combat rounds
 
+> Superseded: battles are now fought on a field in `packages/battle-engine` (ticks, positions, orders), commanded by the player or by the computer. The round model below is the original MVP design and is no longer in the code.
+
 Một trận đấu có tối đa:
 
 ```text

@@ -431,7 +431,7 @@ export class HeroService {
    * Heroes going onto the field in person. They drink from the belt as before, but cast nothing
    * yet: their skills are the player's to use in the battle. Their attributes still lead the army.
    */
-  async fieldLeaders(heroIds: string[], config: any, cityId: string) {
+  async fieldLeaders(heroIds: string[], config: any, cityId: string, war = false) {
     const heroes = await this.prisma.hero.findMany({ where: { id: { in: heroIds } } });
     const city = await this.prisma.city.findUnique({ where: { id: cityId }, include: { player: { include: { civilization: true } } } });
     const now = new Date();
@@ -441,7 +441,7 @@ export class HeroService {
       leaders.push({ hero: { ...hero, strength: heroStrength(config, drink.vitals) }, vitals: drink.vitals });
       await this.prisma.hero.update({ where: { id: hero.id }, data: { hp: drink.vitals.hp, mp: drink.vitals.mp, vitalsAt: now, belt: drink.belt as any } });
     }
-    return { leaders, bonus: withTerritory(config, heroBonus(config, leaders.map((leader) => leader.hero)), city.player) };
+    return { leaders, bonus: withTerritory(config, heroBonus(config, leaders.map((leader) => leader.hero)), city.player, war) };
   }
 
   /**

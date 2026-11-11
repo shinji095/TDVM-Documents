@@ -1,4 +1,5 @@
 import type { BattleOutcome, BattleResult, BattleSetup, BattleState, TimedCommand } from '@tdvm/battle-engine';
+import type { LiveWar } from './live-api';
 import { apiGet, apiPost } from './api-client';
 import type { InitiateBattleResponse } from '../../types/api.types';
 
@@ -34,11 +35,14 @@ export interface WireCommand {
 
 export const battleApi = {
   get(marchId: string) {
-    return apiGet<{ marchStatus: string; choiceUntil: string | null; battle: FieldBattle | null }>(`/world/marches/${marchId}/battle`);
+    return apiGet<{ marchStatus: string; choiceUntil: string | null; battle: FieldBattle | null; live?: LiveWar | null }>(`/world/marches/${marchId}/battle`);
   },
-  /** Take command. Safe to repeat: a battle already open comes back as it stands. */
+  /**
+   * Take command. Safe to repeat: a battle already open comes back as it stands. A raid comes back
+   * as `{ live }`, being fought over the socket so the city raided can command its side too.
+   */
   open(marchId: string) {
-    return apiPost<FieldBattle>(`/world/marches/${marchId}/battle`, {});
+    return apiPost<FieldBattle | { live: LiveWar }>(`/world/marches/${marchId}/battle`, {});
   },
   checkpoint(marchId: string, commands: WireCommand[], uptoTick: number, handOver = false) {
     return apiPost<FieldBattle>(`/world/marches/${marchId}/battle/commands`, { commands, uptoTick, handOver });

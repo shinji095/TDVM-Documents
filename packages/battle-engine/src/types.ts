@@ -38,6 +38,15 @@ export interface BattleRules {
   counters: Record<string, Record<string, number>>;
   /** How far from where a hero stands a skill may be centred. */
   castRange: number;
+  /** A siege engine's blow on a tower or the centre is its building damage times heads over this. */
+  structureDivisor?: number;
+  /**
+   * Half the thickness of a wall. Nobody stands closer than this to a wall's line while that stretch
+   * stands, so a soldier can reach the wall itself but not a foe pressed against its far side.
+   */
+  wallThickness?: number;
+  /** Soldiers without siege engines hit walls, the gate and the centre this many times weaker. */
+  wallDivisor?: number;
 }
 
 /**
@@ -60,6 +69,8 @@ export interface SkillSetup {
 }
 
 /** One stack of identical soldiers, or a hero, as it enters the battle. Stats are final: bonuses already applied. */
+export type Structure = 'TOWER' | 'CENTER' | 'WALL' | 'GATE';
+
 export interface SquadSetup {
   code: string;
   troopType: string;
@@ -75,6 +86,23 @@ export interface SquadSetup {
   mp?: number;
   maxMp?: number;
   skills?: SkillSetup[];
+  /**
+   * Whose army this is in a battle several players share (the march's id). Only commands carrying
+   * the same owner move it. Unset for a battle one player fights alone, and for a garrison.
+   */
+  owner?: string;
+  /**
+   * A tower that shoots, the centre that the attacker wins by knocking down, or a stretch of wall or
+   * the gate, which nobody passes until it falls. None of them moves.
+   */
+  structure?: Structure;
+  /** For a wall or the gate: how far it reaches up and down from `y`. Walls run along `x`. */
+  span?: number;
+  /** What one of these soldiers does to a tower or the centre per strike, before the divisor. */
+  buildingDamage?: number;
+  /** Where to stand, instead of the usual line-up. */
+  x?: number;
+  y?: number;
 }
 
 export interface BattleSetup {
@@ -112,6 +140,12 @@ export interface Squad {
   escaped: boolean;
   /** Skills in force on this squad. A recast of the same skill replaces its earlier effect. */
   buffs?: Buff[];
+  owner?: string | null;
+  structure?: Structure;
+  span?: number;
+  buildingDamage?: number;
+  /** Heads of the enemy this squad has killed, by unit code. */
+  killed?: Record<string, number>;
   /** A hero's mana and skills, with ticks until each may be cast again. */
   mp?: number;
   maxMp?: number;
@@ -137,10 +171,19 @@ export interface BattleState {
   squads: Squad[];
   result: BattleResult | null;
   rules: BattleRules;
+  /**
+   * Owners in a shared battle whose player is commanding them now. The computer leaves their squads
+   * alone even on a side it commands; everyone else's it fights for.
+   */
+  commanders?: string[];
 }
 
-/** An order from a player. `squadIds` must all belong to `side`; anything else is dropped. */
-export type Command = { side: Side; squadIds: number[] } & (
+/**
+ * An order from a player. `squadIds` must all belong to `side`, and in a shared battle to `owner`;
+ * anything else is dropped. JOIN and COMMAND come only from the server: an army arriving late, and
+ * a player taking or giving up command of their own army.
+ */
+export type Command = { side: Side; squadIds: number[]; owner?: string } & (
   | { type: 'MOVE'; x: number; y: number }
   | { type: 'ATTACK'; targetId: number }
   | { type: 'HOLD' }
@@ -148,6 +191,8 @@ export type Command = { side: Side; squadIds: number[] } & (
   | { type: 'RETREAT' }
   /** `squadIds` holds the one hero casting; `skill` is the index in its skill list. */
   | { type: 'CAST'; skill: number; x: number; y: number }
+  | { type: 'JOIN'; squads: SquadSetup[] }
+  | { type: 'COMMAND'; manual: boolean }
 );
 
 /** A command and the tick it takes effect on. A battle is its setup plus a list of these. */
@@ -161,7 +206,8 @@ export type BattleEvent =
   | { type: 'STRIKE'; from: number; to: number; damage: number; killed: number }
   | { type: 'DESTROYED'; squadId: number }
   | { type: 'ESCAPED'; squadId: number }
-  | { type: 'CAST'; heroSquadId: number; skill: string; x: number; y: number; radius: number; affected: number[] };
+  | { type: 'CAST'; heroSquadId: number; skill: string; x: number; y: number; radius: number; affected: number[] }
+  | { type: 'JOINED'; side: Side; owner: string | null; squadIds: number[] };
 
 export interface UnitOutcome {
   code: string;
@@ -182,6 +228,14 @@ export interface SideOutcome {
   /** Heroes whose own health ran out on the field. */
   heroesDown: string[];
   /** Every hero's health and mana as the battle left them. */
+  heroes: HeroOutcome[];
+}
+
+/** One army's part in a shared battle. */
+export interface OwnerOutcome {
+  units: UnitOutcome[];
+  /** Enemy heads it killed, by unit code. */
+  killed: Record<string, number>;
   heroes: HeroOutcome[];
 }
 

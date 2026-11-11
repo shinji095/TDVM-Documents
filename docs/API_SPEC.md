@@ -2095,24 +2095,30 @@ All require authentication.
 
 ## Battles by hand
 
-All require authentication. Off unless `combat.field.enabled` is true in the game config; while off, a march fights the moment it arrives, as before.
+All require authentication. Off unless `combat.field.enabled` is true in the game config; while off, a march fights the moment it arrives, with the computer leading both sides.
 
-When a march reaches an NPC camp, or another player's city on a raid (`PLUNDER`), and its player is looking, it takes status `ENGAGED` and waits `combat.field.choice_seconds` (30). `GET /world/marches` gives each such march a `choiceUntil`. If nobody chooses in time the fight is resolved automatically. A raid waiting this way still shows as incoming to the city raided, and that city looking after `choiceUntil` settles it too; the city raided looking first, before the raider's player, gets the instant fight.
+When a march reaches an NPC camp, another player's city on a raid (`PLUNDER`), or another player's outpost (`OUTPOST`), and its player is looking, it takes status `ENGAGED` and waits `combat.field.choice_seconds` (30). `GET /world/marches` gives each such march a `choiceUntil`. If nobody chooses in time the fight is resolved automatically. A raid waiting this way still shows as incoming to the city raided, and that city looking after `choiceUntil` settles it too.
+
+A raid has a player on both sides, so while the live battle socket is up (see Wars fought live) it is fought live rather than by checkpoints. The city raided looking first also makes it wait, and in `GET /world/marches` each of its `incoming` entries carries `kind`, `status`, `attackerCity`, `choiceUntil` (while it may still take command), `liveBattleId` (while it is being fought live) and `canDefend`. Whichever player takes command first opens the battle: the raider with `POST /world/marches/:id/battle`, which then answers `{ live }` (a live battle entry as in `GET /world/live`) instead of a battle, or the city with `POST /world/marches/:id/defend`. The other may join it on the socket any time it runs; a side whose player isn't there is fought by the computer. The raider's squads have the march id as `owner`, the city's soldiers and heroes `city:<cityId>`; walls and towers belong to nobody. `POST /world/marches/:id/battle/auto` is refused once it is fought live. When it ends it is booked like any raid, with `mode: "LIVE"` on both reports. The city can't take command once the raider has opened a battle by checkpoints (only while the socket is down), nor after `choiceUntil`; leaving it is letting the computer defend. Without the socket a raid is fought as before, the city raided looking first getting the instant fight.
 
 The battle itself runs in `packages/battle-engine`: fixed ticks (10 a second), whole numbers, a seeded generator. The client runs it to draw the fight; the server replays the commands it is sent and only its own result counts.
+
+Every battle nobody commands runs in the same engine with the computer leading both sides: a camp, raid or outpost attack nobody took command of, and a war while `combat.live` is off. Its report has `mode: "AUTO"`, `seconds` (how long the battle lasted) and `totalRounds: 0`; a commanded battle has `mode: "FIELD"`, a live war `mode: "LIVE"`.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | GET | `/world/marches/:id/battle` | | `{ marchStatus, choiceUntil, battle }`; `battle` is null until opened |
 | POST | `/world/marches/:id/battle` | | Take command. Returns the battle: `setup` (seed, both armies, rules), `state`, `log`, `tick`, `hash`, `deadlineAt`. Calling again returns the same battle, so a reload can resume |
 | POST | `/world/marches/:id/battle/commands` | `{ commands, uptoTick, handOver? }` | A checkpoint. Replays `commands` up to `uptoTick` and returns `{ tick, hash, result, state }`; once the battle has a result the response also carries `outcome` and the march `report` |
-| POST | `/world/marches/:id/battle/auto` | | Don't command it. Before the battle is opened this is the instant fight; after, the computer finishes from the last checkpoint |
+| POST | `/world/marches/:id/battle/auto` | | Don't command it. Before the battle is opened the computer fights the whole battle at once; after, it finishes from the last checkpoint |
 
 A command is `{ tick, type, squadIds, x?, y?, targetId?, skill? }` with `type` one of `MOVE`, `ATTACK`, `HOLD`, `STOP`, `RETREAT`, `CAST`. Squad ids are the indexes in `state.squads`: the player's squads first, in `setup.attacker` order. The side is always the player's; orders for enemy squads are ignored.
 
 Heroes who march with the army take the field in person, each as a squad with `heroId` (the hero and its bodyguard), after the soldiers. Each has `mp`, `maxMp` and `skills` (its active skills, in slot order, each with `mp`, `cooldownTicks`, `durationTicks`, `radius`, `attackPermille`, `defensePermille`, `healPermille` and an optional `troop`). `CAST` takes the one hero in `squadIds`, `skill` (an index in its skills) and the point `x, y`; a point beyond `rules.castRange` from the hero lands at the edge of that reach. It is ignored without the mana or while the skill is cooling down. Every friendly squad inside the circle (of the skill's `troop` type, if it has one) gains the bonus for `durationTicks`, or is healed by `healPermille` of its full strength; casting the same skill again on a squad replaces its earlier effect. On the field, heroes cast nothing by themselves until the player hands over. Afterwards each hero keeps the health and mana it ended with, and one who fell goes home wounded.
 
-On a raid by hand, the defending city's best heroes at home (up to `heroes.max_per_march`, not wounded) fight in person on the computer's side and cast their skills when it pays. Walls and towers count as the bonus they always gave. The city loses only the soldiers that died in the battle.
+On a raid by hand, the defending city's best heroes at home (up to `heroes.max_per_march`, not wounded) fight in person on the computer's side and cast their skills when it pays. The city's own defences stand on the field as the defender's structures: with at least one Wall piece built, a wall across the field at `buildings.defense.field.x_percent` of its width, cut into `segments` stretches (`WALL`) each with `wall_hp_per_piece` × pieces ÷ segments health, and the gate (`GATE`) in the middle with `gate_hp_per_gate` × gates (no gate built, the middle is wall too). Behind it stand up to `max_towers` towers (`TOWER`) sharing `tower_hp` and `tower_attack` per Watch Tower. They work as in a siege (soldiers bleed at the wall, siege engines break it, shots fly over), but there is no centre: a raid is won by beating the soldiers at home, and walls alone hold nothing, so a city with nobody home still falls at once. The same goes for a raid nobody commands. The city loses only the soldiers that died in the battle.
+
+On an outpost attack by hand the outpost's garrison takes the field under the computer. It keeps what survives; with nobody left the outpost is taken or razed as before.
 
 Rules the server enforces on a checkpoint:
 
@@ -2123,6 +2129,41 @@ Rules the server enforces on a checkpoint:
 - `handOver: true` gives the rest of the fight to the computer. So does passing `deadlineAt` (time limit plus `combat.field.grace_seconds`) without finishing: the server resolves from the last checkpoint.
 
 The time limit is 3 minutes (`maxTicks` 1800); when it runs out the camp has held and the march is defeated. A squad ordered to `RETREAT` that reaches its own edge leaves the field alive. Any engine default can be overridden under `combat.field.rules`. How heroes are put on the field is set under `combat.field.hero`: a hero takes the field with a bodyguard of `guard` (20) heads sharing its current health times `hp_scale` (1), each striking with `attack_base` (15) plus `attack_per_power` (0.4) per power and guarding with `defense_base` (5) plus `defense_per_physique` (0.25) per physique. Skills are set under `combat.field.skills`: `scale` (3) times the skill's listed effect times its level, at most `max_permille` (800, that is +80%), lasting `duration_seconds` (15), ready again after `cooldown_seconds` (30), within `radius` (250). A skill's `hp` effect becomes a heal.
+
+## Wars fought live
+
+Off unless `combat.live.enabled` is true; while off, a zone war or siege is settled at a glance when it starts, as before.
+
+When a war's start time comes, the server opens a battle and runs it itself at 10 ticks a second, up to `combat.live.max_seconds` (600; 300 in fast-test). The war's status is `LIVE` until it is over, then `DONE`. Every army that rallied takes the field on its side, each as its own squads marked with the march as `owner`. The defenders also get the place's garrison and, in a siege, the city itself: a wall across the whole field at `sieges.wall.x_percent` of its width, cut into `sieges.wall.segments` stretches (`WALL`, with `span` the half-length of each) with the gate (`GATE`) in the middle; behind it the towers (`TOWER`, which shoot whoever comes in range) and the centre (`CENTER`). Walls take `sieges.sizes.*.wall_hp` and the gate `gate_hp`. The attacker wins by knocking down the centre or by destroying every defending army; walls and towers don't hold the field on their own. If time runs out, the defence wins.
+
+Nobody walks through a standing stretch of wall or the gate, from either side: squads stop `wallThickness` (30) from its line, so soldiers can strike the wall but not the enemy pressed against its far side. Shots fly over. A fallen stretch is an opening anyone may pass, and the engine routes squads through the nearest one. Shut out with no opening, an army heads for the gate and breaks it. Siege engines (units with `building_damage`) strike walls, towers and the centre for their building damage; everyone else hits walls, the gate and the centre `combat.field.rules.wallDivisor` (300) times weaker than they hit soldiers. Squads with nothing to do never go for a wall on their own.
+
+With `combat.live.enabled` off, a war is settled the first time anyone looks after its start: the same battle, on the same field, with the computer commanding every army, and reports with `mode: "AUTO"`. A siege's `siegeReport` (and each report's `siege`) adds `walls`, `breaches` and `gateDown` to the towers and centre.
+
+While a war is `LIVE`, armies can still be sent to it if they arrive before it ends; they march in at their side's edge. An army whose player isn't connected is fought by the computer. A player who connects takes command of their own armies, and gives them back by disconnecting or with `release`. To leave the field, order `RETREAT`: a squad that reaches its own edge gets away and goes home with the rest.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/world/live` | Live battles the player has an army in, and wars their guild is fighting: `{ battleId, warId, marchId, kind, placeName, side, watchSide, endsAt, tick, maxTicks }[]`. `kind` is `ZONE`, `SIEGE` or `RAID`; `side` is `ATTACK`, `DEFEND` or `WATCH` (nothing of theirs on the field), `watchSide` the side they see it from |
+| POST | `/world/marches/:id/defend` | The city raided takes command of its defence (see Battles by hand). Returns a live battle entry |
+| WS | `/live?token=<access token>` | The battle itself. Closes with code 4001 if the token is not valid |
+
+Messages from the client, as JSON:
+
+- `{ t: 'watch', battleId }`: join a battle the player has an army in. The reply is a `snapshot`. If that battle is already over, a player who had an army in it gets its `end` instead. A member of the attacking guild or of the guild holding the place may watch a war with no army in it: their snapshot has `watching: true`, no owners and their guild's side; their orders and `release` are ignored.
+- `{ t: 'order', order }`: `order` is a command as for battles by hand, minus `tick`, plus an optional `owner` (one of the player's own armies). The server applies it on its next tick. At most `combat.live.orders_per_second` (20) are accepted per connection.
+- `{ t: 'release' }`: hand the player's armies to the computer.
+- `{ t: 'resync' }`: ask for a fresh `snapshot`.
+
+Messages from the server:
+
+- `{ t: 'snapshot', battle: { id, warId, marchId, kind, placeName, state, hash, openedAt, endsAt, serverNow, mySide, myOwners, watching } }`
+- `{ t: 'frame', upto, commands, hash }`: the commands applied since the last frame (`{ tick, command }`) and the fingerprint at `upto`. A client steps its copy of the battle from its tick to `upto` with these commands, with the computer commanding both sides (it leaves alone every army in `state.commanders`). If the hash doesn't match, it asks to `resync`. The commands include the server's own `JOIN` (an army arriving) and `COMMAND` (a player taking or giving up command).
+- `{ t: 'joined', owner }`: another of the player's armies has arrived and is theirs to command.
+- `{ t: 'end', result, reports, side? }`: `result` is from the attacker's side; `reports` holds each of the player's marches' reports (for the city raided, its defence report under `city:<cityId>`; for a watcher, nothing). Sent after the end to a player who comes back, it carries `side` when that is not the attacker's.
+- `{ t: 'error', message }`
+
+The battle's state is saved to `live_battles` every `combat.live.save_every_seconds` (5). After a restart the server carries on from there, with the computer commanding everyone until their players reconnect. When the battle is over, each army is booked from its own part of the fight: survivors, losses, kills, its heroes' health and mana, experience and carnage. Its report carries `mode: 'LIVE'`. The place then changes hands or not, as before.
 
 ## Trade
 

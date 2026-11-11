@@ -1,7 +1,8 @@
 import { distance } from './math';
 import { counterPermille, profileOf } from './rules';
-import { canCast, fullPool, isActive, skillTargets } from './engine';
+import { canCast, fullPool, isActive, isStructure, skillTargets } from './engine';
 import type { BattleState, Command, Side, Squad } from './types';
+import { aimPoint } from './walls';
 
 /**
  * Orders for a side nobody is commanding. Every squad without a live target goes for the enemy
@@ -12,17 +13,26 @@ export function chooseOrders(state: BattleState, side: Side): Command[] {
   const commands: Command[] = [];
   const enemies = state.squads.filter((squad) => squad.side !== side && isActive(squad));
   if (enemies.length === 0) return commands;
+  const armies = enemies.filter((enemy) => !isStructure(enemy));
+  const walls = enemies.filter(isStructure);
+  const commanded = new Set(state.commanders ?? []);
   for (const squad of state.squads) {
-    if (squad.side !== side || !isActive(squad)) continue;
+    if (squad.side !== side || !isActive(squad) || isStructure(squad)) continue;
+    // A player is commanding this one.
+    if (squad.owner && commanded.has(squad.owner)) continue;
     if (squad.order.type === 'ATTACK') {
       const current = state.squads[squad.order.targetId];
       if (current && isActive(current)) continue;
     } else if (squad.order.type !== 'IDLE') continue;
 
-    let best = enemies[0];
+    // Siege engines go for the walls, towers and gate; everyone else for the armies, and the
+    // structures once those are gone. A wall in the way of an army is broken on the way (see route).
+    const pool = squad.buildingDamage && walls.length ? walls : armies.length ? armies : walls;
+    let best = pool[0];
     let bestCost = Infinity;
-    for (const enemy of enemies) {
-      const reach = distance(squad.x, squad.y, enemy.x, enemy.y) + 100;
+    for (const enemy of pool) {
+      const aim = aimPoint(enemy, squad.x, squad.y);
+      const reach = distance(squad.x, squad.y, aim.x, aim.y) + 100;
       const cost = Math.floor((reach * 1000) / counterPermille(state.rules, squad.troopType, enemy.troopType));
       if (cost < bestCost) {
         best = enemy;
@@ -32,7 +42,7 @@ export function chooseOrders(state: BattleState, side: Side): Command[] {
     commands.push({ side, squadIds: [squad.id], type: 'ATTACK', targetId: best.id });
   }
   for (const hero of state.squads) {
-    if (hero.side !== side || !hero.heroId || !isActive(hero)) continue;
+    if (hero.side !== side || !hero.heroId || !isActive(hero) || (hero.owner && commanded.has(hero.owner))) continue;
     const spell = chooseCast(state, hero);
     if (spell) commands.push({ side, squadIds: [hero.id], type: 'CAST', ...spell });
   }

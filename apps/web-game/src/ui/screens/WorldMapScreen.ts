@@ -1412,6 +1412,13 @@ export class WorldMapScreen {
     return el('time', { text: remaining ? formatDuration(remaining) : t('Đang giao tranh…'), attrs: { 'data-war-countdown': id } });
   }
 
+  /** Onto the field of a war being fought now: to command an army there, or only to watch. */
+  private watchButton(warId: string) {
+    const button = el('button', { className: 'small-btn primary world-watch', text: t('Xem trận đánh'), attrs: { type: 'button' } });
+    button.addEventListener('click', () => eventBus.emit('live:watch', { warId }));
+    return button;
+  }
+
   private appendZone(zone: ZoneInfo) {
     const box = el('div', { className: 'world-zone-panel', attrs: { 'data-zone-panel': zone.code } });
     this.details.appendChild(box);
@@ -1462,6 +1469,7 @@ export class WorldMapScreen {
       box.appendChild(headline);
       if (!war.mySide) { add(t('Nước bạn không tham gia trận này.'), true); return; }
       add(war.mySide === 'ATTACK' ? t('Nước bạn đang tấn công: quân phải đến trước giờ giao tranh.') : t('Nước bạn đang giữ vùng này: gửi quân đến tiếp viện trước giờ giao tranh.'), true);
+      if (!this.warRemaining(war.id)) box.appendChild(this.watchButton(war.id));
       for (const march of this.warMarches.filter((entry) => entry.zoneWarId === war.id)) {
         box.appendChild(el('p', { className: 'world-zone-sent', text: march.status === 'RALLIED'
           ? t('Quân của bạn đã tập kết: {0} lính', formatNumber(soldiers(march.units)))
@@ -1634,6 +1642,10 @@ export class WorldMapScreen {
         return row;
       };
       card.appendChild(el('p', { className: 'unit-subtitle', text: t('Trận gần nhất: {0} {1}', city.last.attackerGuild, city.last.result === 'WON' ? t('chiếm được thành') : t('bị đẩy lui')) }));
+      if (last.walls) {
+        card.appendChild(gauge(t('Tường còn {0}/{1}', last.walls - (last.breaches ?? 0), last.walls), last.walls - (last.breaches ?? 0), last.walls));
+        if (last.gateDown) card.appendChild(el('p', { className: 'unit-subtitle', text: t('Cổng thành đã bị phá') }));
+      }
       card.appendChild(gauge(t('Tháp còn {0}/{1}', last.towersLeft, last.towers), last.towersLeft, last.towers));
       card.appendChild(gauge(t('Trung tâm còn {0}', formatNumber(last.centerLeft)), last.centerLeft, last.centerHp));
     }
@@ -1648,6 +1660,7 @@ export class WorldMapScreen {
       add(war.mySide === 'ATTACK'
         ? t('Nước bạn công thành: máy công thành phá tháp rồi trung tâm, quân khác phải hộ tống, mất hộ tống thì mất máy.')
         : t('Nước bạn giữ thành: gửi quân đến giữ trước giờ giao tranh.'), 'unit-subtitle');
+      if (war.startsInSeconds <= 0) this.details.appendChild(this.watchButton(war.id));
       this.appendMarchForm({
         distance,
         secondsOneWay: seconds,

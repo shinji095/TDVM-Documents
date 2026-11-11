@@ -1,10 +1,10 @@
-import { HeroBonus, HeroVitals, npcDefinition, unitStats } from '../progression/progression.rules';
+import { HeroBonus, HeroVitals, engineStats, npcDefinition, unitStats } from '../progression/progression.rules';
 import { heroSquad } from './field-heroes';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ResourceService } from '../resource/resource.service';
 import { randomBytes } from 'crypto';
-import { rulesFromConfig, type BattleOutcome, type BattleSetup, type SquadSetup } from '@tdvm/battle-engine';
+import { autoBattle, rulesFromConfig, type BattleOutcome, type BattleSetup, type SquadSetup } from '@tdvm/battle-engine';
 
 export interface BattleSide {
   units: Record<string, number>;
@@ -166,10 +166,9 @@ export class BattleService {
    * from it here: losses are simply soldiers who aren't in `survivors` when the march goes home.
    */
   async fight(tx: any, cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes: HeroBonus = { attack: 0, hp: 0, defense: 0 }) {
-    const { city, npcEnemy, attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
-    const randomSeed = randomBytes(16).toString('hex');
-    const battleResult = this.simulateBattle(attackerArmy, defenderArmy, randomSeed, gameConfig);
-    return this.record(tx, city, npcEnemy, battleResult, randomSeed, gameConfig);
+    // The same field a commanded battle uses, with the computer leading both sides.
+    const setup = await this.fieldSetup(cityId, npcEnemyId, units, gameConfig, heroes);
+    return this.recordField(tx, cityId, npcEnemyId, autoBattle(setup), setup.seed, gameConfig, 'AUTO');
   }
 
   /** The same two armies `fight` would resolve, laid out for a battle the player commands. */
@@ -184,10 +183,14 @@ export class BattleService {
     return { seed: randomBytes(16).toString('hex'), attacker: [...squads(attackerArmy), ...heroSquads], defender: squads(defenderArmy), rules };
   }
 
-  /** A battle between players on the field: both armies at their full stats, heroes in person on each side. */
+  /**
+   * A battle between players on the field: both armies at their full stats, heroes in person on each
+   * side, and behind the defenders whatever walls and towers their city has built.
+   */
   playerFieldSetup(
     attacker: BattleSide, defender: BattleSide, gameConfig: any,
     attackerLeaders: Array<{ hero: any; vitals: HeroVitals }> = [], defenderLeaders: Array<{ hero: any; vitals: HeroVitals }> = [],
+    defenderStructures: SquadSetup[] = [],
   ): BattleSetup {
     const army = (side: BattleSide) => this.preparePlayerArmy(
       Object.entries(side.units ?? {}).filter(([, quantity]) => quantity > 0).map(([unitCode, quantity]) => ({ unitCode, quantity })),
@@ -197,10 +200,30 @@ export class BattleService {
     const heroes = (leaders: Array<{ hero: any; vitals: HeroVitals }>) => leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
     return {
       seed: randomBytes(16).toString('hex'),
-      attacker: [...this.squads(army(attacker), gameConfig), ...heroes(attackerLeaders)],
-      defender: [...this.squads(army(defender), gameConfig), ...heroes(defenderLeaders)],
+      // Against walls the attacker's siege engines carry their building damage.
+      attacker: this.warSquads(attacker, gameConfig, null, attackerLeaders, defenderStructures.length > 0),
+      defender: [...this.squads(army(defender), gameConfig), ...heroes(defenderLeaders), ...defenderStructures],
       rules,
     };
+  }
+
+  /**
+   * One army's squads for a battle several players share, each marked with its owner (the march).
+   * In a siege the units that batter walls carry their building damage, as the instant siege counts it.
+   */
+  warSquads(side: BattleSide, gameConfig: any, owner: string | null, leaders: Array<{ hero: any; vitals: HeroVitals }> = [], siege = false): SquadSetup[] {
+    const army = side.npc ? this.prepareNPCArmy(side.units, gameConfig) : this.preparePlayerArmy(
+      Object.entries(side.units ?? {}).filter(([, quantity]) => quantity > 0).map(([unitCode, quantity]) => ({ unitCode, quantity })),
+      side.civilization, gameConfig, side.research, side.heroes,
+    );
+    const rules = rulesFromConfig(gameConfig);
+    const squads = this.squads(army, gameConfig).map((squad) => {
+      const unit = gameConfig.army.units.find((candidate) => candidate.code === squad.code);
+      const battering = siege && unit?.building_damage ? Math.round(engineStats(gameConfig, unit, side.research ?? [], side.civilization?.code).damage) : 0;
+      return { ...squad, ...(owner ? { owner } : {}), ...(battering ? { buildingDamage: battering } : {}) };
+    });
+    const heroes = leaders.map(({ hero, vitals }) => ({ ...heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond), ...(owner ? { owner } : {}) }));
+    return [...squads, ...heroes];
   }
 
   private squads(army: { units: any[] }, gameConfig: any): SquadSetup[] {
@@ -211,11 +234,11 @@ export class BattleService {
   }
 
   /** Books a battle the engine decided exactly as `fight` books its own: record, rewards, glory, drops. */
-  async recordField(tx: any, cityId: string, npcEnemyId: string, outcome: BattleOutcome, seed: string, gameConfig: any) {
+  async recordField(tx: any, cityId: string, npcEnemyId: string, outcome: BattleOutcome, seed: string, gameConfig: any, mode: 'FIELD' | 'AUTO' = 'FIELD') {
     const { city, npcEnemy } = await this.lineUp(cityId, npcEnemyId, {}, gameConfig);
     const units = (side: BattleOutcome['attacker']) => ({ units: side.units.map((unit) => ({ code: unit.code, initialQuantity: unit.initial, quantity: unit.left })) });
     const booked = await this.record(tx, city, npcEnemy, { result: outcome.result, rounds: [], attacker: units(outcome.attacker), defender: units(outcome.defender) }, seed, gameConfig);
-    Object.assign(booked.summary, { mode: 'FIELD', seconds: Math.ceil(outcome.ticks / rulesFromConfig(gameConfig).ticksPerSecond) });
+    Object.assign(booked.summary, { mode, seconds: Math.ceil(outcome.ticks / rulesFromConfig(gameConfig).ticksPerSecond) });
     return booked;
   }
 
@@ -403,23 +426,27 @@ export class BattleService {
    * One player's army against another's. No Battle row: those belong to NPC fights, and the march
    * keeps both sides' reports. A city with nobody home simply falls.
    */
-  fightPlayers(attacker: BattleSide, defender: BattleSide, gameConfig: any) {
-    // A garrison with no player behind it fights at its plain stats.
-    const prepare = (side: BattleSide) => side.npc ? this.prepareNPCArmy(side.units, gameConfig) : this.preparePlayerArmy(
-      Object.entries(side.units).filter(([, quantity]) => quantity > 0).map(([unitCode, quantity]) => ({ unitCode, quantity })),
-      side.civilization, gameConfig, side.research, side.heroes,
-    );
-    const attackerArmy = prepare(attacker);
-    const defenderArmy = prepare(defender);
-    const seed = randomBytes(16).toString('hex');
-    const outcome = defenderArmy.units.length === 0
-      ? { result: 'VICTORY', rounds: [], attacker: attackerArmy, defender: defenderArmy }
-      : this.simulateBattle(attackerArmy, defenderArmy, seed, gameConfig);
-    const lost = (units: any[]) => units.map((u) => ({ unitCode: u.code, lost: u.initialQuantity - u.quantity }));
-    const left = (units: any[]) => Object.fromEntries(units.map((u) => [u.code, u.quantity]));
+  fightPlayers(attacker: BattleSide, defender: BattleSide, gameConfig: any, defenderStructures: SquadSetup[] = []) {
+    // Both armies on the engine's field with the computer in command; a garrison with no player
+    // behind it fights at its plain stats.
+    const setup: BattleSetup = {
+      seed: randomBytes(16).toString('hex'),
+      attacker: this.warSquads(attacker, gameConfig, null, [], defenderStructures.length > 0),
+      defender: [...this.warSquads(defender, gameConfig, null), ...defenderStructures],
+      rules: rulesFromConfig(gameConfig),
+    };
+    const untouched = (squads: SquadSetup[]) => squads.map((squad) => ({ code: squad.code, initial: squad.quantity, left: squad.quantity, lost: 0 }));
+    // Nobody home: walls alone hold nothing, the city simply falls.
+    const outcome = !setup.defender.some((squad) => !squad.structure)
+      ? { result: 'VICTORY' as const, ticks: 0, attacker: { units: untouched(setup.attacker) }, defender: { units: [] } }
+      : autoBattle(setup);
+    const lost = (units: Array<{ code: string; lost: number }>) => units.map((u) => ({ unitCode: u.code, lost: u.lost }));
+    const left = (units: Array<{ code: string; left: number }>) => Object.fromEntries(units.map((u) => [u.code, u.left]));
     return {
       result: outcome.result,
-      totalRounds: outcome.rounds.length,
+      totalRounds: 0,
+      mode: 'AUTO' as 'FIELD' | 'AUTO' | 'LIVE',
+      seconds: Math.ceil(outcome.ticks / setup.rules.ticksPerSecond),
       attackerLost: lost(outcome.attacker.units),
       defenderLost: lost(outcome.defender.units),
       attackerLeft: left(outcome.attacker.units),
@@ -468,150 +495,6 @@ export class BattleService {
     return { units };
   }
 
-  private simulateBattle(attacker: any, defender: any, randomSeed: string, gameConfig: any) {
-    const rounds = [];
-    let roundNumber = 0;
-    const maxRounds = 100; // Prevent infinite loops
-
-    // Clone armies for simulation
-    const attackerArmy = JSON.parse(JSON.stringify(attacker));
-    const defenderArmy = JSON.parse(JSON.stringify(defender));
-
-    while (roundNumber < maxRounds) {
-      roundNumber++;
-
-      // Check if either side is defeated
-      const attackerAlive = attackerArmy.units.some(u => u.quantity > 0);
-      const defenderAlive = defenderArmy.units.some(u => u.quantity > 0);
-
-      if (!attackerAlive || !defenderAlive) {
-        break;
-      }
-
-      // Simulate round
-      const roundResult = this.simulateRound(attackerArmy, defenderArmy, roundNumber, randomSeed, gameConfig);
-      rounds.push(roundResult);
-
-      // Apply casualties
-      this.applyCasualties(attackerArmy, roundResult.attackerCasualties);
-      this.applyCasualties(defenderArmy, roundResult.defenderCasualties);
-    }
-
-    // Determine result
-    const attackerAlive = attackerArmy.units.some(u => u.quantity > 0);
-    const defenderAlive = defenderArmy.units.some(u => u.quantity > 0);
-
-    let result: string;
-    if (attackerAlive && !defenderAlive) {
-      result = 'VICTORY';
-    } else if (!attackerAlive && defenderAlive) {
-      result = 'DEFEAT';
-    } else {
-      result = 'DRAW';
-    }
-
-    return {
-      result,
-      rounds,
-      attacker: attackerArmy,
-      defender: defenderArmy,
-    };
-  }
-
-  private simulateRound(attacker: any, defender: any, roundNumber: number, seed: string, gameConfig: any) {
-    // Calculate total power for each side
-    const attackerPower = this.calculateTotalPower(attacker.units);
-    const defenderPower = this.calculateTotalPower(defender.units);
-
-    // Apply counter system and calculate damage
-    const attackerDamage = this.calculateDamage(attacker.units, defender.units, gameConfig);
-    const defenderDamage = this.calculateDamage(defender.units, attacker.units, gameConfig);
-
-    // Random factor (±10%)
-    const attackerRandomFactor = this.getRandomFactor(seed, roundNumber, 'attacker');
-    const defenderRandomFactor = this.getRandomFactor(seed, roundNumber, 'defender');
-
-    const finalAttackerDamage = Math.floor(attackerDamage * attackerRandomFactor);
-    const finalDefenderDamage = Math.floor(defenderDamage * defenderRandomFactor);
-
-    // Calculate casualties
-    const attackerCasualties = this.calculateCasualties(attacker, finalDefenderDamage);
-    const defenderCasualties = this.calculateCasualties(defender, finalAttackerDamage);
-
-    return {
-      roundNumber,
-      attackerState: {
-        totalUnits: attacker.units.reduce((sum, u) => sum + u.quantity, 0),
-        totalPower: attackerPower,
-        units: attacker.units.map(u => ({ code: u.code, quantity: u.quantity })),
-      },
-      defenderState: {
-        totalUnits: defender.units.reduce((sum, u) => sum + u.quantity, 0),
-        totalPower: defenderPower,
-        units: defender.units.map(u => ({ code: u.code, quantity: u.quantity })),
-      },
-      damageDetails: {
-        attackerDamage: finalAttackerDamage,
-        defenderDamage: finalDefenderDamage,
-        attackerCasualties,
-        defenderCasualties,
-      },
-      attackerCasualties,
-      defenderCasualties,
-    };
-  }
-
-  private calculateTotalPower(units: any[]) {
-    return units.reduce((sum, unit) => {
-      return sum + (unit.quantity * (unit.attack + unit.defense));
-    }, 0);
-  }
-
-  private calculateDamage(attackingUnits: any[], defendingUnits: any[], gameConfig: any) {
-    let totalDamage = 0;
-
-    for (const attacker of attackingUnits) {
-      if (attacker.quantity === 0) continue;
-
-      let damagePerUnit = attacker.attack;
-
-      // Apply counter system
-      const counterMultiplier = this.getCounterMultiplier(attacker.troopType, defendingUnits, gameConfig);
-      damagePerUnit = Math.floor(damagePerUnit * counterMultiplier);
-
-      // Calculate defense reduction
-      const averageDefense = this.getAverageDefense(defendingUnits);
-      const effectiveDamage = Math.max(1, damagePerUnit - averageDefense * 0.5);
-
-      totalDamage += effectiveDamage * attacker.quantity;
-    }
-
-    return Math.floor(totalDamage);
-  }
-
-  /** Foot beat pike, pike beat cavalry, cavalry beat foot and archers. Weighted by enemy mix. */
-  private getCounterMultiplier(attackerType: string, defenders: any[], gameConfig: any): number {
-    const counters = gameConfig.combat.counter_multipliers[attackerType] ?? {};
-    const total = defenders.reduce((sum, d) => sum + d.quantity, 0);
-    if (total === 0) return 1;
-    return defenders.reduce((sum, d) => sum + (counters[d.troopType] ?? 1) * (d.quantity / total), 0);
-  }
-
-  private getAverageDefense(units: any[]): number {
-    const totalUnits = units.reduce((sum, u) => sum + u.quantity, 0);
-    if (totalUnits === 0) return 0;
-
-    const totalDefense = units.reduce((sum, u) => sum + (u.defense * u.quantity), 0);
-    return totalDefense / totalUnits;
-  }
-
-  private getRandomFactor(seed: string, round: number, side: string): number {
-    // Pseudo-random based on seed, round, and side
-    const hash = this.hashString(`${seed}-${round}-${side}`);
-    const randomValue = (hash % 21) - 10; // -10 to +10
-    return 1 + (randomValue / 100); // 0.9 to 1.1
-  }
-
   private hashString(str: string): number {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -620,35 +503,6 @@ export class BattleService {
       hash = hash & hash; // Convert to 32-bit integer
     }
     return Math.abs(hash);
-  }
-
-  /**
-   * Kills the weakest units first. Damage short of a kill carries to the next round, otherwise
-   * high-HP units facing small armies would never take a loss and the battle would stall.
-   */
-  private calculateCasualties(army: any, damage: number): any {
-    const casualties = {};
-    let remainingDamage = damage + (army.carriedDamage ?? 0);
-
-    for (const unit of [...army.units].sort((a, b) => a.hp - b.hp)) {
-      if (unit.quantity === 0 || remainingDamage <= 0) {
-        casualties[unit.code] = 0;
-        continue;
-      }
-      const killed = Math.min(Math.floor(remainingDamage / unit.hp), unit.quantity);
-      casualties[unit.code] = killed;
-      remainingDamage -= killed * unit.hp;
-    }
-
-    army.carriedDamage = remainingDamage;
-    return casualties;
-  }
-
-  private applyCasualties(army: any, casualties: any) {
-    for (const unit of army.units) {
-      const killed = casualties[unit.code] || 0;
-      unit.quantity = Math.max(0, unit.quantity - killed);
-    }
   }
 
   private calculateLevelUp(totalExp: number, currentLevel: number) {

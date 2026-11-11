@@ -510,6 +510,26 @@ Kết thúc trận, cập nhật `field_battles`, ghi `battles` và phần thư�
 
 ## 12. NPC World
 
+### 11.6 live_battles
+
+Một chiến sự hoặc cuộc công thành đánh trực tiếp. Chỉ được đọc/ghi khi `combat.live.enabled` bật.
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
+| id | UUID | PK | ID |
+| war_id | UUID | FK zone_wars.id, UNIQUE | Chiến sự đang đánh |
+| status | TEXT | DEFAULT 'OPEN' | OPEN, DONE |
+| setup | JSONB | NOT NULL | Seed, các đạo quân lúc khai chiến (mỗi đạo có `owner` là id đạo quân), quân trấn giữ, tháp và trung tâm, luật |
+| state | JSONB | NOT NULL | Trạng thái engine tại `tick`, gồm cả quân đến sau |
+| log | JSONB | DEFAULT '[]' | Mọi lệnh đã áp dụng theo tick, gồm JOIN và COMMAND của máy chủ |
+| tick | INT | DEFAULT 0 | Tick đã lưu gần nhất |
+| outcome | JSONB | | Kết quả khi xong |
+| opened_at | TIMESTAMP | NOT NULL | Lúc khai chiến; đồng hồ trận tính từ đây |
+| ends_at | TIMESTAMP | NOT NULL | Hết giờ |
+| completed_at | TIMESTAMP | | |
+
+`zone_wars.status` có thêm giá trị `LIVE` trong lúc trận đang đánh.
+
 ### 12.1 npc_enemies
 
 | Column | Type | Constraint | Description |

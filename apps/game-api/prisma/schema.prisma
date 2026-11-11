@@ -464,6 +464,7 @@ model ZoneWar {
   createdAt       DateTime @default(now()) @map("created_at")
 
   guild Guild @relation(fields: [attackerGuildId], references: [id], onDelete: Cascade)
+  liveBattle LiveBattle?
 
   @@index([status, startsAt])
   @@index([attackerGuildId, createdAt])
@@ -748,4 +749,29 @@ model RegionSpot {
   @@unique([cityId, key])
   @@unique([cityId, x, y])
   @@map("region_spots")
+}
+
+/// A zone war or siege fought live: everyone who rallied commands their own army on one field at
+/// once, over a WebSocket. The server runs the clock; this row is where it saves its place.
+model LiveBattle {
+  id          String    @id @default(uuid())
+  /// The war being fought, or null for a raid on a player's city.
+  warId       String?   @unique @map("war_id")
+  /// The raid being fought, both players commanding their own side.
+  marchId     String?   @unique @map("march_id")
+  status      String    @default("OPEN")
+  setup       Json
+  state       Json
+  /// Every command the battle has applied, by tick, including armies joining and players taking command.
+  log         Json      @default("[]")
+  tick        Int       @default(0)
+  outcome     Json?
+  openedAt    DateTime  @map("opened_at")
+  endsAt      DateTime  @map("ends_at")
+  completedAt DateTime? @map("completed_at")
+
+  war ZoneWar? @relation(fields: [warId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("live_battles")
 }

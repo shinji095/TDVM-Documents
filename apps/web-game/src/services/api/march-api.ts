@@ -1,11 +1,12 @@
 import { apiGet, apiPost } from './api-client';
 import type { InitiateBattleResponse } from '../../types/api.types';
+import type { LiveWar } from './live-api';
 
 export interface March {
   coordinateSpace: 'WORLD' | 'REGION' | 'REGION_LEGACY';
   id: string;
   campName: string;
-  kind: 'NPC' | 'PLUNDER' | 'WAR';
+  kind: 'NPC' | 'PLUNDER' | 'WAR' | 'OUTPOST';
   /** Set when this army was sent to a declared zone war or siege. */
   zoneWarId?: string | null;
   npcEnemyId: string | null;
@@ -53,6 +54,15 @@ export interface PlunderRules {
 
 export interface IncomingMarch {
   id: string;
+  kind?: March['kind'];
+  status?: 'MARCHING' | 'ENGAGED';
+  /** The raider's city. */
+  attackerCity?: string | null;
+  /** While a raid waits at the gates: until when the city may still take command of its defence. */
+  choiceUntil?: string | null;
+  /** Set while the raid is being fought live, for the city to join. */
+  liveBattleId?: string | null;
+  canDefend?: boolean;
   from: { x: number; y: number };
   to: { x: number; y: number };
   departedAt: string;
@@ -108,6 +118,10 @@ export const marchApi = {
   },
   targets() {
     return apiGet<{ targets: RaidTarget[] }>('/world/marches/targets');
+  },
+  /** Command the city's own defence against a raid at its gates: it is fought live, both players commanding. */
+  defend(id: string) {
+    return apiPost<LiveWar>(`/world/marches/${id}/defend`, {});
   },
   markSeen(id: string) {
     return apiPost<{ ok: boolean }>(`/world/marches/${id}/seen`, {});

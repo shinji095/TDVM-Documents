@@ -28,6 +28,22 @@ export interface SessionHooks {
 
 export type Order = Omit<WireCommand, 'tick'>;
 
+/**
+ * What the battlefield needs from whatever runs the battle: a battle fought alone against the
+ * checkpointing API, or a war shared with other players and run by the server's clock.
+ */
+export interface BattleDriver {
+  readonly state: BattleState;
+  readonly previous: Map<number, { x: number; y: number }>;
+  readonly over: boolean;
+  readonly secondsLeft: number;
+  /** Steps the battle to now; returns how far into the current tick it is, 0 to 1. */
+  update(now: number): number;
+  order(order: Order): void;
+  /** Gives the rest of the fight to the computer. */
+  handOver(): void;
+}
+
 const CHECKPOINT_TICKS = 30;
 /** A tab that was hidden catches up this fast and no faster, so the fight stays watchable. */
 const MAX_STEPS_PER_FRAME = 30;
@@ -37,7 +53,7 @@ const MAX_STEPS_PER_FRAME = 30;
  * network, and keeps the server in step: every few seconds it sends the orders given since the
  * last checkpoint and compares fingerprints. The server's state always wins a disagreement.
  */
-export class BattleSession {
+export class BattleSession implements BattleDriver {
   state: BattleState;
   /** Where each squad stood one tick ago, to draw movement smoothly between ticks. */
   readonly previous = new Map<number, { x: number; y: number }>();

@@ -48,7 +48,7 @@ export class GuildService {
         events: { orderBy: { createdAt: 'desc' }, take: 15 },
         zones: true,
         sieges: true,
-        wars: { where: { status: 'DECLARED' } },
+        wars: { where: { status: { in: ['DECLARED', 'LIVE'] } } },
       },
     });
     const zoneName = (code: string) => config.world.zones.definitions.find((definition) => definition.code === code)?.name ?? siegeCity(config, code)?.name ?? code;
@@ -132,7 +132,7 @@ export class GuildService {
       this.prisma.siegeCity.findMany({ where: { guildId }, select: { code: true } }),
     ]);
     const held = [...zones, ...cities].map((place) => place.code);
-    const open = await this.prisma.zoneWar.count({ where: { status: 'DECLARED', OR: [{ attackerGuildId: guildId }, { zoneCode: { in: held } }] } });
+    const open = await this.prisma.zoneWar.count({ where: { status: { in: ['DECLARED', 'LIVE'] }, OR: [{ attackerGuildId: guildId }, { zoneCode: { in: held } }] } });
     if (open > 0) throw new PrerequisiteNotMetException('Không thể giải tán bang khi đang có chiến sự');
   }
 
@@ -183,7 +183,7 @@ export class GuildService {
     if (member) await this.collectTreasury(member.guildId, config);
     const [zones, wars] = await Promise.all([
       this.prisma.zone.findMany({ include: { guild: { select: { name: true } } } }),
-      this.prisma.zoneWar.findMany({ where: { status: 'DECLARED' }, include: { guild: { select: { name: true } } } }),
+      this.prisma.zoneWar.findMany({ where: { status: { in: ['DECLARED', 'LIVE'] } }, include: { guild: { select: { name: true } } } }),
     ]);
     const guild = member ? await this.prisma.guild.findUnique({ where: { id: member.guildId }, include: { members: { include: { player: { select: { glory: true } } } } } }) : null;
     const usedToday = member ? await this.declaredToday(member.guildId) : 0;
@@ -238,7 +238,7 @@ export class GuildService {
     const [guild, zones, wars, usedToday] = await Promise.all([
       this.prisma.guild.findUnique({ where: { id: member.guildId }, include: { members: { include: { player: { select: { glory: true } } } } } }),
       this.prisma.zone.findMany(),
-      this.prisma.zoneWar.findMany({ where: { status: 'DECLARED' } }),
+      this.prisma.zoneWar.findMany({ where: { status: { in: ['DECLARED', 'LIVE'] } } }),
       this.declaredToday(member.guildId),
     ]);
     const block = this.declareBlock(config, code, {

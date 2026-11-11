@@ -183,6 +183,7 @@ describe('a march arriving at a camp', () => {
     const service: any = new MarchService(db, {} as any, {} as any, {} as any, {} as any, { resolveDue: vi.fn() } as any, {} as any);
     service.fightOnArrival = vi.fn();
     service.raidOnArrival = vi.fn();
+    service.outpostOnArrival = vi.fn();
     return { db, service };
   }
 
@@ -225,6 +226,19 @@ describe('a march arriving at a camp', () => {
     expect(theirs.service.fightOnArrival).not.toHaveBeenCalled();
   });
 
+  it('waits on an outpost attack too, and fights it at once when nobody chose', async () => {
+    const attack = { ...march(5), kind: 'OUTPOST', targetCityId: 'city-2' };
+    const mine = arriving(attack, { enabled: true });
+    await mine.service.settle('city-1');
+    expect(mine.db.march.updateMany).toHaveBeenCalledWith({ where: { id: 'march-1', status: 'MARCHING' }, data: { status: 'ENGAGED' } });
+    expect(mine.service.outpostOnArrival).not.toHaveBeenCalled();
+
+    const late = arriving({ ...attack, arrivesAt: new Date(NOW - 120_000) }, { enabled: true });
+    await late.service.settle('city-1');
+    expect(late.service.outpostOnArrival).toHaveBeenCalledTimes(1);
+    expect(late.service.fightOnArrival).not.toHaveBeenCalled();
+  });
+
   it('lets the city raided settle a raid whose raider never chose', async () => {
     const waiting = { ...march(120), kind: 'PLUNDER', status: 'ENGAGED', targetCityId: 'city-2' };
     const { db, service } = arriving(waiting, { enabled: true });
@@ -233,4 +247,71 @@ describe('a march arriving at a camp', () => {
     await service.settle('city-2');
     expect(service.raidOnArrival).toHaveBeenCalledTimes(1);
   });
+
+  it('lets the city raided make the raid wait too, when it can be fought live', async () => {
+    const raid = { ...march(5), kind: 'PLUNDER', targetCityId: 'city-2' };
+    const { db, service } = arriving(raid, { enabled: true });
+    service.liveBattles = { available: true, running: () => false };
+    db.liveBattle = { findUnique: vi.fn(async () => null) };
+    await service.settle('city-2');
+    expect(db.march.updateMany).toHaveBeenCalledWith({ where: { id: 'march-1', status: 'MARCHING' }, data: { status: 'ENGAGED' } });
+    expect(service.raidOnArrival).not.toHaveBeenCalled();
+  });
+
+  it('leaves a raid fought live to the battle loop, unless nobody is running it long past its end', async () => {
+    const waiting = { ...march(400), kind: 'PLUNDER', status: 'ENGAGED', targetCityId: 'city-2' };
+    const { db, service } = arriving(waiting, { enabled: true });
+    db.march.findMany = vi.fn(async ({ where }) => (where.status === 'ENGAGED' ? [waiting] : []));
+    const live = { id: 'live-1', status: 'OPEN', endsAt: new Date(NOW + 60_000), state: {} };
+    db.liveBattle = { findUnique: vi.fn(async () => live) };
+    service.liveBattles = { available: true, running: () => false };
+    service.concludeLiveRaid = vi.fn();
+    await service.settle('city-1');
+    expect(service.raidOnArrival).not.toHaveBeenCalled();
+    expect(service.concludeLiveRaid).not.toHaveBeenCalled();
+    live.endsAt = new Date(NOW - 120_000);
+    await service.settle('city-1');
+    expect(service.concludeLiveRaid).toHaveBeenCalledTimes(1);
+  });
 });
+
+describe('defending a raid by hand', () => {
+  const NOW = Date.now();
+  function defending(raid: any, fieldBattle: any = null) {
+    const db: any = {
+      city: { findUnique: vi.fn(async () => ({ id: 'city-2' })) },
+      march: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => raid), updateMany: vi.fn(async () => ({ count: 1 })) },
+      liveBattle: { findUnique: vi.fn(async () => null) },
+      gameConfigVersion: { findFirst: vi.fn(async () => ({ config: { combat: { field: { enabled: true } } } })) },
+    };
+    const live = { available: true, running: () => true, onRaidEnd: vi.fn(), openRaid: vi.fn(async () => ({ id: 'live-1', endsAt: new Date(NOW + 60_000), state: { tick: 0, rules: { maxTicks: 1800 } } })) };
+    const service: any = new MarchService(db, {} as any, {} as any, {} as any, { fieldLeaders: vi.fn(async () => ({ leaders: [], bonus: null })) } as any, { resolveDue: vi.fn() } as any, { find: vi.fn(async () => fieldBattle) } as any, live as any);
+    service.plunderSetup = vi.fn(async () => ({ seed: 's', attacker: [], defender: [], rules: {} }));
+    db.city.findUnique = vi.fn(async ({ where }) => (where.playerId ? { id: 'city-2' } : { name: 'Roma' }));
+    return { db, service, live };
+  }
+  const raid = (extra: object = {}) => ({ id: 'march-1', cityId: 'city-1', targetCityId: 'city-2', kind: 'PLUNDER', status: 'ENGAGED', arrivesAt: new Date(NOW - 5000), heroIds: [], ...extra });
+
+  it('opens the raid as a live battle for the city, from the raider as the enemy', async () => {
+    const { service, live } = defending(raid());
+    const opened = await service.defend('player-2', 'march-1');
+    expect(live.openRaid).toHaveBeenCalledTimes(1);
+    expect(live.onRaidEnd).toHaveBeenCalledTimes(1);
+    expect(opened).toMatchObject({ battleId: 'live-1', kind: 'RAID', side: 'DEFEND', placeName: 'Roma', marchId: 'march-1' });
+  });
+
+  it('refuses once the raider is already fighting it alone, or the choice is over', async () => {
+    await expect(defending(raid(), { id: 'field-1' }).service.defend('player-2', 'march-1')).rejects.toThrow('Kẻ địch đã vào trận');
+    await expect(defending(raid({ arrivesAt: new Date(NOW - 120_000) })).service.defend('player-2', 'march-1')).rejects.toThrow('Đã quá thời gian chọn');
+    await expect(defending(raid({ status: 'RETURNING' })).service.defend('player-2', 'march-1')).rejects.toThrow('đã kết thúc');
+  });
+
+  it('puts the raider onto the same live battle when they take command', async () => {
+    const { service, db, live } = defending(raid());
+    db.march.findFirst = vi.fn(async () => ({ ...raid(), targetName: 'Thành Nhà' }));
+    const opened = await service.openBattle('player-1', 'march-1');
+    expect(opened).toEqual({ live: expect.objectContaining({ battleId: 'live-1', side: 'ATTACK', placeName: 'Thành Nhà' }) });
+    expect(live.openRaid).toHaveBeenCalledTimes(1);
+  });
+});
+

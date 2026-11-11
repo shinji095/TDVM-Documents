@@ -21,6 +21,8 @@ document.body.setAttribute('data-civ', 'ROME');
 const unit = (code: string, troopType: string, quantity: number, hp: number, attack: number, defense: number, name?: string): SquadSetup => ({ code, troopType, quantity, hp, attack, defense, name });
 const rules = {
   ...DEFAULT_RULES,
+  // As the game config has it: soldiers without engines barely mark a wall.
+  wallDivisor: 300,
   counters: {
     FOOT: { PIKE: 1250, ARCHER: 800, CAVALRY: 800, SIEGE: 1250 }, PIKE: { FOOT: 800, CAVALRY: 1250 },
     ARCHER: { FOOT: 1250, CAVALRY: 800, SIEGE: 800 }, CAVALRY: { FOOT: 1250, PIKE: 800, ARCHER: 1250, SIEGE: 1500 },
@@ -56,6 +58,25 @@ const SCENARIOS: Record<string, { name: string; attacker: SquadSetup[]; defender
         code: 'HERO', troopType: 'HERO', quantity: 20, hp: 250, attack: 45, defense: 22, heroId: 'review-guard', name: 'Hạ Hầu Đôn', mp: 120, maxMp: 120,
         skills: [{ code: 'IRON_WALL', name: 'Thiết Bích', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 150, healPermille: 0 }],
       },
+    ],
+  },
+  siege: {
+    name: 'Thành Lutetia',
+    attacker: [
+      { ...unit('TREBUCHET', 'SIEGE', 40, 260, 30, 15), buildingDamage: 150 },
+      unit('INFANTRY', 'FOOT', 200, 100, 20, 15), unit('ARCHER', 'ARCHER', 150, 60, 25, 5), unit('CAVALRY', 'CAVALRY', 80, 150, 30, 10),
+    ],
+    defender: [
+      unit('PIKE', 'PIKE', 140, 100, 25, 8), unit('ARCHER', 'ARCHER', 120, 60, 25, 5),
+      // The wall at x 1400 in five stretches, the gate in the middle, as siegeStructures lays it out.
+      ...[0, 1, 2, 3, 4].map((index) => ({
+        code: index === 2 ? 'GATE' : 'WALL', troopType: index === 2 ? 'GATE' : 'WALL', structure: (index === 2 ? 'GATE' : 'WALL') as 'GATE' | 'WALL',
+        name: index === 2 ? 'Cổng thành' : `Tường ${index < 2 ? index + 1 : index}`,
+        quantity: 1, hp: index === 2 ? 1500 : 2500, attack: 0, defense: 40, x: 1400, y: 120 + index * 240, span: 120,
+      })),
+      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh 1', quantity: 20, hp: 50, attack: 50, defense: 40, x: 1560, y: 400 },
+      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh 2', quantity: 20, hp: 50, attack: 50, defense: 40, x: 1560, y: 800 },
+      { code: 'CENTER', troopType: 'CENTER', structure: 'CENTER', name: 'Trung tâm Lutetia', quantity: 1, hp: 3000, attack: 0, defense: 60, x: 1880, y: 600 },
     ],
   },
   outnumbered: {

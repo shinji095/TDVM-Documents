@@ -1,5 +1,6 @@
-import { ATTACKER, canCast, headCount, isActive, profileOf, stepToward, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
-import { BattleSession, type BattleTransport, type Checkpoint } from '../../game/battle/battle-session';
+import { ATTACKER, type Side, canCast, headCount, isActive, isBarrier, profileOf, stepToward, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
+import { BattleSession, type BattleDriver, type BattleTransport, type Checkpoint } from '../../game/battle/battle-session';
+import type { LiveSession } from '../../game/battle/live-session';
 import type { InitiateBattleResponse } from '../../types/api.types';
 import { UNIT_LABELS } from '../../types/game.types';
 import { el, formatDuration, formatNumber } from '../dom';
@@ -8,8 +9,11 @@ import { t } from '../../i18n';
 export interface BattlefieldOptions {
   /** Who the army is fighting, for the heading. */
   enemyName: string;
-  battle: Checkpoint & { deadlineAt: string };
-  transport: BattleTransport;
+  /** A battle fought alone, checkpointed against the API. */
+  battle?: Checkpoint & { deadlineAt: string };
+  transport?: BattleTransport;
+  /** A war shared with other players, already connected and showing its first picture. */
+  live?: LiveSession;
   onEnd: (result: BattleResult, report: InitiateBattleResponse | null) => void;
 }
 
@@ -20,12 +24,14 @@ type SkillButton = { heroId: number; index: number; button: HTMLButtonElement; c
 
 const OWN = { fill: '#2f6d8a', edge: '#9fd6ee', text: '#eaf7ff' };
 const ENEMY = { fill: '#8a3a2f', edge: '#f0a493', text: '#ffeeea' };
+/** Friends commanded by someone else: on our side, not ours to order. */
+const ALLY = { fill: '#2f6b4e', edge: '#9fdcbc', text: '#eafff3' };
 const EFFECT_MS = 450;
 const FLOATER_MS = 900;
 const RING_MS = 700;
 /** Keys for the skills of every hero on the field, in order. R is retreat, so it is skipped. */
 const SKILL_KEYS = ['q', 'w', 'e', 't', 'y', 'u', 'i', 'o', 'p'];
-const TROOP_LABELS: Record<string, string> = { FOOT: 'Bộ binh', PIKE: 'Giáo binh', ARCHER: 'Cung thủ', CAVALRY: 'Kỵ binh', SIEGE: 'Công thành', MONSTER: 'Quái vật', HERO: 'Anh hùng' };
+const TROOP_LABELS: Record<string, string> = { FOOT: 'Bộ binh', PIKE: 'Giáo binh', ARCHER: 'Cung thủ', CAVALRY: 'Kỵ binh', SIEGE: 'Công thành', MONSTER: 'Quái vật', HERO: 'Anh hùng', TOWER: 'Tháp canh', CENTER: 'Trung tâm thành', WALL: 'Tường thành', GATE: 'Cổng thành' };
 
 /**
  * The battle, drawn and commanded. Select squads by clicking or dragging a box, then click ground
@@ -34,7 +40,9 @@ const TROOP_LABELS: Record<string, string> = { FOOT: 'Bộ binh', PIKE: 'Giáo b
  */
 export class BattlefieldScreen {
   readonly element = el('div', { className: 'battlefield-overlay', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Chiến trường') } });
-  private session: BattleSession;
+  private session: BattleDriver;
+  /** Which side of the field is the player's: the attacker's unless they came to defend. */
+  private mySide: Side = ATTACKER;
   private canvas = el('canvas', { className: 'battlefield-canvas', attrs: { 'aria-label': t('Chiến trường: quân ta bên trái, quân địch bên phải'), role: 'img' } });
   private context = this.canvas.getContext('2d')!;
   private stage = el('div', { className: 'battlefield-stage' });
@@ -68,11 +76,18 @@ export class BattlefieldScreen {
   private previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   constructor(private readonly options: BattlefieldOptions) {
-    this.session = new BattleSession(options.battle, Date.parse(options.battle.deadlineAt), options.transport, {
-      onEvents: (events, state) => this.absorb(events, state.squads),
-      onEnd: (result, report) => this.finish(result, report),
-      onConnection: (ok) => { this.status.textContent = ok ? '' : t('Mất kết nối, đang thử lại…'); },
-    });
+    const hooks = {
+      onEvents: (events: BattleEvent[], state: { squads: Squad[] }) => this.absorb(events, state.squads),
+      onEnd: (result: BattleResult, report: InitiateBattleResponse | null) => this.finish(result, report),
+      onConnection: (ok: boolean) => { this.status.textContent = ok ? '' : t('Mất kết nối, đang thử lại…'); },
+    };
+    if (options.live) {
+      this.session = options.live;
+      this.mySide = options.live.mySide;
+      options.live.attach({ ...hooks, onJoined: () => this.say(t('Thêm một đạo quân của bạn đã tới chiến trường')) });
+    } else {
+      this.session = new BattleSession(options.battle!, Date.parse(options.battle!.deadlineAt), options.transport!, hooks);
+    }
     this.build();
     this.resizeObserver.observe(this.stage);
     document.addEventListener('keydown', this.onKey, true);
@@ -127,13 +142,20 @@ export class BattlefieldScreen {
     command(t('Giữ vị trí'), 'H', () => this.orderSelected('HOLD'));
     command(t('Dừng'), 'S', () => this.orderSelected('STOP'));
     command(t('Rút lui'), 'R', () => this.orderSelected('RETREAT'));
-    this.handOverButton = command(t('Giao cho máy'), 'G', () => this.handOver(), false);
+    const watching = Boolean(this.options.live?.watching);
+    this.handOverButton = command(watching ? t('Rời trận') : t('Giao cho máy'), 'G', () => this.handOver(), false);
     this.handOverButton.classList.add('battlefield-handover');
 
     this.buildSkills();
     const bottom = el('footer', { className: 'battlefield-bottom' });
     bottom.append(this.ownCards, this.skillBar, commands);
-    const hint = el('p', { className: 'battlefield-hint', text: t('Chọn quân rồi bấm vào đất để di chuyển, bấm vào địch để tấn công. Kéo để chọn nhiều đạo.') });
+    const hint = el('p', { className: 'battlefield-hint', text: watching
+      ? t('Bạn đang xem trận đánh của bang: không có quân của bạn trên chiến trường. Phe bang bạn màu xanh lá.')
+      : this.options.live?.snapshot?.kind === 'RAID'
+      ? t('Đối thủ đang tự chỉ huy phía bên kia, hoặc để máy đánh thay. Chọn quân rồi bấm vào đất để đi, vào địch để đánh.')
+      : this.options.live
+      ? t('Trận chung với người chơi khác: bạn chỉ huy quân của mình (xanh dương), đồng minh màu xanh lá. Chọn quân rồi bấm vào đất để đi, vào địch để đánh.')
+      : t('Chọn quân rồi bấm vào đất để di chuyển, bấm vào địch để tấn công. Kéo để chọn nhiều đạo.') });
     this.element.append(top, this.enemyCards, this.stage, this.status, hint, bottom);
     this.refreshHud();
   }
@@ -205,7 +227,11 @@ export class BattlefieldScreen {
   }
 
   private addCard(squad: Squad) {
-    const mine = squad.side === ATTACKER;
+    const mine = this.mine(squad);
+    // Allies are on the field for everyone to see, but their cards are their own player's.
+    if (!mine && squad.side === this.mySide) return;
+    // The gate gets a card; the stretches of wall either side are picked on the field.
+    if (squad.structure === 'WALL') return;
     const button = el('button', { className: `battlefield-card ${mine ? 'own' : 'enemy'}`, attrs: { type: 'button', 'aria-pressed': 'false' } }) as HTMLButtonElement;
     const count = el('span', { className: 'battlefield-card-count' });
     const bar = el('span', { className: 'battlefield-card-bar' });
@@ -227,8 +253,15 @@ export class BattlefieldScreen {
     return UNIT_LABELS[squad.code] ?? squad.name ?? squad.code;
   }
 
+  /** The player's own squads: their side, and in a shared war their own armies only. */
+  private mine(squad: Squad) {
+    if (squad.side !== this.mySide || squad.structure) return false;
+    const live = this.options.live;
+    return !live || Boolean(squad.owner && live.myOwners.includes(squad.owner));
+  }
+
   private own() {
-    return this.session.state.squads.filter((squad) => squad.side === ATTACKER);
+    return this.session.state.squads.filter((squad) => this.mine(squad));
   }
 
   // ---- orders -----------------------------------------------------------------------------
@@ -237,7 +270,7 @@ export class BattlefieldScreen {
     if (!add) this.selected.clear();
     for (const id of ids) {
       const squad = this.session.state.squads[id];
-      if (!squad || squad.side !== ATTACKER || !isActive(squad)) continue;
+      if (!squad || !this.mine(squad) || !isActive(squad)) continue;
       if (add && this.selected.has(id) && ids.length === 1) this.selected.delete(id);
       else this.selected.add(id);
     }
@@ -281,6 +314,12 @@ export class BattlefieldScreen {
   }
 
   private handOver() {
+    // Only watching: leaving changes nothing on the field.
+    if (this.options.live?.watching) {
+      this.options.live.close();
+      this.options.onEnd('DRAW', null);
+      return;
+    }
     // A second press within a few seconds: giving up command can't be undone.
     if (performance.now() - this.handOverArmed > 4000) {
       this.handOverArmed = performance.now();
@@ -338,7 +377,16 @@ export class BattlefieldScreen {
   private radius(squad: Squad) {
     // Smaller on a small field, so neighbours in a line don't cover each other.
     const fit = Math.min(1.2, Math.max(0.55, this.view.scale / this.view.ratio / 0.42));
+    if (squad.structure) return (squad.structure === 'CENTER' ? 46 : 30) * fit * this.view.ratio;
     return Math.min(44, 14 + Math.sqrt(headCount(squad)) * 1.4) * fit * this.view.ratio;
+  }
+
+  /** A stretch of wall or the gate on screen: its whole block, `wallThickness` either side of its line. */
+  private wallBox(squad: Squad) {
+    const { scale, offsetX, offsetY, ratio } = this.view;
+    // Never thinner than a finger's width, so it can be picked on a small screen.
+    const half = Math.max((this.session.state.rules.wallThickness ?? 30) * scale, 7 * ratio);
+    return { left: squad.x * scale + offsetX - half, top: (squad.y - (squad.span ?? 0)) * scale + offsetY, width: half * 2, height: (squad.span ?? 0) * 2 * scale };
   }
 
   private squadAt(px: number, py: number): Squad | null {
@@ -346,8 +394,14 @@ export class BattlefieldScreen {
     let bestDistance = Infinity;
     for (const squad of this.session.state.squads) {
       if (!isActive(squad)) continue;
+      if (isBarrier(squad)) {
+        // Armies in front of a wall come first; the wall is what's left under the pointer.
+        const box = this.wallBox(squad);
+        if (!best && px >= box.left && px <= box.left + box.width && py >= box.top && py <= box.top + box.height) best = squad;
+        continue;
+      }
       const distance = Math.hypot(squad.x * this.view.scale + this.view.offsetX - px, squad.y * this.view.scale + this.view.offsetY - py);
-      if (distance <= this.radius(squad) + 8 * this.view.ratio && distance < bestDistance) {
+      if (distance <= this.radius(squad) + 8 * this.view.ratio && (distance < bestDistance || (best && isBarrier(best)))) {
         best = squad;
         bestDistance = distance;
       }
@@ -399,9 +453,9 @@ export class BattlefieldScreen {
       return;
     }
     const hit = this.squadAt(point.px, point.py);
-    if (hit?.side === ATTACKER) {
+    if (hit && this.mine(hit)) {
       if (event.button === 0) this.select([hit.id], event.shiftKey);
-    } else if (hit) this.attack(hit.id);
+    } else if (hit && hit.side !== this.mySide) this.attack(hit.id);
     else if (this.selected.size) this.move(point.x, point.y);
   }
 
@@ -432,17 +486,22 @@ export class BattlefieldScreen {
       } else if (event.type === 'DESTROYED') {
         const squad = squads[event.squadId];
         this.selected.delete(squad.id);
-        this.say(squad.side === ATTACKER ? t('{0} của ta đã bị tiêu diệt', this.nameOf(squad)) : t('Đã tiêu diệt {0}', this.nameOf(squad)));
+        if (this.mine(squad)) this.say(t('{0} của ta đã bị tiêu diệt', this.nameOf(squad)));
+        else if (squad.side !== this.mySide) this.say(squad.structure ? t('Đã phá {0}', this.nameOf(squad)) : t('Đã tiêu diệt {0}', this.nameOf(squad)));
       } else if (event.type === 'CAST') {
         const hero = squads[event.heroSquadId];
         const skill = hero.skills?.find((entry) => entry.code === event.skill);
         this.rings.push({ x: event.x, y: event.y, radius: event.radius, born: now, side: hero.side });
-        this.floaters.push({ x: event.x, y: event.y, text: skill?.name ?? event.skill, born: now, side: hero.side === ATTACKER ? 1 : 0 });
+        this.floaters.push({ x: event.x, y: event.y, text: skill?.name ?? event.skill, born: now, side: hero.side === this.mySide ? 1 - this.mySide : this.mySide });
         const name = skill?.name ?? event.skill;
-        this.say(hero.side === ATTACKER ? t('{0} thi triển {1}: {2} đạo quân được tiếp sức', this.nameOf(hero), name, event.affected.length) : t('Tướng địch thi triển {0}', name));
+        if (hero.side !== this.mySide || this.mine(hero)) this.say(this.mine(hero) ? t('{0} thi triển {1}: {2} đạo quân được tiếp sức', this.nameOf(hero), name, event.affected.length) : t('Tướng địch thi triển {0}', name));
+      } else if (event.type === 'JOINED') {
+        for (const id of event.squadIds) this.addCard(squads[id]);
+        if (event.side !== this.mySide) this.say(t('Viện binh địch vừa tới chiến trường'));
+        else if (!event.owner || !this.options.live?.myOwners.includes(event.owner)) this.say(t('Viện binh đồng minh vừa tới'));
       } else if (event.type === 'ESCAPED') {
         this.selected.delete(event.squadId);
-        if (squads[event.squadId].side === ATTACKER) this.say(t('{0} đã rút khỏi chiến trường', this.nameOf(squads[event.squadId])));
+        if (this.mine(squads[event.squadId])) this.say(t('{0} đã rút khỏi chiến trường', this.nameOf(squads[event.squadId])));
       }
     }
   }
@@ -496,7 +555,7 @@ export class BattlefieldScreen {
       let to: { x: number; y: number } | null = null;
       if (squad.order.type === 'MOVE') to = { x: squad.order.x * scale + offsetX, y: squad.order.y * scale + offsetY };
       else if (squad.order.type === 'ATTACK' && isActive(squads[squad.order.targetId])) to = this.screenOf(squads[squad.order.targetId], alpha);
-      else if (squad.order.type === 'RETREAT') to = { x: offsetX, y: from.y };
+      else if (squad.order.type === 'RETREAT') to = { x: squad.side === 0 ? offsetX : offsetX + rules.width * scale, y: from.y };
       if (!to) continue;
       c.strokeStyle = squad.order.type === 'ATTACK' ? '#f0a493' : '#f4d68c';
       c.beginPath();
@@ -529,13 +588,15 @@ export class BattlefieldScreen {
       c.stroke();
     }
 
-    for (const squad of squads) if (isActive(squad)) this.drawSquad(squad, alpha);
+    // The wall first, fallen stretches too, so armies stand in front of it.
+    for (const squad of squads) if (isBarrier(squad)) this.drawWall(squad);
+    for (const squad of squads) if (isActive(squad) && !isBarrier(squad)) this.drawSquad(squad, alpha);
 
     this.rings = this.rings.filter((ring) => now - ring.born < RING_MS);
     for (const ring of this.rings) {
       const life = (now - ring.born) / RING_MS;
       c.globalAlpha = 1 - life;
-      c.strokeStyle = ring.side === ATTACKER ? '#f4d68c' : '#f0a493';
+      c.strokeStyle = ring.side === this.mySide ? '#f4d68c' : '#f0a493';
       c.lineWidth = (4 - 3 * life) * ratio;
       c.beginPath();
       c.arc(ring.x * scale + offsetX, ring.y * scale + offsetY, ring.radius * scale * (0.3 + 0.7 * life), 0, Math.PI * 2);
@@ -546,7 +607,7 @@ export class BattlefieldScreen {
     this.effects = this.effects.filter((effect) => now - effect.born < EFFECT_MS);
     for (const effect of this.effects) {
       const life = (now - effect.born) / EFFECT_MS;
-      const palette = effect.side === ATTACKER ? OWN : ENEMY;
+      const palette = effect.side === this.mySide ? OWN : ENEMY;
       const fromX = effect.fromX * scale + offsetX, fromY = effect.fromY * scale + offsetY;
       const toX = effect.toX * scale + offsetX, toY = effect.toY * scale + offsetY;
       c.globalAlpha = 1 - life;
@@ -576,7 +637,7 @@ export class BattlefieldScreen {
     for (const floater of this.floaters) {
       const life = (now - floater.born) / FLOATER_MS;
       c.globalAlpha = 1 - life;
-      c.fillStyle = floater.side === ATTACKER ? '#f09380' : '#f4d68c';
+      c.fillStyle = floater.side === this.mySide ? '#f09380' : '#f4d68c';
       c.fillText(floater.text, floater.x * scale + offsetX, floater.y * scale + offsetY - (30 + 26 * life) * ratio);
     }
     c.globalAlpha = 1;
@@ -596,7 +657,7 @@ export class BattlefieldScreen {
     const { ratio } = this.view;
     const { x, y } = this.screenOf(squad, alpha);
     const radius = this.radius(squad);
-    const palette = squad.side === ATTACKER ? OWN : ENEMY;
+    const palette = this.mine(squad) ? OWN : squad.side === this.mySide ? ALLY : ENEMY;
     if (this.selected.has(squad.id)) {
       c.strokeStyle = '#f4d68c';
       c.lineWidth = 3 * ratio;
@@ -606,7 +667,7 @@ export class BattlefieldScreen {
     }
     if (squad.buffs?.length) {
       // A skill in force: a soft glow the squad carries until it wears off.
-      c.strokeStyle = squad.side === ATTACKER ? '#f4d68caa' : '#f0a493aa';
+      c.strokeStyle = squad.side === this.mySide ? '#f4d68caa' : '#f0a493aa';
       c.lineWidth = 2 * ratio;
       c.setLineDash([3 * ratio, 3 * ratio]);
       c.beginPath();
@@ -618,7 +679,9 @@ export class BattlefieldScreen {
     c.strokeStyle = palette.edge;
     c.lineWidth = 2 * ratio;
     c.beginPath();
-    c.arc(x, y, radius, 0, Math.PI * 2);
+    // Walls stand square; armies are round.
+    if (squad.structure) c.rect(x - radius, y - radius, radius * 2, radius * 2);
+    else c.arc(x, y, radius, 0, Math.PI * 2);
     c.fill();
     c.stroke();
     this.drawGlyph(squad.troopType, x, y, radius * 0.55, palette.text);
@@ -640,10 +703,85 @@ export class BattlefieldScreen {
     c.textAlign = 'center';
     c.lineWidth = 3 * ratio;
     c.strokeStyle = '#000000b0';
-    const label = squad.heroId ? this.nameOf(squad) : formatNumber(headCount(squad));
+    const label = squad.heroId || squad.structure ? this.nameOf(squad) : formatNumber(headCount(squad));
     c.strokeText(label, x, barY + 16 * ratio);
     c.fillStyle = '#f0dbad';
     c.fillText(label, x, barY + 16 * ratio);
+  }
+
+  /**
+   * A stretch of the city wall: dressed stone with crenellations along its outer face, the gate a
+   * darker timber door. A fallen stretch is left as a broken outline of rubble anyone can walk over.
+   */
+  private drawWall(squad: Squad) {
+    const c = this.context;
+    const { ratio } = this.view;
+    const box = this.wallBox(squad);
+    const gate = squad.structure === 'GATE';
+    const standing = isActive(squad);
+    const enemy = squad.side !== this.mySide;
+    if (!standing) {
+      c.strokeStyle = '#8c7a5a88';
+      c.setLineDash([4 * ratio, 5 * ratio]);
+      c.lineWidth = 1.5 * ratio;
+      c.strokeRect(box.left, box.top, box.width, box.height);
+      c.setLineDash([]);
+      c.fillStyle = '#6b5c4433';
+      for (let i = 0; i < 5; i++) {
+        const y = box.top + ((i + 0.5) * box.height) / 5;
+        c.fillRect(box.left + (i % 2 ? box.width * 0.15 : box.width * 0.45), y - 3 * ratio, box.width * 0.4, 6 * ratio);
+      }
+      return;
+    }
+    c.fillStyle = gate ? '#5b3e24' : '#7d725e';
+    c.fillRect(box.left, box.top, box.width, box.height);
+    // Courses of stone, or the planks of the gate.
+    c.strokeStyle = gate ? '#3a2716' : '#5e5545';
+    c.lineWidth = ratio;
+    c.beginPath();
+    const course = Math.max(8 * ratio, box.height / 14);
+    for (let y = box.top + course; y < box.top + box.height; y += course) { c.moveTo(box.left, y); c.lineTo(box.left + box.width, y); }
+    c.stroke();
+    // Battlements on the face toward whoever is outside.
+    const outside = squad.side === 1 ? box.left : box.left + box.width;
+    const merlon = Math.max(3 * ratio, box.width * 0.22);
+    c.fillStyle = gate ? '#7a5532' : '#a0947b';
+    for (let y = box.top; y < box.top + box.height; y += merlon * 2) c.fillRect(squad.side === 1 ? outside - merlon * 0.6 : outside - merlon * 0.4, y, merlon, merlon);
+    c.strokeStyle = this.selectedTarget(squad) ? '#f0a493' : enemy ? '#c9b48a' : '#9fd6ee';
+    c.lineWidth = (this.selectedTarget(squad) ? 3 : 1.5) * ratio;
+    c.strokeRect(box.left, box.top, box.width, box.height);
+    if (gate) this.drawGlyph('GATE', box.left + box.width / 2, box.top + box.height / 2, Math.min(box.width * 0.4, 14 * ratio), '#f0dbad');
+    // How much of it is left, down its inner side.
+    const share = squad.hpPool / (squad.initialQuantity * squad.unitHp);
+    const barX = squad.side === 1 ? box.left + box.width + 3 * ratio : box.left - 7 * ratio;
+    c.fillStyle = '#00000099';
+    c.fillRect(barX, box.top + 4 * ratio, 4 * ratio, box.height - 8 * ratio);
+    c.fillStyle = share > 0.5 ? '#9acb8a' : share > 0.25 ? '#f4d68c' : '#f09380';
+    const filled = (box.height - 8 * ratio) * share;
+    c.fillRect(barX, box.top + 4 * ratio + (box.height - 8 * ratio - filled), 4 * ratio, filled);
+    if (gate) {
+      c.font = `600 ${11 * ratio}px 'Be Vietnam Pro', system-ui, sans-serif`;
+      // On the outside of the wall, where the attacker looks for it, clear of the towers behind.
+      const outsideLeft = squad.side === 1;
+      c.textAlign = outsideLeft ? 'right' : 'left';
+      c.lineWidth = 3 * ratio;
+      c.strokeStyle = '#000000b0';
+      const labelX = outsideLeft ? box.left - 6 * ratio : box.left + box.width + 6 * ratio;
+      const labelY = box.top + box.height / 2 + 4 * ratio;
+      c.strokeText(this.nameOf(squad), labelX, labelY);
+      c.fillStyle = '#f0dbad';
+      c.fillText(this.nameOf(squad), labelX, labelY);
+      c.textAlign = 'center';
+    }
+  }
+
+  /** Whether one of the selected squads has been told to attack this one. */
+  private selectedTarget(squad: Squad) {
+    for (const id of this.selected) {
+      const order = this.session.state.squads[id]?.order;
+      if (order?.type === 'ATTACK' && order.targetId === squad.id) return true;
+    }
+    return false;
   }
 
   /** One plain mark per troop type, so squads read apart without relying on colour. */
@@ -671,6 +809,23 @@ export class BattlefieldScreen {
     } else if (troopType === 'SIEGE') {
       c.rect(x - size * 0.8, y - size * 0.1, size * 1.6, size * 0.7);
       c.moveTo(x - size * 0.5, y - size * 0.1); c.lineTo(x + size * 0.7, y - size);
+    } else if (troopType === 'TOWER') {
+      // Battlements.
+      c.moveTo(x - size * 0.7, y + size); c.lineTo(x - size * 0.7, y - size * 0.6);
+      c.lineTo(x - size * 0.35, y - size * 0.6); c.lineTo(x - size * 0.35, y - size);
+      c.lineTo(x + size * 0.35, y - size); c.lineTo(x + size * 0.35, y - size * 0.6);
+      c.lineTo(x + size * 0.7, y - size * 0.6); c.lineTo(x + size * 0.7, y + size);
+    } else if (troopType === 'CENTER') {
+      // A keep with a banner.
+      c.rect(x - size * 0.8, y - size * 0.2, size * 1.6, size * 1.1);
+      c.moveTo(x, y - size * 0.2); c.lineTo(x, y - size);
+      c.lineTo(x + size * 0.6, y - size * 0.8); c.lineTo(x, y - size * 0.6);
+    } else if (troopType === 'GATE') {
+      // An arched door with its bar.
+      c.moveTo(x - size * 0.7, y + size); c.lineTo(x - size * 0.7, y - size * 0.2);
+      c.arc(x, y - size * 0.2, size * 0.7, Math.PI, 0);
+      c.lineTo(x + size * 0.7, y + size);
+      c.moveTo(x - size * 0.7, y + size * 0.3); c.lineTo(x + size * 0.7, y + size * 0.3);
     } else if (troopType === 'HERO') {
       for (let i = 0; i < 5; i++) {
         const angle = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
@@ -688,23 +843,25 @@ export class BattlefieldScreen {
     const { squads } = this.session.state;
     this.timer.textContent = formatDuration(this.session.secondsLeft);
     this.timer.classList.toggle('low', this.session.secondsLeft <= 30);
-    for (const [side, count, bar] of [[0, this.ownCount, this.ownBar], [1, this.enemyCount, this.enemyBar]] as const) {
-      // Soldiers only: a hero's bodyguard isn't part of the army's head count.
-      const mine = squads.filter((squad) => squad.side === side && !squad.heroId);
+    for (const [side, count, bar] of [[this.mySide, this.ownCount, this.ownBar], [1 - this.mySide, this.enemyCount, this.enemyBar]] as const) {
+      // Soldiers only: a hero's bodyguard and the walls aren't part of an army's head count.
+      const mine = squads.filter((squad) => squad.side === side && !squad.heroId && !squad.structure);
       const left = mine.reduce((sum, squad) => sum + (squad.escaped ? 0 : headCount(squad)), 0);
       const initial = mine.reduce((sum, squad) => sum + squad.initialQuantity, 0);
       count.textContent = `${formatNumber(left)} / ${formatNumber(initial)}`;
       bar.style.width = `${initial ? (left / initial) * 100 : 0}%`;
     }
     for (const squad of squads) {
-      const card = this.cards.get(squad.id)!;
+      const card = this.cards.get(squad.id);
+      if (!card) continue;
       const gone = !isActive(squad);
-      card.count.textContent = squad.escaped ? t('Đã rút') : gone ? (squad.heroId ? t('Đã ngã') : t('Đã mất'))
-        : squad.heroId ? `${Math.ceil((squad.hpPool / (squad.initialQuantity * squad.unitHp)) * 100)}% · ${squad.mp ?? 0} MP` : formatNumber(headCount(squad));
+      card.count.textContent = squad.escaped ? t('Đã rút') : gone ? (squad.heroId ? t('Đã ngã') : squad.structure ? t('Đã phá') : t('Đã mất'))
+        : squad.heroId ? `${Math.ceil((squad.hpPool / (squad.initialQuantity * squad.unitHp)) * 100)}% · ${squad.mp ?? 0} MP`
+        : squad.structure ? `${Math.ceil((squad.hpPool / (squad.initialQuantity * squad.unitHp)) * 100)}%` : formatNumber(headCount(squad));
       card.bar.style.width = `${gone ? 0 : (squad.hpPool / (squad.initialQuantity * squad.unitHp)) * 100}%`;
       card.button.disabled = gone;
       card.button.classList.toggle('selected', this.selected.has(squad.id));
-      if (squad.side === ATTACKER) card.button.setAttribute('aria-pressed', String(this.selected.has(squad.id)));
+      if (this.mine(squad)) card.button.setAttribute('aria-pressed', String(this.selected.has(squad.id)));
     }
     const ticksPerSecond = this.session.state.rules.ticksPerSecond;
     for (const { heroId, index, button, cooldown } of this.skillButtons) {

@@ -770,10 +770,17 @@
     ],
     "defense": {
       "refund_share": 0.5,
-      "defense_per_wall": 0.001,
-      "attack_per_tower": 0.002,
-      "gate_defense": 0.002,
-      "max_bonus": 0.15
+      "field": {
+        "segments": 5,
+        "x_percent": 70,
+        "defense": 40,
+        "wall_hp_per_piece": 300,
+        "gate_hp_per_gate": 2000,
+        "tower_hp": 800,
+        "tower_attack": 600,
+        "tower_crew": 20,
+        "max_towers": 6
+      }
     }
   },
   "army": {
@@ -1565,6 +1572,9 @@
   "combat": {
     "field": {
       "enabled": true,
+      "rules": {
+        "wallDivisor": 300
+      },
       "choice_seconds": 30,
       "grace_seconds": 20,
       "hero": {
@@ -1582,6 +1592,13 @@
         "cooldown_seconds": 30,
         "radius": 250
       }
+    },
+    "live": {
+      "enabled": true,
+      "max_seconds": 600,
+      "tower_crew": 20,
+      "orders_per_second": 20,
+      "save_every_seconds": 5
     },
     "mode": "AUTO_BATTLE",
     "authority": "SERVER",
@@ -165496,6 +165513,8 @@
         },
         "towers": 4,
         "center_hp": 60000,
+        "wall_hp": 40000,
+        "gate_hp": 20000,
         "treasury_gold_per_hour": 2000
       },
       "CAPITAL": {
@@ -165508,8 +165527,15 @@
         },
         "towers": 6,
         "center_hp": 150000,
+        "wall_hp": 80000,
+        "gate_hp": 40000,
         "treasury_gold_per_hour": 5000
       }
+    },
+    "wall": {
+      "segments": 5,
+      "x_percent": 70,
+      "defense": 40
     },
     "tower": {
       "hp": 15000,
@@ -166065,7 +166091,7 @@
           "units": [
             "INFANTRY_GUARD"
           ],
-          "quantity": 533
+          "quantity": 580
         },
         "x": 9,
         "y": 23

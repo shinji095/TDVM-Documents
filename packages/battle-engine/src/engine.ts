@@ -1,12 +1,18 @@
 import { clamp, distance, hashString, nextRandom, stepToward } from './math';
 import { counterPermille, profileOf } from './rules';
 import { chooseOrders } from './ai';
+import { aimPoint, isBarrier, route, settle } from './walls';
 import type {
-  BattleEvent, BattleOutcome, BattleSetup, BattleState, Command, HeroOutcome, Side, SideOutcome, Squad, SquadSetup, UnitOutcome,
+  BattleEvent, BattleOutcome, BattleSetup, BattleState, Command, HeroOutcome, OwnerOutcome, Side, SideOutcome, Squad, SquadSetup, UnitOutcome,
 } from './types';
 
 export function headCount(squad: Squad): number {
   return squad.hpPool <= 0 ? 0 : Math.ceil(squad.hpPool / squad.unitHp);
+}
+
+/** A tower or the centre: on the field, but no army. */
+export function isStructure(squad: Squad): boolean {
+  return Boolean(squad.structure);
 }
 
 /** On the field and able to fight. */
@@ -72,44 +78,61 @@ function cast(state: BattleState, hero: Squad, index: number, x: number, y: numb
 export function createBattle(setup: BattleSetup): BattleState {
   const { rules } = setup;
   const squads: Squad[] = [];
-  const deploy = (side: Side, entries: SquadSetup[]) => {
-    const valid = entries.filter((entry) => entry.quantity > 0 && entry.hp > 0);
-    valid.forEach((entry, index) => {
-      const profile = profileOf(rules, entry.troopType);
-      const back = profile.range > 100 ? 120 : 0;
-      const front = Math.floor(rules.width * 15 / 100);
-      const quantity = Math.floor(entry.quantity);
-      squads.push({
-        id: squads.length,
-        side,
-        code: entry.code,
-        troopType: entry.troopType,
-        name: entry.name ?? null,
-        heroId: entry.heroId ?? null,
-        initialQuantity: quantity,
-        unitHp: Math.floor(entry.hp),
-        attack: Math.floor(entry.attack),
-        defense: Math.floor(entry.defense),
-        hpPool: quantity * Math.floor(entry.hp),
-        x: side === 0 ? front - back : rules.width - front + back,
-        y: Math.floor((rules.height * (index + 1)) / (valid.length + 1)),
-        cooldown: 0,
-        order: { type: 'IDLE' },
-        escaped: false,
-        buffs: [],
-        ...(entry.heroId ? {
-          mp: Math.max(0, Math.floor(entry.mp ?? 0)),
-          maxMp: Math.max(0, Math.floor(entry.maxMp ?? entry.mp ?? 0)),
-          skills: (entry.skills ?? []).map((skill) => ({ ...skill, cooldown: 0 })),
-        } : {}),
-      });
-    });
-  };
-  deploy(0, setup.attacker);
-  deploy(1, setup.defender);
+  const front = Math.floor(rules.width * 15 / 100);
+  deploy(squads, rules, 0, setup.attacker, (profile) => front - (profile.range > 100 ? 120 : 0));
+  deploy(squads, rules, 1, setup.defender, (profile) => rules.width - front + (profile.range > 100 ? 120 : 0));
   const state: BattleState = { tick: 0, rng: hashString(setup.seed), squads, result: null, rules };
   settleResult(state);
   return state;
+}
+
+/** Adds squads to the field, ids following on, spread down the given line unless placed. */
+function deploy(squads: Squad[], rules: BattleSetup['rules'], side: Side, entries: SquadSetup[], lineX: (profile: ReturnType<typeof profileOf>) => number): number[] {
+  const valid = entries.filter((entry) => entry && entry.quantity > 0 && entry.hp > 0 && Number.isFinite(entry.quantity) && Number.isFinite(entry.hp));
+  const lined = valid.filter((entry) => !Number.isFinite(entry.x) || !Number.isFinite(entry.y));
+  const ids: number[] = [];
+  valid.forEach((entry) => {
+    const profile = profileOf(rules, entry.troopType);
+    const index = lined.indexOf(entry);
+    const placed = index < 0;
+    const quantity = Math.floor(entry.quantity);
+    const id = squads.length;
+    ids.push(id);
+    squads.push({
+      id,
+      side,
+      code: entry.code,
+      troopType: entry.troopType,
+      name: entry.name ?? null,
+      heroId: entry.heroId ?? null,
+      initialQuantity: quantity,
+      unitHp: Math.floor(entry.hp),
+      attack: Math.floor(entry.attack),
+      defense: Math.floor(entry.defense),
+      hpPool: quantity * Math.floor(entry.hp),
+      x: placed ? clamp(Math.floor(entry.x!), 0, rules.width) : clamp(lineX(profile), 0, rules.width),
+      y: placed ? clamp(Math.floor(entry.y!), 0, rules.height) : Math.floor((rules.height * (index + 1)) / (lined.length + 1)),
+      cooldown: 0,
+      order: { type: 'IDLE' },
+      escaped: false,
+      buffs: [],
+      ...(entry.owner ? { owner: entry.owner } : {}),
+      ...(entry.structure ? { structure: entry.structure } : {}),
+      ...(entry.structure && entry.span ? { span: Math.max(0, Math.floor(entry.span)) } : {}),
+      ...(entry.buildingDamage ? { buildingDamage: Math.max(0, Math.floor(entry.buildingDamage)) } : {}),
+      ...(entry.heroId ? {
+        mp: Math.max(0, Math.floor(entry.mp ?? 0)),
+        maxMp: Math.max(0, Math.floor(entry.maxMp ?? entry.mp ?? 0)),
+        skills: (entry.skills ?? []).map((skill) => ({ ...skill, cooldown: 0 })),
+      } : {}),
+    });
+  });
+  return ids;
+}
+
+/** Whether a command may move this squad: its side, its owner in a shared battle, and never a wall. */
+function obeys(squad: Squad | undefined, command: Command): squad is Squad {
+  return Boolean(squad && squad.side === command.side && !isStructure(squad) && (!squad.owner || command.owner === undefined || squad.owner === command.owner));
 }
 
 /**
@@ -119,14 +142,28 @@ export function createBattle(setup: BattleSetup): BattleState {
 export function applyCommand(state: BattleState, command: Command): BattleEvent | null {
   if (!command || !Array.isArray(command.squadIds)) return null;
   const { rules } = state;
+  if (command.type === 'JOIN') {
+    // Late arrivals march in at their own side's edge.
+    if (!Array.isArray(command.squads) || (command.side !== 0 && command.side !== 1)) return null;
+    const edge = command.side === 0 ? 40 : rules.width - 40;
+    const squads = command.squads.map((entry) => ({ ...entry, owner: command.owner, x: undefined, y: undefined, structure: undefined, span: undefined }));
+    const ids = deploy(state.squads, rules, command.side, squads, () => edge);
+    return ids.length ? { type: 'JOINED', side: command.side, owner: command.owner ?? null, squadIds: ids } : null;
+  }
+  if (command.type === 'COMMAND') {
+    if (!command.owner) return null;
+    const others = (state.commanders ?? []).filter((owner) => owner !== command.owner);
+    state.commanders = command.manual ? [...others, command.owner].sort() : others;
+    return null;
+  }
   if (command.type === 'CAST') {
     const hero = state.squads[command.squadIds[0]];
-    if (command.squadIds.length !== 1 || !hero || hero.side !== command.side || !Number.isInteger(command.skill)) return null;
+    if (command.squadIds.length !== 1 || !obeys(hero, command) || !Number.isInteger(command.skill)) return null;
     return cast(state, hero, command.skill, command.x, command.y);
   }
   for (const id of command.squadIds) {
     const squad = state.squads[id];
-    if (!squad || squad.side !== command.side || !isActive(squad)) continue;
+    if (!obeys(squad, command) || !isActive(squad)) continue;
     switch (command.type) {
       case 'MOVE':
         if (!Number.isFinite(command.x) || !Number.isFinite(command.y)) break;
@@ -155,8 +192,10 @@ function nearestEnemy(state: BattleState, squad: Squad, within: number): Squad |
   let best: Squad | null = null;
   let bestDistance = within + 1;
   for (const other of state.squads) {
-    if (other.side === squad.side || !isActive(other)) continue;
-    const d = distance(squad.x, squad.y, other.x, other.y);
+    // Nobody goes for a wall unprompted: it is broken on the way somewhere, or when ordered.
+    if (other.side === squad.side || !isActive(other) || isBarrier(other)) continue;
+    const aim = aimPoint(other, squad.x, squad.y);
+    const d = distance(squad.x, squad.y, aim.x, aim.y);
     if (d < bestDistance) {
       best = other;
       bestDistance = d;
@@ -195,14 +234,18 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     const profile = profileOf(rules, squad.troopType);
     if (squad.cooldown > 0) squad.cooldown--;
     for (const skill of squad.skills ?? []) if (skill.cooldown > 0) skill.cooldown--;
+    // The centre and the walls only stand there; a tower only shoots at whoever comes within its reach.
+    if (squad.structure && squad.structure !== 'TOWER') continue;
 
     if (squad.order.type === 'RETREAT') {
       const edge = squad.side === 0 ? 0 : rules.width;
-      moves.push({ squad, ...stepToward(squad.x, squad.y, edge, squad.y, profile.speed) });
+      const way = route(state, squad, edge, squad.y);
+      moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, profile.speed) });
       continue;
     }
     if (squad.order.type === 'MOVE') {
-      const next = stepToward(squad.x, squad.y, squad.order.x, squad.order.y, profile.speed);
+      const way = route(state, squad, squad.order.x, squad.order.y);
+      const next = stepToward(squad.x, squad.y, way.x, way.y, profile.speed);
       moves.push({ squad, ...next });
       if (next.x === squad.order.x && next.y === squad.order.y) squad.order = { type: 'IDLE' };
       continue;
@@ -218,10 +261,21 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     if (!target) target = nearestEnemy(state, squad, holding ? profile.range : Math.max(rules.aggroRadius, profile.range));
     if (!target) continue;
 
-    const gap = distance(squad.x, squad.y, target.x, target.y);
+    const aim = aimPoint(target, squad.x, squad.y);
+    let gap = distance(squad.x, squad.y, aim.x, aim.y);
     if (gap > profile.range) {
-      if (!holding) moves.push({ squad, ...stepToward(squad.x, squad.y, target.x, target.y, Math.min(profile.speed, gap - profile.range)) });
-      continue;
+      if (holding || profile.speed <= 0) continue;
+      const way = route(state, squad, aim.x, aim.y);
+      const breach = way.wall ? aimPoint(way.wall, squad.x, squad.y) : null;
+      if (way.wall && breach && distance(squad.x, squad.y, breach.x, breach.y) <= profile.range) {
+        // Shut out with no way round and the wall within reach: break it.
+        target = way.wall;
+        gap = distance(squad.x, squad.y, breach.x, breach.y);
+      } else {
+        const direct = way.x === aim.x && way.y === aim.y;
+        moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, direct ? Math.min(profile.speed, gap - profile.range) : profile.speed) });
+        continue;
+      }
     }
     if (squad.cooldown > 0) continue;
     squad.cooldown = profile.attackInterval;
@@ -234,13 +288,18 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     const draw = nextRandom(state.rng);
     state.rng = draw.state;
     const luck = rules.randomMin + (draw.value % (rules.randomMax - rules.randomMin + 1));
-    const damage = Math.max(1, Math.floor((doubled * headCount(squad) * luck) / (2000 * rules.strikeDivisor)));
+    // Walls give way to siege engines; anyone else only chips at them, and at stone hardest of all.
+    const masonry = target.structure === 'WALL' || target.structure === 'GATE' || target.structure === 'CENTER' ? rules.wallDivisor ?? 1 : 1;
+    const damage = target.structure && squad.buildingDamage
+      ? Math.max(1, Math.floor((squad.buildingDamage * headCount(squad) * luck) / (1000 * (rules.structureDivisor ?? 20))))
+      : Math.max(1, Math.floor((doubled * headCount(squad) * luck) / (2000 * rules.strikeDivisor * masonry)));
     strikes.push({ from: squad, to: target, damage });
   }
 
   for (const move of moves) {
-    move.squad.x = clamp(move.x, 0, rules.width);
-    move.squad.y = clamp(move.y, 0, rules.height);
+    const to = settle(state, move.squad.x, move.squad.y, clamp(move.x, 0, rules.width), clamp(move.y, 0, rules.height));
+    move.squad.x = to.x;
+    move.squad.y = to.y;
   }
   // Friends standing on each other's toes shuffle apart a little each tick, lower id first. Not
   // a squad at grips with the enemy: several closing on one foe can't all keep their distance and
@@ -260,10 +319,13 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
       // Exactly on top of each other there is no direction to part in, so part along the line.
       const dx = gap === 0 ? 0 : Math.trunc(((b.x - a.x) * push) / gap);
       const dy = gap === 0 ? push : Math.trunc(((b.y - a.y) * push) / gap);
-      a.x = clamp(a.x - dx, 0, rules.width);
-      a.y = clamp(a.y - dy, 0, rules.height);
-      b.x = clamp(b.x + dx, 0, rules.width);
-      b.y = clamp(b.y + dy, 0, rules.height);
+      // Never shoved into a wall: a step that would end in one stops short of it.
+      const toA = settle(state, a.x, a.y, clamp(a.x - dx, 0, rules.width), clamp(a.y - dy, 0, rules.height));
+      const toB = settle(state, b.x, b.y, clamp(b.x + dx, 0, rules.width), clamp(b.y + dy, 0, rules.height));
+      a.x = toA.x;
+      a.y = toA.y;
+      b.x = toB.x;
+      b.y = toB.y;
     }
   }
   const before = new Map<number, number>();
@@ -271,7 +333,11 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     if (!before.has(strike.to.id)) before.set(strike.to.id, headCount(strike.to));
     const had = headCount(strike.to);
     strike.to.hpPool = Math.max(0, strike.to.hpPool - strike.damage);
-    events.push({ type: 'STRIKE', from: strike.from.id, to: strike.to.id, damage: strike.damage, killed: had - headCount(strike.to) });
+    const killed = had - headCount(strike.to);
+    if (killed > 0 && !strike.to.structure && !strike.to.heroId) {
+      strike.from.killed = { ...(strike.from.killed ?? {}), [strike.to.code]: (strike.from.killed?.[strike.to.code] ?? 0) + killed };
+    }
+    events.push({ type: 'STRIKE', from: strike.from.id, to: strike.to.id, damage: strike.damage, killed });
   }
   for (const id of before.keys()) if (state.squads[id].hpPool === 0) events.push({ type: 'DESTROYED', squadId: id });
   for (const squad of state.squads) {
@@ -288,8 +354,14 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
 }
 
 function settleResult(state: BattleState): void {
-  const attackers = state.squads.some((squad) => squad.side === 0 && isActive(squad));
-  const defenders = state.squads.some((squad) => squad.side === 1 && isActive(squad));
+  // Towers don't hold a field on their own: the defence is its armies, or the centre while it stands.
+  const attackers = state.squads.some((squad) => squad.side === 0 && isActive(squad) && !isStructure(squad));
+  const defenders = state.squads.some((squad) => squad.side === 1 && isActive(squad) && !isStructure(squad));
+  const centre = state.squads.find((squad) => squad.structure === 'CENTER');
+  if (centre && centre.hpPool <= 0 && attackers) {
+    state.result = 'VICTORY';
+    return;
+  }
   if (attackers && defenders) {
     // Out of time: whoever came to take the field has failed to.
     if (state.tick >= state.rules.maxTicks) state.result = 'DEFEAT';
@@ -300,7 +372,7 @@ function settleResult(state: BattleState): void {
 
 /** A fingerprint of everything that decides what happens next. */
 export function stateHash(state: BattleState): string {
-  const parts = [state.tick, state.rng, state.result ?? '-'];
+  const parts = [state.tick, state.rng, state.result ?? '-', (state.commanders ?? []).join(',')];
   for (const s of state.squads) {
     const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
     const buffs = (s.buffs ?? []).map((buff) => `${buff.code}/${buff.attackPermille}/${buff.defensePermille}/${buff.until}`).join(',');
@@ -318,6 +390,7 @@ export function outcomeOf(state: BattleState): BattleOutcome {
     const heroes: HeroOutcome[] = [];
     for (const squad of state.squads) {
       if (squad.side !== which) continue;
+      if (squad.structure) continue;
       if (squad.heroId) {
         if (squad.hpPool <= 0) heroesDown.push(squad.heroId);
         heroes.push({ heroId: squad.heroId, hp: squad.hpPool, mp: squad.mp ?? 0, down: squad.hpPool <= 0 });
@@ -332,4 +405,25 @@ export function outcomeOf(state: BattleState): BattleOutcome {
     return { units: [...units.values()], heroesDown, heroes };
   };
   return { result: state.result ?? 'DRAW', ticks: state.tick, attacker: side(0), defender: side(1), hash: stateHash(state) };
+}
+
+/** One army's share of a shared battle, by its owner. */
+export function ownerOutcome(state: BattleState, owner: string): OwnerOutcome {
+  const units = new Map<string, UnitOutcome>();
+  const killed: Record<string, number> = {};
+  const heroes: HeroOutcome[] = [];
+  for (const squad of state.squads) {
+    if (squad.owner !== owner) continue;
+    for (const [code, count] of Object.entries(squad.killed ?? {})) killed[code] = (killed[code] ?? 0) + count;
+    if (squad.heroId) {
+      heroes.push({ heroId: squad.heroId, hp: squad.hpPool, mp: squad.mp ?? 0, down: squad.hpPool <= 0 });
+      continue;
+    }
+    const entry = units.get(squad.code) ?? { code: squad.code, initial: 0, left: 0, lost: 0 };
+    entry.initial += squad.initialQuantity;
+    entry.left += headCount(squad);
+    entry.lost = entry.initial - entry.left;
+    units.set(squad.code, entry);
+  }
+  return { units: [...units.values()], killed, heroes };
 }

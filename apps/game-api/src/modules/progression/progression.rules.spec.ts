@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ageIndexForLevel, carnageFor, techMaxLevel, engineStats, resolveSiege, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, defenseBonus, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, resolveWaves, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, warWave, withTerritory, zoneGarrison,
+  ageIndexForLevel, carnageFor, techMaxLevel, engineStats, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, withTerritory, zoneGarrison,
   nextRegionMineLevel, npcDefinition, regionDistance, regionMarchSeconds, regionLaunchPoint, inRegion,
   heroMaxVitals, heroVitals, heroSkillSlots, drinkPotion, heroAutoDrink, heroCastSkills, heroStrength, sixSlots, heroSkillList, skillEffect, skillMp, skillLevelNeed, heroPassives, sumBonus,
 } from './progression.rules';
@@ -311,49 +311,6 @@ describe('heroes', () => {
   });
 });
 
-describe('zone wars', () => {
-  // Each side kills what it outnumbers, one for one, so outcomes are easy to read.
-  const duel = (a, d) => {
-    const count = (units) => Object.values<number>(units).reduce((sum, quantity) => sum + quantity, 0);
-    const losses = Math.min(count(a.units), count(d.units));
-    const left = (units) => Object.fromEntries(Object.entries<number>(units).map(([code, quantity]) => [code, Math.max(0, quantity - losses)]));
-    return { attackerLeft: left(a.units), defenderLeft: left(d.units) };
-  };
-
-  it('needs someone to turn up', () => {
-    expect(resolveWaves([], [warWave({ X: 1 })], duel)).toBe(false);
-  });
-
-  it('lets a winner fight on with what it has left', () => {
-    const attacker = warWave({ X: 10 });
-    expect(resolveWaves([attacker], [warWave({ Y: 3 }), warWave({ Y: 3 })], duel)).toBe(true);
-    expect(attacker.units.X).toBe(4);
-    expect(attacker.lost.X).toBe(6);
-    expect(attacker.killed.Y).toBe(6);
-  });
-
-  it('wears the defence down wave by wave', () => {
-    const defender = warWave({ Y: 10 });
-    expect(resolveWaves([warWave({ X: 6 }), warWave({ X: 6 })], [defender], duel)).toBe(true);
-    expect(defender.units.Y).toBe(0);
-  });
-
-  it('gives a mutual wipe-out to the next attacker in line', () => {
-    const second = warWave({ X: 5 });
-    expect(resolveWaves([warWave({ X: 3 }), second], [warWave({ Y: 3 }), warWave({ Y: 2 })], duel)).toBe(true);
-    expect(second.units.X).toBe(3);
-  });
-
-  it('holds if any defender is left', () => {
-    expect(resolveWaves([warWave({ X: 2 })], [warWave({ Y: 3 })], duel)).toBe(false);
-  });
-
-  it('counts a stalemate for the defence', () => {
-    const stalemate = (a, d) => ({ attackerLeft: a.units, defenderLeft: d.units });
-    expect(resolveWaves([warWave({ X: 5 })], [warWave({ Y: 5 })], stalemate)).toBe(false);
-  });
-});
-
 describe('zones and outposts', () => {
   it('defines a zone for every contested province, with a garrison', () => {
     const plots = JSON.parse(readFileSync(join(__dirname, '../army/world-plots.json'), 'utf8')).provinces;
@@ -559,16 +516,6 @@ describe('building limits and defences', () => {
   it('gives each footprint and art kit a piece', () => {
     for (const code of ['WALL', 'WATCH_TOWER', 'GATE']) expect(config.buildings.footprints[code]).toEqual({ width: 1, height: 1 });
   });
-
-  it('adds walls to defence and towers to attack, up to a cap', () => {
-    const pieces = (code, count) => Array.from({ length: count }, () => ({ buildingCode: code }));
-    const rules = config.buildings.defense;
-    expect(defenseBonus(config, [])).toEqual({ attack: 0, defense: 0, hp: 0 });
-    expect(defenseBonus(config, pieces('WALL', 50)).defense).toBeCloseTo(50 * rules.defense_per_wall);
-    expect(defenseBonus(config, pieces('WATCH_TOWER', 10)).attack).toBeCloseTo(10 * rules.attack_per_tower);
-    expect(defenseBonus(config, pieces('WALL', 100000)).defense).toBe(rules.max_bonus);
-    expect(defenseBonus(config, pieces('FARM', 5))).toEqual({ attack: 0, defense: 0, hp: 0 });
-  });
 });
 
 describe('population, loyalty and military rank', () => {
@@ -631,21 +578,8 @@ describe('population, loyalty and military rank', () => {
 });
 
 describe('city sieges', () => {
-  // Each side's units kill each other one for one, so the outcome is easy to read.
-  const duel = (attacker, defender) => {
-    const a = Object.values<number>(attacker.units).reduce((sum, n) => sum + n, 0);
-    const d = Object.values<number>(defender.units).reduce((sum, n) => sum + n, 0);
-    const shrink = (units, by) => {
-      let left = by;
-      return Object.fromEntries(Object.entries<number>(units).map(([code, n]) => { const cut = Math.min(n, left); left -= cut; return [code, n - cut]; }));
-    };
-    return { attackerLeft: shrink(attacker.units, Math.min(a, d)), defenderLeft: shrink(defender.units, Math.min(a, d)) };
-  };
   const trebuchet = config.army.units.find((u) => u.code === 'TREBUCHET');
-  const engines = { TREBUCHET: engineStats(config, trebuchet, [], 'ROME') };
-  const army = (units: Record<string, number>) => ({ ...warWave(units), engines });
   const famous = siegeCity(config, 'C_LONDINIUM');
-  const tower = config.sieges.tower;
 
   it('describes every famous city and capital from the trade map', () => {
     expect(config.sieges.cities).toHaveLength(17);
@@ -674,34 +608,12 @@ describe('city sieges', () => {
     expect(engineStats(config, trebuchet, [], 'EGYPT').damage).toBeCloseTo(plain * config.sieges.civ_building_damage.EGYPT);
   });
 
-  it('lets the towers shoot engines before they fire, then knocks towers down before the centre', () => {
-    const volley = famous.towers * tower.attack * tower.volleys;
-    const killed = Math.floor((volley * 100) / (100 + engines.TREBUCHET.defense) / engines.TREBUCHET.hp);
-    const wave = army({ TREBUCHET: killed + 10, X: 1 });
-    const outcome = resolveSiege(config, 'C_LONDINIUM', [wave], [warWave({ Y: 5 })], duel);
-    expect(wave.lost.TREBUCHET).toBe(killed + 10);
-    expect(outcome.damage).toBe(Math.round(10 * engines.TREBUCHET.damage));
-    expect(outcome.centerLeft).toBe(famous.center_hp);
-    expect(outcome.won).toBe(false);
-  });
-
-  it('takes the city when the engines bring the centre down, whatever defenders are left', () => {
-    const needed = Math.ceil((famous.towers * tower.hp + famous.center_hp) / engines.TREBUCHET.damage) + 400;
-    const outcome = resolveSiege(config, 'C_LONDINIUM', [army({ TREBUCHET: needed, X: 1 })], [warWave({ Y: 1000 })], duel);
-    expect(outcome).toMatchObject({ won: true, cause: 'CENTER', towersLeft: 0, centerLeft: 0 });
-  });
-
-  it('takes the city when every defender falls, and loses engines whose escort fell', () => {
-    const outcome = resolveSiege(config, 'C_LONDINIUM', [army({ X: 10 })], [warWave({ Y: 4 }), warWave({ Y: 3 })], duel);
-    expect(outcome).toMatchObject({ won: true, cause: 'DEFENDERS' });
-    const exposed = army({ TREBUCHET: 200, X: 1 });
-    const lost = resolveSiege(config, 'C_LONDINIUM', [exposed], [warWave({ Y: 5 })], duel);
-    expect(lost.won).toBe(false);
-    expect(exposed.units.TREBUCHET).toBe(0);
-    const alone = army({ TREBUCHET: 200 });
-    resolveSiege(config, 'C_LONDINIUM', [alone], [warWave({ Y: 5 })], duel);
-    expect(alone.units.TREBUCHET).toBe(0);
-    expect(resolveSiege(config, 'C_LONDINIUM', [], [warWave({ Y: 1 })], duel).won).toBe(false);
+  it('gives every city a wall weaker at the gate', () => {
+    for (const size of Object.values<any>(config.sieges.sizes)) {
+      expect(size.wall_hp).toBeGreaterThan(0);
+      expect(size.gate_hp).toBeLessThan(size.wall_hp);
+    }
+    expect(famous.wall_hp).toBe(config.sieges.sizes.FAMOUS.wall_hp);
   });
 });
 

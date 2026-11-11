@@ -1,10 +1,18 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { BattleService } from './battle.service';
+import { autoBattle, rulesFromConfig } from '@tdvm/battle-engine';
 
 const config = JSON.parse(readFileSync(join(__dirname, '../../../../../docs/GAME_CONFIG.seed.json'), 'utf8'));
-const service = new BattleService(null, null) as any;
+const rules = rulesFromConfig(config);
+
+/** Two armies on the engine's field with the computer leading both, as every unattended battle is fought. */
+function fight(attacker: { units: any[] }, defender: { units: any[] }) {
+  const squads = (side: { units: any[] }) => side.units.map((u) => ({ code: u.code, troopType: u.troopType, quantity: u.quantity, hp: u.hp, attack: u.attack, defense: u.defense }));
+  const outcome = autoBattle({ seed: 'balance', attacker: squads(attacker), defender: squads(defender), rules });
+  const side = (units: any[]) => ({ units: units.map((u) => ({ code: u.code, quantity: u.left })) });
+  return { result: outcome.result, attacker: side(outcome.attacker.units), defender: side(outcome.defender.units) };
+}
 const unit = (code: string) => [...config.army.units, ...config.army.monsters].find((u) => u.code === code);
 const RATE = { WOOD: 60, STONE: 45, FOOD: 75, GOLD: 20 };
 const price = (u) => Object.entries<number>(u.training_cost).reduce((sum, [res, amount]) => sum + amount / RATE[res], 0);
@@ -14,7 +22,7 @@ const army = (u, quantity: number) => ({
 
 /** Survivors of `a` minus survivors of `b`, as fractions; positive means `a` won. */
 function duel(a, b, countA: number, countB: number) {
-  const result = service.simulateBattle(army(a, countA), army(b, countB), 'balance', config);
+  const result = fight(army(a, countA), army(b, countB));
   return result.attacker.units[0].quantity / countA - result.defender.units[0].quantity / countB;
 }
 const atEqualBudget = (a, b, budget = 2000) => duel(a, b, Math.round(budget / price(a)), Math.round(budget / price(b)));
@@ -67,7 +75,7 @@ describe('NPC camps', () => {
 
   it('is beaten by its recommended force', () => {
     for (const camp of camps) {
-      expect(service.simulateBattle(force(camp), defenders(camp), 'balance', config).result).toBe('VICTORY');
+      expect(fight(force(camp), defenders(camp)).result).toBe('VICTORY');
     }
   });
 
@@ -110,12 +118,12 @@ describe('lairs', () => {
       expect(plots[lair.region].plots.some(([x, y]) => x === lair.x && y === lair.y), lair.code).toBe(true);
     }
     for (const civ of ['ROME', 'EGYPT', 'PERSIA', 'ZHONGGUO']) {
-      expect([...new Set(lairs.filter((lair) => plots[lair.region].owner === civ).map((lair) => lair.level))].sort((a, b) => a - b)).toEqual([10, 20, 30, 40, 50]);
+      expect([...new Set(lairs.filter((lair) => plots[lair.region].owner === civ).map((lair): number => lair.level))].sort((a: number, b: number) => a - b)).toEqual([10, 20, 30, 40, 50]);
     }
   });
 
   it('is beaten by its recommended force', () => {
-    for (const lair of lairs) expect(service.simulateBattle(force(lair), defenders(lair), 'balance', config).result, lair.code).toBe('VICTORY');
+    for (const lair of lairs) expect(fight(force(lair), defenders(lair)).result, lair.code).toBe('VICTORY');
   });
 
   it('awards the wiki loot value and drops only items that exist, with sane odds', () => {
@@ -144,7 +152,7 @@ describe('region mobs', () => {
 
   it('are beaten by their recommended force, which is within the army cap', () => {
     for (const mob of mobs) {
-      expect(service.simulateBattle(force(mob), defenders(mob), 'balance', config).result, mob.code).toBe('VICTORY');
+      expect(fight(force(mob), defenders(mob)).result, mob.code).toBe('VICTORY');
       expect(mob.recommended.quantity).toBeLessThan(config.army.max_army_size_per_city);
     }
   });
@@ -152,7 +160,7 @@ describe('region mobs', () => {
   it('beat half their recommended force, so they are worth respecting', () => {
     for (const mob of mobs) {
       const half = { units: mob.recommended.units.map((code) => army(unit(code), Math.floor(mob.recommended.quantity / 2)).units[0]) };
-      expect(service.simulateBattle(half, defenders(mob), 'balance', config).result, mob.code).not.toBe('VICTORY');
+      expect(fight(half, defenders(mob)).result, mob.code).not.toBe('VICTORY');
     }
   });
 

@@ -61,7 +61,7 @@ export interface OutpostInfo {
   attackBlock: string | null;
 }
 
-/** How a siege ended: what was left of the city's towers and centre. */
+/** How a siege ended: what was left of the city's wall, towers and centre. */
 export interface SiegeResult {
   won: boolean;
   cause: 'DEFENDERS' | 'CENTER' | null;
@@ -70,6 +70,10 @@ export interface SiegeResult {
   centerHp: number;
   centerLeft: number;
   damage: number;
+  /** Stretches of wall (the gate among them) and how many were left in ruins. Absent before walls. */
+  walls?: number;
+  breaches?: number;
+  gateDown?: boolean;
 }
 
 export interface SiegeCityInfo {

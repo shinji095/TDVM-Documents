@@ -177,7 +177,14 @@ Training runs 1% faster per level of the training building (wiki) plus Thợ Rè
 From the wiki's unit notes: Bộ Binh beats Giáo Binh, Giáo Binh beats Kỵ Binh, Kỵ Binh beats Bộ Binh and
 Cung Thủ. **[assumed]** Cung Thủ beats Bộ Binh: the wiki doesn't say, and without it archers lost to
 every line. A favourable matchup deals ×1.25, an unfavourable one ×0.8, weighted by the enemy's mix.
-Values live in `combat.counter_multipliers`. Damage short of a kill carries over between rounds.
+Values live in `combat.counter_multipliers`. Every battle, commanded or not, is fought in
+`packages/battle-engine`: a battle nobody commands is the same field with the computer leading both sides.
+
+Who commands: a camp or an outpost attack is commanded by the player who sent the army. A raid on a
+player's city is fought live, so the city raided may command its own defence (its soldiers and its
+heroes at home) at the same time; whoever isn't there is left to the computer. A zone war or siege is
+commanded by every player with an army on the field, and guild members of either side may watch it
+without one. **[assumed]** The wiki has defence automatic; commanding it is this game's.
 
 ## NPC camps
 
@@ -213,7 +220,7 @@ separate stat scale. Levels 1 to 5 keep their armies and rewards, with Vietnames
 | 19 | Caesar Đại Đế | Đế Chế | 1240 | 4460 | 83000 / 44000 / 83000 / 22000 | 20000 |
 
 - **Recommended force** is the smallest even split of the Age's best troops that always wins while
-  losing under 30% of its value, simulated through the real battle code without research or
+  losing under 30% of its value, simulated through the battle engine without research or
   civilization bonuses. It's advice; every camp can be attacked at any time.
 - **Rewards** for levels 6 and up pay back the recommended force's losses in resources, with half
   again as profit. Levels 1 to 5 pay back about the losses alone. **[assumed]**
@@ -322,7 +329,7 @@ Armies need heroes to lead them. Values are in `heroes` in the game config. From
 - **Skills**: 18 skills in four groups (`heroes.skills`, `skill_groups`), each with 5 levels (`skill_max_level`). Six slots open at hero levels `skill_slots`.
   - Reading a skill book puts an unknown skill in an empty open slot at level 1; reading a book of a skill the hero knows raises it one level, in place. The book is used up. Level n needs hero level `level` + (n − 1) × `skill_level_step`.
   - Each level adds the skill's `effect` again; mana per battle grows by `skill_mp_per_level` of the base per level. Forgetting a skill loses its levels.
-  - **Tấn công** and **Phòng thủ** (active): the whole army's attack, defence or HP. **Binh chủng** (active): one troop type of the army only (`troop`). Active skills are cast at the start of each battle (each wave of a siege) in slot order while mana lasts, on top of the attribute bonus (which alone is capped at `max_army_bonus`).
+  - **Tấn công** and **Phòng thủ** (active): the whole army's attack, defence or HP. **Binh chủng** (active): one troop type of the army only (`troop`). Active skills are cast at the start of each battle in slot order while mana lasts, on top of the attribute bonus (which alone is capped at `max_army_bonus`).
   - **Hậu cần** (passive, no mana, always on): march speed (the way home takes as long as the way out), food discount (within `max_food_discount`), loot carried per soldier, and soldiers led. Capped by `passive_caps`.
   - Books drop from lairs of level 10 and up whose level reaches the skill's, 2% each (3% from level 50).
 
@@ -350,15 +357,12 @@ Simplified from the wiki: there's no live 20 minute 3v3 battle, flags, towers or
 From the wiki's Contested Zone battles over cities such as Alexandria and Milan, and its Arsenal. The 17 cities of `trade.places` listed in `sieges.cities` can be taken by guilds. Each belongs to a nation; the four capitals (Roma, Cairo, Persepolis, Trường An) are `CAPITAL`, the rest `FAMOUS`. A city no guild holds is held by its own nation.
 
 - **Siege engines** come from the **Arsenal** (Castle Age, needs a Barracks and a Military Center): the Giant Crossbow at level 1 with Siege Vigor 1, the Trebuchet at level 2 with Siege Vigor 2, as on the wiki. Each takes 3 population. They carry `building_damage`, raised by Siege Assault research like their attack, and by 10% for Egypt (`civ_building_damage`). Siege Vigor, Siege Assault and Siege Armor at the Military Center raise their HP, attack and defence.
-- **Defences** by size (`sieges.sizes`): a garrison of Imperial troops, a number of arrow towers (`sieges.tower`: HP, attack, volleys) and the centre's HP. A city a guild holds keeps `owned_garrison_share` of its garrison; towers and centre are whole again for every siege.
+- **Defences** by size (`sieges.sizes`): a garrison of Imperial troops, a city wall (`wall_hp` per stretch, `gate_hp` for the gate), a number of arrow towers (`sieges.tower`: HP, attack, volleys) and the centre's HP. A city a guild holds keeps `owned_garrison_share` of its garrison; walls, towers and centre are whole again for every siege. **[assumed]** The wiki gives no wall numbers: a famous city's wall is 40,000 a stretch and its gate 20,000, a capital's twice that.
 - **Declaring**: the guild leader, on a city their nation doesn't hold, with the same guild limits as a zone war (members, glory, one war at a time, wars per day) and `sieges.declare_gold` from the treasury. A capital can be besieged only once the guild holds `capital_requires_held` other cities of that nation, unless it is taking back its own.
 - **Preparing**: as for zones. The attacking nation rallies to the city; the holding nation sends defenders. Marches must arrive before `prep_seconds` are up.
-- **Fighting**: each attacking army in turn, in order of departure:
-  1. the towers still standing shoot its siege engines: `towers × attack × volleys` damage, shared over the engines by number and reduced by their defence as in battle;
-  2. the engines left strike for `count × building_damage`, first on the towers, then on the centre;
-  3. its other troops fight the next defending army as in a zone war. If they all fall while defenders remain, the engines are overrun and lost too. An army of engines alone is overrun.
+- **Fighting**: one battle on the field (see `packages/battle-engine` and API_SPEC "Wars fought live"), commanded live by the players who are there or by the computer. The wall runs across the field in five stretches with the gate in the middle; nobody passes a standing stretch, shots fly over it, and a fallen stretch is open to all. Siege engines strike walls, towers and the centre for their building damage; other troops hit stone `wallDivisor` (300) times weaker than they hit soldiers, so an army without engines can break the gate in a couple of minutes but bleeds under the towers and archers while it does.
 - **Winning**: the city falls when the centre's HP reaches 0 or every defender is dead, as on the wiki; otherwise the defence holds. The guild takes the city, its flag shows on the world map, each member gains `sieges.win_glory`, and the treasury draws the city's `treasury_gold_per_hour`.
-- **Reports**: every army's report shows the towers and centre left; the city keeps the last siege for the map.
+- **Reports**: every army's report shows the wall, towers and centre left; the city keeps the last siege for the map.
 
 Simplified from the wiki: no live 20 minute battle with 15 heroes a side; engines don't target towers by choice; normal troops don't strike the centre.
 
@@ -410,7 +414,7 @@ The wiki lists these as Dark Age buildings needing Town Center 5, at 240 wood, 3
 
 - **Laid out by the player**: nothing is built in. Pieces go up at once with no construction queue, one click or a drag across the ground at a time, on the city's own ground or the `city.outer_ring` tiles around it. Each joins its neighbours.
 - **Limits**: 200 wall pieces, 30 towers, 4 gates.
-- **Effect**: when raided, walls and gates add to the defenders' defence and towers to their attack, each up to `buildings.defense.max_bonus`.
+- **Effect**: when raided, they stand on the battlefield (`buildings.defense.field`). The Wall pieces make a wall across the field in `segments` stretches, `wall_hp_per_piece` health each piece; the Gates make the gate in its middle, `gate_hp_per_gate` each; the Watch Towers stand behind as up to `max_towers` towers sharing `tower_hp` and `tower_attack` each. Without a Wall piece there is no wall at all. Soldiers barely scratch stone (`combat.field.rules.wallDivisor`); siege engines bring it down.
 - **Pulling down**: a piece can be removed for `refund_share` of its cost, to change the layout.
 
 ## Population

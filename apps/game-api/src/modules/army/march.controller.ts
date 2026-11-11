@@ -97,6 +97,13 @@ export class MarchController {
     return this.marchService.battleCommands(req.user.playerId, id, dto.commands, dto.uptoTick, dto.handOver ?? false);
   }
 
+  /** The city raided takes command of its own defence: the raid is fought live, both players commanding. */
+  @Post(':id/defend')
+  @HttpCode(HttpStatus.OK)
+  async defend(@Req() req: any, @Param('id') id: string) {
+    return this.marchService.defend(req.user.playerId, id);
+  }
+
   @Post(':id/battle/auto')
   @HttpCode(HttpStatus.OK)
   async autoBattle(@Req() req: any, @Param('id') id: string) {

@@ -22,6 +22,8 @@ export type GameEventMap = {
   /** A click on the city that hit no building. */
   'city:background-clicked': void;
   'navigate': { screen: string };
+  /** Watch a war being fought live, or go onto its field if the player has an army there. */
+  'live:watch': { warId: string };
 };
 
 type Handler<K extends keyof GameEventMap> = (payload: GameEventMap[K]) => void;

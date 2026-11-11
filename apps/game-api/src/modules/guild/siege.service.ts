@@ -132,7 +132,7 @@ export class SiegeService {
     midnight.setHours(0, 0, 0, 0);
     const [held, wars, last, guild, usedToday] = await Promise.all([
       this.prisma.siegeCity.findMany({ include: { guild: { select: { name: true } } } }),
-      this.prisma.zoneWar.findMany({ where: { status: 'DECLARED' }, include: { guild: { select: { name: true } } } }),
+      this.prisma.zoneWar.findMany({ where: { status: { in: ['DECLARED', 'LIVE'] } }, include: { guild: { select: { name: true } } } }),
       this.prisma.zoneWar.findMany({
         where: { kind: 'SIEGE', status: 'DONE', result: { not: 'NO_SHOW' } },
         orderBy: { startsAt: 'desc' },

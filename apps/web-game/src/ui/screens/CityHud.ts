@@ -27,10 +27,14 @@ import { BuildingCard } from '../components/BuildingCard';
 import { BattleResultModal } from '../modals/BattleResultModal';
 import { eventBus } from '../../app/event-bus';
 import { showToast } from '../components/Toast';
-import { marchApi, type March } from '../../services/api/march-api';
+import { marchApi, type IncomingMarch, type March } from '../../services/api/march-api';
 import { battleApi, type FieldBattle } from '../../services/api/battle-api';
 import { BattleChoiceModal } from '../modals/BattleChoiceModal';
 import { BattlefieldScreen } from './BattlefieldScreen';
+import { LiveWarModal } from '../modals/LiveWarModal';
+import { liveApi, liveSocketUrl, type LiveWar } from '../../services/api/live-api';
+import { LiveSession } from '../../game/battle/live-session';
+import { tokenStorage } from '../../services/token-storage';
 import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
 import { t } from '../../i18n';
@@ -82,6 +86,7 @@ export class CityHud {
   private itemsButton: HTMLButtonElement;
   private readonly cardObserver = new ResizeObserver(() => this.root.style.setProperty('--building-card-height', `${this.buildingCard.element.offsetHeight}px`));
   private unsubscribeBackground: () => void;
+  private unsubscribeWatch: () => void;
   private buildingCard: BuildingCard;
   /** The panel that came with the selected building, which goes when the building is put away. */
   private buildingPanel: PanelKey | null = null;
@@ -272,6 +277,7 @@ export class CityHud {
     });
 
     this.unsubscribeBackground = eventBus.on('city:background-clicked', () => this.clearBuilding());
+    this.unsubscribeWatch = eventBus.on('live:watch', ({ warId }) => void this.watchWar(warId));
     // Battles fought while the player was away are reported on arrival.
     void this.showBattleReports();
 
@@ -478,10 +484,19 @@ export class CityHud {
     if (this.reporting) return;
     this.reporting = true;
     try {
-      const { marches, defenses } = await marchApi.overview();
+      const { marches, defenses, incoming } = await marchApi.overview();
       // An army that has just arrived comes first: its player has seconds to take command.
       const waiting = marches.find((march) => march.status === 'ENGAGED' && !this.passedBattles.has(march.id));
       if (waiting && await this.offerBattle(waiting)) return;
+      // A raid at the gates: the city may command its own defence while the raid waits.
+      const raid = incoming.find((march) => march.choiceUntil && !this.passedBattles.has(march.id));
+      if (raid && this.offerDefence(raid)) return;
+      // Then a battle being fought live that one of the player's armies is in; watching is never pushed on anyone.
+      const live = (await liveApi.list().catch(() => [] as LiveWar[])).find((war) => war.side !== 'WATCH' && !this.passedBattles.has(war.battleId));
+      if (live) {
+        this.offerLiveWar(live);
+        return;
+      }
       const next = [...defenses, ...marches].find((entry) => entry.report);
       if (!next?.report) {
         this.reporting = false;
@@ -501,10 +516,16 @@ export class CityHud {
 
   /** True if the player is now choosing or fighting; `reporting` stays set until that is over. */
   private async offerBattle(march: March): Promise<boolean> {
-    const { battle, choiceUntil } = await battleApi.get(march.id);
+    const { battle, choiceUntil, live } = await battleApi.get(march.id);
     // A battle already open is one the player was fighting before a reload.
     if (battle?.status === 'OPEN') {
       this.enterBattle(march, battle);
+      return true;
+    }
+    if (live) {
+      this.passedBattles.add(march.id);
+      this.passedBattles.add(live.battleId);
+      void this.enterLiveWar(live);
       return true;
     }
     if (!choiceUntil || Date.parse(choiceUntil) <= Date.now()) return false;
@@ -512,7 +533,12 @@ export class CityHud {
       this.passedBattles.add(march.id);
       try {
         if (choice === 'command') {
-          this.enterBattle(march, await battleApi.open(march.id));
+          const opened = await battleApi.open(march.id);
+          // A raid is fought live, the city raided free to command its side too.
+          if ('live' in opened) {
+            this.passedBattles.add(opened.live.battleId);
+            void this.enterLiveWar(opened.live);
+          } else this.enterBattle(march, opened);
           return;
         }
         if (choice === 'auto') await battleApi.auto(march.id);
@@ -539,6 +565,72 @@ export class CityHud {
         },
       },
       onEnd: () => {
+        screen.destroy();
+        this.afterBattle();
+      },
+    });
+    this.root.appendChild(screen.element);
+  }
+
+  /** True if the player is now choosing: command the city's defence against a raid at its gates, or leave it to the computer. */
+  private offerDefence(raid: IncomingMarch): boolean {
+    if (!raid.choiceUntil || Date.parse(raid.choiceUntil) <= Date.now()) return false;
+    const modal = new BattleChoiceModal(raid.attackerCity ?? t('Kẻ địch'), Date.parse(raid.choiceUntil), async (choice) => {
+      this.passedBattles.add(raid.id);
+      if (choice === 'command') {
+        try {
+          const live = await marchApi.defend(raid.id);
+          this.passedBattles.add(live.battleId);
+          void this.enterLiveWar(live);
+          return;
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : t('Không vào được trận đánh'), 'error');
+        }
+      }
+      this.afterBattle();
+    }, true);
+    this.root.appendChild(modal.element);
+    return true;
+  }
+
+  /** From the world map: the war's field, to command an army there or only to watch. */
+  private async watchWar(warId: string) {
+    if (this.reporting) return;
+    const war = (await liveApi.list().catch(() => [] as LiveWar[])).find((entry) => entry.warId === warId);
+    if (!war) {
+      showToast(t('Trận đánh chưa bắt đầu hoặc đã kết thúc'), 'info');
+      return;
+    }
+    this.reporting = true;
+    this.passedBattles.add(war.battleId);
+    void this.enterLiveWar(war);
+  }
+
+  private offerLiveWar(war: LiveWar) {
+    const modal = new LiveWarModal(war, (choice) => {
+      this.passedBattles.add(war.battleId);
+      if (choice === 'enter') void this.enterLiveWar(war);
+      else this.afterBattle();
+    });
+    this.root.appendChild(modal.element);
+  }
+
+  /** Onto a field shared with other players: connect, wait for the server's picture, then show it. */
+  private async enterLiveWar(war: LiveWar) {
+    const session = new LiveSession(() => liveSocketUrl(tokenStorage.getAccessToken() ?? ''), war.battleId);
+    try {
+      await session.whenReady();
+    } catch (error) {
+      session.close();
+      showToast(error instanceof Error && error.message !== 'unauthorized' ? error.message : t('Không vào được chiến trường'), 'error');
+      this.afterBattle();
+      return;
+    }
+    const screen = new BattlefieldScreen({
+      enemyName: war.side === 'ATTACK' || war.kind === 'RAID' ? war.placeName : war.side === 'WATCH' ? war.placeName : t('Quân tấn công'),
+      live: session,
+      onEnd: () => {
+        session.close();
         screen.destroy();
         this.afterBattle();
       },
@@ -634,6 +726,8 @@ export class CityHud {
   private startResourcePolling() {
     this.resourcePollHandle = window.setInterval(() => {
       void this.refreshResources();
+      // A war goes live on the server's clock, not on anything the player did.
+      void this.showBattleReports();
     }, 15000);
   }
 
@@ -643,6 +737,7 @@ export class CityHud {
     this.unsubscribeProgress();
     this.unsubscribeFocus();
     this.unsubscribeBackground();
+    this.unsubscribeWatch();
     this.buildingCard.destroy();
     this.cardObserver.disconnect();
     this.rail.destroy();

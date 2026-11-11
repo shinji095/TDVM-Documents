@@ -12,15 +12,16 @@ export class BattleChoiceModal {
   private handle: number;
   private settled = false;
 
-  constructor(campName: string, choiceUntil: number, private readonly onChoice: (choice: 'command' | 'auto' | 'timeout') => void) {
+  constructor(campName: string, choiceUntil: number, private readonly onChoice: (choice: 'command' | 'auto' | 'timeout') => void, defending = false) {
     const box = el('div', { className: 'modal-box battle-choice' });
-    const heading = el('h2', { text: t('Quân đã đến {0}', campName) });
+    const heading = el('h2', { text: defending ? t('{0} đang tấn công thành của bạn', campName) : t('Quân đã đến {0}', campName) });
     const countdown = el('strong', { className: 'battle-choice-countdown' });
     const line = el('p');
-    line.append(t('Bạn muốn tự chỉ huy trận này? Còn '), countdown, t(' để quyết định, sau đó quân sẽ tự đánh.'));
+    if (defending) line.append(t('Bạn muốn tự chỉ huy phòng thủ? Còn '), countdown, t(' để quyết định, sau đó máy sẽ phòng thủ thay.'));
+    else line.append(t('Bạn muốn tự chỉ huy trận này? Còn '), countdown, t(' để quyết định, sau đó quân sẽ tự đánh.'));
     const actions = el('div', { className: 'battle-choice-actions' });
-    const command = el('button', { className: 'btn', text: t('Chỉ huy trận đánh'), attrs: { type: 'button' } });
-    const auto = el('button', { className: 'small-btn', text: t('Để quân tự đánh'), attrs: { type: 'button' } });
+    const command = el('button', { className: 'btn', text: defending ? t('Chỉ huy phòng thủ') : t('Chỉ huy trận đánh'), attrs: { type: 'button' } });
+    const auto = el('button', { className: 'small-btn', text: defending ? t('Để máy phòng thủ') : t('Để quân tự đánh'), attrs: { type: 'button' } });
     command.addEventListener('click', () => this.settle('command'));
     auto.addEventListener('click', () => this.settle('auto'));
     actions.append(command, auto);

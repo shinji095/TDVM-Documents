@@ -25,9 +25,16 @@ export const DEFAULT_RULES: BattleRules = {
     SIEGE: { speed: 4, range: 420, attackInterval: 20 },
     MONSTER: { speed: 9, range: 40, attackInterval: 10 },
     HERO: { speed: 10, range: 40, attackInterval: 10 },
+    TOWER: { speed: 0, range: 360, attackInterval: 15 },
+    CENTER: { speed: 0, range: 0, attackInterval: 10 },
+    WALL: { speed: 0, range: 0, attackInterval: 10 },
+    GATE: { speed: 0, range: 0, attackInterval: 10 },
   },
   counters: {},
   castRange: 500,
+  structureDivisor: 20,
+  wallThickness: 30,
+  wallDivisor: 1,
 };
 
 /**
