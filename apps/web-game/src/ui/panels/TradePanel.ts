@@ -1,10 +1,11 @@
 import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, goodArt, personArt } from '../art';
-import { tradeApi, type AgentOffer, type Merchant, type TradeOverview } from '../../services/api/trade-api';
+import { tradeApi, type Merchant, type TradeOverview } from '../../services/api/trade-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
+import { offersView, rosterSplit } from '../components/agent-ui';
 import { t } from '../../i18n';
 
 export interface TradePanelOptions {
@@ -16,6 +17,9 @@ export class TradePanel {
   readonly element: HTMLElement;
   private options: TradePanelOptions;
   private timer: number | null = null;
+  /** 'hire': just the merchants waiting at the Trade Post; 'manage': the ones you own. */
+  private mode: 'hire' | 'manage' = 'manage';
+  private selected: string | null = null;
 
   constructor(options: TradePanelOptions) {
     this.options = options;
@@ -48,18 +52,33 @@ export class TradePanel {
   private render(data: TradeOverview) {
     const previous = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = panelHeader(t('Thương Nhân ({0}/{1})', data.merchants.length, data.slots), () => this.options.onClose(), 'action-trade');
-    this.element.appendChild(header);
+    const hiring = this.mode === 'hire';
+    const title = hiring ? t('Trạm Buôn · {0} thương nhân đang chờ', data.offers.length) : t('Thương Nhân ({0}/{1})', data.merchants.length, data.slots);
+    this.element.appendChild(panelHeader(title, () => this.options.onClose(), 'action-trade'));
     const body = el('div', { className: 'side-panel-body' });
     if (data.level === 0) {
       body.appendChild(el('div', { className: 'empty-state', text: t('Xây Trạm Buôn (từ thời Phong Kiến) để thuê thương nhân.') }));
+    } else if (hiring) {
+      body.appendChild(offersView({
+        title: t('Thương nhân đang chờ · {0}', data.offers.length),
+        subtitle: t('Đang có {0}/{1} thương nhân. Người mới sau {2}, hoặc khi nâng cấp trạm.', data.merchants.length, data.slots, formatDuration(data.nextOffersInSeconds)),
+        kind: 'merchant', offers: data.offers, full: data.merchants.length >= data.slots,
+        note: (offer) => t('Sức chở x{0} mỗi cấp', offer.pointsPerLevel),
+        stats: [{ label: t('Sức chở / cấp'), value: (offer) => `x${offer.pointsPerLevel}` }],
+        hireLabel: (offer) => t('Thuê · {0} vàng', formatNumber(offer.gold)),
+        onHire: (button, offer) => void this.act(button, () => tradeApi.hire(offer.offerKey)),
+        empty: t('Trạm đang vắng người.'),
+      }));
+    } else if (data.merchants.length === 0) {
+      body.appendChild(el('div', { className: 'empty-state', text: t('Chưa có thương nhân nào. Bấm Trạm Buôn trong thành để thuê.') }));
     } else {
       body.appendChild(el('p', { className: 'unit-subtitle', text: t('Mua hàng ở làng hoặc thành, bán ở thành nổi tiếng. Càng chở xa càng lời.') }));
-      for (const merchant of data.merchants) body.appendChild(this.card(merchant, data));
-      body.appendChild(el('h4', { className: 'item-group-title', text: t('Thuê thương nhân') }));
-      body.appendChild(el('p', { className: 'unit-subtitle', text: t('Người mới sau {0}, hoặc khi nâng cấp trạm.', formatDuration(data.nextOffersInSeconds)) }));
-      const full = data.merchants.length >= data.slots;
-      for (const offer of data.offers) body.appendChild(this.offer(offer, full));
+      const merchant = data.merchants.find((candidate) => candidate.id === this.selected) ?? data.merchants[0];
+      this.selected = merchant.id;
+      body.appendChild(rosterSplit('merchant', data.merchants.map((candidate) => ({
+        id: candidate.id, name: candidate.name, rarity: candidate.rarity, gender: candidate.gender,
+        subtitle: `Lv.${candidate.level} · ${candidate.travelling ? `→ ${candidate.travelling.toName}` : candidate.locationName ?? t('Rảnh')}`,
+      })), merchant.id, (id) => { this.selected = id; this.render(data); }, this.card(merchant, data)));
     }
     this.element.appendChild(body);
     this.element.scrollTop = previous;
@@ -145,24 +164,6 @@ export class TradePanel {
     return card;
   }
 
-  private offer(offer: AgentOffer, full: boolean) {
-    const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
-    const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('merchant', offer.name, offer.gender), { portrait: true, rarity: offer.rarity }));
-    const head = el('div', { className: 'art-top-info' });
-    head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
-    head.appendChild(el('p', { className: 'hero-status', text: t('Sức chở tăng x{0} mỗi cấp', offer.pointsPerLevel) }));
-    top.appendChild(head);
-    card.appendChild(top);
-    const actions = el('div', { className: 'hero-card-actions' });
-    const hire = el('button', { className: 'small-btn primary', text: full ? t('Hết chỗ') : t('Thuê · {0} vàng', formatNumber(offer.gold)) }) as HTMLButtonElement;
-    hire.disabled = full;
-    hire.addEventListener('click', () => void this.act(hire, () => tradeApi.hire(offer.offerKey)));
-    actions.appendChild(hire);
-    card.appendChild(actions);
-    return card;
-  }
-
   private async act(control: HTMLButtonElement, action: () => Promise<unknown>) {
     control.disabled = true;
     (document.activeElement as HTMLElement | null)?.blur();
@@ -180,7 +181,13 @@ export class TradePanel {
     void revealPanel(this.element, () => this.refresh());
   }
 
+  /** Opened from the Trade Post: only the merchants waiting to be hired. */
+  focusBuilding(code: string) {
+    this.mode = code === 'TRADE_POST' ? 'hire' : 'manage';
+  }
+
   hide() {
+    this.mode = 'manage';
     this.element.classList.remove('visible');
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = null;

@@ -4,6 +4,8 @@
 @import './theme.css';
 @import './screens.css';
 @import './heroes.css';
+@import './guild.css';
+@import './agents.css';
 @import './soldiers.css';
 @import './world.css';
 @import './scenes.css';

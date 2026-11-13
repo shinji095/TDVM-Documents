@@ -23,12 +23,12 @@ const MINISTRIES: Ministry[] = [
   { key: 'war', icon: 'action-map', label: t('Chiến tranh'), tabs: [
     { target: 'world', label: t('Trại & Hang') }, { target: 'war-room', label: t('Phòng chiến tranh') },
   ] },
-  { key: 'foreign', icon: 'action-guild', label: t('Đối ngoại'), tabs: [
-    { target: 'guild', label: t('Bang hội') }, { target: 'trade', label: t('Thương nhân') }, { target: 'religion', label: t('Tôn giáo') },
-  ] },
+  { key: 'guild', icon: 'action-guild', label: t('Bang hội'), tabs: [{ target: 'guild', label: t('Bang hội') }] },
+  { key: 'trade', icon: 'action-trade', label: t('Thương nhân'), tabs: [{ target: 'trade', label: t('Thương nhân') }] },
+  { key: 'religion', icon: 'action-religion', label: t('Tôn giáo'), tabs: [{ target: 'religion', label: t('Tôn giáo') }] },
 ];
 
-/** The four ministries on the dock, and the tabs of whichever one is open. */
+/** The ministries on the dock, and the tabs of whichever one is open. */
 export class MinistryBar {
   readonly element = el('nav', { className: 'ministry-bar', attrs: { 'aria-label': t('Các bộ') } });
   readonly tabs = el('nav', { className: 'ministry-tabs', attrs: { 'aria-label': t('Chức năng của bộ') } });
@@ -51,6 +51,9 @@ export class MinistryBar {
     }
     this.tabs.hidden = true;
   }
+
+  /** Whether the open ministry shows a strip of tabs (a ministry of one panel has none). */
+  get showsTabs() { return !!this.active && this.active.tabs.length > 1; }
 
   /** Lights what's open. Returns whether the panel belongs to a ministry and so shows the tabs. */
   setActive(panel: string | null): boolean {
@@ -78,7 +81,7 @@ export class MinistryBar {
   }
 
   private renderTabs() {
-    this.tabs.hidden = !this.active;
+    this.tabs.hidden = !this.active || this.active.tabs.length < 2;
     this.tabs.replaceChildren();
     for (const tab of this.active?.tabs ?? []) {
       const button = el('button', { className: 'ministry-tab', text: tab.label, attrs: { type: 'button' } });

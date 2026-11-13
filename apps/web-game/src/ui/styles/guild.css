@@ -1,0 +1,92 @@
+/* ---------- Guild window: banner, tabs and cards in the game's bronze-and-wood material ---------- */
+.guild-panel .guild-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); }
+.guild-panel {
+  --surface: var(--wood-2);
+  --surface-deep: var(--wood-1);
+  --well: var(--wood-0);
+  --card: linear-gradient(135deg, var(--wood-2), var(--wood-1));
+}
+.guild-chip { display: inline-flex; align-items: center; padding: 1px 8px; font: 700 11px var(--font-ui); letter-spacing: 0.03em; color: var(--ink-dim); background: var(--well); border: 1px solid var(--gilt-hair); border-radius: 999px; }
+.guild-chip.leader { color: #2a1906; background: linear-gradient(180deg, var(--gilt-bright), var(--gilt)); border-color: #0a0603; }
+
+/* Crest: a bronze shield with the guild's initial */
+.guild-crest { display: grid; place-items: center; flex: none; width: 40px; height: 46px; font: 800 20px var(--font-display); color: #2a1906; background: linear-gradient(180deg, var(--gilt-bright), var(--gilt)); border: 2px solid #0a0603; box-shadow: 0 0 0 1px var(--gilt-line); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+.guild-crest.large { width: 64px; height: 74px; font-size: 32px; }
+
+/* Banner */
+.guild-banner, .guild-intro { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: linear-gradient(135deg, #4a2c1a, var(--wood-1)); border: 1px solid var(--gilt-line); box-shadow: inset 0 0 0 3px #080e0d, inset 0 0 0 4px #5c4b2e; border-radius: var(--radius); }
+.guild-banner-text h4, .guild-intro h4 { margin: 0 0 4px; font: 700 24px var(--font-display); color: var(--gilt-bright); }
+.guild-banner-text p { display: flex; gap: 6px; margin: 0; }
+.guild-intro p { margin: 0; max-width: 56ch; color: var(--ink-dim); font-size: 13px; }
+.guild-stats { display: grid; grid-template-columns: repeat(4, minmax(80px, 1fr)); gap: 8px; margin-left: auto; flex: 1 1 340px; max-width: 520px; }
+.guild-stat { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: var(--well); border: 1px solid var(--gilt-hair); border-radius: var(--radius); }
+.guild-stat span { font-size: 11px; color: var(--ink-faint); }
+.guild-stat strong { font: 700 17px var(--font-display); color: var(--ink); }
+
+/* Tabs */
+.guild-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--gilt-line); }
+.guild-tab { position: relative; padding: 8px 16px; font: 600 13px var(--font-ui); color: var(--ink-dim); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; cursor: pointer; }
+.guild-tab:hover { color: var(--ink); }
+.guild-tab.active { color: var(--gilt-bright); background: var(--wood-2); border-color: var(--gilt-line); box-shadow: inset 0 3px 0 var(--gilt-bright); }
+.guild-tab .hud-badge { margin-left: 6px; }
+
+/* Cards */
+.guild-page { display: flex; flex-direction: column; gap: var(--space-3); }
+.guild-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+.guild-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--card); border: 1px solid var(--gilt-hair); border-radius: var(--radius); min-width: 0; }
+.guild-card.wide { grid-column: 1 / -1; }
+.guild-card-title { margin: 0; font: 700 16px var(--font-display); color: var(--gilt-bright); }
+.guild-card p { margin: 0; }
+.guild-figure { font: 700 26px var(--font-display); color: var(--ink); }
+.guild-form { display: flex; gap: 6px; margin: 0; }
+.guild-form input, .guild-card > input { flex: 1; min-width: 0; }
+
+/* Meters */
+.guild-meter { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.guild-meter-bar { display: block; height: 6px; overflow: hidden; background: #120b05; border: 1px solid #0a0603; border-radius: 3px; }
+.guild-meter-bar > span { display: block; height: 100%; background: linear-gradient(180deg, var(--gilt-bright), var(--gilt-line)); }
+.guild-meter small { font-size: 11px; color: var(--ink-faint); }
+
+/* Directory (not in a guild) */
+.guild-directory { display: flex; flex-direction: column; }
+.guild-directory-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--gilt-hair); }
+.guild-directory-row:last-child { border-bottom: 0; }
+.guild-directory-row .guild-crest { width: 28px; height: 32px; font-size: 14px; }
+.guild-directory-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.guild-directory-info strong { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+
+/* Members table */
+.guild-table { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--gilt-hair); border-radius: var(--radius); overflow: hidden; }
+.guild-row { display: grid; grid-template-columns: 34px minmax(0, 2fr) 52px 96px minmax(110px, 1.4fr) 92px; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--gilt-hair); font-size: 13px; }
+.guild-row:last-child { border-bottom: 0; }
+.guild-row:not(.head):hover { background: rgba(214, 173, 92, 0.07); }
+.guild-row.head { padding-block: 6px; font: 700 11px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); background: var(--well); }
+.guild-rank { font: 700 15px var(--font-display); color: var(--gilt); }
+.guild-member-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.guild-member-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.guild-share { display: flex; flex-direction: column; gap: 3px; }
+.guild-share em { font-style: normal; font-size: 12px; color: var(--ink-dim); }
+.guild-row-action { display: flex; justify-content: flex-end; }
+
+/* Wars, territory, log */
+.guild-war { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 10px; background: var(--well); border-left: 3px solid var(--gilt); border-radius: var(--radius); }
+.guild-war.siege { border-left-color: #e0523a; }
+.guild-war strong { color: var(--ink); }
+.guild-war-time { margin-left: auto; font-size: 12px; color: var(--gilt-bright); font-variant-numeric: tabular-nums; }
+.guild-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.guild-tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--well); border: 1px solid var(--gilt-line); border-radius: var(--radius); }
+.guild-tile strong { color: var(--ink); font-size: 13px; }
+.guild-tile span { font-size: 11px; color: var(--gilt); }
+.guild-timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--gilt-line); display: flex; flex-direction: column; gap: 10px; }
+.guild-timeline li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: var(--card); border: 1px solid var(--gilt-hair); border-radius: var(--radius); font-size: 13px; }
+.guild-timeline li::before { content: ''; position: absolute; left: -22px; top: 12px; width: 8px; height: 8px; background: var(--gilt-bright); border-radius: 50%; box-shadow: 0 0 0 2px var(--wood-1); }
+.guild-timeline time { font-size: 11px; color: var(--ink-faint); }
+.guild-footer { display: flex; justify-content: flex-end; padding-top: var(--space-2); border-top: 1px solid var(--gilt-hair); }
+
+@media (max-width: 720px) {
+  .guild-split { grid-template-columns: 1fr; }
+  .guild-stats { margin-left: 0; max-width: none; grid-template-columns: repeat(2, 1fr); }
+  .guild-row { grid-template-columns: 26px minmax(0, 1fr) 44px 80px; }
+  .guild-row > :nth-child(5), .guild-row > :nth-child(4) { display: none; }
+  .guild-tab { padding: 8px 10px; }
+}

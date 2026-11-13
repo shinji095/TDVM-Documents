@@ -2,10 +2,10 @@ import { panelHeader, panelError, panelLoading, revealPanel } from '../component
 import { el, formatDuration, formatNumber } from '../dom';
 import { artFrame, censerArt, personArt } from '../art';
 import { MISSIONARY_ATTRIBUTES, religionApi, type Missionary, type MissionaryAttribute, type OwnTemple, type ReligionOverview } from '../../services/api/religion-api';
-import type { AgentOffer } from '../../services/api/trade-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
+import { offersView, rosterSplit } from '../components/agent-ui';
 import { locale, t } from '../../i18n';
 
 export interface ReligionPanelOptions {
@@ -17,6 +17,10 @@ export class ReligionPanel {
   readonly element: HTMLElement;
   private options: ReligionPanelOptions;
   private timer: number | null = null;
+  /** 'hire': just the missionaries waiting at the Holy Place; 'manage': yours, and the temples. */
+  private mode: 'hire' | 'manage' = 'manage';
+  private tab: 'missionaries' | 'temples' = 'missionaries';
+  private selected: string | null = null;
 
   constructor(options: ReligionPanelOptions) {
     this.options = options;
@@ -47,38 +51,67 @@ export class ReligionPanel {
   private render(data: ReligionOverview) {
     const previous = this.element.scrollTop;
     this.element.innerHTML = '';
-    const header = panelHeader(t('Tôn Giáo'), () => this.options.onClose(), 'action-religion');
-    this.element.appendChild(header);
+    const hiring = this.mode === 'hire';
+    this.element.appendChild(panelHeader(hiring ? t('Thánh Đường · {0} giáo sĩ đang chờ', data.offers.length) : t('Tôn Giáo'), () => this.options.onClose(), 'action-religion'));
     const body = el('div', { className: 'side-panel-body' });
     if (data.level === 0) {
       body.appendChild(el('div', { className: 'empty-state', text: t('Xây Thánh Đường (từ thời Bóng Tối) để làm lễ và mở rộng lãnh thổ.') }));
+    } else if (hiring) {
+      body.appendChild(offersView({
+        title: t('Giáo sĩ đang chờ · {0}', data.offers.length),
+        subtitle: t('Đang có {0}/{1} giáo sĩ. Người mới sau {2}, hoặc khi nâng cấp Thánh Đường.', data.missionaries.length, data.slots, formatDuration(data.nextOffersInSeconds)),
+        kind: 'missionary', offers: data.offers, full: data.missionaries.length >= data.slots,
+        note: (offer) => t('+{0} điểm mỗi cấp', offer.pointsPerLevel),
+        stats: (Object.keys(MISSIONARY_ATTRIBUTES) as MissionaryAttribute[]).map((key) => ({ label: MISSIONARY_ATTRIBUTES[key], value: (offer) => offer.attributes[key] ?? 0 })),
+        hireLabel: (offer) => t('Thuê · {0} vàng', formatNumber(offer.gold)),
+        onHire: (button, offer) => void this.act(button, () => religionApi.hire(offer.offerKey)),
+        empty: t('Thánh Đường đang vắng người.'),
+      }));
     } else {
       const next = data.nextTier ? t(' Đạt {0} ô để được +{1}%.', formatNumber(data.nextTier[0]), Math.round(data.nextTier[1] * 100)) : '';
       body.appendChild(el('p', { text: t('Lãnh thổ: {0} ô · Quân +{1}% máu, và công thủ trong chiến tranh vùng.{2}', formatNumber(data.territory), Math.round(data.bonus * 100), next) }));
-      body.appendChild(el('p', { className: 'unit-subtitle', text: t('Đền ngoài thành: {0}/{1}. Xây đền bằng cách bấm vào đất của bạn trên bản đồ ({2} vàng, cần một giáo sĩ rảnh).', data.templeCount, data.templeLimit, formatNumber(data.templeGold)) }));
-      body.appendChild(el('h4', { className: 'item-group-title', text: t('Đền') }));
-      for (const temple of data.temples) body.appendChild(this.temple(temple, data));
-      if (data.taxable.length) {
-        body.appendChild(el('h4', { className: 'item-group-title', text: t('Thu thuế') }));
-        for (const city of data.taxable) {
-          const row = el('div', { className: 'hero-slot' });
-          row.appendChild(el('span', { text: `${city.name} (${city.owner})` }));
-          const tax = el('button', { className: 'small-btn', text: city.ready ? t('Thu {0} vàng', formatNumber(data.taxGold)) : t('Đã thu') }) as HTMLButtonElement;
-          tax.disabled = !city.ready;
-          tax.addEventListener('click', () => void this.act(tax, () => religionApi.tax(city.cityId)));
-          row.appendChild(tax);
-          body.appendChild(row);
-        }
+      const tabs = el('div', { className: 'agent-tabs', attrs: { role: 'tablist' } });
+      for (const [key, label] of [['missionaries', t('Giáo sĩ ({0}/{1})', data.missionaries.length, data.slots)], ['temples', t('Đền ({0})', data.temples.length)]] as const) {
+        const tab = el('button', { className: `agent-tab${this.tab === key ? ' active' : ''}`, text: label, attrs: { role: 'tab', type: 'button', 'aria-selected': String(this.tab === key) } });
+        tab.addEventListener('click', () => { this.tab = key; this.render(data); });
+        tabs.appendChild(tab);
       }
-      body.appendChild(el('h4', { className: 'item-group-title', text: t('Giáo sĩ ({0}/{1})', data.missionaries.length, data.slots) }));
-      for (const missionary of data.missionaries) body.appendChild(this.missionary(missionary, data));
-      body.appendChild(el('h4', { className: 'item-group-title', text: t('Thuê giáo sĩ') }));
-      body.appendChild(el('p', { className: 'unit-subtitle', text: t('Người mới sau {0}, hoặc khi nâng cấp Thánh Đường.', formatDuration(data.nextOffersInSeconds)) }));
-      const full = data.missionaries.length >= data.slots;
-      for (const offer of data.offers) body.appendChild(this.offer(offer, full));
+      body.appendChild(tabs);
+      if (this.tab === 'missionaries') this.missionaryPage(body, data);
+      else this.templePage(body, data);
     }
     this.element.appendChild(body);
     this.element.scrollTop = previous;
+  }
+
+  private missionaryPage(body: HTMLElement, data: ReligionOverview) {
+    if (data.missionaries.length === 0) return void body.appendChild(el('div', { className: 'empty-state', text: t('Chưa có giáo sĩ nào. Bấm Thánh Đường trong thành để thuê.') }));
+    const chosen = data.missionaries.find((candidate) => candidate.id === this.selected) ?? data.missionaries[0];
+    this.selected = chosen.id;
+    body.appendChild(rosterSplit('missionary', data.missionaries.map((candidate) => ({
+      id: candidate.id, name: candidate.name, rarity: candidate.rarity, gender: candidate.gender,
+      subtitle: `Lv.${candidate.level} · ${candidate.busySeconds > 0 ? t('Đang làm nhiệm vụ') : candidate.templeId ? t('Ở đền') : t('Rảnh')}`,
+      badge: candidate.unspent > 0 ? t('Có điểm chưa cộng') : undefined,
+    })), chosen.id, (id) => { this.selected = id; this.render(data); }, this.missionary(chosen, data)));
+  }
+
+  private templePage(body: HTMLElement, data: ReligionOverview) {
+    body.appendChild(el('p', { className: 'unit-subtitle', text: t('Đền ngoài thành: {0}/{1}. Xây đền bằng cách bấm vào đất của bạn trên bản đồ ({2} vàng, cần một giáo sĩ rảnh).', data.templeCount, data.templeLimit, formatNumber(data.templeGold)) }));
+    const grid = el('div', { className: 'agent-cards' });
+    for (const temple of data.temples) grid.appendChild(this.temple(temple, data));
+    body.appendChild(grid);
+    if (data.taxable.length) {
+      body.appendChild(el('h4', { className: 'item-group-title', text: t('Thu thuế') }));
+      for (const city of data.taxable) {
+        const row = el('div', { className: 'hero-slot' });
+        row.appendChild(el('span', { text: `${city.name} (${city.owner})` }));
+        const tax = el('button', { className: 'small-btn', text: city.ready ? t('Thu {0} vàng', formatNumber(data.taxGold)) : t('Đã thu') }) as HTMLButtonElement;
+        tax.disabled = !city.ready;
+        tax.addEventListener('click', () => void this.act(tax, () => religionApi.tax(city.cityId)));
+        row.appendChild(tax);
+        body.appendChild(row);
+      }
+    }
   }
 
   private temple(temple: OwnTemple, data: ReligionOverview) {
@@ -168,29 +201,6 @@ export class ReligionPanel {
     return card;
   }
 
-  private offer(offer: AgentOffer, full: boolean) {
-    const card = el('div', { className: `hero-card rarity-${offer.rarity.toLowerCase()}` });
-    const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('missionary', offer.name, offer.gender), { portrait: true, rarity: offer.rarity }));
-    const head = el('div', { className: 'art-top-info' });
-    head.appendChild(el('h4', { className: 'art-name', text: `${offer.name} · ${offer.rarityName}` }));
-    head.appendChild(el('p', { className: 'hero-status', text: t('+{0} điểm mỗi cấp', offer.pointsPerLevel) }));
-    const attributes = el('div', { className: 'hero-attributes' });
-    for (const key of Object.keys(MISSIONARY_ATTRIBUTES) as MissionaryAttribute[]) {
-      attributes.appendChild(el('span', { text: `${MISSIONARY_ATTRIBUTES[key]}: ${offer.attributes[key] ?? 0}` }));
-    }
-    head.appendChild(attributes);
-    top.appendChild(head);
-    card.appendChild(top);
-    const actions = el('div', { className: 'hero-card-actions' });
-    const hire = el('button', { className: 'small-btn primary', text: full ? t('Hết chỗ') : t('Thuê · {0} vàng', formatNumber(offer.gold)) }) as HTMLButtonElement;
-    hire.disabled = full;
-    hire.addEventListener('click', () => void this.act(hire, () => religionApi.hire(offer.offerKey)));
-    actions.appendChild(hire);
-    card.appendChild(actions);
-    return card;
-  }
-
   private async act(control: HTMLButtonElement | HTMLSelectElement, action: () => Promise<unknown>) {
     control.disabled = true;
     control.blur();
@@ -208,7 +218,13 @@ export class ReligionPanel {
     void revealPanel(this.element, () => this.refresh());
   }
 
+  /** Opened from the Holy Place: only the missionaries waiting to be hired. */
+  focusBuilding(code: string) {
+    this.mode = code === 'HOLY_PLACE' ? 'hire' : 'manage';
+  }
+
   hide() {
+    this.mode = 'manage';
     this.element.classList.remove('visible');
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = null;
