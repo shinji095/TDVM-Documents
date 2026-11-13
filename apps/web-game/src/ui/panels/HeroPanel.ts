@@ -43,8 +43,11 @@ interface Data {
 /**
  * The hero window: heroes down the left; the chosen one in the middle with ten equipment slots
  * around the portrait, HP and mana, six belt slots for potions and six skill slots; and on the
- * right their numbers, the store and their soldiers. The tavern opens in place of the last two.
+ * right their numbers, the store and their soldiers. Opened from the Tavern building it is a different
+ * window altogether: only the heroes waiting to be hired.
  */
+const RARITY_ORDER = ['WHITE', 'GREEN', 'BLUE', 'PURPLE'];
+
 export class HeroPanel {
   readonly element: HTMLElement;
   private options: HeroPanelOptions;
@@ -56,9 +59,10 @@ export class HeroPanel {
   private target: Target = {};
   /** The skill shown in the skill board. */
   private skillPick: string | null = null;
-  private tavern = false;
+  /** 'tavern': just the guests waiting to be hired; 'manage': the heroes you own, with their soldiers. */
+  private mode: 'tavern' | 'manage' = 'manage';
   /** Troop numbers being edited, per hero, kept across refreshes until saved. */
-  private drafts = new Map<string, Record<string, number>>();
+  private drafts = new Map<string, { code: string | null; quantity: number }[]>();
   private openSlot: string | null = null;
 
   constructor(options: HeroPanelOptions) {
@@ -85,19 +89,24 @@ export class HeroPanel {
     const focused = this.element.contains(document.activeElement) ? document.activeElement?.getAttribute('data-hero-focus') : null;
     this.element.innerHTML = '';
     const header = el('div', { className: 'hero-window-header' });
-    header.appendChild(el('h3', { text: t('Anh Hùng · {0}/{1}', data.overview.heroes.length, data.overview.tavern.slots) }));
+    header.appendChild(el('h3', { text: this.mode === 'tavern' ? t('Quán Rượu · {0}/{1} anh hùng', data.overview.heroes.length, data.overview.tavern.slots) : t('Anh Hùng · {0}/{1}', data.overview.heroes.length, data.overview.tavern.slots) }));
     header.appendChild(el('span', { className: 'hero-civilization', text: this.civilization() }));
     const close = el('button', { className: 'side-panel-close', text: '✕', attrs: { 'aria-label': t('Đóng'), 'data-hero-focus': 'close' } });
     close.addEventListener('click', () => this.options.onClose());
     header.appendChild(close);
     this.element.appendChild(header);
 
-    const body = el('div', { className: 'hero-window-body' });
-    body.appendChild(this.list(data));
     const hero = data.overview.heroes.find((candidate) => candidate.id === this.selected);
-    if (this.tavern || !hero) {
+    const single = this.mode === 'tavern' || !hero;
+    const body = el('div', { className: `hero-window-body${single ? ' tavern-mode' : ''}` });
+    if (this.mode === 'tavern') {
       body.appendChild(this.tavernView(data));
+    } else if (!hero) {
+      const empty = el('div', { className: 'hero-tavern' });
+      empty.appendChild(el('div', { className: 'empty-state', text: t('Chưa có anh hùng nào. Chiêu mộ ở Quán Rượu.') }));
+      body.appendChild(empty);
     } else {
+      body.appendChild(this.list(data));
       body.appendChild(this.stage(hero, data));
       body.appendChild(this.details(hero, data));
     }
@@ -114,7 +123,7 @@ export class HeroPanel {
   private list(data: Data) {
     const column = el('div', { className: 'hero-list' });
     for (const hero of data.overview.heroes) {
-      const row = el('button', { className: `hero-list-row${hero.id === this.selected && !this.tavern ? ' selected' : ''}`, attrs: { 'aria-pressed': String(hero.id === this.selected && !this.tavern), 'data-hero-focus': `hero-${hero.id}` } });
+      const row = el('button', { className: `hero-list-row${hero.id === this.selected ? ' selected' : ''}`, attrs: { 'aria-pressed': String(hero.id === this.selected), 'data-hero-focus': `hero-${hero.id}` } });
       row.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'small', portrait: true, rarity: hero.rarity }));
       const text = el('span', { className: 'hero-list-text' });
       text.appendChild(el('span', { className: `hero-list-name rarity-${hero.rarity.toLowerCase()}`, text: hero.name }));
@@ -123,7 +132,6 @@ export class HeroPanel {
       if (hero.unspent > 0) row.appendChild(el('span', { className: 'hero-list-dot', attrs: { title: t('Có điểm chưa cộng') } }));
       row.addEventListener('click', () => {
         this.selected = hero.id;
-        this.tavern = false;
         this.openSlot = null;
         this.target = {};
         this.bagSelected = null;
@@ -131,13 +139,6 @@ export class HeroPanel {
       });
       column.appendChild(row);
     }
-    const tavern = el('button', { className: `hero-list-row tavern${this.tavern ? ' selected' : ''}`, attrs: { 'aria-pressed': String(this.tavern), 'data-hero-focus': 'tavern' } });
-    tavern.appendChild(el('span', { className: 'hero-list-text', text: data.overview.tavern.level ? t('Quán Rượu · {0} khách', data.overview.offers.length) : t('Quán Rượu (chưa xây)') }));
-    tavern.addEventListener('click', () => {
-      this.tavern = true;
-      this.render();
-    });
-    column.appendChild(tavern);
     return column;
   }
 
@@ -634,12 +635,23 @@ export class HeroPanel {
     return box;
   }
 
+  /**
+   * Six soldier slots. Each holds one kind of soldier, at most 999 of them, and together they stay
+   * within what the hero can lead.
+   */
   private troops(hero: Hero, data: Data) {
     const box = el('div', { className: 'hero-troops' });
-    const draft = this.drafts.get(hero.id) ?? { ...hero.troops };
-    const total = () => Object.values(draft).reduce((sum, quantity) => sum + (quantity || 0), 0);
-    const units = data.units.filter((unit) => (data.owned.get(unit.code) ?? 0) > 0 || (draft[unit.code] ?? 0) > 0);
+    const { troopSlots: slotCount, troopSlotMax: slotMax } = data.overview.rules;
+    const known = new Map(data.units.map((unit) => [unit.code, unit]));
+    const fromHero = () => hero.troopSlots
+      .filter((slot) => slot.quantity > 0 && known.has(slot.code))
+      .slice(0, slotCount)
+      .map((slot) => ({ code: slot.code as string | null, quantity: Math.min(slot.quantity, slotMax) }));
+    const slots = this.drafts.get(hero.id) ?? fromHero();
+    while (slots.length < slotCount) slots.push({ code: null, quantity: 0 });
+    this.drafts.set(hero.id, slots);
 
+    const total = () => slots.reduce((sum, slot) => sum + (slot.code ? slot.quantity : 0), 0);
     const meter = el('div', { className: 'hero-troop-meter' });
     const meterText = el('span');
     const track = el('div', { className: 'progress-bar-outer' });
@@ -655,58 +667,85 @@ export class HeroPanel {
       save.disabled = used > hero.capacity;
     };
     box.appendChild(meter);
-    box.appendChild(el('p', { className: 'unit-subtitle', text: t('Lính được biên chế vẫn ở trong thành giữ thành cho tới khi tướng xuất quân. Khi chọn tướng này trên bản đồ, số lính này được điền sẵn.') }));
+    box.appendChild(el('p', { className: 'unit-subtitle', text: t('{0} ô, mỗi ô một loại lính, tối đa {1} lính. Lính biên chế vẫn ở trong thành cho tới khi tướng xuất quân.', slotCount, slotMax) }));
 
-    if (units.length === 0) box.appendChild(el('div', { className: 'empty-state', text: t('Thành chưa có lính. Huấn luyện ở Doanh Trại, Trường Bắn hoặc Chuồng Ngựa.') }));
-    const inputs = new Map<string, HTMLInputElement>();
-    const list = el('div', { className: 'hero-troop-list' });
-    for (const unit of units.sort((a, b) => b.tier - a.tier)) {
-      const home = data.owned.get(unit.code) ?? 0;
-      const row = el('div', { className: 'hero-troop-row' });
-      row.appendChild(artFrame(portraitUrl(unit.art), { size: 'small', portrait: true, rarity: ['white', 'green', 'blue', 'gold', 'purple'][unit.tier - 1] }));
-      const text = el('div', { className: 'hero-troop-text' });
-      text.appendChild(el('strong', { text: unit.name }));
-      text.appendChild(el('span', { className: 'unit-subtitle', text: t('Trong thành: {0}', formatNumber(home)) }));
-      row.appendChild(text);
-      const input = el('input', { attrs: { type: 'number', min: '0', max: String(home), value: String(draft[unit.code] ?? 0) } }) as HTMLInputElement;
+    const grid = el('div', { className: 'hero-troop-slots' });
+    const owned = (code: string) => data.owned.get(code) ?? 0;
+    /** What one slot can take: 999, and no more than the city has left after the other slots of the same kind. */
+    const cap = (code: string, self?: { code: string | null }) => Math.min(slotMax, owned(code) - slots.reduce((sum, other) => sum + (other !== self && other.code === code ? other.quantity : 0), 0));
+    slots.forEach((slot, index) => {
+      const cell = el('div', { className: `hero-troop-slot${slot.code ? '' : ' empty'}` });
+      const unit = slot.code ? known.get(slot.code) : undefined;
+      if (unit) cell.appendChild(artFrame(portraitUrl(unit.art), { size: 'small', portrait: true, rarity: ['white', 'green', 'blue', 'gold', 'purple'][unit.tier - 1] }));
+      else cell.appendChild(el('span', { className: 'hero-troop-slot-num', text: String(index + 1) }));
+
+      const choose = el('select', { attrs: { 'aria-label': t('Ô {0}', index + 1) } }) as HTMLSelectElement;
+      choose.appendChild(el('option', { text: t('— Trống —'), attrs: { value: '' } }));
+      for (const option of data.units.filter((candidate) => owned(candidate.code) > 0 || candidate.code === slot.code).sort((a, b) => b.tier - a.tier)) {
+        choose.appendChild(el('option', { text: `${option.name} (${formatNumber(owned(option.code))})`, attrs: { value: option.code } }));
+      }
+      choose.value = slot.code ?? '';
+      choose.addEventListener('change', () => {
+        slot.code = choose.value || null;
+        slot.quantity = slot.code ? Math.min(slot.quantity || cap(slot.code, slot), cap(slot.code, slot)) : 0;
+        this.render();
+      });
+      const input = el('input', { attrs: { type: 'number', min: '0', max: String(slot.code ? cap(slot.code, slot) : 0), value: String(slot.code ? slot.quantity : 0), 'aria-label': t('Số lính ô {0}', index + 1) } }) as HTMLInputElement;
+      input.disabled = !slot.code;
       input.addEventListener('input', () => {
-        draft[unit.code] = Math.max(0, Math.floor(Number(input.value) || 0));
-        this.drafts.set(hero.id, draft);
+        const limit = slot.code ? cap(slot.code, slot) : 0;
+        slot.quantity = Math.min(limit, Math.max(0, Math.floor(Number(input.value) || 0)));
+        if (Number(input.value) > limit) input.value = String(slot.quantity);
         updateMeter();
       });
-      inputs.set(unit.code, input);
-      row.appendChild(input);
-      list.appendChild(row);
+      const max = el('button', { className: 'small-btn', text: 'Max', attrs: { title: t('Đầy ô') } }) as HTMLButtonElement;
+      max.disabled = !slot.code;
+      max.addEventListener('click', () => {
+        if (!slot.code) return;
+        const others = total() - slot.quantity;
+        slot.quantity = Math.max(0, Math.min(cap(slot.code, slot), hero.capacity - others));
+        input.value = String(slot.quantity);
+        updateMeter();
+      });
+      const fields = el('div', { className: 'hero-troop-slot-fields' });
+      fields.appendChild(choose);
+      const amount = el('div', { className: 'hero-troop-slot-amount' });
+      amount.append(input, max);
+      fields.appendChild(amount);
+      cell.appendChild(fields);
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+    if (data.units.every((unit) => owned(unit.code) === 0) && slots.every((slot) => !slot.code)) {
+      box.appendChild(el('div', { className: 'empty-state', text: t('Thành chưa có lính. Huấn luyện ở Doanh Trại, Trường Bắn hoặc Chuồng Ngựa.') }));
     }
-    box.appendChild(list);
 
     const actions = el('div', { className: 'hero-troop-actions' });
     const fillButton = el('button', { className: 'small-btn', text: t('Lấy đủ, lính mạnh trước') }) as HTMLButtonElement;
     fillButton.addEventListener('click', () => {
       let room = hero.capacity;
-      for (const unit of units) {
-        const amount = Math.min(data.owned.get(unit.code) ?? 0, room);
+      const strongest = data.units.filter((unit) => owned(unit.code) > 0).sort((a, b) => b.tier - a.tier).slice(0, slotCount);
+      slots.forEach((slot, index) => {
+        const unit = strongest[index];
+        const amount = unit ? Math.min(slotMax, owned(unit.code), room) : 0;
         room -= amount;
-        draft[unit.code] = amount;
-        const input = inputs.get(unit.code);
-        if (input) input.value = String(amount);
-      }
-      this.drafts.set(hero.id, draft);
-      updateMeter();
+        slot.code = unit && amount > 0 ? unit.code : null;
+        slot.quantity = slot.code ? amount : 0;
+      });
+      this.render();
     });
     const clear = el('button', { className: 'small-btn', text: t('Xóa hết') }) as HTMLButtonElement;
     clear.addEventListener('click', () => {
-      for (const [code, input] of inputs) {
-        draft[code] = 0;
-        input.value = '0';
-      }
-      this.drafts.set(hero.id, draft);
-      updateMeter();
+      for (const slot of slots) { slot.code = null; slot.quantity = 0; }
+      this.render();
     });
-    save.addEventListener('click', () => void this.act(save, () => heroApi.troops(hero.id, Object.fromEntries(Object.entries(draft).filter(([, quantity]) => quantity > 0))), () => {
-      this.drafts.delete(hero.id);
-      showToast(t('Đã lưu biên chế của {0}', hero.name), 'success');
-    }));
+    save.addEventListener('click', () => {
+      const filled = slots.filter((slot): slot is { code: string; quantity: number } => !!slot.code && slot.quantity > 0);
+      void this.act(save, () => heroApi.troops(hero.id, filled.map(({ code, quantity }) => ({ code, quantity }))), () => {
+        this.drafts.delete(hero.id);
+        showToast(t('Đã lưu biên chế của {0}', hero.name), 'success');
+      });
+    });
     actions.append(fillButton, clear, save);
     box.appendChild(actions);
     updateMeter();
@@ -715,27 +754,40 @@ export class HeroPanel {
 
   // -- the tavern ----------------------------------------------------------
 
+  /** The Tavern building: only the heroes waiting to be hired. */
   private tavernView(data: Data) {
+    const { overview } = data;
     const view = el('div', { className: 'hero-tavern' });
-    view.appendChild(el('h4', { className: 'panel-group', text: t('Quán Rượu') }));
-    if (data.overview.tavern.level === 0) {
+    const head = el('div', { className: 'hero-tavern-head' });
+    const title = el('div');
+    title.appendChild(el('h4', { className: 'panel-group', text: t('Anh hùng đang chờ · {0}', overview.offers.length) }));
+    if (overview.tavern.level > 0) title.appendChild(el('p', { className: 'unit-subtitle', text: t('Quán cấp {0}, chứa {1} anh hùng ({2} đã chiêu mộ). Khách mới sau {3}, hoặc khi nâng cấp quán.', overview.tavern.level, overview.tavern.slots, overview.heroes.length, formatDuration(overview.nextOffersInSeconds)) }));
+    head.appendChild(title);
+    view.appendChild(head);
+
+    if (overview.tavern.level === 0) {
       view.appendChild(el('div', { className: 'empty-state', text: t('Xây Quán Rượu để mời thêm anh hùng.') }));
       return view;
     }
-    view.appendChild(el('p', { className: 'unit-subtitle', text: t('Quán cấp {0}, chứa {1} anh hùng. Khách mới sau {2}, hoặc khi nâng cấp quán.', data.overview.tavern.level, data.overview.tavern.slots, formatDuration(data.overview.nextOffersInSeconds)) }));
-    if (data.overview.offers.length === 0) view.appendChild(el('div', { className: 'empty-state', text: t('Quán đang vắng khách.') }));
-    const full = data.overview.heroes.length >= data.overview.tavern.slots;
+    if (overview.offers.length === 0) view.appendChild(el('div', { className: 'empty-state', text: t('Quán đang vắng khách.') }));
+    const full = overview.heroes.length >= overview.tavern.slots;
     const grid = el('div', { className: 'hero-offers' });
-    for (const offer of data.overview.offers) grid.appendChild(this.offer(offer, full, data));
+    for (const offer of [...overview.offers].sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity))) grid.appendChild(this.offer(offer, full, data));
     view.appendChild(grid);
     return view;
   }
 
+  /** One guest at a glance: the whole standing portrait beside their numbers and the price. */
   private offer(offer: HeroOffer, full: boolean, data: Data) {
-    const card = el('div', { className: `hero-offer rarity-${offer.rarity.toLowerCase()}` });
-    card.appendChild(artFrame(personArt('hero', offer.name, offer.gender, false, true), { size: 'large', portrait: true, rarity: offer.rarity }));
-    card.appendChild(el('h4', { className: `rarity-${offer.rarity.toLowerCase()}`, text: offer.name }));
-    card.appendChild(el('p', { className: 'unit-subtitle', text: t('Phẩm {0} · +{1} điểm mỗi cấp', offer.rarityName, offer.pointsPerLevel) }));
+    const rarity = offer.rarity.toLowerCase();
+    const card = el('div', { className: `hero-offer rarity-${rarity}` });
+    const portrait = el('div', { className: `hero-offer-portrait rarity-${rarity}` });
+    const url = personArt('hero', offer.name, offer.gender, false, true);
+    if (url) portrait.appendChild(el('img', { attrs: { src: url, alt: offer.name, draggable: 'false', loading: 'lazy' } }));
+    card.appendChild(portrait);
+    const info = el('div', { className: 'hero-offer-info' });
+    info.appendChild(el('h4', { className: `rarity-${rarity}`, text: offer.name }));
+    info.appendChild(el('p', { className: 'unit-subtitle', text: t('Phẩm {0} · +{1} điểm mỗi cấp', offer.rarityName, offer.pointsPerLevel) }));
     const attributes = el('div', { className: 'hero-offer-attrs' });
     for (const key of Object.keys(HERO_ATTRIBUTES) as HeroAttribute[]) {
       const cell = el('div');
@@ -743,12 +795,13 @@ export class HeroPanel {
       cell.appendChild(el('strong', { text: String(offer.attributes[key]) }));
       attributes.appendChild(cell);
     }
-    card.appendChild(attributes);
-    card.appendChild(el('p', { className: 'unit-subtitle', text: t('Dẫn {0} lính', formatNumber(data.overview.rules.baseCapacity + offer.attributes.command * data.overview.rules.capacityPerCommand)) }));
+    info.appendChild(attributes);
+    info.appendChild(el('p', { className: 'unit-subtitle', text: t('Dẫn {0} lính', formatNumber(data.overview.rules.baseCapacity + offer.attributes.command * data.overview.rules.capacityPerCommand)) }));
     const hire = el('button', { className: 'small-btn primary', text: full ? t('Hết chỗ') : t('Chiêu mộ · {0} vàng', formatNumber(offer.gold)) }) as HTMLButtonElement;
     hire.disabled = full;
-    hire.addEventListener('click', () => void this.act(hire, () => heroApi.recruit(offer.offerKey), () => { this.tavern = false; }));
-    card.appendChild(hire);
+    hire.addEventListener('click', () => void this.act(hire, () => heroApi.recruit(offer.offerKey), () => undefined));
+    info.appendChild(hire);
+    card.appendChild(info);
     return card;
   }
 
@@ -767,6 +820,12 @@ export class HeroPanel {
     await this.refresh();
   }
 
+  /** Opened from a building: the Tavern gets its own window, nothing else does. */
+  focusBuilding(code: string) {
+    this.mode = code === 'TAVERN' ? 'tavern' : 'manage';
+    if (this.data && this.element.classList.contains('visible')) this.render();
+  }
+
   show() {
     void revealPanel(this.element, () => this.refresh());
   }
@@ -774,5 +833,6 @@ export class HeroPanel {
   hide() {
     this.element.classList.remove('visible');
     this.openSlot = null;
+    this.mode = 'manage';
   }
 }

@@ -1,6 +1,6 @@
 import { el } from '../dom';
 import { t } from '../../i18n';
-export interface WorldRosterEntry { id:string;name:string;subtitle:string;portrait:string|null;onSelect:()=>void }
+export interface WorldRosterEntry { id:string;name:string;subtitle:string;portrait:string|null;rarity?:string;onSelect:()=>void }
 export type WorldRosterData = Record<'cities'|'heroes'|'missionaries'|'merchants',WorldRosterEntry[]>;
 const tabs=[['cities','Thành'],['heroes','Anh hùng'],['missionaries','Giáo sĩ'],['merchants','Thương nhân']] as const;
 let serial=0;
@@ -28,7 +28,7 @@ export class WorldRoster {
     for(const entry of this.data[this.active]){const row=el('button',{className:'world-roster-row',attrs:{'data-roster-id':entry.id,title:t('Định vị {0}',entry.name)}});
       if(entry.portrait)row.appendChild(el('img',{attrs:{src:entry.portrait,alt:'',loading:'lazy'}}));
       else row.appendChild(el('span',{className:'world-roster-seal',text:this.active==='cities'?'⌂':'♙',attrs:{'aria-hidden':'true'}}));
-      const info=el('span');info.append(el('strong',{text:entry.name}),el('small',{text:entry.subtitle}));row.append(info,el('span',{className:'world-roster-locate',text:'⌖',attrs:{'aria-hidden':'true'}}));row.onclick=entry.onSelect;this.list.appendChild(row);
+      const info=el('span');info.append(el('strong',{text:entry.name,className:entry.rarity?`rarity-${entry.rarity.toLowerCase()}`:''}),el('small',{text:entry.subtitle}));row.append(info,el('span',{className:'world-roster-locate',text:'⌖',attrs:{'aria-hidden':'true'}}));row.onclick=entry.onSelect;this.list.appendChild(row);
     }
     if(!this.data[this.active].length)this.list.appendChild(el('p',{className:'unit-subtitle',text:t('Chưa có đối tượng trong nhóm này.')}));
     this.list.scrollTop=scroll;

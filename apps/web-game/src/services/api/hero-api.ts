@@ -21,6 +21,8 @@ export interface Hero {
   unspent: number;
   equipment: Record<string, string>;
   troops: Record<string, number>;
+  /** The six soldier slots; two may hold the same kind. */
+  troopSlots: { code: string; quantity: number }[];
   capacity: number;
   bonus: { attack: number; hp: number; defense: number };
   foodDiscount: number;
@@ -108,7 +110,7 @@ export interface HeroOverview {
   beltSize: number;
   beltStack: number;
   potions: Record<string, { name: string; restore: { hp?: number; mp?: number } }>;
-  rules: { pointsPerLevel: Record<string, number>; capacityPerCommand: number; baseCapacity: number; maxPerMarch: number };
+  rules: { pointsPerLevel: Record<string, number>; capacityPerCommand: number; baseCapacity: number; maxPerMarch: number; troopSlots: number; troopSlotMax: number };
 }
 
 export const heroApi = {
@@ -127,8 +129,8 @@ export const heroApi = {
   unequip(id: string, slot: string) {
     return apiPost<Hero>(`/heroes/${id}/unequip/${slot}`, {});
   },
-  troops(id: string, troops: Record<string, number>) {
-    return apiPost<Hero>(`/heroes/${id}/troops`, { troops });
+  troops(id: string, slots: { code: string; quantity: number }[]) {
+    return apiPost<Hero>(`/heroes/${id}/troops`, { slots });
   },
   setGender(id: string, gender: Gender) {
     return apiPost<Hero>(`/heroes/${id}/gender`, { gender });

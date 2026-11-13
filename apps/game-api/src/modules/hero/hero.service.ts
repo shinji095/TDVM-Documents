@@ -14,6 +14,23 @@ const ATTRIBUTES = ['power', 'command', 'physique', 'intelligence'] as const;
 const HOUR = 60 * 60 * 1000;
 
 /** A number in 0-1 fixed by the key: an hour's tavern list looks the same however often it's read. */
+/** A hero leads soldiers in six slots; each slot holds one kind of soldier, up to 999 of them. */
+export const HERO_TROOP_SLOTS = 6;
+export const HERO_TROOP_SLOT_MAX = 999;
+
+/** Stored as a list of slots; older heroes hold a plain {unit: count} map. */
+function heroTroopSlots(raw: unknown): { code: string; quantity: number }[] {
+  if (Array.isArray(raw)) return raw.filter((slot) => slot && typeof slot.code === 'string' && slot.quantity > 0).slice(0, HERO_TROOP_SLOTS);
+  return Object.entries((raw ?? {}) as Record<string, number>).filter(([, quantity]) => quantity > 0).slice(0, HERO_TROOP_SLOTS).map(([code, quantity]) => ({ code, quantity }));
+}
+
+/** What the slots add up to per kind of soldier, for marches. */
+function heroTroopTotals(raw: unknown): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const slot of heroTroopSlots(raw)) totals[slot.code] = (totals[slot.code] ?? 0) + slot.quantity;
+  return totals;
+}
+
 @Injectable()
 export class HeroService {
   constructor(
@@ -68,7 +85,7 @@ export class HeroService {
       potions: Object.fromEntries(config.items.definitions.filter((item) => item.kind === 'POTION').map((item) => [item.code, { name: item.name, restore: item.restore }])),
       // Everything about each piece of equipment, worn or not, so a slot can say what's in it.
       items: Object.fromEntries(definitions.map((item) => [item.code, { name: item.name, level: item.level, rarity: item.rarity, bonus: item.bonus ?? {} }])),
-      rules: { pointsPerLevel: Object.fromEntries(Object.entries<any>(config.heroes.rarities).map(([code, rarity]) => [code, rarity.points_per_level])), capacityPerCommand: config.heroes.capacity_per_command, baseCapacity: config.heroes.base_capacity, maxPerMarch: config.heroes.max_per_march },
+      rules: { pointsPerLevel: Object.fromEntries(Object.entries<any>(config.heroes.rarities).map(([code, rarity]) => [code, rarity.points_per_level])), capacityPerCommand: config.heroes.capacity_per_command, baseCapacity: config.heroes.base_capacity, maxPerMarch: config.heroes.max_per_march, troopSlots: HERO_TROOP_SLOTS, troopSlotMax: HERO_TROOP_SLOT_MAX },
       itemNames: Object.fromEntries(definitions.map((item) => [item.code, item.name])),
     };
   }
@@ -90,7 +107,8 @@ export class HeroService {
       attributes: heroAttributes(config, hero),
       unspent: Math.floor(hero.unspent),
       equipment: hero.equipment,
-      troops: hero.troops ?? {},
+      troops: heroTroopTotals(hero.troops),
+      troopSlots: heroTroopSlots(hero.troops),
       capacity: heroCapacity(config, [hero]),
       bonus,
       foodDiscount: heroFoodDiscount(config, [hero]),
@@ -185,17 +203,19 @@ export class HeroService {
    * Sets the soldiers a hero leads by default, the wiki's troops assigned to a hero. Only a plan:
    * they stay in the city until the hero marches, and the march still checks what's at home.
    */
-  async assignTroops(playerId: string, heroId: string, troops: Record<string, number>) {
+  async assignTroops(playerId: string, heroId: string, slots: { code: string; quantity: number }[]) {
     const { hero, config } = await this.hero(playerId, heroId);
-    const rows = Object.entries(troops ?? {}).filter(([, quantity]) => quantity !== 0);
-    for (const [code, quantity] of rows) {
-      if (!config.army.units.some((unit) => unit.code === code)) throw new BadRequestException(`Unknown unit ${code}`);
-      if (!Number.isInteger(quantity) || quantity < 0) throw new BadRequestException('Số lính không hợp lệ');
+    const rows = (Array.isArray(slots) ? slots : []).filter((slot) => slot?.quantity !== 0);
+    if (rows.length > HERO_TROOP_SLOTS) throw new BadRequestException(`Một anh hùng chỉ có ${HERO_TROOP_SLOTS} ô binh lính`);
+    for (const slot of rows) {
+      if (!config.army.units.some((unit) => unit.code === slot.code)) throw new BadRequestException(`Unknown unit ${slot.code}`);
+      if (!Number.isInteger(slot.quantity) || slot.quantity < 0) throw new BadRequestException('Số lính không hợp lệ');
+      if (slot.quantity > HERO_TROOP_SLOT_MAX) throw new BadRequestException(`Mỗi ô binh lính tối đa ${HERO_TROOP_SLOT_MAX} lính`);
     }
-    const total = rows.reduce((sum, [, quantity]) => sum + quantity, 0);
+    const total = rows.reduce((sum, slot) => sum + slot.quantity, 0);
     const capacity = heroCapacity(config, [hero]);
     if (total > capacity) throw new PrerequisiteNotMetException(`${hero.name} chỉ dẫn được ${capacity} lính`);
-    const updated = await this.prisma.hero.update({ where: { id: hero.id }, data: { troops: Object.fromEntries(rows) } });
+    const updated = await this.prisma.hero.update({ where: { id: hero.id }, data: { troops: rows.map(({ code, quantity }) => ({ code, quantity })) } });
     return this.describe(updated, config);
   }
 

@@ -26,7 +26,7 @@ export function makeOverview(civ: string): HeroOverview {
     base: { power: 438, command: 47, physique: 418, intelligence: 53 },
     attributes: { power: 1492, command: 47, physique: 1235, intelligence: 53 }, unspent: 0,
     equipment: Object.fromEntries(Object.keys(slots).map(slot => [slot, `${slot}_P`])),
-    troops: {}, capacity: 2784, bonus: { attack: .3, hp: .2, defense: .25 }, foodDiscount: .1,
+    troops: {}, troopSlots: [], capacity: 2784, bonus: { attack: .3, hp: .2, defense: .25 }, foodDiscount: .1,
     busy: false, woundedSeconds: 0, lairRestSeconds: 0,
     vitals: { hp: 14326, maxHp: 14326, mp: 2239, maxMp: 2239 }, regenPerHour: .05,
     skills: [{ code: 'CHARGE', level: 3 }, { code: 'IRON_WALL', level: 2 }, null, null, null, null],
@@ -34,7 +34,13 @@ export function makeOverview(civ: string): HeroOverview {
     belt: [{ code: 'HP_1', quantity: 10 }, { code: 'MP_1', quantity: 26 }, null, null, null, null],
   }));
   return {
-    heroes, tavern: { level: 3, slots: 8 }, offers: [], nextOffersInSeconds: 300,
+    heroes, tavern: { level: 3, slots: 8 }, offers: [
+      { offerKey: 'o1', name: 'Scipio', gender: 'MALE', rarity: 'PURPLE', rarityName: 'Tím', pointsPerLevel: 5, gold: 12000, attributes: { power: 62, command: 55, physique: 48, intelligence: 40 } },
+      { offerKey: 'o2', name: 'Claudia', gender: 'FEMALE', rarity: 'BLUE', rarityName: 'Lam', pointsPerLevel: 4, gold: 6000, attributes: { power: 40, command: 44, physique: 38, intelligence: 52 } },
+      { offerKey: 'o3', name: 'Fabius', gender: 'MALE', rarity: 'BLUE', rarityName: 'Lam', pointsPerLevel: 4, gold: 5500, attributes: { power: 47, command: 36, physique: 50, intelligence: 33 } },
+      { offerKey: 'o4', name: 'Julia', gender: 'FEMALE', rarity: 'GREEN', rarityName: 'Lục', pointsPerLevel: 3, gold: 2500, attributes: { power: 30, command: 28, physique: 32, intelligence: 35 } },
+      { offerKey: 'o5', name: 'Brutus', gender: 'MALE', rarity: 'WHITE', rarityName: 'Bạch', pointsPerLevel: 2, gold: 800, attributes: { power: 22, command: 20, physique: 25, intelligence: 18 } },
+    ], nextOffersInSeconds: 300,
     equipment: [], slots,
     items: Object.fromEntries(Object.entries(slots).map(([slot, name]) => [`${slot}_P`, { name, level: 1, rarity: 'PURPLE', bonus: {} }])),
     inventory: [], skills: {
@@ -45,7 +51,7 @@ export function makeOverview(civ: string): HeroOverview {
     skillGroups: { ATTACK: 'Tấn công', DEFENSE: 'Phòng thủ', TROOP: 'Quân đội', LOGISTICS: 'Hậu cần' },
     skillRules: { maxLevel: 10, levelStep: 5, mpPerLevel: 2 }, beltSize: 6, beltStack: 99,
     potions: { HP_1: { name: 'Bình máu', restore: { hp: 500 } }, MP_1: { name: 'Bình mana', restore: { mp: 500 } } },
-    rules: { pointsPerLevel: { PURPLE: 5, BLUE: 4 }, capacityPerCommand: 50, baseCapacity: 434, maxPerMarch: 1 },
+    rules: { pointsPerLevel: { PURPLE: 5, BLUE: 4 }, capacityPerCommand: 50, baseCapacity: 434, maxPerMarch: 1, troopSlots: 6, troopSlotMax: 999 },
   };
 }
 

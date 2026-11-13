@@ -320,3 +320,15 @@
  .shared-context-tools { grid-column:3; grid-row:1; }
  .shared-game-shell .kingdom-rail { bottom:calc(var(--shell-bottom) + 4px); }
 }
+
+/* Tavern: heroes first. No Troops/Heroes tabs above, and the building card shrinks to one slim row. */
+.shared-game-shell.has-tavern { --ministry-tabs:0px; }
+.shared-game-shell.has-tavern .ministry-tabs { display:none; }
+.shared-game-shell.has-tavern > .building-card { padding:6px 10px; gap:8px; }
+.shared-game-shell.has-tavern > .building-card.visible { flex-flow:row nowrap; align-items:center; }
+.shared-game-shell.has-tavern > .building-card > * { flex:0 1 auto; }
+.shared-game-shell.has-tavern > .building-card > :first-child { flex:1 1 auto; }
+.shared-game-shell.has-tavern > .building-card .building-card-header h3 { font-size:14px; }
+.shared-game-shell.has-tavern > .building-card .art-frame { display:none; }
+.shared-game-shell.has-tavern > .building-card .building-card-action { width:auto; padding:4px 12px; min-height:30px; font-size:12px; }
+.shared-game-shell.has-tavern > .building-card p { font-size:11px; white-space:nowrap; }

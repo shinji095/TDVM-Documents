@@ -410,6 +410,8 @@ export class CityHud {
     } else if (this.activePanel) {
       this.hidePanel(this.activePanel);
     }
+    // The Tavern is its own window: no ministry tabs above it and a slim building card below.
+    this.root.classList.toggle('has-tavern', buildingCode === 'TAVERN');
     this.buildingCard.show(buildingId);
     this.root.classList.add('has-building-card');
     this.cardObserver.observe(this.buildingCard.element);
@@ -426,6 +428,7 @@ export class CityHud {
     (this.panels.army as ArmyPanel).setBuildingContext(null);
     this.root.classList.remove('has-army-building');
     this.root.classList.remove('has-building-card');
+    this.root.classList.remove('has-tavern');
     const panel = this.buildingPanel;
     this.buildingPanel = null;
     if (panel && this.activePanel === panel) this.hidePanel(panel);

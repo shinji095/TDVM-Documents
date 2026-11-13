@@ -55,7 +55,7 @@
 .rarity-white { color: #e4e0d4; }
 .rarity-green { color: #7fd57f; }
 .rarity-blue { color: #74aef0; }
-.rarity-purple { color: #c99af0; }
+.rarity-purple { color: #f08a78; }
 .rarity-gold { color: var(--gilt-bright); }
 
 /* Portrait and equipment */
@@ -315,6 +315,17 @@
   box-shadow: inset 0 0 0 3px #080e0d, inset 0 0 0 4px #5c4b2e;
   border-radius: var(--hero-radius);
 }
+.hero-list,
+.hero-tavern,
+.hero-details {
+  --surface: var(--wood-2);
+  --surface-deep: var(--wood-1);
+  --surface-raised: var(--wood-3);
+  --hero-surface: var(--wood-2);
+  --hero-deep: var(--wood-1);
+  --well: var(--wood-0);
+  --card: linear-gradient(135deg, var(--wood-2), var(--wood-1));
+}
 .hero-list { gap: var(--hero-space-1); padding: var(--hero-space-2); }
 .hero-list-row { border-radius: var(--hero-radius); padding: var(--hero-space-2) var(--hero-space-1); }
 .hero-list-row.selected { background: linear-gradient(90deg, var(--hero-red), #38201a); border-color: var(--hero-gold); }
@@ -375,3 +386,43 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-window *, .hero-window *::before, .hero-window *::after { transition: none !important; animation: none !important; }
 }
+
+/* Tavern first: the heroes you own, then the guests */
+.hero-window-body.tavern-mode { grid-template-columns: minmax(0, 1fr); }
+.hero-window-body.tavern-mode .hero-tavern { grid-column: 1; }
+.hero-tavern { min-width: 0; background: linear-gradient(135deg, var(--wood-2), var(--wood-1)); border: 1px solid var(--hero-line); box-shadow: inset 0 0 0 3px #080e0d, inset 0 0 0 4px #5c4b2e; border-radius: var(--hero-radius); }
+.hero-tavern .panel-group { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; color: var(--gilt-bright); }
+.hero-tavern-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.hero-tavern-head .panel-group { margin: 0 0 4px; }
+.hero-tavern-head p { margin: 0; }
+.hero-tavern .hero-offers { grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; margin-top: 0; }
+.hero-tavern .hero-offer { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 10px; text-align: left; border-left: 3px solid var(--rarity-line, var(--gilt-hair)); }
+.hero-offer.rarity-white { --rarity-line: #e4e0d4; }
+.hero-offer.rarity-green { --rarity-line: #6cc46e; }
+.hero-offer.rarity-blue { --rarity-line: #5c9ceb; }
+.hero-offer.rarity-purple { --rarity-line: #e0523a; }
+.hero-offer-portrait { display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 2 / 3; overflow: hidden; background: radial-gradient(circle at 50% 35%, #3a2815, #120b05); border: 2px solid var(--rarity-line, var(--gilt-line)); border-radius: 2px; }
+.hero-offer-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.hero-offer-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hero-tavern .hero-offer h4 { margin: 0; font-family: var(--font-display); font-size: 19px; }
+.hero-tavern .hero-offer p { margin: 0; font-size: 11px; }
+.hero-tavern .hero-offer-attrs { gap: 3px; }
+.hero-tavern .hero-offer-attrs div { padding: 2px 6px; font-size: 11px; }
+.hero-tavern .hero-offer .small-btn { margin-top: auto; }
+
+/* Troops: six slots, one kind of soldier each */
+.hero-troop-slots { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.hero-troop-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--card); border: 1px solid var(--gilt-hair); border-radius: 8px; }
+.hero-troop-slot.empty { border-style: dashed; }
+.hero-troop-slot .art-frame { flex: none; }
+.hero-troop-slot-num { display: grid; place-items: center; flex: none; width: 34px; height: 34px; font-family: var(--font-display); color: var(--ink-faint); background: var(--well); border-radius: 6px; }
+.hero-troop-slot-fields { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hero-troop-slot-fields select { width: 100%; min-height: 30px; }
+.hero-troop-slot-amount { display: flex; gap: 6px; }
+.hero-troop-slot-amount input { flex: 1; min-width: 0; text-align: right; }
+.hero-troop-slots { gap: 4px; }
+.hero-troop-slot { padding: 4px 6px; }
+.hero-troop-slot-fields { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.hero-troop-slot-fields select { flex: 1 1 100%; min-height: 28px; }
+.hero-troop-slot-amount { flex: 1 1 100%; }
+.hero-troop-slot-amount input, .hero-troop-slot-amount .small-btn { min-height: 28px; padding-top: 0; padding-bottom: 0; }

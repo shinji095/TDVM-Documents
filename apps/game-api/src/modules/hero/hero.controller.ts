@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
 import { GENDERS, Gender } from './character-names';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -18,8 +18,9 @@ export class RecruitDto {
 }
 
 export class TroopsDto {
-  @IsObject()
-  troops: Record<string, number>;
+  /** Up to six slots; two slots may hold the same kind of soldier. */
+  @IsArray()
+  slots: { code: string; quantity: number }[];
 }
 
 export class EquipDto {
@@ -90,7 +91,7 @@ export class HeroController {
   @Post(':id/troops')
   @HttpCode(HttpStatus.OK)
   async troops(@Req() req: any, @Param('id') id: string, @Body() dto: TroopsDto) {
-    return this.heroService.assignTroops(req.user.playerId, id, dto.troops);
+    return this.heroService.assignTroops(req.user.playerId, id, dto.slots);
   }
 
   @Post(':id/equip')
