@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "R1",
+    "owner": "ROME",
+    "name": "Tarraco",
+    "seed": [
+      270,
+      305
+    ],
+    "geography": "Bán đảo Iberia",
+    "legacyProvince": "hispania",
+    "namingStatus": "proposed",
+    "province": "hispania",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_LONDINIUM"
+  },
+  {
+    "id": "R2",
+    "owner": "ROME",
+    "name": "Lutetia",
+    "seed": [
+      297,
+      246
+    ],
+    "geography": "Gallia / Pháp",
+    "legacyProvince": "gallia",
+    "namingStatus": "proposed",
+    "province": "gallia",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_LUTETIA"
+  },
+  {
+    "id": "R3",
+    "owner": "ROME",
+    "name": "Uppsala",
+    "seed": [
+      369,
+      147
+    ],
+    "geography": "Scandinavia",
+    "legacyProvince": "scandia",
+    "namingStatus": "proposed",
+    "province": "scandia",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_WORLD_R3"
+  },
+  {
+    "id": "R4",
+    "owner": "ROME",
+    "name": "Berlin",
+    "seed": [
+      488,
+      164
+    ],
+    "geography": "Trung Âu / Germania",
+    "legacyProvince": "germania",
+    "namingStatus": "mow-secondary-reference",
+    "province": "germania",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_WORLD_R4"
+  },
+  {
+    "id": "R5",
+    "owner": "ROME",
+    "name": "Roma",
+    "seed": [
+      433,
+      252
+    ],
+    "geography": "Italia",
+    "legacyProvince": "italia",
+    "namingStatus": "proposed",
+    "province": "italia",
+    "group": "R",
+    "capital": true,
+    "cityCode": "C_ROMA"
+  },
+  {
+    "id": "R6",
+    "owner": "ROME",
+    "name": "Sirmium",
+    "seed": [
+      560,
+      252
+    ],
+    "geography": "Balkan / Illyria",
+    "legacyProvince": "illyria",
+    "namingStatus": "proposed",
+    "province": "illyria",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_WORLD_R6"
+  },
+  {
+    "id": "R7",
+    "owner": "ROME",
+    "name": "Novgorod",
+    "seed": [
+      639,
+      172
+    ],
+    "geography": "Đông Âu / Rus",
+    "legacyProvince": "rus",
+    "namingStatus": "proposed",
+    "province": "rus",
+    "group": "R",
+    "capital": false,
+    "cityCode": "C_NOVGOROD"
+  },
+  {
+    "id": "E1",
+    "owner": "EGYPT",
+    "name": "Alexandria",
+    "seed": [
+      429,
+      503
+    ],
+    "geography": "Hạ Ai Cập / Địa Trung Hải",
+    "legacyProvince": "ha_ai_cap",
+    "namingStatus": "mow-secondary-reference",
+    "province": "ha_ai_cap",
+    "group": "E",
+    "capital": true,
+    "cityCode": "C_CAIRO"
+  },
+  {
+    "id": "E2",
+    "owner": "EGYPT",
+    "name": "Meroe",
+    "seed": [
+      381,
+      602
+    ],
+    "geography": "Nubia / Sudan",
+    "legacyProvince": "nubia",
+    "namingStatus": "proposed",
+    "province": "nubia",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_MEROE"
+  },
+  {
+    "id": "E3",
+    "owner": "EGYPT",
+    "name": "Aksum",
+    "seed": [
+      492,
+      601
+    ],
+    "geography": "Sừng châu Phi / Ethiopia",
+    "legacyProvince": "ethiopia",
+    "namingStatus": "proposed",
+    "province": "ethiopia",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_THEBES"
+  },
+  {
+    "id": "E4",
+    "owner": "EGYPT",
+    "name": "Mbanza Kongo",
+    "seed": [
+      374,
+      686
+    ],
+    "geography": "Tây Trung Phi / lưu vực Congo",
+    "legacyProvince": "congo",
+    "namingStatus": "proposed",
+    "province": "congo",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_WORLD_E4"
+  },
+  {
+    "id": "E5",
+    "owner": "EGYPT",
+    "name": "Kilwa",
+    "seed": [
+      504,
+      687
+    ],
+    "geography": "Bờ biển Đông Phi",
+    "legacyProvince": "dong_phi",
+    "namingStatus": "proposed",
+    "province": "dong_phi",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_ZANZIBAR"
+  },
+  {
+    "id": "E6",
+    "owner": "EGYPT",
+    "name": "Great Zimbabwe",
+    "seed": [
+      426,
+      761
+    ],
+    "geography": "Cao nguyên miền nam châu Phi",
+    "legacyProvince": "trung_phi",
+    "namingStatus": "proposed",
+    "province": "trung_phi",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_WORLD_E6"
+  },
+  {
+    "id": "E7",
+    "owner": "EGYPT",
+    "name": "Mapungubwe",
+    "seed": [
+      408,
+      840
+    ],
+    "geography": "Miền nam châu Phi",
+    "legacyProvince": "nam_phi",
+    "namingStatus": "proposed",
+    "province": "nam_phi",
+    "group": "E",
+    "capital": false,
+    "cityCode": "C_WORLD_E7"
+  },
+  {
+    "id": "P1",
+    "owner": "PERSIA",
+    "name": "Samarkand",
+    "seed": [
+      795,
+      253
+    ],
+    "geography": "Sogdiana / Trung Á",
+    "legacyProvince": "sogdiana",
+    "namingStatus": "proposed",
+    "province": "sogdiana",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_SAMARKAND"
+  },
+  {
+    "id": "P2",
+    "owner": "PERSIA",
+    "name": "Balkh",
+    "seed": [
+      931,
+      254
+    ],
+    "geography": "Bactria",
+    "legacyProvince": "bactria",
+    "namingStatus": "proposed",
+    "province": "bactria",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_WORLD_P2"
+  },
+  {
+    "id": "P3",
+    "owner": "PERSIA",
+    "name": "Ecbatana",
+    "seed": [
+      761,
+      341
+    ],
+    "geography": "Media / cao nguyên Iran",
+    "legacyProvince": "parthia",
+    "namingStatus": "proposed",
+    "province": "parthia",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_BABYLON"
+  },
+  {
+    "id": "P4",
+    "owner": "PERSIA",
+    "name": "Taxila",
+    "seed": [
+      916,
+      347
+    ],
+    "geography": "Gandhara / tây bắc tiểu lục địa Ấn Độ",
+    "legacyProvince": "sind",
+    "namingStatus": "proposed",
+    "province": "sind",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_WORLD_P4"
+  },
+  {
+    "id": "P5",
+    "owner": "PERSIA",
+    "name": "Persepolis",
+    "seed": [
+      810,
+      424
+    ],
+    "geography": "Lõi Ba Tư / Iran",
+    "legacyProvince": "ba_tu",
+    "namingStatus": "proposed",
+    "province": "ba_tu",
+    "group": "P",
+    "capital": true,
+    "cityCode": "C_PERSEPOLIS"
+  },
+  {
+    "id": "P6",
+    "owner": "PERSIA",
+    "name": "Pataliputra",
+    "seed": [
+      950,
+      461
+    ],
+    "geography": "Đồng bằng sông Hằng",
+    "legacyProvince": "an_do",
+    "namingStatus": "proposed",
+    "province": "an_do",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_PATALIPUTRA"
+  },
+  {
+    "id": "P7",
+    "owner": "PERSIA",
+    "name": "Ujjain",
+    "seed": [
+      881,
+      528
+    ],
+    "geography": "Trung Ấn / Malwa",
+    "legacyProvince": "dekkan",
+    "namingStatus": "proposed",
+    "province": "dekkan",
+    "group": "P",
+    "capital": false,
+    "cityCode": "C_WORLD_P7"
+  },
+  {
+    "id": "C1",
+    "owner": "ZHONGGUO",
+    "name": "Thượng Kinh",
+    "seed": [
+      1221,
+      183
+    ],
+    "geography": "Mạc Bắc / kinh đô Liêu",
+    "legacyProvince": "mac_bac",
+    "namingStatus": "proposed",
+    "province": "mac_bac",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_WORLD_C1"
+  },
+  {
+    "id": "C2",
+    "owner": "ZHONGGUO",
+    "name": "Liêu Dương",
+    "seed": [
+      1351,
+      179
+    ],
+    "geography": "Liêu Đông",
+    "legacyProvince": "lieu_dong",
+    "namingStatus": "proposed",
+    "province": "lieu_dong",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_WORLD_C2"
+  },
+  {
+    "id": "C3",
+    "owner": "ZHONGGUO",
+    "name": "Trường An",
+    "seed": [
+      1163,
+      279
+    ],
+    "geography": "Quan Trung",
+    "legacyProvince": "quan_trung",
+    "namingStatus": "proposed",
+    "province": "quan_trung",
+    "group": "C",
+    "capital": true,
+    "cityCode": "C_TRƯỜNGAN"
+  },
+  {
+    "id": "C4",
+    "owner": "ZHONGGUO",
+    "name": "Lạc Dương",
+    "seed": [
+      1321,
+      279
+    ],
+    "geography": "Trung Nguyên",
+    "legacyProvince": "ha_bac",
+    "namingStatus": "proposed",
+    "province": "ha_bac",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_THÁINGUYÊN"
+  },
+  {
+    "id": "C5",
+    "owner": "ZHONGGUO",
+    "name": "Thành Đô",
+    "seed": [
+      1134,
+      377
+    ],
+    "geography": "Ba Thục",
+    "legacyProvince": "ba_thuc",
+    "namingStatus": "proposed",
+    "province": "ba_thuc",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_TÂYNINH"
+  },
+  {
+    "id": "C6",
+    "owner": "ZHONGGUO",
+    "name": "Kim Lăng",
+    "seed": [
+      1240,
+      376
+    ],
+    "geography": "Giang Nam",
+    "legacyProvince": "giang_nam",
+    "namingStatus": "proposed",
+    "province": "giang_nam",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_TRƯỜNGSA"
+  },
+  {
+    "id": "C7",
+    "owner": "ZHONGGUO",
+    "name": "Phiên Ngung",
+    "seed": [
+      1181,
+      478
+    ],
+    "geography": "Lĩnh Nam",
+    "legacyProvince": "linh_nam",
+    "namingStatus": "proposed",
+    "province": "linh_nam",
+    "group": "C",
+    "capital": false,
+    "cityCode": "C_ĐẠILÝ"
+  },
+  {
+    "id": "A1",
+    "owner": "CONTESTED",
+    "name": "Kashgar",
+    "seed": [
+      973,
+      198
+    ],
+    "geography": "Tây Vực / cửa ngõ đông bắc Ba Tư",
+    "legacyProvince": "tay_vuc",
+    "namingStatus": "proposed",
+    "province": "tay_vuc",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A2",
+    "owner": "CONTESTED",
+    "name": "Tobolsk",
+    "seed": [
+      783,
+      126
+    ],
+    "geography": "Tây Siberia",
+    "legacyProvince": "siberia_tay",
+    "namingStatus": "proposed",
+    "province": "siberia_tay",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A3",
+    "owner": "CONTESTED",
+    "name": "Tara",
+    "seed": [
+      855,
+      109
+    ],
+    "geography": "Lưu vực Irtysh",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a3",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A4",
+    "owner": "CONTESTED",
+    "name": "Tomsk",
+    "seed": [
+      954,
+      100
+    ],
+    "geography": "Trung Siberia",
+    "legacyProvince": "siberia_trung",
+    "namingStatus": "proposed",
+    "province": "siberia_trung",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A5",
+    "owner": "CONTESTED",
+    "name": "Krasnoyarsk",
+    "seed": [
+      1061,
+      83
+    ],
+    "geography": "Lưu vực Yenisei",
+    "legacyProvince": "siberia_dong",
+    "namingStatus": "proposed",
+    "province": "siberia_dong",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A6",
+    "owner": "CONTESTED",
+    "name": "Irkutsk",
+    "seed": [
+      1146,
+      108
+    ],
+    "geography": "Vùng hồ Baikal",
+    "legacyProvince": "vien_dong",
+    "namingStatus": "proposed",
+    "province": "vien_dong",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A7",
+    "owner": "CONTESTED",
+    "name": "Sarai",
+    "seed": [
+      730,
+      171
+    ],
+    "geography": "Hạ lưu Volga",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a7",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A8",
+    "owner": "CONTESTED",
+    "name": "Otrar",
+    "seed": [
+      840,
+      168
+    ],
+    "geography": "Syr Darya / Trung Á",
+    "legacyProvince": "dot_quyet",
+    "namingStatus": "proposed",
+    "province": "dot_quyet",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A9",
+    "owner": "CONTESTED",
+    "name": "Almaliq",
+    "seed": [
+      934,
+      156
+    ],
+    "geography": "Thung lũng Ili",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a9",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A10",
+    "owner": "CONTESTED",
+    "name": "Karakorum",
+    "seed": [
+      1033,
+      146
+    ],
+    "geography": "Thảo nguyên Mông Cổ",
+    "legacyProvince": "hung_no",
+    "namingStatus": "proposed",
+    "province": "hung_no",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A11",
+    "owner": "CONTESTED",
+    "name": "Hami",
+    "seed": [
+      1101,
+      179
+    ],
+    "geography": "Hành lang phía đông sa mạc Gobi",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a11",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A12",
+    "owner": "CONTESTED",
+    "name": "Đôn Hoàng",
+    "seed": [
+      1054,
+      248
+    ],
+    "geography": "Cửa ngõ Hà Tây",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a12",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A13",
+    "owner": "CONTESTED",
+    "name": "Astrakhan",
+    "seed": [
+      694,
+      232
+    ],
+    "geography": "Bắc biển Caspi",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a13",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A14",
+    "owner": "CONTESTED",
+    "name": "Derbent",
+    "seed": [
+      668,
+      290
+    ],
+    "geography": "Hành lang Caspi / Caucasus",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a14",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A15",
+    "owner": "CONTESTED",
+    "name": "Tbilisi",
+    "seed": [
+      656,
+      344
+    ],
+    "geography": "Caucasus",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a15",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A16",
+    "owner": "CONTESTED",
+    "name": "Lhasa",
+    "seed": [
+      1020,
+      333
+    ],
+    "geography": "Tây Tạng",
+    "legacyProvince": "tay_tang",
+    "namingStatus": "proposed",
+    "province": "tay_tang",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A17",
+    "owner": "CONTESTED",
+    "name": "Pagan",
+    "seed": [
+      1028,
+      408
+    ],
+    "geography": "Thượng lưu Irrawaddy",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a17",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A18",
+    "owner": "CONTESTED",
+    "name": "Ayutthaya",
+    "seed": [
+      1057,
+      469
+    ],
+    "geography": "Lưu vực Chao Phraya",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a18",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "A19",
+    "owner": "CONTESTED",
+    "name": "Angkor",
+    "seed": [
+      1075,
+      538
+    ],
+    "geography": "Hạ lưu Mekong / Khmer",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_a19",
+    "group": "A",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B1",
+    "owner": "CONTESTED",
+    "name": "Constantinople",
+    "seed": [
+      404,
+      333
+    ],
+    "geography": "Bosphorus / tây Anatolia",
+    "legacyProvince": "anatolia",
+    "namingStatus": "proposed",
+    "province": "anatolia",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B2",
+    "owner": "CONTESTED",
+    "name": "Ancyra",
+    "seed": [
+      499,
+      327
+    ],
+    "geography": "Trung Anatolia",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b2",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B3",
+    "owner": "CONTESTED",
+    "name": "Tigranocerta",
+    "seed": [
+      584,
+      348
+    ],
+    "geography": "Armenia",
+    "legacyProvince": "armenia",
+    "namingStatus": "proposed",
+    "province": "armenia",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B4",
+    "owner": "CONTESTED",
+    "name": "Smyrna",
+    "seed": [
+      390,
+      394
+    ],
+    "geography": "Bờ biển Aegea",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b4",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B5",
+    "owner": "CONTESTED",
+    "name": "Antioch",
+    "seed": [
+      467,
+      384
+    ],
+    "geography": "Bắc Levant",
+    "legacyProvince": "levant",
+    "namingStatus": "proposed",
+    "province": "levant",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B6",
+    "owner": "CONTESTED",
+    "name": "Edessa",
+    "seed": [
+      528,
+      394
+    ],
+    "geography": "Thượng Lưỡng Hà",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b6",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B7",
+    "owner": "CONTESTED",
+    "name": "Nineveh",
+    "seed": [
+      602,
+      399
+    ],
+    "geography": "Assyria",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b7",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B8",
+    "owner": "CONTESTED",
+    "name": "Jerusalem",
+    "seed": [
+      452,
+      435
+    ],
+    "geography": "Nam Levant",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b8",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B9",
+    "owner": "CONTESTED",
+    "name": "Damascus",
+    "seed": [
+      524,
+      453
+    ],
+    "geography": "Syria",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b9",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B10",
+    "owner": "CONTESTED",
+    "name": "Palmyra",
+    "seed": [
+      586,
+      445
+    ],
+    "geography": "Ốc đảo Syria",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b10",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B11",
+    "owner": "CONTESTED",
+    "name": "Babylon",
+    "seed": [
+      659,
+      457
+    ],
+    "geography": "Lưỡng Hà",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b11",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B12",
+    "owner": "CONTESTED",
+    "name": "Susa",
+    "seed": [
+      725,
+      464
+    ],
+    "geography": "Susiana / rìa tây Iran",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b12",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B13",
+    "owner": "CONTESTED",
+    "name": "Petra",
+    "seed": [
+      539,
+      502
+    ],
+    "geography": "Bắc Arabia",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b13",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B14",
+    "owner": "CONTESTED",
+    "name": "Hegra",
+    "seed": [
+      619,
+      500
+    ],
+    "geography": "Tây bắc Arabia",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b14",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B15",
+    "owner": "CONTESTED",
+    "name": "Gerrha",
+    "seed": [
+      707,
+      509
+    ],
+    "geography": "Bờ vịnh Ba Tư",
+    "legacyProvince": "arabia",
+    "namingStatus": "proposed",
+    "province": "arabia",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B16",
+    "owner": "CONTESTED",
+    "name": "Sana’a",
+    "seed": [
+      574,
+      550
+    ],
+    "geography": "Tây nam Arabia",
+    "legacyProvince": "yemen",
+    "namingStatus": "proposed",
+    "province": "yemen",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "B17",
+    "owner": "CONTESTED",
+    "name": "Shabwah",
+    "seed": [
+      649,
+      546
+    ],
+    "geography": "Hadramawt / nam Arabia",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_b17",
+    "group": "B",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D1",
+    "owner": "CONTESTED",
+    "name": "Tingis",
+    "seed": [
+      171,
+      400
+    ],
+    "geography": "Eo Gibraltar / Mauretania",
+    "legacyProvince": "mauretania",
+    "namingStatus": "proposed",
+    "province": "mauretania",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D2",
+    "owner": "CONTESTED",
+    "name": "Caesarea",
+    "seed": [
+      251,
+      389
+    ],
+    "geography": "Bắc Algeria",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d2",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D3",
+    "owner": "CONTESTED",
+    "name": "Cirta",
+    "seed": [
+      312,
+      421
+    ],
+    "geography": "Numidia",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d3",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D4",
+    "owner": "CONTESTED",
+    "name": "Carthago",
+    "seed": [
+      377,
+      438
+    ],
+    "geography": "Tunisia",
+    "legacyProvince": "carthago",
+    "namingStatus": "proposed",
+    "province": "carthago",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D5",
+    "owner": "CONTESTED",
+    "name": "Volubilis",
+    "seed": [
+      110,
+      457
+    ],
+    "geography": "Nội địa Morocco",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d5",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D6",
+    "owner": "CONTESTED",
+    "name": "Sijilmasa",
+    "seed": [
+      185,
+      459
+    ],
+    "geography": "Ốc đảo Morocco",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d6",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D7",
+    "owner": "CONTESTED",
+    "name": "Ghadames",
+    "seed": [
+      265,
+      467
+    ],
+    "geography": "Tây Sahara Libya",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d7",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D8",
+    "owner": "CONTESTED",
+    "name": "Leptis Magna",
+    "seed": [
+      344,
+      483
+    ],
+    "geography": "Tripolitania",
+    "legacyProvince": "libya",
+    "namingStatus": "proposed",
+    "province": "libya",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D9",
+    "owner": "CONTESTED",
+    "name": "Aoudaghost",
+    "seed": [
+      90,
+      525
+    ],
+    "geography": "Tây Sahara / Mauritania",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d9",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D10",
+    "owner": "CONTESTED",
+    "name": "Taghaza",
+    "seed": [
+      177,
+      526
+    ],
+    "geography": "Tuyến muối Sahara",
+    "legacyProvince": "mali",
+    "namingStatus": "proposed",
+    "province": "mali",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D11",
+    "owner": "CONTESTED",
+    "name": "Ghat",
+    "seed": [
+      260,
+      534
+    ],
+    "geography": "Tây Fezzan",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d11",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D12",
+    "owner": "CONTESTED",
+    "name": "Koumbi Saleh",
+    "seed": [
+      113,
+      578
+    ],
+    "geography": "Sahel / đế chế Ghana",
+    "legacyProvince": "ghana",
+    "namingStatus": "proposed",
+    "province": "ghana",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D13",
+    "owner": "CONTESTED",
+    "name": "Garama",
+    "seed": [
+      333,
+      543
+    ],
+    "geography": "Fezzan",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d13",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D14",
+    "owner": "CONTESTED",
+    "name": "Timbuktu",
+    "seed": [
+      199,
+      585
+    ],
+    "geography": "Vòng cung sông Niger",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d14",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D15",
+    "owner": "CONTESTED",
+    "name": "Gao",
+    "seed": [
+      290,
+      598
+    ],
+    "geography": "Trung lưu sông Niger",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d15",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  },
+  {
+    "id": "D16",
+    "owner": "CONTESTED",
+    "name": "Djenné",
+    "seed": [
+      176,
+      635
+    ],
+    "geography": "Nội đồng châu thổ Niger",
+    "legacyProvince": null,
+    "namingStatus": "proposed",
+    "province": "world_d16",
+    "group": "D",
+    "capital": false,
+    "cityCode": null
+  }
+]

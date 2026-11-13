@@ -33,7 +33,7 @@ zones = []
 for zone in c['world']['zones']['definitions']:
     points = plots[zone['code']]['plots']
     mx, my = sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
-    x, y = min(points, key=lambda p: (p[0]-mx)**2 + (p[1]-my)**2)
+    x, y = plots[zone['code']].get('center') or min(points, key=lambda p: (p[0]-mx)**2 + (p[1]-my)**2)
     zones.append({**zone, 'x': x, 'y': y})
 sieges = []
 for city in c['sieges']['cities']:

@@ -1,23 +1,23 @@
 {
   "worldHomes": {
     "ROME": {
-      "x": 1827,
-      "y": 287
+      "x": 1052,
+      "y": 244
     },
     "EGYPT": {
-      "x": 1872,
-      "y": 1112
+      "x": 1292,
+      "y": 1292
     },
     "PERSIA": {
-      "x": 2224,
-      "y": 464
+      "x": 2044,
+      "y": 748
     },
     "ZHONGGUO": {
-      "x": 2480,
-      "y": 448
+      "x": 2864,
+      "y": 464
     }
   },
-  "worldNpcTotal": 2075,
+  "worldNpcTotal": 2339,
   "buildings": [
     {
       "code": "TOWN_HALL",
@@ -1123,8 +1123,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1520,
-      "y": 608,
+      "x": 364,
+      "y": 740,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1158,8 +1158,8 @@
       "glory": 50,
       "drops": [],
       "region": "ghana",
-      "x": 1488,
-      "y": 776,
+      "x": 260,
+      "y": 1204,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1193,8 +1193,8 @@
       "glory": 50,
       "drops": [],
       "region": "levant",
-      "x": 1920,
-      "y": 568,
+      "x": 964,
+      "y": 764,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1228,8 +1228,8 @@
       "glory": 50,
       "drops": [],
       "region": "arabia",
-      "x": 1976,
-      "y": 672,
+      "x": 1492,
+      "y": 1028,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1263,8 +1263,8 @@
       "glory": 50,
       "drops": [],
       "region": "anatolia",
-      "x": 1872,
-      "y": 488,
+      "x": 908,
+      "y": 644,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1298,8 +1298,8 @@
       "glory": 50,
       "drops": [],
       "region": "armenia",
-      "x": 1984,
-      "y": 432,
+      "x": 1272,
+      "y": 692,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1333,8 +1333,8 @@
       "glory": 50,
       "drops": [],
       "region": "dot_quyet",
-      "x": 2304,
-      "y": 352,
+      "x": 1848,
+      "y": 280,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1370,8 +1370,8 @@
       "glory": 50,
       "drops": [],
       "region": "yemen",
-      "x": 2024,
-      "y": 744,
+      "x": 1200,
+      "y": 1152,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1407,8 +1407,8 @@
       "glory": 50,
       "drops": [],
       "region": "mali",
-      "x": 1616,
-      "y": 760,
+      "x": 340,
+      "y": 1080,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1444,8 +1444,8 @@
       "glory": 50,
       "drops": [],
       "region": "carthago",
-      "x": 1640,
-      "y": 592,
+      "x": 764,
+      "y": 916,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1481,8 +1481,8 @@
       "glory": 50,
       "drops": [],
       "region": "tay_vuc",
-      "x": 2328,
-      "y": 472,
+      "x": 2084,
+      "y": 320,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1519,8 +1519,8 @@
       "glory": 50,
       "drops": [],
       "region": "libya",
-      "x": 1736,
-      "y": 640,
+      "x": 728,
+      "y": 928,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1557,8 +1557,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_tay",
-      "x": 2240,
-      "y": 184,
+      "x": 1620,
+      "y": 192,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1596,8 +1596,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_trung",
-      "x": 2472,
-      "y": 168,
+      "x": 2084,
+      "y": 212,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1634,9 +1634,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "nam_duong",
-      "x": 2576,
-      "y": 936,
+      "region": "world_a19",
+      "x": 2300,
+      "y": 1156,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1674,8 +1674,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1472,
-      "y": 608,
+      "x": 264,
+      "y": 816,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1713,8 +1713,8 @@
       "glory": 50,
       "drops": [],
       "region": "libya",
-      "x": 1784,
-      "y": 640,
+      "x": 668,
+      "y": 932,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1752,8 +1752,8 @@
       "glory": 50,
       "drops": [],
       "region": "levant",
-      "x": 1920,
-      "y": 520,
+      "x": 968,
+      "y": 772,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1791,8 +1791,8 @@
       "glory": 50,
       "drops": [],
       "region": "hung_no",
-      "x": 2432,
-      "y": 352,
+      "x": 2128,
+      "y": 244,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1830,8 +1830,8 @@
       "glory": 50,
       "drops": [],
       "region": "anatolia",
-      "x": 1824,
-      "y": 488,
+      "x": 820,
+      "y": 592,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1869,8 +1869,8 @@
       "glory": 50,
       "drops": [],
       "region": "tay_tang",
-      "x": 2368,
-      "y": 568,
+      "x": 2128,
+      "y": 660,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1907,8 +1907,8 @@
       "glory": 50,
       "drops": [],
       "region": "siberia_dong",
-      "x": 2736,
-      "y": 200,
+      "x": 2380,
+      "y": 16,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1945,8 +1945,8 @@
       "glory": 50,
       "drops": [],
       "region": "arabia",
-      "x": 1928,
-      "y": 672,
+      "x": 1504,
+      "y": 1016,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -1983,8 +1983,8 @@
       "glory": 50,
       "drops": [],
       "region": "vien_dong",
-      "x": 3008,
-      "y": 192,
+      "x": 2388,
+      "y": 188,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2022,8 +2022,8 @@
       "glory": 10,
       "drops": [],
       "region": "germania",
-      "x": 1656,
-      "y": 304,
+      "x": 1072,
+      "y": 244,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2053,8 +2053,8 @@
       "glory": 20,
       "drops": [],
       "region": "gallia",
-      "x": 1576,
-      "y": 416,
+      "x": 544,
+      "y": 472,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2084,8 +2084,8 @@
       "glory": 30,
       "drops": [],
       "region": "hispania",
-      "x": 1496,
-      "y": 464,
+      "x": 472,
+      "y": 644,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2116,9 +2116,9 @@
       "kind": "LAIR",
       "glory": 40,
       "drops": [],
-      "region": "polonia",
-      "x": 1808,
-      "y": 248,
+      "region": "germania",
+      "x": 1080,
+      "y": 332,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2150,8 +2150,8 @@
       "glory": 50,
       "drops": [],
       "region": "rus",
-      "x": 1896,
-      "y": 152,
+      "x": 1240,
+      "y": 232,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2184,8 +2184,8 @@
       "glory": 10,
       "drops": [],
       "region": "ha_ai_cap",
-      "x": 1808,
-      "y": 600,
+      "x": 908,
+      "y": 940,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2215,8 +2215,8 @@
       "glory": 20,
       "drops": [],
       "region": "nubia",
-      "x": 1864,
-      "y": 688,
+      "x": 824,
+      "y": 1252,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2246,8 +2246,8 @@
       "glory": 30,
       "drops": [],
       "region": "trung_phi",
-      "x": 1736,
-      "y": 848,
+      "x": 816,
+      "y": 1596,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2279,8 +2279,8 @@
       "glory": 40,
       "drops": [],
       "region": "congo",
-      "x": 1776,
-      "y": 1064,
+      "x": 712,
+      "y": 1380,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2312,8 +2312,8 @@
       "glory": 50,
       "drops": [],
       "region": "nam_phi",
-      "x": 1720,
-      "y": 1144,
+      "x": 700,
+      "y": 1792,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2346,8 +2346,8 @@
       "glory": 10,
       "drops": [],
       "region": "ba_tu",
-      "x": 2088,
-      "y": 672,
+      "x": 1772,
+      "y": 788,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2377,8 +2377,8 @@
       "glory": 20,
       "drops": [],
       "region": "parthia",
-      "x": 2080,
-      "y": 448,
+      "x": 1732,
+      "y": 720,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2408,8 +2408,8 @@
       "glory": 30,
       "drops": [],
       "region": "bactria",
-      "x": 2200,
-      "y": 536,
+      "x": 2180,
+      "y": 508,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2441,8 +2441,8 @@
       "glory": 40,
       "drops": [],
       "region": "sind",
-      "x": 2184,
-      "y": 608,
+      "x": 2044,
+      "y": 844,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2474,8 +2474,8 @@
       "glory": 50,
       "drops": [],
       "region": "dekkan",
-      "x": 2264,
-      "y": 760,
+      "x": 1908,
+      "y": 984,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2508,8 +2508,8 @@
       "glory": 10,
       "drops": [],
       "region": "quan_trung",
-      "x": 2512,
-      "y": 488,
+      "x": 2592,
+      "y": 440,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2539,8 +2539,8 @@
       "glory": 20,
       "drops": [],
       "region": "ba_thuc",
-      "x": 2472,
-      "y": 616,
+      "x": 2600,
+      "y": 676,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2570,8 +2570,8 @@
       "glory": 30,
       "drops": [],
       "region": "giang_nam",
-      "x": 2608,
-      "y": 584,
+      "x": 2748,
+      "y": 616,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2603,8 +2603,8 @@
       "glory": 40,
       "drops": [],
       "region": "ha_bac",
-      "x": 2648,
-      "y": 464,
+      "x": 2708,
+      "y": 512,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2636,8 +2636,8 @@
       "glory": 50,
       "drops": [],
       "region": "linh_nam",
-      "x": 2528,
-      "y": 656,
+      "x": 2484,
+      "y": 1028,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2670,8 +2670,8 @@
       "glory": 60,
       "drops": [],
       "region": "mauretania",
-      "x": 1488,
-      "y": 600,
+      "x": 336,
+      "y": 836,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2704,8 +2704,8 @@
       "glory": 70,
       "drops": [],
       "region": "ghana",
-      "x": 1456,
-      "y": 824,
+      "x": 192,
+      "y": 1240,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2738,8 +2738,8 @@
       "glory": 80,
       "drops": [],
       "region": "mali",
-      "x": 1648,
-      "y": 672,
+      "x": 264,
+      "y": 1064,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2772,8 +2772,8 @@
       "glory": 90,
       "drops": [],
       "region": "carthago",
-      "x": 1608,
-      "y": 632,
+      "x": 820,
+      "y": 888,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2806,8 +2806,8 @@
       "glory": 100,
       "drops": [],
       "region": "libya",
-      "x": 1720,
-      "y": 616,
+      "x": 684,
+      "y": 1044,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2840,8 +2840,8 @@
       "glory": 60,
       "drops": [],
       "region": "anatolia",
-      "x": 1856,
-      "y": 480,
+      "x": 808,
+      "y": 620,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2874,8 +2874,8 @@
       "glory": 70,
       "drops": [],
       "region": "levant",
-      "x": 1880,
-      "y": 560,
+      "x": 1028,
+      "y": 748,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2908,8 +2908,8 @@
       "glory": 80,
       "drops": [],
       "region": "arabia",
-      "x": 1952,
-      "y": 632,
+      "x": 1536,
+      "y": 1008,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2942,8 +2942,8 @@
       "glory": 90,
       "drops": [],
       "region": "yemen",
-      "x": 2064,
-      "y": 728,
+      "x": 1228,
+      "y": 1080,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -2976,8 +2976,8 @@
       "glory": 100,
       "drops": [],
       "region": "armenia",
-      "x": 1952,
-      "y": 488,
+      "x": 1180,
+      "y": 652,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3010,8 +3010,8 @@
       "glory": 60,
       "drops": [],
       "region": "siberia_tay",
-      "x": 2272,
-      "y": 168,
+      "x": 1688,
+      "y": 188,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3044,8 +3044,8 @@
       "glory": 70,
       "drops": [],
       "region": "siberia_trung",
-      "x": 2512,
-      "y": 216,
+      "x": 2088,
+      "y": 76,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3078,8 +3078,8 @@
       "glory": 80,
       "drops": [],
       "region": "siberia_dong",
-      "x": 2608,
-      "y": 104,
+      "x": 2336,
+      "y": 128,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3112,8 +3112,8 @@
       "glory": 90,
       "drops": [],
       "region": "vien_dong",
-      "x": 2992,
-      "y": 160,
+      "x": 2512,
+      "y": 244,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3146,8 +3146,8 @@
       "glory": 100,
       "drops": [],
       "region": "dot_quyet",
-      "x": 2312,
-      "y": 368,
+      "x": 1728,
+      "y": 260,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3179,9 +3179,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1485,
-      "y": 305,
+      "region": "gallia",
+      "x": 712,
+      "y": 436,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3218,9 +3218,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1539,
-      "y": 281,
+      "region": "gallia",
+      "x": 276,
+      "y": 680,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3257,9 +3257,9 @@
       "kind": "LAIR",
       "glory": 30,
       "drops": [],
-      "region": "britannia",
-      "x": 1617,
-      "y": 237,
+      "region": "gallia",
+      "x": 548,
+      "y": 448,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3290,9 +3290,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1491,
-      "y": 303,
+      "region": "gallia",
+      "x": 388,
+      "y": 532,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3328,9 +3328,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1555,
-      "y": 321,
+      "region": "gallia",
+      "x": 540,
+      "y": 484,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3365,9 +3365,9 @@
       "kind": "LAIR",
       "glory": 10,
       "drops": [],
-      "region": "britannia",
-      "x": 1561,
-      "y": 315,
+      "region": "gallia",
+      "x": 344,
+      "y": 624,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3396,9 +3396,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1559,
-      "y": 329,
+      "region": "gallia",
+      "x": 636,
+      "y": 388,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3433,9 +3433,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1551,
-      "y": 307,
+      "region": "gallia",
+      "x": 496,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3472,9 +3472,9 @@
       "kind": "LAIR",
       "glory": 40,
       "drops": [],
-      "region": "britannia",
-      "x": 1543,
-      "y": 305,
+      "region": "gallia",
+      "x": 408,
+      "y": 628,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3505,9 +3505,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1495,
-      "y": 313,
+      "region": "gallia",
+      "x": 312,
+      "y": 648,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3544,9 +3544,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1533,
-      "y": 295,
+      "region": "gallia",
+      "x": 692,
+      "y": 484,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3579,9 +3579,9 @@
       "kind": "LAIR",
       "glory": 20,
       "drops": [],
-      "region": "britannia",
-      "x": 1543,
-      "y": 297,
+      "region": "gallia",
+      "x": 360,
+      "y": 692,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3610,9 +3610,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1517,
-      "y": 275,
+      "region": "gallia",
+      "x": 312,
+      "y": 604,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3645,9 +3645,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1539,
-      "y": 315,
+      "region": "gallia",
+      "x": 488,
+      "y": 460,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3683,9 +3683,9 @@
       "kind": "LAIR",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1483,
-      "y": 315,
+      "region": "gallia",
+      "x": 728,
+      "y": 412,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3717,9 +3717,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1541,
-      "y": 275,
+      "region": "gallia",
+      "x": 528,
+      "y": 484,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3754,9 +3754,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1553,
-      "y": 329,
+      "region": "gallia",
+      "x": 592,
+      "y": 432,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3792,9 +3792,9 @@
       "kind": "LAIR",
       "glory": 30,
       "drops": [],
-      "region": "britannia",
-      "x": 1553,
-      "y": 313,
+      "region": "gallia",
+      "x": 628,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3825,9 +3825,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1533,
-      "y": 275,
+      "region": "gallia",
+      "x": 432,
+      "y": 536,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3864,9 +3864,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1497,
-      "y": 327,
+      "region": "gallia",
+      "x": 252,
+      "y": 668,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3899,9 +3899,9 @@
       "kind": "LAIR",
       "glory": 10,
       "drops": [],
-      "region": "britannia",
-      "x": 1501,
-      "y": 311,
+      "region": "gallia",
+      "x": 512,
+      "y": 444,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3930,9 +3930,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1489,
-      "y": 317,
+      "region": "gallia",
+      "x": 500,
+      "y": 452,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -3965,9 +3965,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1531,
-      "y": 287,
+      "region": "gallia",
+      "x": 664,
+      "y": 388,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4004,9 +4004,9 @@
       "kind": "LAIR",
       "glory": 40,
       "drops": [],
-      "region": "britannia",
-      "x": 1535,
-      "y": 323,
+      "region": "gallia",
+      "x": 704,
+      "y": 472,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4037,9 +4037,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1495,
-      "y": 321,
+      "region": "gallia",
+      "x": 292,
+      "y": 612,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4076,9 +4076,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1571,
-      "y": 331,
+      "region": "gallia",
+      "x": 308,
+      "y": 604,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4115,9 +4115,9 @@
       "kind": "LAIR",
       "glory": 20,
       "drops": [],
-      "region": "britannia",
-      "x": 1619,
-      "y": 227,
+      "region": "gallia",
+      "x": 512,
+      "y": 456,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4146,9 +4146,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1521,
-      "y": 261,
+      "region": "gallia",
+      "x": 456,
+      "y": 516,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4184,9 +4184,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1537,
-      "y": 289,
+      "region": "gallia",
+      "x": 380,
+      "y": 592,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4221,9 +4221,9 @@
       "kind": "LAIR",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1549,
-      "y": 335,
+      "region": "gallia",
+      "x": 324,
+      "y": 680,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4255,9 +4255,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1565,
-      "y": 337,
+      "region": "gallia",
+      "x": 356,
+      "y": 600,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4292,9 +4292,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1483,
-      "y": 327,
+      "region": "gallia",
+      "x": 668,
+      "y": 512,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4331,9 +4331,9 @@
       "kind": "LAIR",
       "glory": 30,
       "drops": [],
-      "region": "britannia",
-      "x": 1523,
-      "y": 285,
+      "region": "gallia",
+      "x": 604,
+      "y": 484,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4364,9 +4364,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1531,
-      "y": 313,
+      "region": "gallia",
+      "x": 380,
+      "y": 652,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4403,9 +4403,9 @@
       "kind": "CAMP",
       "glory": 50,
       "drops": [],
-      "region": "britannia",
-      "x": 1543,
-      "y": 343,
+      "region": "gallia",
+      "x": 304,
+      "y": 624,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4438,9 +4438,9 @@
       "kind": "LAIR",
       "glory": 10,
       "drops": [],
-      "region": "britannia",
-      "x": 1537,
-      "y": 307,
+      "region": "gallia",
+      "x": 648,
+      "y": 460,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4470,8 +4470,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1607,
-      "y": 393,
+      "x": 300,
+      "y": 620,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4508,8 +4508,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1607,
-      "y": 407,
+      "x": 536,
+      "y": 440,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4545,8 +4545,8 @@
       "glory": 40,
       "drops": [],
       "region": "gallia",
-      "x": 1603,
-      "y": 427,
+      "x": 628,
+      "y": 476,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4578,8 +4578,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1581,
-      "y": 425,
+      "x": 480,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4613,8 +4613,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1583,
-      "y": 407,
+      "x": 288,
+      "y": 704,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4652,8 +4652,8 @@
       "glory": 20,
       "drops": [],
       "region": "gallia",
-      "x": 1601,
-      "y": 405,
+      "x": 312,
+      "y": 688,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4683,8 +4683,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1597,
-      "y": 371,
+      "x": 424,
+      "y": 512,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4722,8 +4722,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1617,
-      "y": 379,
+      "x": 400,
+      "y": 516,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4757,8 +4757,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1587,
-      "y": 421,
+      "x": 468,
+      "y": 472,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4791,8 +4791,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1595,
-      "y": 415,
+      "x": 260,
+      "y": 696,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4830,8 +4830,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1581,
-      "y": 367,
+      "x": 608,
+      "y": 496,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4868,8 +4868,8 @@
       "glory": 30,
       "drops": [],
       "region": "gallia",
-      "x": 1593,
-      "y": 407,
+      "x": 396,
+      "y": 592,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4901,8 +4901,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1585,
-      "y": 357,
+      "x": 488,
+      "y": 520,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4938,8 +4938,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1601,
-      "y": 395,
+      "x": 308,
+      "y": 668,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -4977,8 +4977,8 @@
       "glory": 10,
       "drops": [],
       "region": "gallia",
-      "x": 1611,
-      "y": 373,
+      "x": 692,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5008,8 +5008,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1565,
-      "y": 385,
+      "x": 416,
+      "y": 628,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5047,8 +5047,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1607,
-      "y": 417,
+      "x": 536,
+      "y": 504,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5082,8 +5082,8 @@
       "glory": 40,
       "drops": [],
       "region": "gallia",
-      "x": 1537,
-      "y": 381,
+      "x": 708,
+      "y": 416,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5115,8 +5115,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1611,
-      "y": 431,
+      "x": 672,
+      "y": 488,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5150,8 +5150,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1621,
-      "y": 427,
+      "x": 596,
+      "y": 400,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5189,8 +5189,8 @@
       "glory": 20,
       "drops": [],
       "region": "gallia",
-      "x": 1605,
-      "y": 355,
+      "x": 560,
+      "y": 472,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5220,8 +5220,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1581,
-      "y": 389,
+      "x": 588,
+      "y": 508,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5258,8 +5258,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1617,
-      "y": 413,
+      "x": 504,
+      "y": 440,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5296,8 +5296,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1635,
-      "y": 415,
+      "x": 724,
+      "y": 464,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5330,8 +5330,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1547,
-      "y": 389,
+      "x": 316,
+      "y": 624,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5368,8 +5368,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1623,
-      "y": 403,
+      "x": 620,
+      "y": 448,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5405,8 +5405,8 @@
       "glory": 30,
       "drops": [],
       "region": "gallia",
-      "x": 1573,
-      "y": 393,
+      "x": 584,
+      "y": 460,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5438,8 +5438,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1619,
-      "y": 393,
+      "x": 272,
+      "y": 648,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5473,8 +5473,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1573,
-      "y": 431,
+      "x": 688,
+      "y": 416,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5512,8 +5512,8 @@
       "glory": 10,
       "drops": [],
       "region": "gallia",
-      "x": 1593,
-      "y": 421,
+      "x": 328,
+      "y": 604,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5543,8 +5543,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1631,
-      "y": 395,
+      "x": 376,
+      "y": 576,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5582,8 +5582,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1623,
-      "y": 419,
+      "x": 400,
+      "y": 580,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5617,8 +5617,8 @@
       "glory": 40,
       "drops": [],
       "region": "gallia",
-      "x": 1615,
-      "y": 349,
+      "x": 544,
+      "y": 504,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5650,8 +5650,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1575,
-      "y": 385,
+      "x": 536,
+      "y": 500,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5689,8 +5689,8 @@
       "glory": 50,
       "drops": [],
       "region": "gallia",
-      "x": 1601,
-      "y": 421,
+      "x": 276,
+      "y": 688,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5727,8 +5727,8 @@
       "glory": 20,
       "drops": [],
       "region": "gallia",
-      "x": 1563,
-      "y": 397,
+      "x": 456,
+      "y": 476,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5758,8 +5758,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1581,
-      "y": 581,
+      "x": 328,
+      "y": 852,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5793,8 +5793,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1537,
-      "y": 583,
+      "x": 352,
+      "y": 792,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5832,8 +5832,8 @@
       "glory": 100,
       "drops": [],
       "region": "mauretania",
-      "x": 1553,
-      "y": 581,
+      "x": 276,
+      "y": 860,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5866,8 +5866,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1563,
-      "y": 577,
+      "x": 356,
+      "y": 828,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5904,8 +5904,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1495,
-      "y": 653,
+      "x": 372,
+      "y": 732,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5942,8 +5942,8 @@
       "glory": 80,
       "drops": [],
       "region": "mauretania",
-      "x": 1549,
-      "y": 649,
+      "x": 332,
+      "y": 828,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -5976,8 +5976,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1567,
-      "y": 553,
+      "x": 384,
+      "y": 808,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6014,8 +6014,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1517,
-      "y": 589,
+      "x": 248,
+      "y": 792,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6051,8 +6051,8 @@
       "glory": 60,
       "drops": [],
       "region": "mauretania",
-      "x": 1549,
-      "y": 547,
+      "x": 336,
+      "y": 752,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6085,8 +6085,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1525,
-      "y": 641,
+      "x": 240,
+      "y": 824,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6120,8 +6120,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1537,
-      "y": 543,
+      "x": 408,
+      "y": 716,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6159,8 +6159,8 @@
       "glory": 90,
       "drops": [],
       "region": "mauretania",
-      "x": 1461,
-      "y": 669,
+      "x": 292,
+      "y": 868,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6193,8 +6193,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1459,
-      "y": 617,
+      "x": 252,
+      "y": 772,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6232,8 +6232,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1515,
-      "y": 669,
+      "x": 328,
+      "y": 772,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6267,8 +6267,8 @@
       "glory": 70,
       "drops": [],
       "region": "mauretania",
-      "x": 1545,
-      "y": 657,
+      "x": 236,
+      "y": 820,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6301,8 +6301,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1455,
-      "y": 655,
+      "x": 380,
+      "y": 816,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6340,8 +6340,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1513,
-      "y": 575,
+      "x": 256,
+      "y": 812,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6378,8 +6378,8 @@
       "glory": 100,
       "drops": [],
       "region": "mauretania",
-      "x": 1555,
-      "y": 667,
+      "x": 256,
+      "y": 768,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6412,8 +6412,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1517,
-      "y": 599,
+      "x": 348,
+      "y": 748,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6449,8 +6449,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1499,
-      "y": 585,
+      "x": 296,
+      "y": 788,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6488,8 +6488,8 @@
       "glory": 80,
       "drops": [],
       "region": "mauretania",
-      "x": 1545,
-      "y": 581,
+      "x": 212,
+      "y": 824,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6522,8 +6522,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1493,
-      "y": 669,
+      "x": 220,
+      "y": 808,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6561,8 +6561,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1561,
-      "y": 537,
+      "x": 280,
+      "y": 768,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6596,8 +6596,8 @@
       "glory": 60,
       "drops": [],
       "region": "mauretania",
-      "x": 1553,
-      "y": 603,
+      "x": 220,
+      "y": 820,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6630,8 +6630,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1457,
-      "y": 645,
+      "x": 428,
+      "y": 716,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6665,8 +6665,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1493,
-      "y": 553,
+      "x": 328,
+      "y": 784,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6704,8 +6704,8 @@
       "glory": 90,
       "drops": [],
       "region": "mauretania",
-      "x": 1529,
-      "y": 577,
+      "x": 300,
+      "y": 812,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6738,8 +6738,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1525,
-      "y": 591,
+      "x": 332,
+      "y": 784,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6776,8 +6776,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1497,
-      "y": 639,
+      "x": 292,
+      "y": 752,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6814,8 +6814,8 @@
       "glory": 70,
       "drops": [],
       "region": "mauretania",
-      "x": 1557,
-      "y": 575,
+      "x": 376,
+      "y": 744,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6848,8 +6848,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1579,
-      "y": 611,
+      "x": 320,
+      "y": 816,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6886,8 +6886,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1579,
-      "y": 557,
+      "x": 372,
+      "y": 744,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6923,8 +6923,8 @@
       "glory": 100,
       "drops": [],
       "region": "mauretania",
-      "x": 1461,
-      "y": 651,
+      "x": 412,
+      "y": 712,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6957,8 +6957,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1489,
-      "y": 655,
+      "x": 352,
+      "y": 752,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -6992,8 +6992,8 @@
       "glory": 50,
       "drops": [],
       "region": "mauretania",
-      "x": 1487,
-      "y": 577,
+      "x": 316,
+      "y": 792,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -7031,8 +7031,8 @@
       "glory": 80,
       "drops": [],
       "region": "mauretania",
-      "x": 1497,
-      "y": 615,
+      "x": 380,
+      "y": 728,
       "distance": 4,
       "secondsOneWay": 180,
       "recommended": {
@@ -7199,157 +7199,431 @@
   ],
   "zones": [
     {
-      "code": "mauretania",
-      "name": "Mauretania",
-      "difficulty": 1,
-      "x": 1519,
-      "y": 611
+      "code": "tay_vuc",
+      "name": "Kashgar",
+      "mapId": "A1",
+      "difficulty": 2,
+      "x": 2101,
+      "y": 350
     },
     {
-      "code": "ghana",
-      "name": "Ghana",
-      "difficulty": 1,
-      "x": 1485,
-      "y": 775
+      "code": "siberia_tay",
+      "name": "Tobolsk",
+      "mapId": "A2",
+      "difficulty": 2,
+      "x": 1680,
+      "y": 191
     },
     {
-      "code": "yemen",
-      "name": "Yemen",
-      "difficulty": 1,
-      "x": 2027,
-      "y": 745
+      "code": "world_a3",
+      "name": "Tara",
+      "mapId": "A3",
+      "difficulty": 3,
+      "x": 1840,
+      "y": 153
     },
     {
-      "code": "vien_dong",
-      "name": "Viễn Đông",
-      "difficulty": 1,
-      "x": 3023,
-      "y": 175
+      "code": "siberia_trung",
+      "name": "Tomsk",
+      "mapId": "A4",
+      "difficulty": 2,
+      "x": 2059,
+      "y": 133
     },
     {
       "code": "siberia_dong",
-      "name": "Đông Siberia",
+      "name": "Krasnoyarsk",
+      "mapId": "A5",
       "difficulty": 1,
-      "x": 2744,
-      "y": 200
+      "x": 2295,
+      "y": 96
+    },
+    {
+      "code": "vien_dong",
+      "name": "Irkutsk",
+      "mapId": "A6",
+      "difficulty": 1,
+      "x": 2484,
+      "y": 151
+    },
+    {
+      "code": "world_a7",
+      "name": "Sarai",
+      "mapId": "A7",
+      "difficulty": 1,
+      "x": 1563,
+      "y": 290
+    },
+    {
+      "code": "dot_quyet",
+      "name": "Otrar",
+      "mapId": "A8",
+      "difficulty": 3,
+      "x": 1806,
+      "y": 284
+    },
+    {
+      "code": "world_a9",
+      "name": "Almaliq",
+      "mapId": "A9",
+      "difficulty": 3,
+      "x": 2014,
+      "y": 257
+    },
+    {
+      "code": "hung_no",
+      "name": "Karakorum",
+      "mapId": "A10",
+      "difficulty": 3,
+      "x": 2234,
+      "y": 235
+    },
+    {
+      "code": "world_a11",
+      "name": "Hami",
+      "mapId": "A11",
+      "difficulty": 2,
+      "x": 2384,
+      "y": 308
+    },
+    {
+      "code": "world_a12",
+      "name": "Đôn Hoàng",
+      "mapId": "A12",
+      "difficulty": 3,
+      "x": 2280,
+      "y": 461
+    },
+    {
+      "code": "world_a13",
+      "name": "Astrakhan",
+      "mapId": "A13",
+      "difficulty": 1,
+      "x": 1483,
+      "y": 425
+    },
+    {
+      "code": "world_a14",
+      "name": "Derbent",
+      "mapId": "A14",
+      "difficulty": 2,
+      "x": 1426,
+      "y": 554
+    },
+    {
+      "code": "world_a15",
+      "name": "Tbilisi",
+      "mapId": "A15",
+      "difficulty": 3,
+      "x": 1399,
+      "y": 673
+    },
+    {
+      "code": "tay_tang",
+      "name": "Lhasa",
+      "mapId": "A16",
+      "difficulty": 2,
+      "x": 2205,
+      "y": 649
+    },
+    {
+      "code": "world_a17",
+      "name": "Pagan",
+      "mapId": "A17",
+      "difficulty": 2,
+      "x": 2222,
+      "y": 815
+    },
+    {
+      "code": "world_a18",
+      "name": "Ayutthaya",
+      "mapId": "A18",
+      "difficulty": 3,
+      "x": 2287,
+      "y": 950
+    },
+    {
+      "code": "world_a19",
+      "name": "Angkor",
+      "mapId": "A19",
+      "difficulty": 1,
+      "x": 2326,
+      "y": 1102
+    },
+    {
+      "code": "anatolia",
+      "name": "Constantinople",
+      "mapId": "B1",
+      "difficulty": 3,
+      "x": 842,
+      "y": 649
+    },
+    {
+      "code": "world_b2",
+      "name": "Ancyra",
+      "mapId": "B2",
+      "difficulty": 2,
+      "x": 1052,
+      "y": 636
+    },
+    {
+      "code": "armenia",
+      "name": "Tigranocerta",
+      "mapId": "B3",
+      "difficulty": 3,
+      "x": 1240,
+      "y": 682
+    },
+    {
+      "code": "world_b4",
+      "name": "Smyrna",
+      "mapId": "B4",
+      "difficulty": 1,
+      "x": 811,
+      "y": 784
+    },
+    {
+      "code": "levant",
+      "name": "Antioch",
+      "mapId": "B5",
+      "difficulty": 3,
+      "x": 981,
+      "y": 762
+    },
+    {
+      "code": "world_b6",
+      "name": "Edessa",
+      "mapId": "B6",
+      "difficulty": 3,
+      "x": 1116,
+      "y": 784
+    },
+    {
+      "code": "world_b7",
+      "name": "Nineveh",
+      "mapId": "B7",
+      "difficulty": 1,
+      "x": 1280,
+      "y": 795
+    },
+    {
+      "code": "world_b8",
+      "name": "Jerusalem",
+      "mapId": "B8",
+      "difficulty": 2,
+      "x": 948,
+      "y": 874
+    },
+    {
+      "code": "world_b9",
+      "name": "Damascus",
+      "mapId": "B9",
+      "difficulty": 3,
+      "x": 1107,
+      "y": 914
+    },
+    {
+      "code": "world_b10",
+      "name": "Palmyra",
+      "mapId": "B10",
+      "difficulty": 1,
+      "x": 1244,
+      "y": 897
+    },
+    {
+      "code": "world_b11",
+      "name": "Babylon",
+      "mapId": "B11",
+      "difficulty": 2,
+      "x": 1406,
+      "y": 923
+    },
+    {
+      "code": "world_b12",
+      "name": "Susa",
+      "mapId": "B12",
+      "difficulty": 3,
+      "x": 1552,
+      "y": 939
+    },
+    {
+      "code": "world_b13",
+      "name": "Petra",
+      "mapId": "B13",
+      "difficulty": 1,
+      "x": 1140,
+      "y": 1023
+    },
+    {
+      "code": "world_b14",
+      "name": "Hegra",
+      "mapId": "B14",
+      "difficulty": 2,
+      "x": 1317,
+      "y": 1018
+    },
+    {
+      "code": "arabia",
+      "name": "Gerrha",
+      "mapId": "B15",
+      "difficulty": 2,
+      "x": 1512,
+      "y": 1038
+    },
+    {
+      "code": "yemen",
+      "name": "Sana’a",
+      "mapId": "B16",
+      "difficulty": 1,
+      "x": 1218,
+      "y": 1129
+    },
+    {
+      "code": "world_b17",
+      "name": "Shabwah",
+      "mapId": "B17",
+      "difficulty": 2,
+      "x": 1384,
+      "y": 1120
+    },
+    {
+      "code": "mauretania",
+      "name": "Tingis",
+      "mapId": "D1",
+      "difficulty": 1,
+      "x": 326,
+      "y": 797
+    },
+    {
+      "code": "world_d2",
+      "name": "Caesarea",
+      "mapId": "D2",
+      "difficulty": 2,
+      "x": 503,
+      "y": 773
+    },
+    {
+      "code": "world_d3",
+      "name": "Cirta",
+      "mapId": "D3",
+      "difficulty": 3,
+      "x": 638,
+      "y": 843
     },
     {
       "code": "carthago",
       "name": "Carthago",
+      "mapId": "D4",
       "difficulty": 2,
-      "x": 1637,
-      "y": 593
+      "x": 782,
+      "y": 881
     },
     {
-      "code": "mali",
-      "name": "Mali",
+      "code": "world_d5",
+      "name": "Volubilis",
+      "mapId": "D5",
       "difficulty": 2,
-      "x": 1623,
-      "y": 763
+      "x": 191,
+      "y": 923
     },
     {
-      "code": "arabia",
-      "name": "Ả Rập",
-      "difficulty": 2,
-      "x": 1973,
-      "y": 675
+      "code": "world_d6",
+      "name": "Sijilmasa",
+      "mapId": "D6",
+      "difficulty": 3,
+      "x": 357,
+      "y": 928
     },
     {
-      "code": "tay_tang",
-      "name": "Tây Tạng",
-      "difficulty": 2,
-      "x": 2369,
-      "y": 575
-    },
-    {
-      "code": "siberia_trung",
-      "name": "Trung Siberia",
-      "difficulty": 2,
-      "x": 2479,
-      "y": 173
-    },
-    {
-      "code": "siberia_tay",
-      "name": "Tây Siberia",
-      "difficulty": 2,
-      "x": 2247,
-      "y": 185
-    },
-    {
-      "code": "tay_vuc",
-      "name": "Tây Vực",
-      "difficulty": 2,
-      "x": 2327,
-      "y": 469
+      "code": "world_d7",
+      "name": "Ghadames",
+      "mapId": "D7",
+      "difficulty": 1,
+      "x": 534,
+      "y": 945
     },
     {
       "code": "libya",
-      "name": "Libya",
+      "name": "Leptis Magna",
+      "mapId": "D8",
       "difficulty": 3,
-      "x": 1743,
-      "y": 645
+      "x": 709,
+      "y": 981
     },
     {
-      "code": "anatolia",
-      "name": "Anatolia",
+      "code": "world_d9",
+      "name": "Aoudaghost",
+      "mapId": "D9",
       "difficulty": 3,
-      "x": 1869,
-      "y": 491
+      "x": 147,
+      "y": 1074
     },
     {
-      "code": "armenia",
-      "name": "Armenia",
-      "difficulty": 3,
-      "x": 1985,
-      "y": 437
+      "code": "mali",
+      "name": "Taghaza",
+      "mapId": "D10",
+      "difficulty": 2,
+      "x": 339,
+      "y": 1076
     },
     {
-      "code": "levant",
-      "name": "Levant",
-      "difficulty": 3,
-      "x": 1919,
-      "y": 569
+      "code": "world_d11",
+      "name": "Ghat",
+      "mapId": "D11",
+      "difficulty": 2,
+      "x": 523,
+      "y": 1093
     },
     {
-      "code": "dot_quyet",
-      "name": "Đột Quyết",
-      "difficulty": 3,
-      "x": 2303,
-      "y": 347
+      "code": "ghana",
+      "name": "Koumbi Saleh",
+      "mapId": "D12",
+      "difficulty": 1,
+      "x": 198,
+      "y": 1191
     },
     {
-      "code": "hung_no",
-      "name": "Hung Nô",
+      "code": "world_d13",
+      "name": "Garama",
+      "mapId": "D13",
+      "difficulty": 1,
+      "x": 684,
+      "y": 1113
+    },
+    {
+      "code": "world_d14",
+      "name": "Timbuktu",
+      "mapId": "D14",
+      "difficulty": 2,
+      "x": 388,
+      "y": 1206
+    },
+    {
+      "code": "world_d15",
+      "name": "Gao",
+      "mapId": "D15",
       "difficulty": 3,
-      "x": 2431,
-      "y": 351
+      "x": 589,
+      "y": 1235
+    },
+    {
+      "code": "world_d16",
+      "name": "Djenné",
+      "mapId": "D16",
+      "difficulty": 1,
+      "x": 333,
+      "y": 1330
     }
   ],
   "sieges": [
     {
-      "code": "C_ROMA",
-      "civilization": "ROME",
-      "size": "CAPITAL",
-      "name": "Roma",
-      "x": 1680,
-      "y": 448,
-      "label": "Kinh đô",
-      "garrison": {
-        "INFANTRY_IMPERIAL": 4000,
-        "PIKE_IMPERIAL": 4000,
-        "ARCHER_IMPERIAL": 4000,
-        "CAVALRY_IMPERIAL": 4000
-      },
-      "centerHp": 150000,
-      "treasuryPerHour": 5000
-    },
-    {
       "code": "C_LONDINIUM",
       "civilization": "ROME",
       "size": "FAMOUS",
-      "name": "Londinium",
-      "x": 1560,
-      "y": 336,
+      "mapId": "R1",
+      "name": "Tarraco",
+      "x": 545,
+      "y": 587,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7364,9 +7638,82 @@
       "code": "C_LUTETIA",
       "civilization": "ROME",
       "size": "FAMOUS",
+      "mapId": "R2",
       "name": "Lutetia",
-      "x": 1584,
-      "y": 368,
+      "x": 605,
+      "y": 456,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_R3",
+      "civilization": "ROME",
+      "size": "FAMOUS",
+      "mapId": "R3",
+      "name": "Uppsala",
+      "x": 764,
+      "y": 237,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_R4",
+      "civilization": "ROME",
+      "size": "FAMOUS",
+      "mapId": "R4",
+      "name": "Berlin",
+      "x": 1027,
+      "y": 275,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_ROMA",
+      "civilization": "ROME",
+      "size": "CAPITAL",
+      "mapId": "R5",
+      "name": "Roma",
+      "x": 906,
+      "y": 470,
+      "label": "Kinh đô",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 4000,
+        "PIKE_IMPERIAL": 4000,
+        "ARCHER_IMPERIAL": 4000,
+        "CAVALRY_IMPERIAL": 4000
+      },
+      "centerHp": 150000,
+      "treasuryPerHour": 5000
+    },
+    {
+      "code": "C_WORLD_R6",
+      "civilization": "ROME",
+      "size": "FAMOUS",
+      "mapId": "R6",
+      "name": "Sirmium",
+      "x": 1187,
+      "y": 470,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7381,9 +7728,10 @@
       "code": "C_NOVGOROD",
       "civilization": "ROME",
       "size": "FAMOUS",
+      "mapId": "R7",
       "name": "Novgorod",
-      "x": 1848,
-      "y": 256,
+      "x": 1362,
+      "y": 293,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7398,9 +7746,10 @@
       "code": "C_CAIRO",
       "civilization": "EGYPT",
       "size": "CAPITAL",
-      "name": "Cairo",
-      "x": 1848,
-      "y": 592,
+      "mapId": "E1",
+      "name": "Alexandria",
+      "x": 897,
+      "y": 1025,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -7412,12 +7761,13 @@
       "treasuryPerHour": 5000
     },
     {
-      "code": "C_THEBES",
+      "code": "C_MEROE",
       "civilization": "EGYPT",
       "size": "FAMOUS",
-      "name": "Thebes",
-      "x": 1856,
-      "y": 640,
+      "mapId": "E2",
+      "name": "Meroe",
+      "x": 791,
+      "y": 1244,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7429,12 +7779,31 @@
       "treasuryPerHour": 2000
     },
     {
-      "code": "C_MEROE",
+      "code": "C_THEBES",
       "civilization": "EGYPT",
       "size": "FAMOUS",
-      "name": "Meroe",
-      "x": 1872,
-      "y": 744,
+      "mapId": "E3",
+      "name": "Aksum",
+      "x": 1036,
+      "y": 1242,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_E4",
+      "civilization": "EGYPT",
+      "size": "FAMOUS",
+      "mapId": "E4",
+      "name": "Mbanza Kongo",
+      "x": 775,
+      "y": 1430,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7449,9 +7818,10 @@
       "code": "C_ZANZIBAR",
       "civilization": "EGYPT",
       "size": "FAMOUS",
-      "name": "Zanzibar",
-      "x": 1912,
-      "y": 1016,
+      "mapId": "E5",
+      "name": "Kilwa",
+      "x": 1063,
+      "y": 1432,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7463,29 +7833,31 @@
       "treasuryPerHour": 2000
     },
     {
-      "code": "C_PERSEPOLIS",
-      "civilization": "PERSIA",
-      "size": "CAPITAL",
-      "name": "Persepolis",
-      "x": 2048,
-      "y": 592,
-      "label": "Kinh đô",
+      "code": "C_WORLD_E6",
+      "civilization": "EGYPT",
+      "size": "FAMOUS",
+      "mapId": "E6",
+      "name": "Great Zimbabwe",
+      "x": 890,
+      "y": 1596,
+      "label": "Thành danh tiếng",
       "garrison": {
-        "INFANTRY_IMPERIAL": 4000,
-        "PIKE_IMPERIAL": 4000,
-        "ARCHER_IMPERIAL": 4000,
-        "CAVALRY_IMPERIAL": 4000
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
       },
-      "centerHp": 150000,
-      "treasuryPerHour": 5000
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
     },
     {
-      "code": "C_BABYLON",
-      "civilization": "PERSIA",
+      "code": "C_WORLD_E7",
+      "civilization": "EGYPT",
       "size": "FAMOUS",
-      "name": "Babylon",
-      "x": 1968,
-      "y": 560,
+      "mapId": "E7",
+      "name": "Mapungubwe",
+      "x": 850,
+      "y": 1770,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7500,9 +7872,10 @@
       "code": "C_SAMARKAND",
       "civilization": "PERSIA",
       "size": "FAMOUS",
+      "mapId": "P1",
       "name": "Samarkand",
-      "x": 2176,
-      "y": 480,
+      "x": 1707,
+      "y": 472,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7514,12 +7887,139 @@
       "treasuryPerHour": 2000
     },
     {
+      "code": "C_WORLD_P2",
+      "civilization": "PERSIA",
+      "size": "FAMOUS",
+      "mapId": "P2",
+      "name": "Balkh",
+      "x": 2008,
+      "y": 474,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_BABYLON",
+      "civilization": "PERSIA",
+      "size": "FAMOUS",
+      "mapId": "P3",
+      "name": "Ecbatana",
+      "x": 1632,
+      "y": 666,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_P4",
+      "civilization": "PERSIA",
+      "size": "FAMOUS",
+      "mapId": "P4",
+      "name": "Taxila",
+      "x": 1975,
+      "y": 680,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_PERSEPOLIS",
+      "civilization": "PERSIA",
+      "size": "CAPITAL",
+      "mapId": "P5",
+      "name": "Persepolis",
+      "x": 1740,
+      "y": 850,
+      "label": "Kinh đô",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 4000,
+        "PIKE_IMPERIAL": 4000,
+        "ARCHER_IMPERIAL": 4000,
+        "CAVALRY_IMPERIAL": 4000
+      },
+      "centerHp": 150000,
+      "treasuryPerHour": 5000
+    },
+    {
       "code": "C_PATALIPUTRA",
       "civilization": "PERSIA",
       "size": "FAMOUS",
+      "mapId": "P6",
       "name": "Pataliputra",
-      "x": 2336,
-      "y": 640,
+      "x": 2050,
+      "y": 932,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_P7",
+      "civilization": "PERSIA",
+      "size": "FAMOUS",
+      "mapId": "P7",
+      "name": "Ujjain",
+      "x": 1897,
+      "y": 1080,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_C1",
+      "civilization": "ZHONGGUO",
+      "size": "FAMOUS",
+      "mapId": "C1",
+      "name": "Thượng Kinh",
+      "x": 2650,
+      "y": 317,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_WORLD_C2",
+      "civilization": "ZHONGGUO",
+      "size": "FAMOUS",
+      "mapId": "C2",
+      "name": "Liêu Dương",
+      "x": 2937,
+      "y": 308,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7534,9 +8034,10 @@
       "code": "C_TRƯỜNGAN",
       "civilization": "ZHONGGUO",
       "size": "CAPITAL",
+      "mapId": "C3",
       "name": "Trường An",
-      "x": 2552,
-      "y": 536,
+      "x": 2521,
+      "y": 529,
       "label": "Kinh đô",
       "garrison": {
         "INFANTRY_IMPERIAL": 4000,
@@ -7548,29 +8049,13 @@
       "treasuryPerHour": 5000
     },
     {
-      "code": "C_TÂYNINH",
-      "civilization": "ZHONGGUO",
-      "size": "FAMOUS",
-      "name": "Tây Ninh",
-      "x": 2488,
-      "y": 512,
-      "label": "Thành danh tiếng",
-      "garrison": {
-        "INFANTRY_IMPERIAL": 2000,
-        "PIKE_IMPERIAL": 2000,
-        "ARCHER_IMPERIAL": 2000,
-        "CAVALRY_IMPERIAL": 2000
-      },
-      "centerHp": 60000,
-      "treasuryPerHour": 2000
-    },
-    {
       "code": "C_THÁINGUYÊN",
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
-      "name": "Thái Nguyên",
-      "x": 2584,
-      "y": 496,
+      "mapId": "C4",
+      "name": "Lạc Dương",
+      "x": 2871,
+      "y": 529,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7582,12 +8067,13 @@
       "treasuryPerHour": 2000
     },
     {
-      "code": "C_ĐẠILÝ",
+      "code": "C_TÂYNINH",
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
-      "name": "Đại Lý",
-      "x": 2472,
-      "y": 640,
+      "mapId": "C5",
+      "name": "Thành Đô",
+      "x": 2457,
+      "y": 746,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7602,9 +8088,28 @@
       "code": "C_TRƯỜNGSA",
       "civilization": "ZHONGGUO",
       "size": "FAMOUS",
-      "name": "Trường Sa",
-      "x": 2592,
-      "y": 608,
+      "mapId": "C6",
+      "name": "Kim Lăng",
+      "x": 2692,
+      "y": 744,
+      "label": "Thành danh tiếng",
+      "garrison": {
+        "INFANTRY_IMPERIAL": 2000,
+        "PIKE_IMPERIAL": 2000,
+        "ARCHER_IMPERIAL": 2000,
+        "CAVALRY_IMPERIAL": 2000
+      },
+      "centerHp": 60000,
+      "treasuryPerHour": 2000
+    },
+    {
+      "code": "C_ĐẠILÝ",
+      "civilization": "ZHONGGUO",
+      "size": "FAMOUS",
+      "mapId": "C7",
+      "name": "Phiên Ngung",
+      "x": 2561,
+      "y": 970,
       "label": "Thành danh tiếng",
       "garrison": {
         "INFANTRY_IMPERIAL": 2000,
@@ -7621,195 +8126,229 @@
       "code": "C_ROMA",
       "name": "Roma",
       "kind": "CITY",
-      "x": 1680,
-      "y": 448,
+      "x": 906,
+      "y": 470,
       "goods": [
         "POEM",
         "COTTON"
-      ]
+      ],
+      "civilization": "ROME",
+      "mapId": "R5"
     },
     {
       "code": "C_LONDINIUM",
-      "name": "Londinium",
+      "name": "Tarraco",
       "kind": "CITY",
-      "x": 1560,
-      "y": 336,
+      "x": 545,
+      "y": 587,
       "goods": [
         "CORAL",
         "AGATE"
-      ]
+      ],
+      "civilization": "ROME",
+      "mapId": "R1"
     },
     {
       "code": "C_LUTETIA",
       "name": "Lutetia",
       "kind": "CITY",
-      "x": 1584,
-      "y": 368,
+      "x": 605,
+      "y": 456,
       "goods": [
         "CROWN",
         "STATUE"
-      ]
+      ],
+      "civilization": "ROME",
+      "mapId": "R2"
     },
     {
       "code": "C_NOVGOROD",
       "name": "Novgorod",
       "kind": "CITY",
-      "x": 1848,
-      "y": 256,
+      "x": 1362,
+      "y": 293,
       "goods": [
         "SILVER",
         "CROWN"
-      ]
+      ],
+      "civilization": "ROME",
+      "mapId": "R7"
     },
     {
       "code": "C_CAIRO",
-      "name": "Cairo",
+      "name": "Alexandria",
       "kind": "CITY",
-      "x": 1848,
-      "y": 592,
+      "x": 897,
+      "y": 1025,
       "goods": [
         "VIOLIN",
         "WHISKY"
-      ]
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E1"
     },
     {
       "code": "C_THEBES",
-      "name": "Thebes",
+      "name": "Aksum",
       "kind": "CITY",
-      "x": 1856,
-      "y": 640,
+      "x": 1036,
+      "y": 1242,
       "goods": [
         "WALNUT",
         "AMBER"
-      ]
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E3"
     },
     {
       "code": "C_MEROE",
       "name": "Meroe",
       "kind": "CITY",
-      "x": 1872,
-      "y": 744,
+      "x": 791,
+      "y": 1244,
       "goods": [
         "LINEN",
         "COTTON"
-      ]
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E2"
     },
     {
       "code": "C_ZANZIBAR",
-      "name": "Zanzibar",
+      "name": "Kilwa",
       "kind": "CITY",
-      "x": 1912,
-      "y": 1016,
+      "x": 1063,
+      "y": 1432,
       "goods": [
         "POEM",
         "COTTON"
-      ]
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E5"
     },
     {
       "code": "C_PERSEPOLIS",
       "name": "Persepolis",
       "kind": "CITY",
-      "x": 2048,
-      "y": 592,
+      "x": 1740,
+      "y": 850,
       "goods": [
         "CORAL",
         "AGATE"
-      ]
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P5"
     },
     {
       "code": "C_BABYLON",
-      "name": "Babylon",
+      "name": "Ecbatana",
       "kind": "CITY",
-      "x": 1968,
-      "y": 560,
+      "x": 1632,
+      "y": 666,
       "goods": [
         "CROWN",
         "STATUE"
-      ]
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P3"
     },
     {
       "code": "C_SAMARKAND",
       "name": "Samarkand",
       "kind": "CITY",
-      "x": 2176,
-      "y": 480,
+      "x": 1707,
+      "y": 472,
       "goods": [
         "SILVER",
         "CROWN"
-      ]
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P1"
     },
     {
       "code": "C_PATALIPUTRA",
       "name": "Pataliputra",
       "kind": "CITY",
-      "x": 2336,
-      "y": 640,
+      "x": 2050,
+      "y": 932,
       "goods": [
         "VIOLIN",
         "WHISKY"
-      ]
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P6"
     },
     {
       "code": "C_TRƯỜNGAN",
       "name": "Trường An",
       "kind": "CITY",
-      "x": 2552,
-      "y": 536,
+      "x": 2521,
+      "y": 529,
       "goods": [
         "WALNUT",
         "AMBER"
-      ]
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C3"
     },
     {
       "code": "C_TÂYNINH",
-      "name": "Tây Ninh",
+      "name": "Thành Đô",
       "kind": "CITY",
-      "x": 2488,
-      "y": 512,
+      "x": 2457,
+      "y": 746,
       "goods": [
         "LINEN",
         "COTTON"
-      ]
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C5"
     },
     {
       "code": "C_THÁINGUYÊN",
-      "name": "Thái Nguyên",
+      "name": "Lạc Dương",
       "kind": "CITY",
-      "x": 2584,
-      "y": 496,
+      "x": 2871,
+      "y": 529,
       "goods": [
         "POEM",
         "COTTON"
-      ]
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C4"
     },
     {
       "code": "C_ĐẠILÝ",
-      "name": "Đại Lý",
+      "name": "Phiên Ngung",
       "kind": "CITY",
-      "x": 2472,
-      "y": 640,
+      "x": 2561,
+      "y": 970,
       "goods": [
         "CORAL",
         "AGATE"
-      ]
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C7"
     },
     {
       "code": "C_TRƯỜNGSA",
-      "name": "Trường Sa",
+      "name": "Kim Lăng",
       "kind": "CITY",
-      "x": 2592,
-      "y": 608,
+      "x": 2692,
+      "y": 744,
       "goods": [
         "CROWN",
         "STATUE"
-      ]
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C6"
     },
     {
       "code": "V_MAURETANIA",
       "name": "Làng Mauretania",
       "kind": "VILLAGE",
-      "x": 1512,
-      "y": 608,
+      "x": 344,
+      "y": 784,
       "goods": [
         "SILVER",
         "CROWN"
@@ -7819,8 +8358,8 @@
       "code": "V_CARTHAGO",
       "name": "Làng Carthago",
       "kind": "VILLAGE",
-      "x": 1632,
-      "y": 592,
+      "x": 724,
+      "y": 892,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -7830,8 +8369,8 @@
       "code": "V_LIBYA",
       "name": "Làng Libya",
       "kind": "VILLAGE",
-      "x": 1736,
-      "y": 640,
+      "x": 632,
+      "y": 1012,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -7841,8 +8380,8 @@
       "code": "V_GHANA",
       "name": "Làng Ghana",
       "kind": "VILLAGE",
-      "x": 1480,
-      "y": 768,
+      "x": 208,
+      "y": 1276,
       "goods": [
         "LINEN",
         "COTTON"
@@ -7852,8 +8391,8 @@
       "code": "V_MALI",
       "name": "Làng Mali",
       "kind": "VILLAGE",
-      "x": 1616,
-      "y": 760,
+      "x": 296,
+      "y": 1048,
       "goods": [
         "POEM",
         "COTTON"
@@ -7863,8 +8402,8 @@
       "code": "V_ANATOLIA",
       "name": "Làng Anatolia",
       "kind": "VILLAGE",
-      "x": 1864,
-      "y": 488,
+      "x": 792,
+      "y": 640,
       "goods": [
         "CORAL",
         "AGATE"
@@ -7874,8 +8413,8 @@
       "code": "V_ARMENIA",
       "name": "Làng Armenia",
       "kind": "VILLAGE",
-      "x": 1984,
-      "y": 432,
+      "x": 1200,
+      "y": 676,
       "goods": [
         "CROWN",
         "STATUE"
@@ -7885,8 +8424,8 @@
       "code": "V_LEVANT",
       "name": "Làng Levant",
       "kind": "VILLAGE",
-      "x": 1912,
-      "y": 568,
+      "x": 988,
+      "y": 772,
       "goods": [
         "SILVER",
         "CROWN"
@@ -7896,8 +8435,8 @@
       "code": "V_ARABIA",
       "name": "Làng Ả Rập",
       "kind": "VILLAGE",
-      "x": 1968,
-      "y": 672,
+      "x": 1504,
+      "y": 1064,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -7907,8 +8446,8 @@
       "code": "V_YEMEN",
       "name": "Làng Yemen",
       "kind": "VILLAGE",
-      "x": 2024,
-      "y": 744,
+      "x": 1140,
+      "y": 1124,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -7918,8 +8457,8 @@
       "code": "V_SIBERIA_TAY",
       "name": "Làng Tây Siberia",
       "kind": "VILLAGE",
-      "x": 2240,
-      "y": 184,
+      "x": 1596,
+      "y": 188,
       "goods": [
         "LINEN",
         "COTTON"
@@ -7929,8 +8468,8 @@
       "code": "V_SIBERIA_TRUNG",
       "name": "Làng Trung Siberia",
       "kind": "VILLAGE",
-      "x": 2472,
-      "y": 168,
+      "x": 2156,
+      "y": 108,
       "goods": [
         "POEM",
         "COTTON"
@@ -7940,8 +8479,8 @@
       "code": "V_SIBERIA_DONG",
       "name": "Làng Đông Siberia",
       "kind": "VILLAGE",
-      "x": 2736,
-      "y": 200,
+      "x": 2352,
+      "y": 160,
       "goods": [
         "CORAL",
         "AGATE"
@@ -7951,8 +8490,8 @@
       "code": "V_VIEN_DONG",
       "name": "Làng Viễn Đông",
       "kind": "VILLAGE",
-      "x": 3016,
-      "y": 168,
+      "x": 2428,
+      "y": 160,
       "goods": [
         "CROWN",
         "STATUE"
@@ -7962,8 +8501,8 @@
       "code": "V_DOT_QUYET",
       "name": "Làng Đột Quyết",
       "kind": "VILLAGE",
-      "x": 2296,
-      "y": 344,
+      "x": 1880,
+      "y": 232,
       "goods": [
         "SILVER",
         "CROWN"
@@ -7973,8 +8512,8 @@
       "code": "V_TAY_VUC",
       "name": "Làng Tây Vực",
       "kind": "VILLAGE",
-      "x": 2320,
-      "y": 464,
+      "x": 2076,
+      "y": 292,
       "goods": [
         "VIOLIN",
         "WHISKY"
@@ -7984,8 +8523,8 @@
       "code": "V_TAY_TANG",
       "name": "Làng Tây Tạng",
       "kind": "VILLAGE",
-      "x": 2368,
-      "y": 568,
+      "x": 2260,
+      "y": 672,
       "goods": [
         "WALNUT",
         "AMBER"
@@ -7995,8 +8534,8 @@
       "code": "V_HUNG_NO",
       "name": "Làng Hung Nô",
       "kind": "VILLAGE",
-      "x": 2424,
-      "y": 344,
+      "x": 2160,
+      "y": 184,
       "goods": [
         "LINEN",
         "COTTON"
@@ -8006,8 +8545,8 @@
       "code": "V_CAO_LY",
       "name": "Làng Cao Ly",
       "kind": "VILLAGE",
-      "x": 2712,
-      "y": 504,
+      "x": 2996,
+      "y": 404,
       "goods": [
         "POEM",
         "COTTON"
@@ -8017,8 +8556,8 @@
       "code": "V_PHU_TANG",
       "name": "Làng Phù Tang",
       "kind": "VILLAGE",
-      "x": 2832,
-      "y": 488,
+      "x": 3104,
+      "y": 280,
       "goods": [
         "CORAL",
         "AGATE"
@@ -8028,12 +8567,155 @@
       "code": "V_NAM_DUONG",
       "name": "Làng Nam Dương",
       "kind": "VILLAGE",
-      "x": 2576,
-      "y": 936,
+      "x": 2324,
+      "y": 1080,
       "goods": [
         "CROWN",
         "STATUE"
       ]
+    },
+    {
+      "code": "C_WORLD_R3",
+      "name": "Uppsala",
+      "kind": "CITY",
+      "x": 764,
+      "y": 237,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "ROME",
+      "mapId": "R3"
+    },
+    {
+      "code": "C_WORLD_R4",
+      "name": "Berlin",
+      "kind": "CITY",
+      "x": 1027,
+      "y": 275,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "ROME",
+      "mapId": "R4"
+    },
+    {
+      "code": "C_WORLD_R6",
+      "name": "Sirmium",
+      "kind": "CITY",
+      "x": 1187,
+      "y": 470,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "ROME",
+      "mapId": "R6"
+    },
+    {
+      "code": "C_WORLD_E4",
+      "name": "Mbanza Kongo",
+      "kind": "CITY",
+      "x": 775,
+      "y": 1430,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E4"
+    },
+    {
+      "code": "C_WORLD_E6",
+      "name": "Great Zimbabwe",
+      "kind": "CITY",
+      "x": 890,
+      "y": 1596,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E6"
+    },
+    {
+      "code": "C_WORLD_E7",
+      "name": "Mapungubwe",
+      "kind": "CITY",
+      "x": 850,
+      "y": 1770,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "EGYPT",
+      "mapId": "E7"
+    },
+    {
+      "code": "C_WORLD_P2",
+      "name": "Balkh",
+      "kind": "CITY",
+      "x": 2008,
+      "y": 474,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P2"
+    },
+    {
+      "code": "C_WORLD_P4",
+      "name": "Taxila",
+      "kind": "CITY",
+      "x": 1975,
+      "y": 680,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P4"
+    },
+    {
+      "code": "C_WORLD_P7",
+      "name": "Ujjain",
+      "kind": "CITY",
+      "x": 1897,
+      "y": 1080,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "PERSIA",
+      "mapId": "P7"
+    },
+    {
+      "code": "C_WORLD_C1",
+      "name": "Thượng Kinh",
+      "kind": "CITY",
+      "x": 2650,
+      "y": 317,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C1"
+    },
+    {
+      "code": "C_WORLD_C2",
+      "name": "Liêu Dương",
+      "kind": "CITY",
+      "x": 2937,
+      "y": 308,
+      "goods": [
+        "POEM",
+        "COTTON"
+      ],
+      "civilization": "ZHONGGUO",
+      "mapId": "C2"
     }
   ]
 }

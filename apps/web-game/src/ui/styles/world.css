@@ -257,3 +257,11 @@
 .world-zone-sent { color: var(--gilt-bright); font-weight: 600; }
 .world-zone-confirm { display: flex; gap: var(--space-1); }
 .world-zone-confirm .world-attack { flex: 1; }
+
+/* Approved 80-region atlas: codes remain readable before city names appear on zoom. */
+.world-region-code { position: absolute; transform: translate(-50%, -50%); pointer-events: none; color: #fff9e5; font: 700 var(--step-small) var(--font-display); text-shadow: 0 1px 3px #171b13, 0 0 3px #171b13; z-index: 2; }
+.world-layer:not(.show-region-codes) .world-region-code { display: none; }
+.world-layer.show-region-codes :is(.world-city, .world-place.siege-city, .world-zone:not(.at-war)) { display: none; }
+.hide-labels .world-region-code { display: none; }
+.world-owner-button[data-owner='CONTESTED'] .world-swatch { background-image: none; }
+.world-map-overlay[data-map-mode='political'] .world-terrain { filter: none; }

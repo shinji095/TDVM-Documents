@@ -679,6 +679,7 @@
     "ui/civilization-zhongguo.webp",
     "ui/hero-bronze-frame.webp",
     "world-art-manifest.json",
+    "world/city-review.json",
     "world/detail/actors.json",
     "world/detail/barbarian.webp",
     "world/detail/boar.webp",
@@ -690,6 +691,7 @@
     "world/regions.png",
     "world/terrain-realistic.webp",
     "world/terrain.webp",
+    "world/territories-overview.webp",
     "world/world.json"
   ]
 }

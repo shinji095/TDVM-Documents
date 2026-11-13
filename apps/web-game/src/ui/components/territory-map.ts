@@ -1,7 +1,7 @@
 /** Political ownership is a live data layer; never bake it into the terrain artwork. */
 export const TERRITORY_COLORS: Record<string, [number, number, number]> = {
   ROME: [190, 60, 48], EGYPT: [46, 139, 196], PERSIA: [220, 164, 48],
-  ZHONGGUO: [60, 159, 112], CONTESTED: [112, 92, 119], WILD: [74, 84, 85],
+  ZHONGGUO: [98, 105, 103], CONTESTED: [82, 120, 42], WILD: [74, 84, 85],
 };
 export interface TerritoryRegion { code: number; province: string; owner: string }
 export interface TerritoryView {
@@ -22,7 +22,6 @@ export function territoryPixels(ids: Uint8ClampedArray, width: number, height: n
     const owner = owners[code] ?? 'WILD';
     let [r, g, b] = TERRITORY_COLORS[owner] ?? TERRITORY_COLORS.WILD;
     let alpha = view.mode === 'political' ? 222 : 54;
-    if (owner === 'CONTESTED' && (x + y) % 20 < 3) { r = 208; g = 189; b = 155; }
     if (owner === 'WILD') alpha = view.mode === 'political' ? 160 : 18;
     const selected = code === view.hovered || code === view.pinned;
     if (selected) { r += (255-r)*.3; g += (246-g)*.3; b += (217-b)*.3; alpha = Math.max(alpha, 190); }
@@ -36,9 +35,9 @@ export function territoryPixels(ids: Uint8ClampedArray, width: number, height: n
       if (near && near !== code) plot = true;
     }
     if (outer) { r = 27; g = 30; b = 26; alpha = 240; }
-    if (boundary) { r = 255; g = 226; b = 162; alpha = 255; }
+    if (boundary) { r = 249; g = 242; b = 214; alpha = 255; }
     if (!outer && ((view.provinceBorders && provincial) || (view.plotBorders && plot))) {
-      r = 246; g = 230; b = 193; alpha = view.plotBorders ? 100 : 150;
+      r = 249; g = 242; b = 214; alpha = 255;
     }
     output[offset] = r; output[offset+1] = g; output[offset+2] = b; output[offset+3] = alpha;
   }

@@ -21,6 +21,7 @@ export default defineConfig({
         soldierReview: resolve(__dirname, 'soldier-review.html'),
         interfaceReview: resolve(__dirname, 'interface-review.html'),
         battleReview: resolve(__dirname, 'battle-review.html'),
+        worldReview: resolve(__dirname, 'world-review.html'),
       },
     },
   },

@@ -582,8 +582,8 @@ describe('city sieges', () => {
   const famous = siegeCity(config, 'C_LONDINIUM');
 
   it('describes every famous city and capital from the trade map', () => {
-    expect(config.sieges.cities).toHaveLength(17);
-    expect(famous).toMatchObject({ name: 'Londinium', civilization: 'ROME', size: 'FAMOUS' });
+    expect(config.sieges.cities).toHaveLength(28);
+    expect(famous).toMatchObject({ name: 'Tarraco', civilization: 'ROME', size: 'FAMOUS' });
     expect(siegeCity(config, 'C_ROMA').size).toBe('CAPITAL');
     expect(siegeCity(config, 'NOWHERE')).toBeNull();
     expect(siegeHolder(config, 'C_CAIRO', null)).toBe('EGYPT');

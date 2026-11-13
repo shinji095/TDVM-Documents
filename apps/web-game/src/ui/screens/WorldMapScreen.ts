@@ -45,10 +45,11 @@ const CITY_ZOOM = 2.2;
 const CITY_NAME_ZOOM = 5;
 const GRID_ZOOM = 6;
 const FOCUS_ZOOM = 3.5;
-const SAVED_PLACES_KEY = 'civ.savedPlaces';
+const SAVED_PLACES_KEY = 'civ.savedPlaces.v3';
 const REGION_ICONS: Record<ResourceCode, IconName> = { WOOD: 'resource-wood', STONE: 'resource-stone', FOOD: 'resource-food', GOLD: 'resource-gold' };
 
 interface Region {
+  mapId?: string;
   code: number;
   name: string;
   /** Id of the named province this region was cut from. */
@@ -57,6 +58,7 @@ interface Region {
 }
 
 interface Province {
+  mapId?: string;
   id: string;
   name: string;
   owner: string;
@@ -382,7 +384,7 @@ export class WorldMapScreen {
     const output = context.createImageData(width, height);
     output.data.set(territoryPixels(ids, width, height, this.regions.values(), {
       mode: this.mapMode, hovered: this.hovered, pinned: this.pinned, focusedOwner: this.focusedOwner,
-      provinceBorders: this.zoom >= REGION_LABEL_ZOOM, plotBorders: this.zoom >= GRID_ZOOM,
+      provinceBorders: true, plotBorders: this.zoom >= GRID_ZOOM,
     }));
     context.putImageData(output, 0, 0);
   }
@@ -399,8 +401,9 @@ export class WorldMapScreen {
       node.style.top = `${y * 100}%`;
       this.layer.insertBefore(node, this.tint);
     };
-    ornament('world-compass', COMPASS_SVG, 0.115, 0.78);
+    ornament('world-compass', COMPASS_SVG, 0.88, 0.82);
     for (const province of world.provinces) {
+      if (province.mapId) place(el('div', { className: 'world-region-code', text: province.mapId }), province.x, province.y);
       place(el('div', { className: 'world-region-label', text: province.name }), province.x, province.y);
     }
     for (const label of world.labels) {
@@ -514,7 +517,7 @@ export class WorldMapScreen {
       if (!region) continue;
       const x = zone?.x ?? Math.floor(province.x * this.world.grid.width);
       const y = zone?.y ?? Math.floor(province.y * this.world.grid.height);
-      add({ key: `province-${province.id}`, name: province.name, kind: zone ? 'zones' : 'territories', owner: region.owner, x, y,
+      add({ key: `province-${province.id}`, name: `${province.mapId ? province.mapId + ' · ' : ''}${province.name}`, kind: zone ? 'zones' : 'territories', owner: region.owner, x, y,
         note: zone?.war ? t('Có tuyên chiến') : zone?.owner?.guildName, war: Boolean(zone?.war),
         select: () => { this.pinnedTile = { x, y }; this.pin(region); } });
     }
@@ -652,7 +655,7 @@ export class WorldMapScreen {
     if(this.detailActive) viewport=this.detailMap.bounds;
     const stamp = JSON.stringify(markers);
     if (stamp === this.minimapStamp) this.minimap.setViewport(viewport);
-    else { this.minimapStamp = stamp; this.minimap.setData({ width, height, backgroundUrl: `${WORLD_URL}terrain-realistic.webp`, markers, viewport }); }
+    else { this.minimapStamp = stamp; this.minimap.setData({ width, height, backgroundUrl: `${WORLD_URL}territories-overview.webp`, markers, viewport }); }
   }
 
   private get detailActive(){return this.preferredPresentation==='detail'&&this.zoom>=REGION_ZOOM;}
@@ -688,6 +691,7 @@ export class WorldMapScreen {
     this.layer.style.transform = `translate(-50%, -50%) translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
     this.layer.style.setProperty('--map-zoom', String(this.zoom));
     this.layer.classList.toggle('show-regions', this.zoom >= (rect.width < 620 ? CITY_NAME_ZOOM : REGION_LABEL_ZOOM));
+    this.layer.classList.toggle('show-region-codes', !detail && this.zoom < REGION_LABEL_ZOOM);
     this.layer.classList.toggle('show-grid', this.zoom >= GRID_ZOOM);
     this.layer.classList.toggle('show-region', this.zoom >= REGION_ZOOM);
     const scope: MapScope = 'world';
@@ -713,7 +717,7 @@ export class WorldMapScreen {
     const code = region?.code ?? 0;
     if (region) {
       const rect = this.stage.getBoundingClientRect();
-      this.tooltip.textContent = `${region.name} · ${OWNERS[region.owner].name}`;
+      this.tooltip.textContent = `${region.mapId ? region.mapId + ' · ' : ''}${region.name} · ${OWNERS[region.owner].name}`;
       this.tooltip.style.left = `${Math.max(0, Math.min(clientX - rect.left + 14, rect.width - this.tooltip.offsetWidth - 8))}px`;
       this.tooltip.style.top = `${Math.max(0, Math.min(clientY - rect.top + 14, rect.height - 40))}px`;
     }
@@ -988,7 +992,7 @@ export class WorldMapScreen {
 
   get chrome() { return { minimap: this.minimap.element, tools: this.element.querySelector<HTMLElement>('.world-dock-commands')!, people: this.element.querySelector<HTMLDetailsElement>('.world-people')! }; }
 
-  private cameraKey() { return this.me ? `civ.worldCamera.v2.${this.ownCiv}.${this.me.x}:${this.me.y}` : null; }
+  private cameraKey() { return this.me ? `civ.worldCamera.v3.${this.ownCiv}.${this.me.x}:${this.me.y}` : null; }
 
   private restoreCamera() {
     const key = this.cameraKey();
