@@ -1,4 +1,5 @@
 import { clamp } from './math';
+import { terrainCrossing, terrainRoute } from './terrain';
 import type { BattleState, Squad } from './types';
 
 /**
@@ -38,6 +39,7 @@ export function aimPoint(target: Squad, x: number, y: number): { x: number; y: n
  * at all. A step is far shorter than a wall is thick, so none can hop through one.
  */
 export function settle(state: BattleState, x0: number, y0: number, x1: number, y1: number): { x: number; y: number } {
+  if (state.rules.terrain && terrainCrossing(state.rules, { x: x0, y: y0 }, { x: x1, y: y1 })) return { x: x0, y: y0 };
   const wall = barrierAt(state, x1, y1);
   if (!wall) return { x: x1, y: y1 };
   const half = thickness(state);
@@ -92,5 +94,5 @@ export function route(state: BattleState, squad: Squad, tx: number, ty: number):
     const breach = gate ?? blocker;
     return { x: line + from * half, y: gate ? gate.y : crossing, wall: breach };
   }
-  return { x: tx, y: ty };
+  return state.rules.terrain ? terrainRoute(state, squad, { x: tx, y: ty }) : { x: tx, y: ty };
 }

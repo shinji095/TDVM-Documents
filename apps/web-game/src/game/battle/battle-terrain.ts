@@ -1,0 +1,94 @@
+import { terrainAreas, type BattleRules } from '@tdvm/battle-engine';
+
+const TERRAIN = {
+  plains: { file: 'roman/field.webp', shade: '#111b1722', ground: ['#24402e', '#2f4a2c', '#40382a'] },
+  desert: { file: 'egypt/field.webp', shade: '#39271028', ground: ['#695038', '#9a7850', '#745438'] },
+  highlands: { file: 'persia/field.webp', shade: '#231a2026', ground: ['#4b3734', '#795444', '#524139'] },
+  river: { file: 'zhongguo/field.webp', shade: '#13271c29', ground: ['#233f39', '#43543a', '#434b30'] },
+  siege: { file: 'roman/siege-field.webp', shade: '#17171524', ground: ['#332c24', '#655644', '#4a4032'] },
+  camp: { file: 'npc/camp.webp', shade: '#1f271222', ground: ['#444934', '#65654a', '#443a2e'] },
+  hunt: { file: 'npc/hunt.webp', shade: '#172c2022', ground: ['#364e32', '#596843', '#3e4c34'] },
+  boss: { file: 'npc/boss.webp', shade: '#26202818', ground: ['#38393d', '#56514b', '#302c31'] },
+} as const;
+
+export type BattleTerrain = keyof typeof TERRAIN;
+
+export function loadBattleTerrain(terrain: BattleTerrain) {
+  const { file, shade, ground } = TERRAIN[terrain];
+  const image = new Image();
+  image.src = `/assets/battle/${file}`;
+  return { image, shade, ground };
+}
+
+
+export function drawTerrainFeatures(
+  c: CanvasRenderingContext2D,
+  rules: BattleRules,
+  { scale, offsetX, offsetY, ratio }: { scale: number; offsetX: number; offsetY: number; ratio: number },
+) {
+  c.save();
+  for (const area of terrainAreas(rules)) {
+    const x = offsetX + area.left * scale, y = offsetY + area.top * scale;
+    const w = (area.right - area.left) * scale, h = (area.bottom - area.top) * scale;
+    if (area.kind === 'slope') {
+      const grade = c.createLinearGradient(x, y, x + w, y);
+      grade.addColorStop(0, '#e0ba7724');
+      grade.addColorStop(1, '#34251472');
+      c.fillStyle = grade;
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = '#e8cb8a55';
+      c.lineWidth = ratio;
+      for (let row = 1; row < 5; row++) {
+        const sy = y + h * row / 5;
+        c.beginPath();
+        c.moveTo(x + w * 0.08, sy);
+        c.quadraticCurveTo(x + w * 0.5, sy - h * 0.15, x + w * 0.94, sy);
+        c.stroke();
+      }
+    } else if (area.kind === 'rock') {
+      c.fillStyle = '#38362ac9';
+      c.fillRect(x, y, w, h);
+    } else {
+      const water = c.createLinearGradient(x, y, x + w, y);
+      water.addColorStop(0, '#587d73');
+      water.addColorStop(0.22, '#2f6267');
+      water.addColorStop(0.72, '#244d58');
+      water.addColorStop(1, '#709081');
+      c.fillStyle = water;
+      c.fillRect(x, y, w, h);
+      c.strokeStyle = '#a1cdba58';
+      c.lineWidth = ratio;
+      for (let i = 1; i < 13; i++) {
+        const sy = y + h * i / 13;
+        c.beginPath();
+        c.moveTo(x + w * (i % 2 ? 0.14 : 0.35), sy);
+        c.quadraticCurveTo(x + w * 0.55, sy - h * 0.023, x + w * 0.84, sy + h * 0.015);
+        c.stroke();
+      }
+    }
+  }
+  const river = terrainAreas(rules).filter((area) => area.kind === 'water');
+  if (river.length === 2) {
+    const [upstream, downstream] = river;
+    const x = offsetX + upstream.left * scale, y = offsetY + upstream.bottom * scale;
+    const w = (upstream.right - upstream.left) * scale, h = (downstream.top - upstream.bottom) * scale;
+    const shallows = c.createLinearGradient(x, y, x + w, y);
+    shallows.addColorStop(0, '#a18e62a0');
+    shallows.addColorStop(0.5, '#d4bd83ab');
+    shallows.addColorStop(1, '#a18e62a0');
+    c.fillStyle = shallows;
+    c.fillRect(x, y, w, h);
+    c.strokeStyle = '#e0d6a2a0';
+    c.lineWidth = ratio;
+    c.strokeRect(x, y, w, h);
+    for (let i = 0; i < 5; i++) {
+      const pebbleX = x + w * (i + 1) / 6;
+      const pebbleY = y + h * (i % 2 ? 0.62 : 0.42);
+      c.fillStyle = '#746b4e80';
+      c.beginPath();
+      c.ellipse(pebbleX, pebbleY, 3 * ratio, 1.6 * ratio, -0.2, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  c.restore();
+}

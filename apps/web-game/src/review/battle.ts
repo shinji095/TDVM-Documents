@@ -1,8 +1,10 @@
 import {
   ATTACKER, DEFENDER, DEFAULT_RULES, createBattle, outcomeOf, resumeBattle, stateHash, step,
-  type BattleSetup, type BattleState, type Command, type SquadSetup,
+  type BattleSetup, type BattleState, type Command, type EncounterTerrain, type SquadSetup,
 } from '@tdvm/battle-engine';
 import type { BattleTransport, Checkpoint } from '../game/battle/battle-session';
+import type { BattleArtCivilization } from '../game/battle/battle-art';
+import type { BattleTerrain } from '../game/battle/battle-terrain';
 import { BattlefieldScreen } from '../ui/screens/BattlefieldScreen';
 import { BattleChoiceModal } from '../ui/modals/BattleChoiceModal';
 import { BattleResultModal } from '../ui/modals/BattleResultModal';
@@ -28,27 +30,124 @@ const rules = {
     ARCHER: { FOOT: 1250, CAVALRY: 800, SIEGE: 800 }, CAVALRY: { FOOT: 1250, PIKE: 800, ARCHER: 1250, SIEGE: 1500 },
   },
 };
-const SCENARIOS: Record<string, { name: string; attacker: SquadSetup[]; defender: SquadSetup[] }> = {
+type Scenario = {
+  name: string;
+  attacker: SquadSetup[];
+  defender: SquadSetup[];
+  art?: readonly [BattleArtCivilization, BattleArtCivilization];
+  terrain?: BattleTerrain;
+  encounter?: EncounterTerrain;
+};
+
+function civilizationBattle(
+  civilization: BattleArtCivilization,
+  name: string,
+  terrain: BattleTerrain,
+  specials: [SquadSetup, SquadSetup],
+): Scenario {
+  return {
+    name: 'Quân La Mã',
+    art: [civilization, 'roman'],
+    terrain,
+    attacker: [
+      { ...unit('INFANTRY', 'FOOT', 120, 100, 20, 15, `Bộ binh ${name}`), x: 650, y: 395 },
+      { ...unit('PIKE_GUARD', 'PIKE', 72, 243, 40, 17, `Giáo binh Cận vệ ${name}`), x: 680, y: 645 },
+      { ...unit('ARCHER_ELITE', 'ARCHER', 84, 80, 38, 8, `Cung thủ Tinh nhuệ ${name}`), x: 370, y: 530 },
+      { ...unit('CAVALRY_IMPERIAL', 'CAVALRY', 30, 488, 50, 30, `Kỵ binh Hoàng gia ${name}`), x: 615, y: 950 },
+      { ...specials[0], x: 365, y: 220 },
+      { ...specials[1], x: 355, y: 820 },
+    ],
+    defender: [
+      { ...unit('INFANTRY', 'FOOT', 150, 100, 20, 15, 'Lính lê dương'), x: 1410, y: 520 },
+      { ...unit('PIKE_GUARD', 'PIKE', 105, 243, 40, 17), x: 1400, y: 765 },
+      { ...unit('ARCHER_ELITE', 'ARCHER', 110, 80, 38, 8), x: 1640, y: 590 },
+      { ...unit('CAVALRY_IMPERIAL', 'CAVALRY', 48, 488, 50, 30), x: 1480, y: 285 },
+    ],
+  };
+}
+
+const SCENARIOS: Record<string, Scenario> = {
+  roman: {
+    art: ['roman', 'roman'],
+    name: 'Quân địch',
+    attacker: [
+      { ...unit('INFANTRY', 'FOOT', 120, 100, 20, 15, 'Lính lê dương'), x: 590, y: 570 },
+      { ...unit('ARCHER_ELITE', 'ARCHER', 84, 80, 38, 8, 'Cung thủ Tinh nhuệ'), x: 390, y: 755 },
+      { ...unit('PIKE_GUARD', 'PIKE', 92, 243, 40, 17, 'Giáo binh Cận vệ'), x: 605, y: 370 },
+      { ...unit('CAVALRY_IMPERIAL', 'CAVALRY', 54, 488, 50, 30, 'Kỵ binh Hoàng gia'), x: 495, y: 965 },
+    ],
+    defender: [
+      { ...unit('INFANTRY', 'FOOT', 110, 100, 20, 15, 'Lính lê dương'), x: 1410, y: 630 },
+      { ...unit('ARCHER', 'ARCHER', 78, 60, 25, 5, 'Cung thủ La Mã'), x: 1610, y: 445 },
+      { ...unit('PIKE', 'PIKE', 88, 100, 25, 8, 'Giáo binh La Mã'), x: 1395, y: 830 },
+      { ...unit('CAVALRY', 'CAVALRY', 49, 150, 30, 10, 'Kỵ binh La Mã'), x: 1505, y: 235 },
+    ],
+  },
+  'roman-special': {
+    art: ['roman', 'roman'],
+    name: 'Quân địch',
+    attacker: [
+      { ...unit('GLADIATOR', 'FOOT', 38, 750, 225, 36), x: 690, y: 520 },
+      { ...unit('ARMORED_KNIGHT', 'CAVALRY', 26, 938, 150, 75), x: 560, y: 865 },
+      { ...unit('GIANT_CROSSBOW', 'SIEGE', 12, 180, 40, 8), x: 560, y: 325, buildingDamage: 30 },
+      { ...unit('TREBUCHET', 'SIEGE', 10, 260, 30, 15), x: 390, y: 695, buildingDamage: 150 },
+    ],
+    defender: [
+      { ...unit('GLADIATOR', 'FOOT', 34, 750, 225, 36), x: 1310, y: 675 },
+      { ...unit('ARMORED_KNIGHT', 'CAVALRY', 25, 938, 150, 75), x: 1440, y: 335 },
+      { ...unit('GIANT_CROSSBOW', 'SIEGE', 11, 180, 40, 8), x: 1440, y: 870, buildingDamage: 30 },
+      { ...unit('TREBUCHET', 'SIEGE', 9, 260, 30, 15), x: 1610, y: 505, buildingDamage: 150 },
+    ],
+  },
+  egypt: civilizationBattle('egypt', 'Ai Cập', 'desert', [
+    unit('CHARIOT', 'CAVALRY', 18, 1125, 225, 75),
+    unit('ANUBIS_GUARD', 'PIKE', 24, 750, 150, 36),
+  ]),
+  persia: civilizationBattle('persia', 'Ba Tư', 'highlands', [
+    unit('WAR_ELEPHANT', 'CAVALRY', 15, 1312, 236, 45),
+    unit('MUSLIM_CAVALIER', 'FOOT', 22, 938, 173, 75),
+  ]),
+  zhongguo: civilizationBattle('zhongguo', 'Trung Hoa', 'river', [
+    unit('MANGUDAI', 'CAVALRY', 18, 1125, 132, 75),
+    unit('CHU_KO_NU', 'ARCHER', 24, 750, 150, 40),
+  ]),
   mixed: {
+    art: ['roman', 'roman'],
+    encounter: 'camp',
     name: 'Trại Cướp Đồi Sói (Lv.6)',
     attacker: [unit('INFANTRY', 'FOOT', 160, 100, 20, 15), unit('PIKE', 'PIKE', 120, 100, 25, 8), unit('ARCHER', 'ARCHER', 140, 60, 25, 5), unit('CAVALRY', 'CAVALRY', 60, 150, 30, 10)],
     defender: [unit('INFANTRY', 'FOOT', 150, 100, 20, 15), unit('ARCHER', 'ARCHER', 120, 60, 25, 5), unit('CAVALRY', 'CAVALRY', 70, 150, 30, 10), unit('WILD_WOLF', 'MONSTER', 90, 84, 42, 9, 'Sói Hoang')],
   },
   small: {
+    art: ['roman', 'roman'],
+    encounter: 'hunt',
     name: 'Bầy Heo Rừng (Lv.1)',
     attacker: [unit('INFANTRY', 'FOOT', 40, 100, 20, 15), unit('ARCHER', 'ARCHER', 30, 60, 25, 5)],
     defender: [unit('SMALL_BOAR', 'MONSTER', 45, 49, 40, 6, 'Heo Rừng Nhỏ')],
   },
+  boss: {
+    art: ['roman', 'roman'],
+    encounter: 'boss',
+    name: 'Hang Vua Sói',
+    attacker: [unit('INFANTRY_GUARD', 'FOOT', 115, 243, 40, 17), unit('PIKE_GUARD', 'PIKE', 96, 243, 40, 17), unit('ARCHER_ELITE', 'ARCHER', 125, 80, 38, 8)],
+    defender: [unit('KING_OF_WOLVES', 'MONSTER', 1, 5000, 180, 30, 'Vua Sói'), unit('WILD_WOLF', 'MONSTER', 65, 84, 42, 9, 'Sói Hoang')],
+  },
   heroes: {
+    art: ['zhongguo', 'zhongguo'],
+    terrain: 'river',
     name: 'Thành Lạc Dương (Lv.18)',
     attacker: [
-      unit('INFANTRY', 'FOOT', 160, 100, 20, 15), unit('ARCHER', 'ARCHER', 120, 60, 25, 5), unit('CAVALRY', 'CAVALRY', 60, 150, 30, 10),
+      { ...unit('INFANTRY', 'FOOT', 160, 100, 20, 15), x: 660, y: 540 },
+      { ...unit('ARCHER', 'ARCHER', 120, 60, 25, 5), x: 480, y: 720 },
+      { ...unit('CAVALRY', 'CAVALRY', 60, 150, 30, 10), x: 595, y: 855 },
       {
-        code: 'HERO', troopType: 'HERO', quantity: 20, hp: 300, attack: 50, defense: 27, heroId: 'review-hero', name: 'Triệu Vân', mp: 150, maxMp: 180,
+        code: 'HERO', troopType: 'HERO', quantity: 20, hp: 300, attack: 50, defense: 27, heroId: 'review-hero', name: 'Triệu Vân', mp: 200, maxMp: 200,
+        x: 570, y: 690,
         skills: [
           { code: 'CHARGE', name: 'Xung Phong', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 180, defensePermille: 0, healPermille: 0 },
-          { code: 'FIELD_MEDIC', name: 'Quân Y', mp: 100, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 0, healPermille: 150 },
-          { code: 'VOLLEY', name: 'Tên Mưa', mp: 60, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 300, defensePermille: 0, healPermille: 0, troop: 'ARCHER' },
+          { code: 'FIELD_MEDIC', name: 'Quân Y', mp: 60, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 0, healPermille: 150 },
+          { code: 'VOLLEY', name: 'Tên Mưa', mp: 50, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 300, defensePermille: 0, healPermille: 0, troop: 'ARCHER' },
+          { code: 'IRON_WALL', name: 'Thiết Bích', mp: 50, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 150, healPermille: 0 },
         ],
       },
     ],
@@ -61,6 +160,8 @@ const SCENARIOS: Record<string, { name: string; attacker: SquadSetup[]; defender
     ],
   },
   siege: {
+    art: ['roman', 'roman'],
+    terrain: 'siege',
     name: 'Thành Lutetia',
     attacker: [
       { ...unit('TREBUCHET', 'SIEGE', 40, 260, 30, 15), buildingDamage: 150 },
@@ -80,6 +181,8 @@ const SCENARIOS: Record<string, { name: string; attacker: SquadSetup[]; defender
     ],
   },
   outnumbered: {
+    art: ['roman', 'roman'],
+    encounter: 'camp',
     name: 'Đồn Lính Đánh Thuê (Lv.12)',
     attacker: [unit('INFANTRY', 'FOOT', 60, 100, 20, 15), unit('CAVALRY', 'CAVALRY', 30, 150, 30, 10)],
     defender: [unit('PIKE_ELITE', 'PIKE', 200, 157, 35, 13), unit('ARCHER_ELITE', 'ARCHER', 160, 80, 38, 8), unit('INFANTRY_ELITE', 'FOOT', 180, 157, 30, 18)],
@@ -87,7 +190,7 @@ const SCENARIOS: Record<string, { name: string; attacker: SquadSetup[]; defender
 };
 
 /** Plays the API: keeps its own copy of the battle and only moves it by replaying what it is sent. */
-function localServer(setup: BattleSetup, name: string): { first: Checkpoint & { deadlineAt: string }; transport: BattleTransport } {
+function localServer(setup: BattleSetup, name: string, title?: string): { first: Checkpoint & { deadlineAt: string }; transport: BattleTransport } {
   let state: BattleState = createBattle(setup);
   let done = false;
   const report = (): InitiateBattleResponse => {
@@ -95,6 +198,7 @@ function localServer(setup: BattleSetup, name: string): { first: Checkpoint & { 
     const lost = (side: typeof outcome.attacker) => side.units.map((entry) => ({ unitCode: entry.code, lost: entry.lost }));
     return {
       battleId: 'review', result: outcome.result, totalRounds: 0, npcEnemy: { name, level: 0 },
+      title,
       casualties: { attacker: lost(outcome.attacker), defender: lost(outcome.defender) },
       reward: outcome.result === 'VICTORY' ? { wood: '1200', food: '900', gold: '150' } : null,
     };
@@ -126,13 +230,21 @@ function run() {
   modal?.destroy();
   screen = modal = null;
   const chosen = SCENARIOS[scenario.value];
-  const setup: BattleSetup = { seed: `review-${scenario.value}`, attacker: chosen.attacker, defender: chosen.defender, rules };
+  const scenarioName = scenario.selectedOptions[0].text;
+  document.body.setAttribute('data-civ', (chosen.art?.[0] ?? 'roman').toUpperCase());
+  const setup: BattleSetup = {
+    seed: `review-${scenario.value}`, attacker: chosen.attacker, defender: chosen.defender,
+    rules: chosen.encounter ? { ...rules, terrain: chosen.encounter } : rules,
+  };
   const enter = () => {
-    const server = localServer(setup, chosen.name);
+    const title = chosen.art && scenario.value !== 'siege' ? `Kết quả trận chiến · ${scenarioName}` : undefined;
+    const server = localServer(setup, chosen.name, title);
     screen = new BattlefieldScreen({
       enemyName: chosen.name,
       battle: server.first,
       transport: server.transport,
+      artCivilizations: chosen.art,
+      terrain: chosen.terrain,
       onEnd: (_result, report) => {
         screen?.destroy();
         screen = null;

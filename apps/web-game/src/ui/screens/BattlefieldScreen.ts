@@ -1,5 +1,9 @@
-import { ATTACKER, type Side, canCast, headCount, isActive, isBarrier, profileOf, stepToward, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
+import { ATTACKER, type Side, aimPoint, canCast, headCount, isActive, isBarrier, profileOf, route, skillTargets, stepToward, terrainBlocked, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
 import { BattleSession, type BattleDriver, type BattleTransport, type Checkpoint } from '../../game/battle/battle-session';
+import { BattleArt, isImperialTroop, type BattleArtCivilization } from '../../game/battle/battle-art';
+import { drawTerrainFeatures, loadBattleTerrain, type BattleTerrain } from '../../game/battle/battle-terrain';
+import { BattleSkillEffects, skillEffectKind, skillEffectStyle } from '../../game/battle/battle-skill-effects';
+import { SiegeArt } from '../../game/battle/siege-art';
 import type { LiveSession } from '../../game/battle/live-session';
 import type { InitiateBattleResponse } from '../../types/api.types';
 import { UNIT_LABELS } from '../../types/game.types';
@@ -14,12 +18,14 @@ export interface BattlefieldOptions {
   transport?: BattleTransport;
   /** A war shared with other players, already connected and showing its first picture. */
   live?: LiveSession;
+  /** Visual identities for the attacker and defender. */
+  artCivilizations?: readonly [BattleArtCivilization, BattleArtCivilization];
+  terrain?: BattleTerrain;
   onEnd: (result: BattleResult, report: InitiateBattleResponse | null) => void;
 }
 
-type Effect = { kind: 'arrow' | 'clash'; fromX: number; fromY: number; toX: number; toY: number; born: number; side: number };
-type Floater = { x: number; y: number; text: string; born: number; side: number };
-type Ring = { x: number; y: number; radius: number; born: number; side: number };
+type Effect = { kind: 'arrow' | 'stone' | 'clash'; fromX: number; fromY: number; toX: number; toY: number; born: number; side: number; physical?: boolean };
+type Floater = { x: number; y: number; text: string; born: number; side: number; color?: string };
 type SkillButton = { heroId: number; index: number; button: HTMLButtonElement; cooldown: HTMLElement };
 
 const OWN = { fill: '#2f6d8a', edge: '#9fd6ee', text: '#eaf7ff' };
@@ -28,7 +34,6 @@ const ENEMY = { fill: '#8a3a2f', edge: '#f0a493', text: '#ffeeea' };
 const ALLY = { fill: '#2f6b4e', edge: '#9fdcbc', text: '#eafff3' };
 const EFFECT_MS = 450;
 const FLOATER_MS = 900;
-const RING_MS = 700;
 /** Keys for the skills of every hero on the field, in order. R is retreat, so it is skipped. */
 const SKILL_KEYS = ['q', 'w', 'e', 't', 'y', 'u', 'i', 'o', 'p'];
 const TROOP_LABELS: Record<string, string> = { FOOT: 'Bộ binh', PIKE: 'Giáo binh', ARCHER: 'Cung thủ', CAVALRY: 'Kỵ binh', SIEGE: 'Công thành', MONSTER: 'Quái vật', HERO: 'Anh hùng', TOWER: 'Tháp canh', CENTER: 'Trung tâm thành', WALL: 'Tường thành', GATE: 'Cổng thành' };
@@ -41,6 +46,10 @@ const TROOP_LABELS: Record<string, string> = { FOOT: 'Bộ binh', PIKE: 'Giáo b
 export class BattlefieldScreen {
   readonly element = el('div', { className: 'battlefield-overlay', attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Chiến trường') } });
   private session: BattleDriver;
+  private readonly battleArt: BattleArt | null;
+  private readonly terrain: ReturnType<typeof loadBattleTerrain> | null;
+  private readonly siegeArt: SiegeArt | null;
+  private readonly siegeSummary = el('span', { className: 'battlefield-siege-summary' });
   /** Which side of the field is the player's: the attacker's unless they came to defend. */
   private mySide: Side = ATTACKER;
   private canvas = el('canvas', { className: 'battlefield-canvas', attrs: { 'aria-label': t('Chiến trường: quân ta bên trái, quân địch bên phải'), role: 'img' } });
@@ -57,11 +66,11 @@ export class BattlefieldScreen {
   private cards = new Map<number, { button: HTMLButtonElement; count: HTMLElement; bar: HTMLElement }>();
   private commandButtons: HTMLButtonElement[] = [];
   private handOverButton!: HTMLButtonElement;
-  private handOverArmed = 0;
+  private handOverArmed = -Infinity;
   private selected = new Set<number>();
   private effects: Effect[] = [];
   private floaters: Floater[] = [];
-  private rings: Ring[] = [];
+  private readonly skillEffects = new BattleSkillEffects();
   private skillButtons: SkillButton[] = [];
   private skillBar = el('div', { className: 'battlefield-skills', attrs: { role: 'group', 'aria-label': t('Kỹ năng tướng') } });
   /** A skill picked and waiting for the player to choose where it lands. */
@@ -69,6 +78,8 @@ export class BattlefieldScreen {
   private hover: { x: number; y: number } | null = null;
   private drag: { startX: number; startY: number; x: number; y: number; moved: boolean } | null = null;
   private frame = 0;
+  private reportTimer = 0;
+  private destroyed = false;
   private lastHud = 0;
   private view = { scale: 1, offsetX: 0, offsetY: 0, ratio: 1 };
   private resizeObserver = new ResizeObserver(() => this.fit());
@@ -88,6 +99,12 @@ export class BattlefieldScreen {
     } else {
       this.session = new BattleSession(options.battle!, Date.parse(options.battle!.deadlineAt), options.transport!, hooks);
     }
+    const fortified = this.session.state.squads.some(squad => squad.structure) || options.live?.snapshot?.kind === 'SIEGE';
+    this.siegeArt = fortified ? new SiegeArt() : null;
+    const terrain = this.session.state.rules.terrain ?? options.terrain ?? (fortified ? 'siege' : undefined);
+    const encounter = this.session.state.rules.terrain;
+    this.battleArt = options.artCivilizations || encounter ? new BattleArt(options.artCivilizations ?? ['roman', 'roman'], Boolean(encounter)) : null;
+    this.terrain = terrain || options.artCivilizations ? loadBattleTerrain(terrain ?? 'plains') : null;
     this.build();
     this.resizeObserver.observe(this.stage);
     document.addEventListener('keydown', this.onKey, true);
@@ -96,7 +113,9 @@ export class BattlefieldScreen {
   }
 
   destroy() {
+    this.destroyed = true;
     cancelAnimationFrame(this.frame);
+    window.clearTimeout(this.reportTimer);
     this.resizeObserver.disconnect();
     document.removeEventListener('keydown', this.onKey, true);
     this.element.remove();
@@ -156,7 +175,23 @@ export class BattlefieldScreen {
       : this.options.live
       ? t('Trận chung với người chơi khác: bạn chỉ huy quân của mình (xanh dương), đồng minh màu xanh lá. Chọn quân rồi bấm vào đất để đi, vào địch để đánh.')
       : t('Chọn quân rồi bấm vào đất để di chuyển, bấm vào địch để tấn công. Kéo để chọn nhiều đạo.') });
-    this.element.append(top, this.enemyCards, this.stage, this.status, hint, bottom);
+    this.element.append(top, this.enemyCards, this.stage);
+    if (this.siegeArt) {
+      const defend = this.session.state.squads.some(squad => squad.side === this.mySide && isBarrier(squad));
+      const hasKeep = this.session.state.squads.some(squad => squad.structure === 'CENTER');
+      const objective = defend ? t('Giữ tuyến phòng thủ')
+        : hasKeep ? t('Mở đường vào thành và phá thành chính') : t('Chọc thủng tuyến phòng thủ');
+      const objectiveBar = el('p', { className: 'battlefield-siege-objective' });
+      objectiveBar.append(el('strong', { text: objective }), this.siegeSummary);
+      this.element.append(objectiveBar);
+    }
+    if (this.session.state.rules.terrain) {
+      const text = this.session.state.rules.terrain === 'hunt'
+        ? t('Đá và nước sâu chặn đường · Qua sông ở bãi cạn')
+        : t('Vách đá chặn đường · Quân đi chậm trên dốc');
+      this.element.append(el('p', { className: 'battlefield-terrain-note', text }));
+    }
+    this.element.append(this.status, hint, bottom);
     this.refreshHud();
   }
 
@@ -164,20 +199,25 @@ export class BattlefieldScreen {
   private buildSkills() {
     for (const hero of this.own().filter((squad) => squad.heroId && squad.skills?.length)) {
       hero.skills!.forEach((skill, index) => {
+        if (this.skillButtons.some(button => button.heroId === hero.id && button.index === index)) return;
         const key = SKILL_KEYS[this.skillButtons.length];
+        const style = skillEffectStyle(skillEffectKind(skill));
         const button = el('button', {
           className: 'small-btn battlefield-skill',
-          attrs: { type: 'button', title: [skill.name ?? skill.code, this.describeSkill(skill), key ? t('Phím {0}', key.toUpperCase()) : ''].filter(Boolean).join(' · ') },
+          attrs: { type: 'button', 'aria-pressed': 'false', title: [this.nameOf(hero), skill.name ?? skill.code, this.describeSkill(skill), key ? t('Phím {0}', key.toUpperCase()) : ''].filter(Boolean).join(' · ') },
         }) as HTMLButtonElement;
+        button.style.setProperty('--battle-skill-color', style.color);
         const cooldown = el('span', { className: 'battlefield-skill-cooldown' });
-        button.append(el('span', { className: 'battlefield-skill-name', text: skill.name ?? skill.code }), el('span', { className: 'battlefield-skill-mp', text: `${skill.mp} MP` }), cooldown);
+        button.append(el('span', { className: 'battlefield-skill-icon', text: style.icon, attrs: { 'aria-hidden': 'true' } }),
+          el('span', { className: 'battlefield-skill-name', text: skill.name ?? skill.code }),
+          el('span', { className: 'battlefield-skill-mp', text: `${skill.mp} MP` }), cooldown);
         if (key) button.appendChild(el('kbd', { text: key.toUpperCase() }));
         button.addEventListener('click', () => this.pickSkill(hero.id, index));
         this.skillBar.appendChild(button);
         this.skillButtons.push({ heroId: hero.id, index, button, cooldown });
       });
     }
-    if (this.skillButtons.length === 0) this.skillBar.hidden = true;
+    this.skillBar.hidden = this.skillButtons.length === 0;
   }
 
   private describeSkill(skill: NonNullable<Squad['skills']>[number]) {
@@ -222,17 +262,21 @@ export class BattlefieldScreen {
     const hero = this.session.state.squads[this.aiming.heroId];
     const skill = hero?.skills?.[this.aiming.index];
     if (!hero || !skill) return null;
-    const point = stepToward(hero.x, hero.y, Math.round(this.hover.x), Math.round(this.hover.y), this.session.state.rules.castRange);
+    const { width, height, castRange } = this.session.state.rules;
+    const x = Math.max(0, Math.min(width, Math.round(this.hover.x)));
+    const y = Math.max(0, Math.min(height, Math.round(this.hover.y)));
+    const point = stepToward(hero.x, hero.y, x, y, castRange);
     return { ...point, radius: skill.radius };
   }
 
   private addCard(squad: Squad) {
     const mine = this.mine(squad);
     // Allies are on the field for everyone to see, but their cards are their own player's.
-    if (!mine && squad.side === this.mySide) return;
-    // The gate gets a card; the stretches of wall either side are picked on the field.
+    if (!mine && squad.side === this.mySide && !squad.structure) return;
     if (squad.structure === 'WALL') return;
-    const button = el('button', { className: `battlefield-card ${mine ? 'own' : 'enemy'}`, attrs: { type: 'button', 'aria-pressed': 'false' } }) as HTMLButtonElement;
+    const friendly = squad.side === this.mySide;
+    const button = el('button', { className: `battlefield-card ${friendly ? 'own' : 'enemy'}`, attrs: { type: 'button', 'aria-pressed': 'false' } }) as HTMLButtonElement;
+    button.classList.toggle('imperial', isImperialTroop(squad.code));
     const count = el('span', { className: 'battlefield-card-count' });
     const bar = el('span', { className: 'battlefield-card-bar' });
     const track = el('span', { className: 'battlefield-card-track' });
@@ -243,13 +287,14 @@ export class BattlefieldScreen {
     button.append(head, el('span', { className: 'battlefield-card-type', text: t(TROOP_LABELS[squad.troopType] ?? squad.troopType) }), count, track);
     button.addEventListener('click', (event) => {
       if (mine) this.select([squad.id], event.shiftKey || event.ctrlKey || event.metaKey);
-      else this.attack(squad.id);
+      else if (!friendly) this.attack(squad.id);
     });
-    (mine ? this.ownCards : this.enemyCards).appendChild(button);
+    (friendly ? this.ownCards : this.enemyCards).appendChild(button);
     this.cards.set(squad.id, { button, count, bar });
   }
 
   private nameOf(squad: Squad) {
+    if (this.battleArt && squad.name) return squad.name;
     return UNIT_LABELS[squad.code] ?? squad.name ?? squad.code;
   }
 
@@ -305,10 +350,14 @@ export class BattlefieldScreen {
   private move(x: number, y: number) {
     const squads = this.live().map((id) => this.session.state.squads[id]);
     if (squads.length === 0) return;
+    const { rules } = this.session.state;
+    if (terrainBlocked(rules, x, y)) return this.say(t('Không thể đi qua địa hình này'));
     const centreX = squads.reduce((sum, squad) => sum + squad.x, 0) / squads.length;
     const centreY = squads.reduce((sum, squad) => sum + squad.y, 0) / squads.length;
     for (const squad of squads) {
-      this.session.order({ type: 'MOVE', squadIds: [squad.id], x: Math.round(x + squad.x - centreX), y: Math.round(y + squad.y - centreY) });
+      const tx = Math.round(x + squad.x - centreX), ty = Math.round(y + squad.y - centreY);
+      const target = terrainBlocked(rules, tx, ty) ? { x: Math.round(x), y: Math.round(y) } : { x: tx, y: ty };
+      this.session.order({ type: 'MOVE', squadIds: [squad.id], ...target });
     }
     this.say(t('Di chuyển'));
   }
@@ -390,6 +439,9 @@ export class BattlefieldScreen {
   }
 
   private squadAt(px: number, py: number): Squad | null {
+    const visibleId = this.battleArt?.squadAt(px, py, this.view);
+    const visible = visibleId == null ? undefined : this.session.state.squads[visibleId];
+    if (visible && isActive(visible)) return visible;
     let best: Squad | null = null;
     let bestDistance = Infinity;
     for (const squad of this.session.state.squads) {
@@ -404,6 +456,15 @@ export class BattlefieldScreen {
       if (distance <= this.radius(squad) + 8 * this.view.ratio && (distance < bestDistance || (best && isBarrier(best)))) {
         best = squad;
         bestDistance = distance;
+      }
+    }
+    if (this.siegeArt && (!best || best.structure)) {
+      const { ratio, scale } = this.view;
+      for (const squad of this.session.state.squads) {
+        if (!isActive(squad) || (squad.structure !== 'TOWER' && squad.structure !== 'CENTER')) continue;
+        const { x, y } = this.screenOf(squad, 1);
+        const { left, top, width, height } = this.siegeArt.buildingBox(squad, x, y, ratio, scale);
+        if (px >= left && px <= left + width && py >= top && py <= top + height) return squad;
       }
     }
     return best;
@@ -456,7 +517,10 @@ export class BattlefieldScreen {
     if (hit && this.mine(hit)) {
       if (event.button === 0) this.select([hit.id], event.shiftKey);
     } else if (hit && hit.side !== this.mySide) this.attack(hit.id);
-    else if (this.selected.size) this.move(point.x, point.y);
+    else if (this.selected.size) {
+      const { width, height } = this.session.state.rules;
+      if (!this.terrain || (point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height)) this.move(point.x, point.y);
+    }
   }
 
   // ---- drawing ----------------------------------------------------------------------------
@@ -480,23 +544,43 @@ export class BattlefieldScreen {
       if (event.type === 'STRIKE') {
         const from = squads[event.from];
         const to = squads[event.to];
-        const ranged = profileOf(this.session.state.rules, from.troopType).range > this.session.state.rules.closeQuartersRange * 2;
-        this.effects.push({ kind: ranged ? 'arrow' : 'clash', fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, born: now, side: from.side });
-        if (event.killed > 0) this.floaters.push({ x: to.x, y: to.y, text: `-${event.killed}`, born: now, side: to.side });
+        const delay = this.battleArt?.strike(from, to, now) ?? null;
+        const physical = delay !== null;
+        const contact = now + (delay ?? 0);
+        const ranged = (physical && from.code === 'MANGUDAI')
+          || profileOf(this.session.state.rules, from.troopType).range > this.session.state.rules.closeQuartersRange * 2;
+        if (ranged || !physical) {
+          const kind = physical && from.code === 'TREBUCHET' ? 'stone' : ranged ? 'arrow' : 'clash';
+          this.effects.push({ kind, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, born: contact, side: from.side, physical });
+        }
+        if (event.killed > 0) {
+          const impact = physical && ranged ? contact + EFFECT_MS * 0.76 : contact;
+          this.floaters.push({ x: to.x, y: to.y, text: `-${event.killed}`, born: impact, side: to.side });
+        }
+        if (to.structure) {
+          const point = aimPoint(to, from.x, from.y);
+          this.siegeArt?.impact(point.x, point.y, contact + (ranged && physical ? EFFECT_MS * 0.76 : 0));
+        }
       } else if (event.type === 'DESTROYED') {
         const squad = squads[event.squadId];
         this.selected.delete(squad.id);
-        if (this.mine(squad)) this.say(t('{0} của ta đã bị tiêu diệt', this.nameOf(squad)));
+        if (this.aiming?.heroId === squad.id) this.aiming = null;
+        if (squad.structure) this.siegeArt?.impact(squad.x, squad.y, now, isBarrier(squad));
+        if (isBarrier(squad) && this.siegeArt) this.say(t('{0} đã sập, quân có thể đi qua', this.nameOf(squad)));
+        else if (this.mine(squad)) this.say(t('{0} của ta đã bị tiêu diệt', this.nameOf(squad)));
         else if (squad.side !== this.mySide) this.say(squad.structure ? t('Đã phá {0}', this.nameOf(squad)) : t('Đã tiêu diệt {0}', this.nameOf(squad)));
       } else if (event.type === 'CAST') {
         const hero = squads[event.heroSquadId];
         const skill = hero.skills?.find((entry) => entry.code === event.skill);
-        this.rings.push({ x: event.x, y: event.y, radius: event.radius, born: now, side: hero.side });
-        this.floaters.push({ x: event.x, y: event.y, text: skill?.name ?? event.skill, born: now, side: hero.side === this.mySide ? 1 - this.mySide : this.mySide });
+        const kind = skillEffectKind(skill);
+        this.skillEffects.add(event, kind, now);
+        this.battleArt?.cast(hero, event.x, now);
+        this.floaters.push({ x: event.x, y: event.y, text: skill?.name ?? event.skill, born: now, side: hero.side, color: skillEffectStyle(kind).color });
         const name = skill?.name ?? event.skill;
         if (hero.side !== this.mySide || this.mine(hero)) this.say(this.mine(hero) ? t('{0} thi triển {1}: {2} đạo quân được tiếp sức', this.nameOf(hero), name, event.affected.length) : t('Tướng địch thi triển {0}', name));
       } else if (event.type === 'JOINED') {
         for (const id of event.squadIds) this.addCard(squads[id]);
+        this.buildSkills();
         if (event.side !== this.mySide) this.say(t('Viện binh địch vừa tới chiến trường'));
         else if (!event.owner || !this.options.live?.myOwners.includes(event.owner)) this.say(t('Viện binh đồng minh vừa tới'));
       } else if (event.type === 'ESCAPED') {
@@ -527,20 +611,38 @@ export class BattlefieldScreen {
     const c = this.context;
     const { scale, offsetX, offsetY, ratio } = this.view;
     const { rules, squads } = this.session.state;
+    const art = this.battleArt;
+    art?.update(squads, this.session.previous, now, alpha);
     c.fillStyle = '#0b1515';
     c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const ground = c.createLinearGradient(offsetX, 0, offsetX + rules.width * scale, 0);
-    ground.addColorStop(0, '#24402e');
-    ground.addColorStop(0.5, '#2f4a2c');
-    ground.addColorStop(1, '#40382a');
-    c.fillStyle = ground;
-    c.fillRect(offsetX, offsetY, rules.width * scale, rules.height * scale);
-    c.strokeStyle = '#ffffff0f';
-    c.lineWidth = ratio;
-    c.beginPath();
-    for (let x = 200; x < rules.width; x += 200) { c.moveTo(offsetX + x * scale, offsetY); c.lineTo(offsetX + x * scale, offsetY + rules.height * scale); }
-    for (let y = 200; y < rules.height; y += 200) { c.moveTo(offsetX, offsetY + y * scale); c.lineTo(offsetX + rules.width * scale, offsetY + y * scale); }
-    c.stroke();
+    const terrain = this.terrain;
+    if (terrain?.image.complete && terrain.image.naturalWidth > 0) {
+      const { image, shade } = terrain;
+      const bleed = Math.max(this.canvas.width / rules.width, this.canvas.height / rules.height);
+      const bleedWidth = rules.width * bleed;
+      const bleedHeight = rules.height * bleed;
+      c.drawImage(image, (this.canvas.width - bleedWidth) / 2, (this.canvas.height - bleedHeight) / 2, bleedWidth, bleedHeight);
+      c.fillStyle = '#0b1515db';
+      c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      c.drawImage(image, offsetX, offsetY, rules.width * scale, rules.height * scale);
+      c.fillStyle = shade;
+      c.fillRect(offsetX, offsetY, rules.width * scale, rules.height * scale);
+    } else {
+      const [left, middle, right] = terrain?.ground ?? ['#24402e', '#2f4a2c', '#40382a'];
+      const ground = c.createLinearGradient(offsetX, 0, offsetX + rules.width * scale, 0);
+      ground.addColorStop(0, left);
+      ground.addColorStop(0.5, middle);
+      ground.addColorStop(1, right);
+      c.fillStyle = ground;
+      c.fillRect(offsetX, offsetY, rules.width * scale, rules.height * scale);
+      c.strokeStyle = '#ffffff0f';
+      c.lineWidth = ratio;
+      c.beginPath();
+      for (let x = 200; x < rules.width; x += 200) { c.moveTo(offsetX + x * scale, offsetY); c.lineTo(offsetX + x * scale, offsetY + rules.height * scale); }
+      for (let y = 200; y < rules.height; y += 200) { c.moveTo(offsetX, offsetY + y * scale); c.lineTo(offsetX + rules.width * scale, offsetY + y * scale); }
+      c.stroke();
+      if (rules.terrain) drawTerrainFeatures(c, rules, this.view);
+    }
     c.strokeStyle = '#826536';
     c.lineWidth = 2 * ratio;
     c.strokeRect(offsetX, offsetY, rules.width * scale, rules.height * scale);
@@ -553,7 +655,10 @@ export class BattlefieldScreen {
       if (!squad || !isActive(squad)) continue;
       const from = this.screenOf(squad, alpha);
       let to: { x: number; y: number } | null = null;
-      if (squad.order.type === 'MOVE') to = { x: squad.order.x * scale + offsetX, y: squad.order.y * scale + offsetY };
+      if (squad.order.type === 'MOVE') {
+        const way = rules.terrain ? route(this.session.state, squad, squad.order.x, squad.order.y) : squad.order;
+        to = { x: way.x * scale + offsetX, y: way.y * scale + offsetY };
+      }
       else if (squad.order.type === 'ATTACK' && isActive(squads[squad.order.targetId])) to = this.screenOf(squads[squad.order.targetId], alpha);
       else if (squad.order.type === 'RETREAT') to = { x: squad.side === 0 ? offsetX : offsetX + rules.width * scale, y: from.y };
       if (!to) continue;
@@ -578,41 +683,111 @@ export class BattlefieldScreen {
       c.stroke();
       c.setLineDash([]);
     }
-    if (landing) {
-      c.fillStyle = '#f4d68c22';
-      c.strokeStyle = '#f4d68c';
+    if (landing && this.aiming) {
+      const hero = squads[this.aiming.heroId];
+      const style = skillEffectStyle(skillEffectKind(hero.skills?.[this.aiming.index]));
+      c.fillStyle = style.color + '22';
+      c.strokeStyle = style.color;
       c.lineWidth = 2 * ratio;
       c.beginPath();
       c.arc(landing.x * scale + offsetX, landing.y * scale + offsetY, landing.radius * scale, 0, Math.PI * 2);
       c.fill();
       c.stroke();
+      for (const squad of skillTargets(this.session.state, hero, this.aiming.index, landing.x, landing.y)) {
+        const point = this.screenOf(squad, alpha);
+        c.beginPath();
+        c.ellipse(point.x, point.y, 11 * ratio, 5 * ratio, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
     }
 
+    const pointOnScreen = (point: { x: number; y: number }) => ({ x: point.x * scale + offsetX, y: point.y * scale + offsetY });
+    const squadOnScreen = (squad: Squad) => this.screenOf(squad, alpha);
+    this.skillEffects.draw(c, now, squads, pointOnScreen, squadOnScreen, scale, ratio, false);
     // The wall first, fallen stretches too, so armies stand in front of it.
     for (const squad of squads) if (isBarrier(squad)) this.drawWall(squad);
-    for (const squad of squads) if (isActive(squad) && !isBarrier(squad)) this.drawSquad(squad, alpha);
-
-    this.rings = this.rings.filter((ring) => now - ring.born < RING_MS);
-    for (const ring of this.rings) {
-      const life = (now - ring.born) / RING_MS;
-      c.globalAlpha = 1 - life;
-      c.strokeStyle = ring.side === this.mySide ? '#f4d68c' : '#f0a493';
-      c.lineWidth = (4 - 3 * life) * ratio;
-      c.beginPath();
-      c.arc(ring.x * scale + offsetX, ring.y * scale + offsetY, ring.radius * scale * (0.3 + 0.7 * life), 0, Math.PI * 2);
-      c.stroke();
+    for (const squad of squads) {
+      if (squad.structure === 'TOWER' || squad.structure === 'CENTER') {
+        const { x, y } = squadOnScreen(squad);
+        const box = this.siegeArt?.buildingBox(squad, x, y, ratio, scale);
+        if (box && this.siegeArt?.drawBuilding(c, squad, box)) {
+          if (isActive(squad)) this.drawSiegeBuildingLabel(squad, x, box.top + box.height, box.width);
+          continue;
+        }
+      }
+      if (!isActive(squad) || isBarrier(squad)) continue;
+      if (art?.supports(squad)) {
+        if (this.selected.has(squad.id)) {
+          const { x, y } = this.screenOf(squad, alpha);
+          const radius = this.radius(squad);
+          c.strokeStyle = '#fff5df';
+          c.lineWidth = 2 * ratio;
+          c.beginPath();
+          c.ellipse(x, y, radius, radius * 0.52, 0, 0, Math.PI * 2);
+          c.stroke();
+        }
+      } else this.drawSquad(squad, alpha);
     }
-    c.globalAlpha = 1;
+    art?.drawSoldiers(c, this.view, this.mySide);
+    if (art) {
+      for (const squad of squads) {
+        if (!isActive(squad) || !art.supports(squad)) continue;
+        const { x, y } = this.screenOf(squad, alpha);
+        const palette = this.mine(squad) ? OWN : squad.side === this.mySide ? ALLY : ENEMY;
+        art.drawBanner(c, x, y, this.radius(squad), ratio, palette, squad,
+          this.selected.has(squad.id), squad.heroId ? this.nameOf(squad) : formatNumber(headCount(squad)));
+      }
+    }
+
+    this.skillEffects.draw(c, now, squads, pointOnScreen, squadOnScreen, scale, ratio, true);
+    this.siegeArt?.drawImpacts(c, now, pointOnScreen, ratio);
+    for (const squad of squads) {
+      if (isActive(squad)) this.skillEffects.drawBuffs(c, squad, squadOnScreen(squad), ratio);
+    }
 
     this.effects = this.effects.filter((effect) => now - effect.born < EFFECT_MS);
     for (const effect of this.effects) {
       const life = (now - effect.born) / EFFECT_MS;
+      if (life < 0) continue;
       const palette = effect.side === this.mySide ? OWN : ENEMY;
       const fromX = effect.fromX * scale + offsetX, fromY = effect.fromY * scale + offsetY;
       const toX = effect.toX * scale + offsetX, toY = effect.toY * scale + offsetY;
       c.globalAlpha = 1 - life;
       c.strokeStyle = palette.edge;
-      if (effect.kind === 'arrow') {
+      if (effect.physical && effect.kind !== 'clash') {
+        const travel = Math.min(1, life / 0.76);
+        const distance = Math.hypot(toX - fromX, toY - fromY);
+        const stone = effect.kind === 'stone';
+        const arc = Math.min((stone ? 46 : 23) * ratio, distance * (stone ? 0.32 : 0.17));
+        const height = 15 * ratio;
+        const x = fromX + (toX - fromX) * travel;
+        const y = fromY + (toY - fromY) * travel - height - 4 * arc * travel * (1 - travel);
+        const angle = Math.atan2(toY - fromY - 4 * arc * (1 - 2 * travel), toX - fromX);
+        c.save();
+        c.translate(x, y);
+        if (stone) {
+          c.fillStyle = '#b7ac93';
+          c.strokeStyle = '#3a342b';
+          c.lineWidth = ratio;
+          c.beginPath();
+          c.arc(0, 0, 3.2 * ratio, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.restore();
+          continue;
+        }
+        c.rotate(angle);
+        c.strokeStyle = '#f5e1aa';
+        c.lineWidth = 1.4 * ratio;
+        c.beginPath();
+        c.moveTo(-12 * ratio, 0);
+        c.lineTo(0, 0);
+        c.moveTo(-3 * ratio, -2 * ratio);
+        c.lineTo(0, 0);
+        c.lineTo(-3 * ratio, 2 * ratio);
+        c.stroke();
+        c.restore();
+      } else if (effect.kind === 'arrow') {
         // A short streak flying from shooter to target.
         const head = Math.min(1, life * 1.6), tail = Math.max(0, head - 0.25);
         c.lineWidth = 2 * ratio;
@@ -636,9 +811,16 @@ export class BattlefieldScreen {
     c.textAlign = 'center';
     for (const floater of this.floaters) {
       const life = (now - floater.born) / FLOATER_MS;
+      if (life < 0) continue;
       c.globalAlpha = 1 - life;
-      c.fillStyle = floater.side === this.mySide ? '#f09380' : '#f4d68c';
-      c.fillText(floater.text, floater.x * scale + offsetX, floater.y * scale + offsetY - (30 + 26 * life) * ratio);
+      c.fillStyle = floater.color ?? (floater.side === this.mySide ? '#f09380' : '#f4d68c');
+      const x = floater.x * scale + offsetX, y = floater.y * scale + offsetY - (30 + 26 * life) * ratio;
+      if (floater.color) {
+        c.strokeStyle = '#142021';
+        c.lineWidth = 3 * ratio;
+        c.strokeText(floater.text, x, y);
+      }
+      c.fillText(floater.text, x, y);
     }
     c.globalAlpha = 1;
 
@@ -664,16 +846,6 @@ export class BattlefieldScreen {
       c.beginPath();
       c.arc(x, y, radius + 5 * ratio, 0, Math.PI * 2);
       c.stroke();
-    }
-    if (squad.buffs?.length) {
-      // A skill in force: a soft glow the squad carries until it wears off.
-      c.strokeStyle = squad.side === this.mySide ? '#f4d68caa' : '#f0a493aa';
-      c.lineWidth = 2 * ratio;
-      c.setLineDash([3 * ratio, 3 * ratio]);
-      c.beginPath();
-      c.arc(x, y, radius + 9 * ratio, 0, Math.PI * 2);
-      c.stroke();
-      c.setLineDash([]);
     }
     c.fillStyle = palette.fill;
     c.strokeStyle = palette.edge;
@@ -720,6 +892,13 @@ export class BattlefieldScreen {
     const gate = squad.structure === 'GATE';
     const standing = isActive(squad);
     const enemy = squad.side !== this.mySide;
+    if (this.siegeArt?.drawBarrier(c, squad, box, ratio)) {
+      if (standing && (gate || this.selectedTarget(squad))) {
+        const labelX = squad.side === 1 ? box.left - box.width * 0.65 : box.left + box.width * 1.65;
+        this.drawSiegeBuildingLabel(squad, labelX, box.top + box.height / 2 + 14 * ratio, 44 * ratio, squad.side === 1 ? 'right' : 'left');
+      }
+      return;
+    }
     if (!standing) {
       c.strokeStyle = '#8c7a5a88';
       c.setLineDash([4 * ratio, 5 * ratio]);
@@ -773,6 +952,34 @@ export class BattlefieldScreen {
       c.fillText(this.nameOf(squad), labelX, labelY);
       c.textAlign = 'center';
     }
+  }
+
+  private drawSiegeBuildingLabel(squad: Squad, x: number, y: number, width: number, align: CanvasTextAlign = 'center') {
+    const c = this.context;
+    const { ratio } = this.view;
+    const share = squad.hpPool / (squad.initialQuantity * squad.unitHp);
+    const target = this.selectedTarget(squad);
+    c.save();
+    c.font = `700 ${10 * ratio}px 'Be Vietnam Pro', system-ui, sans-serif`;
+    c.textAlign = align;
+    c.lineWidth = 3 * ratio;
+    c.strokeStyle = '#131711';
+    c.fillStyle = target ? '#ffe1a0' : '#f0e4ca';
+    const label = this.nameOf(squad);
+    c.strokeText(label, x, y + 10 * ratio);
+    c.fillText(label, x, y + 10 * ratio);
+    const bar = Math.max(32 * ratio, Math.min(width, 66 * ratio));
+    const left = align === 'right' ? x - bar : align === 'left' ? x : x - bar / 2;
+    c.fillStyle = '#1b1916';
+    c.fillRect(left, y + 14 * ratio, bar, 4 * ratio);
+    c.fillStyle = share > 0.5 ? '#b8c98c' : share > 0.25 ? '#edc276' : '#ed866c';
+    c.fillRect(left, y + 14 * ratio, bar * share, 3 * ratio);
+    if (target) {
+      c.strokeStyle = '#ffe1a0';
+      c.lineWidth = ratio;
+      c.strokeRect(left - ratio, y + 13 * ratio, bar + 2 * ratio, 6 * ratio);
+    }
+    c.restore();
   }
 
   /** Whether one of the selected squads has been told to attack this one. */
@@ -841,6 +1048,13 @@ export class BattlefieldScreen {
 
   private refreshHud() {
     const { squads } = this.session.state;
+    if (this.siegeArt) {
+      const barriers = squads.filter(isBarrier);
+      const breached = barriers.filter(squad => !isActive(squad)).length;
+      const summary = breached ? t('Lối mở: {0}', breached)
+        : barriers.length ? t('Tuyến thành còn nguyên') : '';
+      if (this.siegeSummary.textContent !== summary) this.siegeSummary.textContent = summary;
+    }
     this.timer.textContent = formatDuration(this.session.secondsLeft);
     this.timer.classList.toggle('low', this.session.secondsLeft <= 30);
     for (const [side, count, bar] of [[this.mySide, this.ownCount, this.ownBar], [1 - this.mySide, this.enemyCount, this.enemyBar]] as const) {
@@ -866,11 +1080,14 @@ export class BattlefieldScreen {
     const ticksPerSecond = this.session.state.rules.ticksPerSecond;
     for (const { heroId, index, button, cooldown } of this.skillButtons) {
       const hero = squads[heroId];
-      const skill = hero.skills![index];
+      const skill = hero?.skills?.[index];
+      if (!skill) continue;
       const ready = canCast(hero, index) && !this.handOverButton.disabled;
       button.disabled = !isActive(hero) || this.handOverButton.disabled;
       button.classList.toggle('unready', !ready);
-      button.classList.toggle('aiming', this.aiming?.heroId === heroId && this.aiming.index === index);
+      const aiming = this.aiming?.heroId === heroId && this.aiming.index === index;
+      button.classList.toggle('aiming', aiming);
+      button.setAttribute('aria-pressed', String(aiming));
       cooldown.textContent = skill.cooldown > 0 ? `${Math.ceil(skill.cooldown / ticksPerSecond)}s` : '';
     }
     const none = this.live().length === 0;
@@ -878,12 +1095,13 @@ export class BattlefieldScreen {
   }
 
   private finish(result: BattleResult, report: InitiateBattleResponse | null) {
+    if (this.destroyed) return;
     this.refreshHud();
     this.draw(performance.now(), 1);
     const banner = el('div', { className: `battlefield-result ${result.toLowerCase()}`, text: result === 'VICTORY' ? t('CHIẾN THẮNG') : result === 'DEFEAT' ? t('THẤT BẠI') : t('HÒA') });
     this.stage.appendChild(banner);
     this.say(banner.textContent ?? '');
     // A beat to take the field in before the report covers it.
-    window.setTimeout(() => this.options.onEnd(result, report), 1400);
+    this.reportTimer = window.setTimeout(() => this.options.onEnd(result, report), 1400);
   }
 }

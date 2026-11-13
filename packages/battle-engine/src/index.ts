@@ -9,3 +9,4 @@ export { chooseOrders } from './ai';
 export { runBattle, resumeBattle, autoBattle, type RunOptions } from './run';
 export { distance, stepToward } from './math';
 export { aimPoint, barrierAt, isBarrier, route } from './walls';
+export { terrainAreas, terrainBlocked, type EncounterTerrain } from './terrain';

@@ -1,4 +1,5 @@
 import { clamp, distance, hashString, nextRandom, stepToward } from './math';
+import { terrainBlocked, terrainCrossing, terrainSpeed } from './terrain';
 import { counterPermille, profileOf } from './rules';
 import { chooseOrders } from './ai';
 import { aimPoint, isBarrier, route, settle } from './walls';
@@ -165,10 +166,13 @@ export function applyCommand(state: BattleState, command: Command): BattleEvent 
     const squad = state.squads[id];
     if (!obeys(squad, command) || !isActive(squad)) continue;
     switch (command.type) {
-      case 'MOVE':
+      case 'MOVE': {
         if (!Number.isFinite(command.x) || !Number.isFinite(command.y)) break;
-        squad.order = { type: 'MOVE', x: clamp(Math.floor(command.x), 0, rules.width), y: clamp(Math.floor(command.y), 0, rules.height) };
+        const x = clamp(Math.floor(command.x), 0, rules.width);
+        const y = clamp(Math.floor(command.y), 0, rules.height);
+        if (!terrainBlocked(rules, x, y)) squad.order = { type: 'MOVE', x, y };
         break;
+      }
       case 'ATTACK': {
         const target = state.squads[command.targetId];
         if (target && target.side !== squad.side && isActive(target)) squad.order = { type: 'ATTACK', targetId: target.id };
@@ -232,6 +236,7 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
   for (const squad of state.squads) {
     if (!isActive(squad)) continue;
     const profile = profileOf(rules, squad.troopType);
+    const speed = terrainSpeed(rules, squad, profile.speed);
     if (squad.cooldown > 0) squad.cooldown--;
     for (const skill of squad.skills ?? []) if (skill.cooldown > 0) skill.cooldown--;
     // The centre and the walls only stand there; a tower only shoots at whoever comes within its reach.
@@ -240,12 +245,12 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     if (squad.order.type === 'RETREAT') {
       const edge = squad.side === 0 ? 0 : rules.width;
       const way = route(state, squad, edge, squad.y);
-      moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, profile.speed) });
+      moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, speed) });
       continue;
     }
     if (squad.order.type === 'MOVE') {
       const way = route(state, squad, squad.order.x, squad.order.y);
-      const next = stepToward(squad.x, squad.y, way.x, way.y, profile.speed);
+      const next = stepToward(squad.x, squad.y, way.x, way.y, speed);
       moves.push({ squad, ...next });
       if (next.x === squad.order.x && next.y === squad.order.y) squad.order = { type: 'IDLE' };
       continue;
@@ -263,8 +268,9 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
 
     const aim = aimPoint(target, squad.x, squad.y);
     let gap = distance(squad.x, squad.y, aim.x, aim.y);
-    if (gap > profile.range) {
-      if (holding || profile.speed <= 0) continue;
+    const blockedMelee = rules.terrain && profile.range <= rules.closeQuartersRange && terrainCrossing(rules, squad, aim);
+    if (gap > profile.range || blockedMelee) {
+      if (holding || speed <= 0) continue;
       const way = route(state, squad, aim.x, aim.y);
       const breach = way.wall ? aimPoint(way.wall, squad.x, squad.y) : null;
       if (way.wall && breach && distance(squad.x, squad.y, breach.x, breach.y) <= profile.range) {
@@ -273,7 +279,7 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
         gap = distance(squad.x, squad.y, breach.x, breach.y);
       } else {
         const direct = way.x === aim.x && way.y === aim.y;
-        moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, direct ? Math.min(profile.speed, gap - profile.range) : profile.speed) });
+        moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, direct ? Math.min(speed, gap - profile.range) : speed) });
         continue;
       }
     }
@@ -373,6 +379,7 @@ function settleResult(state: BattleState): void {
 /** A fingerprint of everything that decides what happens next. */
 export function stateHash(state: BattleState): string {
   const parts = [state.tick, state.rng, state.result ?? '-', (state.commanders ?? []).join(',')];
+  if (state.rules.terrain) parts.push(state.rules.terrain);
   for (const s of state.squads) {
     const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
     const buffs = (s.buffs ?? []).map((buff) => `${buff.code}/${buff.attackPermille}/${buff.defensePermille}/${buff.until}`).join(',');

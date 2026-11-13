@@ -176,9 +176,11 @@ export class BattleService {
     cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes: HeroBonus,
     leaders: Array<{ hero: any; vitals: HeroVitals }> = [],
   ): Promise<BattleSetup> {
-    const { attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
+    const { npcEnemy, attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
     const squads = (army: { units: any[] }) => this.squads(army, gameConfig);
     const rules = rulesFromConfig(gameConfig);
+    const definition = npcDefinition(gameConfig, npcEnemy.code);
+    rules.terrain = definition?.kind === 'LAIR' ? 'boss' : definition?.kind === 'REGION' ? 'hunt' : 'camp';
     const heroSquads = leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
     return { seed: randomBytes(16).toString('hex'), attacker: [...squads(attackerArmy), ...heroSquads], defender: squads(defenderArmy), rules };
   }

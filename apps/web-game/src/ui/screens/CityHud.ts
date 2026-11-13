@@ -553,9 +553,12 @@ export class CityHud {
 
   private enterBattle(march: March, battle: FieldBattle) {
     this.passedBattles.add(march.id);
+    const civilization = document.body.dataset.civ?.toLowerCase();
+    const ownArt = civilization === 'egypt' || civilization === 'persia' || civilization === 'zhongguo' ? civilization : 'roman';
     const screen = new BattlefieldScreen({
       enemyName: march.campName,
       battle,
+      artCivilizations: march.kind === 'NPC' ? [ownArt, 'roman'] : undefined,
       transport: {
         checkpoint: (commands, uptoTick, handOver) => battleApi.checkpoint(march.id, commands, uptoTick, handOver),
         reload: async () => {
@@ -629,6 +632,7 @@ export class CityHud {
     const screen = new BattlefieldScreen({
       enemyName: war.side === 'ATTACK' || war.kind === 'RAID' ? war.placeName : war.side === 'WATCH' ? war.placeName : t('Quân tấn công'),
       live: session,
+      terrain: war.kind === 'SIEGE' ? 'siege' : undefined,
       onEnd: () => {
         session.close();
         screen.destroy();

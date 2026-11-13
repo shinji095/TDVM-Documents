@@ -982,4 +982,13 @@ export const EN: Record<string, string> = {
   'Rời trận': 'Leave',
   'Bạn đang xem trận đánh của bang: không có quân của bạn trên chiến trường. Phe bang bạn màu xanh lá.': 'You\'re watching your guild\'s battle: none of your troops are on the field. Your guild\'s side is green.',
   'Đối thủ đang tự chỉ huy phía bên kia, hoặc để máy đánh thay. Chọn quân rồi bấm vào đất để đi, vào địch để đánh.': 'Your opponent commands the other side, or leaves it to the computer. Select troops, then click the ground to move or an enemy to attack.',
+  'Không thể đi qua địa hình này': 'This terrain cannot be crossed',
+  'Giữ tuyến phòng thủ': 'Hold the defenses',
+  'Mở đường vào thành và phá thành chính': 'Breach the walls and destroy the keep',
+  'Chọc thủng tuyến phòng thủ': 'Breach the defenses',
+  'Lối mở: {0}': 'Breaches: {0}',
+  'Tuyến thành còn nguyên': 'Defenses intact',
+  '{0} đã sập, quân có thể đi qua': '{0} has fallen. Troops can pass through.',
+  'Đá và nước sâu chặn đường · Qua sông ở bãi cạn': 'Rocks and deep water block movement · Cross at the ford',
+  'Vách đá chặn đường · Quân đi chậm trên dốc': 'Cliffs block movement · Slopes slow troops',
 };

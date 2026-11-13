@@ -1,3 +1,5 @@
+import type { EncounterTerrain } from './terrain';
+
 /** 0 is the side that marched in, 1 is the side that was there. */
 export type Side = 0 | 1;
 export const ATTACKER: Side = 0;
@@ -13,6 +15,7 @@ export interface TroopProfile {
 }
 
 export interface BattleRules {
+  terrain?: EncounterTerrain;
   ticksPerSecond: number;
   /** The battle ends here with the defender holding the field. */
   maxTicks: number;
