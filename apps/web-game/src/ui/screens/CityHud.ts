@@ -331,7 +331,10 @@ export class CityHud {
       this.worldMap = new WorldMapScreen(() => this.setScene('city'), {
         sharedChrome: true, focus: 'world', onEnterCity: () => this.setScene('city'),
         onOpenRegion: () => this.setScene('region'),
-        onManage: panel => this.openPanel(panel),
+        onManage: (panel, itemId) => {
+          if (itemId && (panel === 'heroes' || panel === 'trade' || panel === 'religion')) (this.panels[panel] as unknown as { select(id: string): void }).select(itemId);
+          this.openPanel(panel);
+        },
       });
       this.root.appendChild(this.worldMap.element);
       this.worldMap.element.classList.add('uses-shared-chrome');
@@ -368,8 +371,16 @@ export class CityHud {
   }
 
   private openMinistry(target: MinistryTarget) {
-    if (target === 'war-room') this.openWarRoom();
-    else this.openPanel(target);
+    if (target === 'world-map') {
+      if (this.activePanel) this.hidePanel(this.activePanel);
+      this.setScene('world');
+      this.worldMap?.showAtlas();
+    }
+    else if (target === 'find-target') {
+      if (this.activePanel) this.hidePanel(this.activePanel);
+      this.setScene('world');
+      this.worldMap?.openFinder();
+    } else this.openPanel(target);
   }
 
   /** The War Room is laid over the world map, so it is the one tab that changes place. */
@@ -457,6 +468,7 @@ export class CityHud {
   /** Lights what's open and shows the tabs when it belongs to a ministry. */
   private syncButtons() {
     this.root.classList.toggle('has-ministry', this.ministries.setActive(this.activePanel));
+    this.ministries.markWorldScene(this.scene === 'world' && this.activePanel === null);
     this.root.classList.toggle('no-ministry-tabs', this.root.classList.contains('has-ministry') && !this.ministries.showsTabs);
     this.itemsButton.classList.toggle('active', this.activePanel === 'items');
     this.itemsButton.setAttribute('aria-pressed', String(this.activePanel === 'items'));

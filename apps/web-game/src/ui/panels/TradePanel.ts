@@ -177,6 +177,11 @@ export class TradePanel {
     await this.refresh();
   }
 
+  /** Opens on this one rather than the first. */
+  select(id: string) {
+    this.selected = id;
+  }
+
   show() {
     void revealPanel(this.element, () => this.refresh());
   }

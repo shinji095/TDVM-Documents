@@ -6,7 +6,7 @@ export interface March {
   coordinateSpace: 'WORLD' | 'REGION' | 'REGION_LEGACY';
   id: string;
   campName: string;
-  kind: 'NPC' | 'PLUNDER' | 'WAR' | 'OUTPOST';
+  kind: 'NPC' | 'PLUNDER' | 'WAR' | 'OUTPOST' | 'ENCAMP';
   /** Set when this army was sent to a declared zone war or siege. */
   zoneWarId?: string | null;
   npcEnemyId: string | null;
@@ -115,6 +115,13 @@ export const marchApi = {
   },
   attackOutpost(outpostId: string, units: Record<string, number>, heroIds: string[]) {
     return apiPost<March>('/world/marches', { outpostId, units, heroIds });
+  },
+  /** Camp an army on a world tile until it is recalled. */
+  encamp(x: number, y: number, units: Record<string, number>, heroIds: string[]) {
+    return apiPost<March>('/world/marches/encamp', { x, y, units, heroIds });
+  },
+  recall(id: string) {
+    return apiPost<March>(`/world/marches/${id}/recall`, {});
   },
   targets() {
     return apiGet<{ targets: RaidTarget[] }>('/world/marches/targets');

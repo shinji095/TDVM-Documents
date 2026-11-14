@@ -673,6 +673,15 @@ export class HeroPanel {
     const owned = (code: string) => data.owned.get(code) ?? 0;
     /** What one slot can take: 999, and no more than the city has left after the other slots of the same kind. */
     const cap = (code: string, self?: { code: string | null }) => Math.min(slotMax, owned(code) - slots.reduce((sum, other) => sum + (other !== self && other.code === code ? other.quantity : 0), 0));
+    // The plan was saved when the city had more soldiers: it can't promise more than the city has now.
+    const claimed = new Map<string, number>();
+    for (const slot of slots) {
+      if (!slot.code) continue;
+      const left = Math.max(0, Math.min(slotMax, owned(slot.code) - (claimed.get(slot.code) ?? 0)));
+      slot.quantity = Math.min(slot.quantity, left);
+      if (slot.quantity <= 0) { slot.code = null; slot.quantity = 0; continue; }
+      claimed.set(slot.code, (claimed.get(slot.code) ?? 0) + slot.quantity);
+    }
     slots.forEach((slot, index) => {
       const cell = el('div', { className: `hero-troop-slot${slot.code ? '' : ' empty'}` });
       const unit = slot.code ? known.get(slot.code) : undefined;
@@ -824,6 +833,11 @@ export class HeroPanel {
   focusBuilding(code: string) {
     this.mode = code === 'TAVERN' ? 'tavern' : 'manage';
     if (this.data && this.element.classList.contains('visible')) this.render();
+  }
+
+  /** Opens on this hero rather than the first one. */
+  select(heroId: string) {
+    this.selected = heroId;
   }
 
   show() {

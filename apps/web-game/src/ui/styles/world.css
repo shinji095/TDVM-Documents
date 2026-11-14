@@ -261,7 +261,51 @@
 /* Approved 80-region atlas: codes remain readable before city names appear on zoom. */
 .world-region-code { position: absolute; transform: translate(-50%, -50%); pointer-events: none; color: #fff9e5; font: 700 var(--step-small) var(--font-display); text-shadow: 0 1px 3px #171b13, 0 0 3px #171b13; z-index: 2; }
 .world-layer:not(.show-region-codes) .world-region-code { display: none; }
-.world-layer.show-region-codes :is(.world-city, .world-place.siege-city, .world-zone:not(.at-war)) { display: none; }
+.world-layer.show-region-codes :is(.world-city:not(.capital), .world-place.siege-city, .world-zone:not(.at-war)) { display: none; }
+/* Zoomed out, a capital shows only its badge so it stays readable among the region codes. */
+.world-layer.show-region-codes .world-city.capital > :is(img, .world-city-name) { display: none; }
+.world-layer.show-region-codes .world-city.capital { z-index: 3; }
 .hide-labels .world-region-code { display: none; }
 .world-owner-button[data-owner='CONTESTED'] .world-swatch { background-image: none; }
 .world-map-overlay[data-map-mode='political'] .world-terrain { filter: none; }
+/* Region code sits on the province centre; its name goes just below so the two never overlap. */
+.world-region-code { transform: translate(-50%, -100%) scale(calc(1 / var(--map-zoom, 1))); transform-origin: 50% 100%; }
+.world-region-label { transform: translate(-50%, 2px) scale(calc(1 / var(--map-zoom, 1))); transform-origin: 50% 0; }
+/* Capital badge: a crowned shield above each country's capital, visible at every zoom level. */
+.world-capital-badge { display: block; width: 22px; height: 25px; filter: drop-shadow(0 1px 2px #000); }
+.world-capital-badge svg { display: block; width: 100%; height: 100%; }
+/* Selecting an NPC camp or contested zone: the sidebar shows only that target's info and actions. */
+.world-focus-marker { display: none; }
+.world-sidebar:has(.world-details .world-focus-marker) > :not(.world-details, .world-dismiss-intel) { display: none; }
+/* Camp / contested-zone selection: one wide panel in the middle of the map. */
+.world-command-view .world-sidebar:has(.world-focus-marker) { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(760px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 16px); padding: var(--space-4); box-shadow: var(--shadow-panel); }
+.world-command-view .world-sidebar .world-details:has(.world-focus-marker) { padding: var(--space-3) var(--space-4); font-size: var(--step-base, 15px); }
+.world-command-view .world-sidebar .world-details:has(.world-focus-marker) h3 { font-size: 1.4em; }
+/* In the centred panel the ✕ sits inside the ornate frame, in the panel's top-right corner. */
+.world-command-view .world-sidebar:has(.world-focus-marker) { gap: var(--space-2); padding: var(--space-3); }
+.world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel {
+  position: absolute; top: 28px; right: 28px; z-index: 10; margin: 0;
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+  font-size: 0; line-height: 1; color: var(--ink-dim); background: var(--well); border: 1px solid var(--gilt-hair); border-radius: var(--radius); cursor: pointer;
+}
+.world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel::before, .world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel::after { transform: rotate(-45deg); }
+.world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel:hover { color: var(--gilt-bright); border-color: var(--gilt); background: rgba(214, 173, 92, 0.12); }
+.world-command-view .world-sidebar:has(.world-focus-marker) > .world-dismiss-intel:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 2px; }
+.world-command-view .world-sidebar:has(.world-focus-marker) .world-details h3 { padding-right: 48px; }
+/* Home panel: "Enter city" and "Enter countryside" side by side, half each. */
+.world-home-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.world-home-actions > button { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+.world-camped-hero { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-2) 0; }
+.world-camped-hero p { margin: 0; }
+/* Everywhere else in the side panel (e.g. Find targets) the close control is the same ✕, right-aligned in a header row. */
+.world-command-view .world-sidebar > .world-dismiss-intel {
+  position: relative; align-self: flex-end; flex: none; margin: 0;
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+  font-size: 0; line-height: 1; color: var(--ink-dim); background: var(--well); border: 1px solid var(--gilt-hair); border-radius: var(--radius); cursor: pointer;
+}
+.world-command-view .world-sidebar > .world-dismiss-intel::before,
+.world-command-view .world-sidebar > .world-dismiss-intel::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.world-command-view .world-sidebar > .world-dismiss-intel::after { transform: rotate(-45deg); }
+.world-command-view .world-sidebar > .world-dismiss-intel:hover { color: var(--gilt-bright); border-color: var(--gilt); background: rgba(214, 173, 92, 0.12); }
+.world-command-view .world-sidebar > .world-dismiss-intel:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 2px; }

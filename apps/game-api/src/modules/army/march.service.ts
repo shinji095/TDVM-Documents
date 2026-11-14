@@ -242,6 +242,36 @@ export class MarchService {
     return this.depart(city.id, from, to, units, heroes, { kind: 'WAR', zoneWarId: war.id, warSide: side, targetName: name }, name, config);
   }
 
+  /** Sends an army to a tile of the world map, where it camps until recalled. Nothing is fought. */
+  async sendEncamp(playerId: string, x: number, y: number, requested: Record<string, number>, heroIds: string[]) {
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x > 100000 || y > 100000) throw new PrerequisiteNotMetException('Tọa độ không hợp lệ');
+    const city = await this.prisma.city.findUnique({ where: { playerId } });
+    if (!city) throw new NotFoundException('City not found');
+    await this.armyService.settleTraining(city.id);
+    await this.settle(city.id);
+    const config = await this.loadConfig();
+    this.checkParty(requested);
+    const units = Object.entries(requested).filter(([, quantity]) => quantity > 0);
+    const heroes = await this.checkHeroes(city.id, heroIds, units, config, false);
+    const to = { x, y };
+    const from = await this.launchFrom(city.id, to);
+    const name = `Đóng quân ${x}:${y}`;
+    return this.depart(city.id, from, to, units, heroes, { kind: 'ENCAMP', targetName: name }, name, config);
+  }
+
+  /** Calls a camped army home; the way back takes as long as the way out. */
+  async recall(playerId: string, marchId: string) {
+    const city = await this.prisma.city.findUnique({ where: { playerId } });
+    if (!city) throw new NotFoundException('City not found');
+    await this.settle(city.id);
+    const march = await this.prisma.march.findFirst({ where: { id: marchId, cityId: city.id, kind: 'ENCAMP', status: 'RALLIED' } });
+    if (!march) throw new NotFoundException('Không có đạo quân đang đóng ở đó');
+    const returnsAt = new Date(Date.now() + outbound(march) * 1000);
+    const claimed = await this.prisma.march.updateMany({ where: { id: march.id, status: 'RALLIED' }, data: { status: 'RETURNING', survivors: march.units as any, returnsAt } });
+    if (claimed.count === 0) throw new NotFoundException('Không có đạo quân đang đóng ở đó');
+    return this.describe({ ...march, status: 'RETURNING', survivors: march.units, returnsAt }, march.targetName ?? '');
+  }
+
   /** Attacks an outpost in a zone this player's civilization holds, as on the wiki. */
   async sendToOutpost(playerId: string, outpostId: string, requested: Record<string, number>, heroIds: string[]) {
     const city = await this.prisma.city.findUnique({ where: { playerId }, include: { player: { include: { civilization: true } } } });
@@ -394,7 +424,7 @@ export class MarchService {
     if (due.length) {
       const config = await this.loadConfig();
       for (const march of due) {
-        if (march.kind === 'WAR') await this.prisma.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'RALLIED' } });
+        if (march.kind === 'WAR' || march.kind === 'ENCAMP') await this.prisma.march.updateMany({ where: { id: march.id, status: 'MARCHING' }, data: { status: 'RALLIED' } });
         // An army that has only just arrived waits a moment for its player to take command. A raid
         // waits for the city it hit too, when it can be fought live: its player may command the
         // defence. Otherwise a defender looking first gets the fight at once.

@@ -3,8 +3,8 @@ import { iconMarkup, type IconName } from '../icons';
 import { t } from '../../i18n';
 
 export type MinistryPanel = 'build' | 'research' | 'age' | 'army' | 'heroes' | 'world' | 'guild' | 'trade' | 'religion';
-/** A tab opens a panel where the player is, except the War Room, which lives on the world map. */
-export type MinistryTarget = MinistryPanel | 'war-room';
+/** A tab opens a panel where the player is, except the world map, which is a scene of its own. */
+export type MinistryTarget = MinistryPanel | 'world-map' | 'find-target';
 
 interface Ministry {
   key: string;
@@ -20,12 +20,11 @@ const MINISTRIES: Ministry[] = [
   { key: 'military', icon: 'action-army', label: t('Quân đội'), tabs: [
     { target: 'army', label: t('Binh lính') }, { target: 'heroes', label: t('Anh hùng') },
   ] },
-  { key: 'war', icon: 'action-map', label: t('Chiến tranh'), tabs: [
-    { target: 'world', label: t('Trại & Hang') }, { target: 'war-room', label: t('Phòng chiến tranh') },
-  ] },
+  { key: 'world', icon: 'action-map', label: t('Bản đồ thế giới'), tabs: [{ target: 'world-map', label: t('Bản đồ thế giới') }] },
   { key: 'guild', icon: 'action-guild', label: t('Bang hội'), tabs: [{ target: 'guild', label: t('Bang hội') }] },
   { key: 'trade', icon: 'action-trade', label: t('Thương nhân'), tabs: [{ target: 'trade', label: t('Thương nhân') }] },
   { key: 'religion', icon: 'action-religion', label: t('Tôn giáo'), tabs: [{ target: 'religion', label: t('Tôn giáo') }] },
+  { key: 'find', icon: 'action-world', label: t('Tìm mục tiêu'), tabs: [{ target: 'find-target', label: t('Tìm mục tiêu') }] },
 ];
 
 /** The ministries on the dock, and the tabs of whichever one is open. */
@@ -58,7 +57,7 @@ export class MinistryBar {
   /** Lights what's open. Returns whether the panel belongs to a ministry and so shows the tabs. */
   setActive(panel: string | null): boolean {
     const ministry = MINISTRIES.find((candidate) => candidate.tabs.some((tab) => tab.target === panel)) ?? null;
-    if (ministry && panel && panel !== 'war-room') this.lastTab.set(ministry.key, panel as MinistryTarget);
+    if (ministry && panel && panel !== 'world-map' && panel !== 'find-target') this.lastTab.set(ministry.key, panel as MinistryTarget);
     this.active = ministry;
     this.target = panel;
     this.buttons.forEach((button, key) => {
@@ -67,6 +66,13 @@ export class MinistryBar {
     });
     this.renderTabs();
     return ministry !== null;
+  }
+
+  /** The world map is a scene, not a panel: light its button while that scene is showing. */
+  markWorldScene(on: boolean) {
+    const button = this.buttons.get('world');
+    button?.classList.toggle('active', on);
+    button?.setAttribute('aria-pressed', String(on));
   }
 
   setBadges(badges: Partial<Record<MinistryTarget, number>>) {

@@ -29,6 +29,8 @@ export interface MarchTarget {
   blocked?: string;
   /** Seconds until the army must have arrived, checked against the chosen heroes' speed. */
   deadlineSeconds?: () => number;
+  /** Heroes and soldiers come from the army screen's formation; the form shows no pickers. */
+  autoFormation?: boolean;
   underway: boolean;
   spent: boolean;
   verb: string;
@@ -58,6 +60,14 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
   for (const id of [...ctx.pickedHeroes]) {
     const hero = ctx.heroes.find((candidate) => candidate.id === id);
     if (!hero || unavailable(hero)) ctx.pickedHeroes.delete(id);
+  }
+  if (target.autoFormation && ctx.pickedHeroes.size === 0) {
+    // Default leaders: heroes with troops assigned in the army screen (else the first free hero, below).
+    const max = ctx.heroRules?.max_per_march ?? 3;
+    for (const hero of ctx.heroes) {
+      if (ctx.pickedHeroes.size >= max) break;
+      if (!unavailable(hero) && Object.values(hero.troops ?? {}).some((quantity) => quantity > 0)) ctx.pickedHeroes.add(hero.id);
+    }
   }
   if (ctx.pickedHeroes.size === 0) {
     const free = ctx.heroes.find((hero) => !unavailable(hero));
@@ -101,6 +111,7 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
       else if (ctx.pickedHeroes.size < (ctx.heroRules?.max_per_march ?? 3)) ctx.pickedHeroes.add(hero.id);
       else return showToast(t('Mỗi đạo quân có tối đa {0} anh hùng', ctx.heroRules?.max_per_march), 'error');
       chip.classList.toggle('picked', ctx.pickedHeroes.has(hero.id));
+      if (target.autoFormation) fill();
       update();
     });
     picker.appendChild(chip);
@@ -132,9 +143,10 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
       if (input) input.value = String(amount);
     }
   };
-  if (ctx.sendAmounts.size === 0) fill();
+  if (ctx.sendAmounts.size === 0 || target.autoFormation) fill();
+  if (target.autoFormation) form.appendChild(el('p', { className: 'unit-subtitle', text: t('Chọn tướng dẫn quân; lính đi theo biên chế trong phần Quân đội.') }));
 
-  if (ctx.army.length > 0) {
+  if (ctx.army.length > 0 && !target.autoFormation) {
     const fillButton = el('button', { className: 'small-btn hero-fill', text: t('Lấy quân theo biên chế') });
     fillButton.addEventListener('click', () => {
       fill();
@@ -143,7 +155,7 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     form.appendChild(fillButton);
   }
 
-  for (const unit of ctx.army) {
+  for (const unit of target.autoFormation ? [] : ctx.army) {
     if (!ctx.sendAmounts.has(unit.unitCode)) ctx.sendAmounts.set(unit.unitCode, 0);
     const amount = Math.min(ctx.sendAmounts.get(unit.unitCode) ?? 0, unit.quantity);
     ctx.sendAmounts.set(unit.unitCode, amount);

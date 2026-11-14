@@ -32,6 +32,21 @@ export class SendMarchDto {
   heroIds: string[];
 }
 
+export class EncampDto {
+  @IsInt()
+  x: number;
+
+  @IsInt()
+  y: number;
+
+  @IsObject()
+  units: Record<string, number>;
+
+  @IsArray()
+  @IsString({ each: true })
+  heroIds: string[];
+}
+
 /** A checkpoint of a battle by hand: the orders given since the last one, and how far the client has played. */
 export class BattleCommandsDto {
   @IsOptional()
@@ -67,6 +82,19 @@ export class MarchController {
     if (dto.targetCityId) return this.marchService.sendPlunder(req.user.playerId, dto.targetCityId, dto.units, dto.heroIds);
     if (!dto.npcEnemyId) throw new BadRequestException('Chưa chọn mục tiêu');
     return this.marchService.send(req.user.playerId, dto.npcEnemyId, dto.units, dto.heroIds, dto.regionSpotId);
+  }
+
+  /** Camp an army on a world tile until it is recalled. */
+  @Post('encamp')
+  @HttpCode(HttpStatus.CREATED)
+  async encamp(@Req() req: any, @Body() dto: EncampDto) {
+    return this.marchService.sendEncamp(req.user.playerId, dto.x, dto.y, dto.units, dto.heroIds);
+  }
+
+  @Post(':id/recall')
+  @HttpCode(HttpStatus.OK)
+  async recall(@Req() req: any, @Param('id') id: string) {
+    return this.marchService.recall(req.user.playerId, id);
   }
 
   @Get('targets')
