@@ -1558,6 +1558,7 @@ export class WorldMapScreen {
       return;
     }
 
+    if (zone.owner?.civilization === this.ownCiv) add(t('Vùng này thuộc nước bạn. Nếu bị tuyên chiến, mở lại bảng này (hoặc Phòng Chiến Tranh → Vùng tranh chấp) để gửi quân phòng thủ.'), true);
     add(t('Sau khi tuyên chiến, quân cả nước có {0} để đến nơi và cùng đánh quân giữ vùng. Không ai đến thì chiến sự bị huỷ.', formatDuration(this.zonesMeta.prepSeconds)), true);
     if (zone.declareBlock) box.appendChild(el('p', { className: 'world-zone-warning', text: t('Chưa thể tuyên chiến: {0}', zone.declareBlock) }));
     else if (this.confirmingZone === zone.code) {
@@ -1913,6 +1914,17 @@ export class WorldMapScreen {
     this.details.appendChild(el('h3', { text: t('Tiền đồn {0}', outpost.name) }));
     add(t('Tọa độ: {0}:{1} · Nước: {2}', outpost.x, outpost.y, OWNERS[outpost.civilization ?? 'WILD'].name));
     add(t('Chủ: {0} · Trung thành: {1}/100', outpost.owner, outpost.loyalty));
+    const warZone = this.zones.find((candidate) => candidate.code === outpost.zoneCode && candidate.war);
+    if (warZone?.war) {
+      const banner = el('div', { className: 'world-zone-banner urgent' });
+      banner.append(`${t('{0} tuyên chiến vùng này. Giao tranh sau ', warZone.war.attackerGuild)}`, this.warCountdown(warZone.war.id));
+      this.details.appendChild(banner);
+      if (warZone.war.mySide) {
+        const rally = el('button', { className: 'small-btn primary world-attack', text: warZone.war.mySide === 'DEFEND' ? t('Gửi quân phòng thủ vùng') : t('Tham chiến') });
+        rally.addEventListener('click', () => this.showZone(warZone));
+        this.details.appendChild(rally);
+      }
+    }
     if (outpost.mine) {
       this.appendOwnOutpost(outpost);
       return;
