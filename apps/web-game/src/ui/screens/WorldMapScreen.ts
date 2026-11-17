@@ -365,7 +365,7 @@ export class WorldMapScreen {
       await this.refreshCamps();
       if (this.pendingPoint) this.navigateTo(this.pendingPoint);
       else if (this.pendingFocus) this.focusCamp(this.pendingFocus);
-      else if (this.me && !this.restoreCamera()) this.goTo(this.me.x, this.me.y, REGION_FOCUS_ZOOM);
+      else if (this.me) this.goTo(this.me.x, this.me.y, REGION_FOCUS_ZOOM);
       if (this.pendingWarRoom) { this.pendingWarRoom = false; void this.showWarRoom(); }
     } catch {
       if (this.disposed) return;
@@ -505,6 +505,13 @@ export class WorldMapScreen {
     return this.regions.get(this.ids[(py * this.idWidth + px) * 4])?.owner ?? 'WILD';
   }
 
+  /** Clicking land zooms into the province's central city, like the city action in the roster. */
+  private centerOnProvince(region: Region) {
+    const province = this.world?.provinces.find((candidate) => candidate.id === region.province);
+    if (!this.world || !province) return;
+    this.goTo(province.x * this.world.grid.width, province.y * this.world.grid.height, Math.max(this.zoom, REGION_FOCUS_ZOOM));
+  }
+
   private focusTerritory(code: string) {
     if (!this.world) return;
     this.focusedOwner = this.focusedOwner === code ? null : code;
@@ -622,7 +629,9 @@ export class WorldMapScreen {
       if (this.stage.hasPointerCapture(event.pointerId)) this.stage.releasePointerCapture(event.pointerId);
       if (moved < 6 && !objectPress) {
         this.pinnedTile = this.tileAt(event.clientX, event.clientY);
-        this.pin(this.regionAt(event.clientX, event.clientY));
+        const region = this.regionAt(event.clientX, event.clientY);
+        this.pin(region);
+        if (region) this.centerOnProvince(region);
       }
     });
     this.stage.addEventListener('pointerleave', () => this.hover(-1, -1));
@@ -1057,10 +1066,10 @@ export class WorldMapScreen {
   /** The whole atlas at once: what the "Whole world" tool does. */
   showAtlas() { this.resetView(); }
 
-  /** The whole world, as the World button shows it. */
+  /** The World button: out of the city gate onto the detailed map around the player's city. */
   showWorld() {
     this.options.focus = 'world';this.preferredPresentation='detail';
-    const point=this.detailCenter??this.me;if(point)this.goTo(point.x,point.y,Math.max(this.zoom,REGION_FOCUS_ZOOM));
+    const point=this.me??this.detailCenter;if(point)this.goTo(point.x,point.y,Math.max(this.zoom,REGION_FOCUS_ZOOM));
   }
 
   /** Centres a tile on screen. */

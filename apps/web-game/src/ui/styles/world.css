@@ -328,3 +328,8 @@
 .world-zone-banner.urgent { border-left-color: #e2572f; background: rgba(226, 87, 47, 0.14); }
 .world-zone-banner.ok { border-left-color: #2ea84a; background: rgba(46, 168, 74, 0.12); }
 .world-zone-warning { margin: var(--space-2) 0; padding: var(--space-2); border-left: 3px solid #e6c02e; background: rgba(230, 192, 46, 0.1); }
+
+/* Compact corner controls: coordinate readout and the N/W/E/S pad. */
+.world-stage[data-location]::after { top: 6px; left: 8px; padding: 3px 8px; font-size: 12px; }
+.world-command-view .world-detail-compass, .world-map-overlay .world-detail-compass { top: 36px; left: 8px; grid-template-columns: repeat(3, 30px); gap: 2px; }
+.world-command-view .world-detail-compass button, .world-map-overlay .world-detail-compass button { min-height: 30px; min-width: 0; padding: 0; font-size: 13px; }
