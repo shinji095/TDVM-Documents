@@ -320,3 +320,11 @@
 .world-command-view .world-sidebar > .world-dismiss-intel:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 2px; }
 
 .world-details h3.agent-name { color: var(--rarity-tone, var(--ink)); overflow-wrap: anywhere; }
+
+.world-war-tabs .hud-badge, .world-layer ~ * .hud-badge { margin-left: 6px; }
+.world-war-steps li.done { color: var(--ink); border-bottom-color: #2ea84a; }
+.world-war-steps li.done::before { content: "✓ "; }
+.world-zone-banner { margin: var(--space-2) 0; padding: var(--space-2); background: var(--surface-deep); border-left: 3px solid var(--gilt-hair); font-weight: 600; }
+.world-zone-banner.urgent { border-left-color: #e2572f; background: rgba(226, 87, 47, 0.14); }
+.world-zone-banner.ok { border-left-color: #2ea84a; background: rgba(46, 168, 74, 0.12); }
+.world-zone-warning { margin: var(--space-2) 0; padding: var(--space-2); border-left: 3px solid #e6c02e; background: rgba(230, 192, 46, 0.1); }

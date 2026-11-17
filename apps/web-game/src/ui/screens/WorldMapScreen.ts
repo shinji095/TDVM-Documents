@@ -201,6 +201,7 @@ export class WorldMapScreen {
   private pendingFocus: string | null = null;
   private pendingPoint: { x: number; y: number } | null = null;
   private pendingWarRoom = false;
+  private warRoomButton: HTMLElement | null = null;
   private warTab = 'targets';
   private releaseFocus: () => void = () => {};
   private campLayer = el('div', { className: 'world-camps' });
@@ -300,7 +301,7 @@ export class WorldMapScreen {
       else this.showWorld();
     };
     atlasControls.append(this.overviewButton, atlasButton);
-    commands.append(atlasControls, quick, dockMenu);
+    commands.append(quick, dockMenu);
     const actions = el('nav', { className: 'world-dock-actions', attrs: { 'aria-label': t('Chức năng game') } });
     for (const [key, label] of [['army', 'Quân đội'], ['quests', 'Nhiệm vụ'], ['items', 'Túi đồ'], ['guild', 'Bang hội']] as const) {
       const button = el('button', { className: 'small-btn', text: t(label) });
@@ -802,7 +803,7 @@ export class WorldMapScreen {
       if (zones) this.applyZones(zones);
       if (religion) this.religion = religion;
       if (trade) this.trade = trade;
-      if (sieges) this.sieges = sieges;
+      if (sieges) { this.sieges = sieges; queueMicrotask(() => this.updateWarBadge()); }
       this.marches = overview.marches.filter((march) => (!march.coordinateSpace || march.coordinateSpace === 'WORLD') && march.status !== 'DONE' && march.status !== 'RALLIED');
       this.camped = overview.marches.filter((march) => march.kind === 'ENCAMP' && march.status === 'RALLIED');
       this.warMarches = overview.marches.filter((march) => march.zoneWarId && (march.status === 'MARCHING' || march.status === 'RALLIED'));
@@ -964,8 +965,9 @@ export class WorldMapScreen {
     const x = el('input', { attrs: { type: 'number', min: '0', placeholder: 'x', 'aria-label': t('Tọa độ x') } }) as HTMLInputElement;
     const y = el('input', { attrs: { type: 'number', min: '0', placeholder: 'y', 'aria-label': t('Tọa độ y') } }) as HTMLInputElement;
     const room = el('button', { className: 'small-btn', text: t('Phòng Chiến Tranh') });
+    this.warRoomButton = room;
     room.addEventListener('click', () => this.openWarRoom());
-    advancedBody.appendChild(room);
+    tools.appendChild(room);
     const go = el('button', { className: 'small-btn', text: t('Đi đến') });
     go.addEventListener('click', () => {
       const tx = Number(x.value), ty = Number(y.value);
@@ -992,7 +994,6 @@ export class WorldMapScreen {
     }
     zoomTools.appendChild(this.zoomReadout);
     advancedBody.append(home, zoomTools);
-    tools.appendChild(advanced);
     return tools;
   }
 
@@ -1096,8 +1097,10 @@ export class WorldMapScreen {
     this.details.classList.add('visible');
     this.details.appendChild(el('h3', { text: t('Phòng Chiến Tranh') }));
     const navigation = el('div', { className: 'world-war-tabs', attrs: { role: 'group', 'aria-label': t('Loại chiến dịch') } });
+    const joinable = { sieges: (this.sieges?.cities ?? []).filter((city) => city.war?.mySide).length, zones: this.zones.filter((zone) => zone.war?.mySide).length } as Record<string, number>;
     for (const [key, name] of [['targets', t('Cướp phá')], ['camps', t('Trại & Hang')], ['sieges', t('Công thành')], ['zones', t('Vùng tranh chấp')]]) {
       const button = el('button', { className: 'small-btn', text: name, attrs: { 'aria-pressed': String(this.warTab === key) } });
+      if (joinable[key]) button.appendChild(el('span', { className: 'hud-badge', text: String(joinable[key]), attrs: { title: t('Chiến sự cần quân của bạn') } }));
       button.addEventListener('click', () => { this.warTab = key; void this.showWarRoom(); });
       navigation.appendChild(button);
     }
@@ -1112,7 +1115,11 @@ export class WorldMapScreen {
       return;
     }
     if (this.warTab === 'sieges') {
-      for (const city of this.sieges?.cities ?? []) locate(city.name, `${city.x}:${city.y}`, () => { this.navigateTo(city); this.showSiegeCity(city); });
+      const cities = [...(this.sieges?.cities ?? [])].sort((a, b) => Number(Boolean(b.war?.mySide)) - Number(Boolean(a.war?.mySide)) || Number(Boolean(b.war)) - Number(Boolean(a.war)));
+      for (const city of cities) {
+        const note = city.war ? `${city.war.mySide === 'ATTACK' ? t('Nước bạn đang công thành') : city.war.mySide === 'DEFEND' ? t('Nước bạn đang giữ thành') : t('Đang bị vây')} · ${formatDuration(city.war.startsInSeconds)}` : `${city.x}:${city.y}`;
+        locate(city.name, note, () => { this.navigateTo(city); this.showSiegeCity(city); });
+      }
       if (!this.sieges?.cities.length) this.details.appendChild(el('p', { text: t('Chưa có dữ liệu công thành.') }));
       return;
     }
@@ -1372,6 +1379,7 @@ export class WorldMapScreen {
   /** Zones change hands, so the map's colours follow the server rather than the shipped map data. */
   private applyZones(data: ZonesOverview) {
     this.zones = data.zones;
+    queueMicrotask(() => this.updateWarBadge());
     this.outposts = data.outposts;
     this.zonesMeta = { outpostCost: data.outpostCost, declareGold: data.declareGold, prepSeconds: data.prepSeconds };
     this.warStarts = new Map(data.zones.flatMap((zone) => (zone.war ? [[zone.war.id, Date.now() + zone.war.startsInSeconds * 1000] as const] : [])));
@@ -1388,6 +1396,15 @@ export class WorldMapScreen {
       this.paintTint();
       if (this.world) this.addLegend(this.world);
     }
+  }
+
+  /** A badge on the War Room button counts the wars waiting for this nation's troops. */
+  private updateWarBadge() {
+    const button = this.warRoomButton;
+    if (!button) return;
+    const count = this.zones.filter((zone) => zone.war?.mySide).length + (this.sieges?.cities ?? []).filter((city) => city.war?.mySide).length;
+    button.querySelector('.hud-badge')?.remove();
+    if (count) button.appendChild(el('span', { className: 'hud-badge', text: String(count), attrs: { title: t('Chiến sự cần quân của bạn') } }));
   }
 
   private async zoneAction(button: HTMLButtonElement, action: () => Promise<unknown>, success: string) {
@@ -1493,9 +1510,10 @@ export class WorldMapScreen {
     ]) { const pair = el('div'); pair.append(el('dt', { text: label }), el('dd', { text: value })); facts.appendChild(pair); }
     box.appendChild(facts);
 
+    const phase = zone.war ? (this.warRemaining(zone.war.id) ? 1 : 2) : 0;
     const steps = el('ol', { className: 'world-war-steps' });
     [t('Tuyên chiến'), t('Tập kết quân'), t('Giao tranh')].forEach((label, index) => {
-      steps.appendChild(el('li', { text: label, attrs: index === (zone.war ? (this.warRemaining(zone.war.id) ? 1 : 2) : 0) ? { 'aria-current': 'step' } : {} }));
+      steps.appendChild(el('li', { text: label, attrs: index === phase ? { 'aria-current': 'step' } : {}, className: index < phase ? 'done' : '' }));
     });
     box.appendChild(steps);
 
@@ -1504,16 +1522,26 @@ export class WorldMapScreen {
       const headline = el('p', { className: 'world-zone-headline', text: t('{0} ({1}) tuyên chiến. Giao tranh sau ', war.attackerGuild, OWNERS[war.attackerCiv]?.name ?? '') });
       headline.appendChild(this.warCountdown(war.id));
       box.appendChild(headline);
-      if (!war.mySide) { add(t('Nước bạn không tham gia trận này.'), true); return; }
+      if (!war.mySide) { add(t('Nước bạn không phải bên tấn công hay bên giữ vùng này nên không thể gửi quân. Bạn vẫn có thể xem trận đánh khi giao tranh bắt đầu.'), true); if (!this.warRemaining(war.id)) box.appendChild(this.watchButton(war.id)); return; }
+      const sent = this.warMarches.filter((entry) => entry.zoneWarId === war.id);
+      const late = seconds > this.warRemaining(war.id);
+      const banner = el('p', { className: `world-zone-banner ${sent.length ? 'ok' : this.warRemaining(war.id) && !late ? 'urgent' : ''}` });
+      banner.textContent = sent.length
+        ? t('Đã gửi quân. Bạn có thể gửi thêm trước giờ giao tranh.')
+        : !this.warRemaining(war.id) ? t('Giao tranh đang diễn ra, không thể gửi thêm quân.')
+        : late ? t('Không kịp: quân mất {0} để đến nơi nhưng giao tranh sau {1}.', formatDuration(seconds), formatDuration(this.warRemaining(war.id)))
+        : t('Bạn chưa gửi quân! Quân đi mất {0}, hãy xuất quân ngay.', formatDuration(seconds));
+      box.appendChild(banner);
       add(war.mySide === 'ATTACK' ? t('Nước bạn đang tấn công: quân phải đến trước giờ giao tranh.') : t('Nước bạn đang giữ vùng này: gửi quân đến tiếp viện trước giờ giao tranh.'), true);
       if (!this.warRemaining(war.id)) box.appendChild(this.watchButton(war.id));
-      for (const march of this.warMarches.filter((entry) => entry.zoneWarId === war.id)) {
+      for (const march of sent) {
         box.appendChild(el('p', { className: 'world-zone-sent', text: march.status === 'RALLIED'
           ? t('Quân của bạn đã tập kết: {0} lính', formatNumber(soldiers(march.units)))
           : t('Quân của bạn đang trên đường: {0} lính', formatNumber(soldiers(march.units))) }));
       }
-      this.appendMarchForm({
+      if (this.warRemaining(war.id)) this.appendMarchForm({
         distance, secondsOneWay: seconds, cooldownSeconds: 0, cooldownLabel: '', underway: false, spent: false, autoFormation: true,
+        blocked: late ? t('Không kịp đến nơi') : undefined,
         deadlineSeconds: () => this.warRemaining(war.id),
         verb: war.mySide === 'ATTACK' ? t('Tham chiến') : t('Tiếp viện'),
         send: (units, heroIds) => marchApi.rally(war.id, units, heroIds),
@@ -1522,7 +1550,7 @@ export class WorldMapScreen {
     }
 
     add(t('Sau khi tuyên chiến, quân cả nước có {0} để đến nơi và cùng đánh quân giữ vùng. Không ai đến thì chiến sự bị huỷ.', formatDuration(this.zonesMeta.prepSeconds)), true);
-    if (zone.declareBlock) add(t('Chưa thể tuyên chiến: {0}', zone.declareBlock));
+    if (zone.declareBlock) box.appendChild(el('p', { className: 'world-zone-warning', text: t('Chưa thể tuyên chiến: {0}', zone.declareBlock) }));
     else if (this.confirmingZone === zone.code) {
       add(t('Trừ {0} vàng ngân khố và không hoàn lại. Xác nhận tuyên chiến với {1}?', formatNumber(this.zonesMeta.declareGold), zone.name));
       const actions = el('div', { className: 'world-zone-confirm' });
@@ -1712,13 +1740,30 @@ export class WorldMapScreen {
       return;
     }
     if (city.declareBlock) {
-      add(t('Công thành: {0}.', city.declareBlock), 'unit-subtitle');
+      add(t('Chưa thể công thành: {0}.', city.declareBlock), 'world-zone-warning');
       return;
     }
     const rules = this.sieges!.rules;
-    const declare = el('button', { className: 'small-btn primary world-attack', text: t('Tuyên chiến công thành · {0} vàng ngân khố', formatNumber(rules.declareGold)) }) as HTMLButtonElement;
-    declare.addEventListener('click', () => void this.zoneAction(declare, () => guildApi.declareSiege(city.code), t('Đã tuyên chiến với {0}. Giao tranh sau {1}', city.name, formatDuration(rules.prepSeconds))));
-    this.details.appendChild(declare);
+    add(t('Sau khi tuyên chiến, quân cả nước có {0} để đến nơi. Cần máy công thành từ Xưởng Công Thành; không ai đến thì chiến sự bị huỷ.', formatDuration(rules.prepSeconds)), 'unit-subtitle');
+    const slot = el('div', { className: 'world-zone-confirm-slot' });
+    const askDeclare = () => {
+      slot.replaceChildren();
+      const declare = el('button', { className: 'small-btn primary world-attack', text: t('Tuyên chiến công thành · {0} vàng ngân khố', formatNumber(rules.declareGold)) });
+      declare.addEventListener('click', () => {
+        slot.replaceChildren(el('p', { className: 'world-zone-warning', text: t('Trừ {0} vàng ngân khố và không hoàn lại. Xác nhận công thành {1}?', formatNumber(rules.declareGold), city.name) }));
+        const actions = el('div', { className: 'world-zone-confirm' });
+        const confirm = el('button', { className: 'small-btn primary world-attack', text: t('Xác nhận công thành') }) as HTMLButtonElement;
+        confirm.addEventListener('click', () => void this.zoneAction(confirm, () => guildApi.declareSiege(city.code), t('Đã tuyên chiến với {0}. Giao tranh sau {1}', city.name, formatDuration(rules.prepSeconds))));
+        const cancel = el('button', { className: 'small-btn', text: t('Hủy') });
+        cancel.addEventListener('click', askDeclare);
+        actions.append(confirm, cancel);
+        slot.appendChild(actions);
+        confirm.focus();
+      });
+      slot.appendChild(declare);
+    };
+    askDeclare();
+    this.details.appendChild(slot);
   }
 
   /** Each temple's land as a diamond. Where rival temples overlap the server decides who holds each tile. */
