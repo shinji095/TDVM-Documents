@@ -18,6 +18,7 @@
 
 .battlefield-stage { position: relative; flex: 1; min-height: 0; border: 1px solid var(--gilt-line); background: #0b1515; }
 .battlefield-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.battlefield-canvas-panning { cursor: grabbing; }
 .battlefield-result { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: var(--space-4) var(--space-8); font-family: var(--font-display); font-size: 40px; letter-spacing: 0.06em; background: #0b1515e6; border: 2px solid var(--gilt); animation: battlefield-result-in 300ms ease-out; }
 .battlefield-result.victory { color: var(--good); }
 .battlefield-result.defeat { color: var(--bad); }
@@ -90,4 +91,191 @@
   .battlefield-skill kbd { display: none; }
   .battlefield-skills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 3px; }
   .battlefield-skill { flex: 0 0 auto; }
+}
+
+/* The HUD floats over the field. Bronze frames group the controls at the edges. */
+.battlefield-overlay {
+  --battle-dock-height: 152px;
+  --battle-bronze: #94704a;
+  --battle-bronze-light: #d0ad77;
+  --battle-panel: linear-gradient(145deg, #3e2b1f, #211710 64%, #302017);
+  display: block;
+  padding: 0;
+  isolation: isolate;
+}
+.battlefield-stage { position: absolute; inset: 0; border: 0; }
+.battlefield-result { z-index: 4; }
+.battlefield-top,
+.battlefield-bottom {
+  border: 2px solid var(--battle-bronze);
+  outline: 1px solid #291a13;
+  background: var(--battle-panel);
+  box-shadow: inset 0 0 0 2px #21150e, inset 0 0 0 3px #a17e4c75, 0 5px 18px #0b0808aa;
+}
+.battlefield-top {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(540px, calc(100% - 16px));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 9px;
+  padding: 5px 9px 7px;
+  border-radius: 0 0 14px 14px;
+}
+.battlefield-force { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 6px; align-items: center; }
+.battlefield-force.enemy { grid-template-columns: minmax(0, 1fr) auto; }
+.battlefield-force-head { min-width: 0; margin: 0; flex-direction: column; gap: 1px; }
+.battlefield-force.enemy .battlefield-force-head { grid-column: 1; grid-row: 1; flex-direction: column; text-align: right; }
+.battlefield-force-head span { color: #e7d1a8; font-size: 11px; }
+.battlefield-force-portrait { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--battle-bronze); }
+.battlefield-force.enemy .battlefield-force-portrait { grid-column: 2; grid-row: 1; }
+.battlefield-force:not(:has(img)) .battlefield-force-head { grid-column: 1 / -1; }
+.battlefield-force-track { grid-column: 1 / -1; height: 5px; border: 0; }
+.battlefield-force-fill.own { background: #5aaf75; }
+.battlefield-clock { min-width: 82px; padding: 3px 8px; background: #140e0b; }
+.battlefield-timer { color: #ffe3a6; font-size: 24px; }
+.battlefield-timer.low { color: var(--bad); }
+
+.battlefield-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(1050px, calc(100% - 20px));
+  display: grid;
+  grid-template-columns: minmax(250px, 1.45fr) minmax(225px, 1fr) 144px;
+  gap: 6px;
+  padding: 7px 8px max(7px, env(safe-area-inset-bottom));
+  border-radius: 12px 12px 0 0;
+}
+.battlefield-guidance { grid-column: 1 / -1; }
+.battlefield-guidance:empty { display: none; }
+.battlefield-siege-objective { padding: 2px 5px; background: #221811; }
+.battlefield-roster { min-width: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px; }
+.battlefield-selection { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; text-align: center; font-size: 11px; border: 1px solid #85664b; background: #19110d; padding: 4px; }
+.battlefield-selection strong { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.battlefield-selection-portrait:empty { display: none; }
+.battlefield-selection-portrait .battlefield-card-portrait { --portrait-size: 40px; }
+.battlefield-roster-panel, .battlefield-action-panel { min-width: 0; background: #170f0b80; border: 1px solid #85664b; padding: 4px; }
+.battlefield-tabs { display: flex; gap: 3px; margin-bottom: 4px; }
+.battlefield-tabs button { flex: 1; min-height: 27px; color: #e5d1af; background: #231912; border: 1px solid #8d6b4e; font: 600 11px var(--font-ui); cursor: pointer; }
+.battlefield-tabs button[aria-pressed='true'] { color: #fff1cc; background: #20372d; border-color: var(--battle-bronze-light); }
+.battlefield-panel-hidden { display: none !important; }
+.battlefield-cards, .battlefield-cards.enemy { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px; gap: 5px; scrollbar-width: thin; }
+.battlefield-card { flex: 0 0 56px; position: relative; min-width: 56px; height: 66px; padding: 2px 3px; gap: 1px; border: 1px solid #937450; border-bottom: 2px solid #57926b; background: #231910; align-content: end; overflow: hidden; line-height: 11px; }
+.battlefield-card.enemy { border: 1px solid #937450; border-bottom: 2px solid #bd6054; }
+.battlefield-card-portrait {
+  --portrait-size: 34px;
+  --rank-light: #b8c1bc;
+  --rank-glow: #505e57;
+  --rank-halo: 24%;
+  position: relative;
+  display: block;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  justify-self: center;
+  background: radial-gradient(
+    ellipse 70% 75% at 50% 38%,
+    color-mix(in srgb, var(--rank-light) 74%, var(--rank-glow)),
+    var(--rank-glow) 42%,
+    color-mix(in srgb, var(--rank-glow) 28%, #100e0b) 74%,
+    #100e0b
+  );
+  border: 1px solid var(--rank-light);
+  border-radius: 3px;
+  box-shadow: 0 0 5px color-mix(in srgb, var(--rank-light) var(--rank-halo), transparent);
+}
+.battlefield-card-portrait[data-rank='II'] { --rank-light: #94d66b; --rank-glow: #57a72d; }
+.battlefield-card-portrait[data-rank='III'] { --rank-light: #9acbf0; --rank-glow: #327ab5; }
+.battlefield-card-portrait[data-rank='IV'] {
+  --rank-light: #ffdf89;
+  --rank-glow: #be8b23;
+  --rank-halo: 52%;
+}
+.battlefield-card-portrait[data-rank='V'] { --rank-light: #f7ad99; --rank-glow: #ac3d32; }
+.battlefield-card-portrait > canvas, .battlefield-card-portrait > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #1a120e);
+}
+.battlefield-card-rank {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 2px;
+  border-radius: 2px 0;
+  background: #15100e;
+  color: var(--rank-light);
+  font: 700 8px/10px var(--font-ui);
+}
+.battlefield-card-head { justify-content: center; }
+.battlefield-card-name { font-size: 10px; }
+.battlefield-card-type { display: none; }
+.battlefield-card-count { font-size: 11px; font-weight: 700; text-align: center; }
+.battlefield-card-track { height: 3px; }
+.battlefield-card kbd { position: absolute; top: 2px; left: 2px; background: #20160e; padding: 0 2px; font-size: 9px; }
+.battlefield-card.selected { border-color: #ffdf98; outline: 1px solid #ffe3a1; outline-offset: -2px; }
+.battlefield-commands { gap: 4px; align-content: start; }
+.battlefield-command { min-height: 32px; padding: 3px 6px; gap: 4px; font-size: 11px; }
+.battlefield-skills { flex-wrap: nowrap; overflow: auto; padding: 2px; scrollbar-width: thin; }
+.battlefield-skill { flex: 0 0 67px; min-width: 0; min-height: 70px; display: grid; place-items: center; gap: 0; padding: 2px 3px; }
+.battlefield-skill-art { width: 25px; height: 25px; object-fit: contain; }
+.battlefield-skill-name { font-size: 9px; white-space: nowrap; }
+.battlefield-skill-mp, .battlefield-skill-cooldown { font-size: 9px; }
+.battlefield-skill kbd { position: absolute; top: 2px; left: 2px; font-size: 8px; }
+.battlefield-map-frame { display: grid; align-content: center; gap: 2px; padding: 4px; border: 1px solid #a28055; background: #1b130e; text-align: center; font-size: 10px; color: #e9d5ae; }
+.battlefield-minimap { width: 100%; display: block; border: 1px solid #927453; cursor: crosshair; touch-action: manipulation; }
+.battlefield-status, .battlefield-hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  bottom: calc(var(--battle-dock-height) + 8px);
+  color: #fff1c5;
+  text-shadow: 0 1px 3px #14100a;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #14120cce;
+}
+.battlefield-status:empty { display: none; }
+.battlefield-status:not(:empty) + .battlefield-hint { display: none; }
+.battlefield-journal { position: absolute; right: 12px; top: 24%; width: min(255px, 24%); display: grid; justify-items: end; gap: 4px; margin: 0; padding: 0; list-style: none; pointer-events: none; text-align: right; font-size: 11px; }
+.battlefield-journal li { padding: 2px 5px; background: #18140fcb; color: #d4f1c5; }
+.battlefield-journal .hostile { color: #ffc5aa; }
+.battlefield-overlay button:focus-visible { outline: 2px solid #ffedbd; outline-offset: -2px; }
+
+@media (max-width: 720px) {
+  .battlefield-top { width: calc(100% - 8px); padding-inline: 5px; gap: 5px; }
+  .battlefield-force-portrait { width: 26px; height: 26px; }
+  .battlefield-clock { min-width: 60px; }
+  .battlefield-timer { font-size: 20px; }
+  .battlefield-bottom { width: calc(100% - 8px); grid-template-columns: minmax(0, 1fr) 82px; gap: 4px; padding-inline: 4px; }
+  .battlefield-roster { grid-column: 1 / -1; grid-template-columns: 60px minmax(0, 1fr); gap: 4px; }
+  .battlefield-card { flex-basis: 52px; min-width: 52px; height: 62px; }
+  .battlefield-card-portrait { --portrait-size: 30px; }
+  .battlefield-tabs button { min-height: 30px; }
+  .battlefield-selection-portrait .battlefield-card-portrait { --portrait-size: 34px; }
+  .battlefield-command { min-height: 34px; }
+  .battlefield-skill { min-height: 60px; }
+  .battlefield-journal { top: 76px; right: 4px; width: min(190px, 56%); font-size: 10px; }
+  .battlefield-journal li:nth-last-child(n+3) { display: none; }
+}
+
+.battlefield-map-zoom { display: flex; gap: 4px; }
+.battlefield-map-zoom button {
+  flex: 1;
+  min-height: 28px;
+  border: 1px solid var(--battle-bronze);
+  background: #2c2016;
+  color: #ffe3a6;
+  font: 700 16px var(--font-ui);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .battlefield-map-zoom button { min-height: 34px; }
 }

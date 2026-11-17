@@ -22,12 +22,13 @@ import { TERRITORY_COLORS, territoryPixels } from '../components/territory-map';
 import { WorldTargetFinder } from '../components/world-target-finder';
 import { WorldAtlas, type AtlasEntry } from '../components/world-atlas';
 import { marchForm, sendMarch, type MarchContext, type MarchTarget } from '../components/march-form';
-import { tileFraction, fractionTile, worldDistance } from '../../game/map/world-coordinates';
+import { tileFraction, fractionTile, worldDistance, type WorldPoint } from '../../game/map/world-coordinates';
 import { Minimap, type MinimapData } from '../components/minimap';
 import { WorldDetailMap, type DetailEntity, type DetailField } from '../components/world-detail-map';
 import { playerApi } from '../../services/api/player-api';
 import { resourceApi } from '../../services/api/resource-api';
 import { WorldRoster, type WorldRosterData } from '../components/world-roster';
+import { biomeName, biomeOf } from '../../game/map/world-biomes';
 
 /**
  * The world terrain uses normalized generated art. Borders and country colours are
@@ -149,9 +150,9 @@ export class WorldMapScreen {
   private roster = new WorldRoster();
   private detailCenter: { x: number; y: number } | null = null;
   private preferredPresentation: 'detail' | 'atlas' = 'detail';
-  private presentationButtons = new Map<string, HTMLButtonElement>();
   private territoryView: 'all' | 'mine' | 'country' = 'all';
   private compass = el('nav', { className: 'world-detail-compass', attrs: { 'aria-label': t('La bàn') } });
+  private overviewButton = el('button', { className: 'small-btn world-overview-button', text: t('Toàn thế giới'), attrs: { type: 'button', 'aria-pressed': 'false' } });
   private homeName = t('Thành của bạn');
   private worldResources = el('div', { className: 'world-hud-resources', attrs: { 'aria-label': t('Tài nguyên') } });
   private worldAge = el('span', { className: 'world-hud-age' });
@@ -172,6 +173,7 @@ export class WorldMapScreen {
   private panX = 0;
   private panY = 0;
   private ownCiv = document.body.getAttribute('data-civ');
+  private homeGuildName: string | null = null;
   private camps: NPCEnemySummary[] = [];
   /** Armies camped on a tile of the map, waiting to be recalled. */
   private camped: March[] = [];
@@ -265,7 +267,7 @@ export class WorldMapScreen {
     this.stage.setAttribute('role', 'group');
     this.stage.setAttribute('aria-label', t('Bản đồ: kéo để di chuyển, dùng phím mũi tên hoặc nút phóng to'));
     const dismissIntel = el('button', { className: 'small-btn world-dismiss-intel', text: t('Đóng bảng thông tin') });
-    dismissIntel.onclick = () => { this.element.classList.remove('intel-open'); this.pinnedTile = null; this.pin(null); this.details.classList.remove('visible'); this.targetFinder.element.open = false; this.updateDetailData(); this.updateMinimap(); this.stage.focus(); };
+    dismissIntel.onclick = () => { this.element.classList.remove('intel-open'); this.pinnedTile = null; this.pin(null); this.details.classList.remove('visible'); this.targetFinder.element.open = false; this.atlas.element.open = false; this.updateDetailData(); this.updateMinimap(); this.stage.focus(); };
     this.sidebar.append(dismissIntel, this.details);
     this.intelObserver.observe(this.details, { attributes: true, attributeFilter: ['class'] });
     const workspace = el('div', { className: 'world-workspace' });
@@ -281,10 +283,24 @@ export class WorldMapScreen {
     dockMenu.append(el('summary', { text: t('Chức năng bản đồ') }), this.buildTools());
     const quick = el('nav', { className: 'world-mobile-quick', attrs: { 'aria-label': t('Thao tác bản đồ') } });
     const mobileHome = el('button', { className: 'small-btn', text: t('Về thành') }); mobileHome.onclick = () => this.focusHome();
-    const mobileFind = el('button', { className: 'small-btn', text: t('Tìm mục tiêu') }); mobileFind.onclick = () => { this.element.classList.add('intel-open'); this.targetFinder.open(); };
+    const mobileFind = el('button', { className: 'small-btn', text: t('Tìm mục tiêu') }); mobileFind.onclick = () => this.openFinder();
     const mobileFaith = el('button', { className: 'small-btn', text: t('Bản đồ truyền giáo'), attrs: { 'aria-pressed': 'true', 'data-mobile-faith': 'true' } });
     quick.append(mobileFind);
-    commands.append(quick, dockMenu);
+    const atlasControls = el('nav', { className: 'world-atlas-actions', attrs: { 'aria-label': t('Bản đồ thế giới') } });
+    const atlasButton = el('button', { className: 'small-btn', text: t('Tìm địa điểm'), attrs: { type: 'button' } });
+    atlasButton.onclick = () => {
+      this.pinnedTile = null;
+      this.pin(null);
+      this.targetFinder.element.open = false;
+      this.element.classList.add('intel-open', 'atlas-open');
+      this.atlas.open();
+    };
+    this.overviewButton.onclick = () => {
+      if (this.detailActive) this.resetView();
+      else this.showWorld();
+    };
+    atlasControls.append(this.overviewButton, atlasButton);
+    commands.append(atlasControls, quick, dockMenu);
     const actions = el('nav', { className: 'world-dock-actions', attrs: { 'aria-label': t('Chức năng game') } });
     for (const [key, label] of [['army', 'Quân đội'], ['quests', 'Nhiệm vụ'], ['items', 'Túi đồ'], ['guild', 'Bang hội']] as const) {
       const button = el('button', { className: 'small-btn', text: t(label) });
@@ -509,11 +525,13 @@ export class WorldMapScreen {
       entry.distance = this.me ? Math.hypot(entry.x-this.me.x, entry.y-this.me.y) : undefined;
       const select = entry.select;
       entry.select = () => {
+        this.closeAtlas();
         this.focusedOwner = null;
         this.sidebar.querySelectorAll('.world-owner-button').forEach(button => button.setAttribute('aria-pressed', 'false'));
         const input = this.sidebar.querySelector<HTMLInputElement>(`input[data-map-layer="${entry.kind}"]`);
         if (input) { input.checked = true; this.element.classList.remove(`hide-${entry.kind}`); }
-        this.goTo(entry.x, entry.y, FOCUS_ZOOM); this.paintTint(); select();
+        this.goTo(entry.x, entry.y, REGION_FOCUS_ZOOM); this.paintTint(); select();
+        if (!this.details.querySelector('.world-focus-marker')) this.details.querySelector('h3')?.scrollIntoView({ block: 'nearest' });
       };
       entries.push(entry);
     };
@@ -524,7 +542,7 @@ export class WorldMapScreen {
       const x = zone?.x ?? Math.floor(province.x * this.world.grid.width);
       const y = zone?.y ?? Math.floor(province.y * this.world.grid.height);
       add({ key: `province-${province.id}`, name: `${province.mapId ? province.mapId + ' · ' : ''}${province.name}`, kind: zone ? 'zones' : 'territories', owner: region.owner, x, y,
-        note: zone?.war ? t('Có tuyên chiến') : zone?.owner?.guildName, war: Boolean(zone?.war),
+        note: [biomeName(biomeOf(region.mapId)), zone?.war ? t('Có tuyên chiến') : zone?.owner?.guildName].filter(Boolean).join(' · '), war: Boolean(zone?.war),
         select: () => { this.pinnedTile = { x, y }; this.pin(region); } });
     }
     for (const city of this.sieges?.cities ?? []) add({ key: `siege-${city.code}`, name: city.name, kind: 'cities', owner: city.holder.civilization,
@@ -536,8 +554,12 @@ export class WorldMapScreen {
       kind: 'camps', owner: this.ownerAtTile(camp.x, camp.y), x: camp.x, y: camp.y, note: t('Cấp {0}', camp.level), select: () => this.focusCamp(camp.id) });
     for (const temple of this.religion?.world ?? []) add({ key: `temple-${temple.id}`, name: t('Đền của {0}', temple.owner), kind: 'temples',
       owner: temple.civilization ?? 'WILD', x: temple.x, y: temple.y, select: () => this.showTemple(temple) });
-    for (const place of this.trade?.places ?? []) add({ key: `trade-${place.code}`, name: place.name, kind: 'trade', owner: this.ownerAtTile(place.x, place.y),
-      x: place.x, y: place.y, select: () => this.showPlace(place) });
+    for (const place of this.trade?.places ?? []) {
+      const goods = place.goods.map(code => this.trade?.goods.find(good => good.code === code)?.name ?? code);
+      const kind = place.kind === 'CITY' ? t('Thành nổi tiếng') : t('Làng buôn');
+      add({ key: `trade-${place.code}`, name: place.name, kind: 'trade', owner: this.ownerAtTile(place.x, place.y),
+        x: place.x, y: place.y, note: [kind, ...goods].join(' · '), search: place.goods.join(' '), select: () => this.showPlace(place) });
+    }
     for (const outpost of this.outposts) add({ key: `outpost-${outpost.id}`, name: outpost.name, kind: 'outposts', owner: outpost.civilization ?? 'WILD',
       x: outpost.x, y: outpost.y, note: outpost.owner, select: () => this.showOutpost(outpost) });
     for (const place of this.savedPlaces()) add({ key: `saved-${place.x}-${place.y}`, name: place.name, kind: 'saved', owner: this.ownerAtTile(place.x, place.y),
@@ -653,6 +675,9 @@ export class WorldMapScreen {
     const target = this.camps.find(c => c.id === this.selectedCamp);
     if (target?.x != null && target?.y != null) markers.push({ x: target.x, y: target.y, color: '#ffad63', label: target.name });
     if (shown('cities')) for (const city of this.cities) markers.push({ x: city.x, y: city.y, color: '#a6d2ed', label: city.name });
+    if (!this.detailActive && shown('trade')) for (const place of this.trade?.places ?? []) {
+      markers.push({ x: place.x, y: place.y, color: place.kind === 'CITY' ? '#f5cc81' : '#dfaa73', label: place.name });
+    }
     if (shown('temples')) for (const temple of this.religion?.world ?? []) markers.push({ x: temple.x, y: temple.y, color: '#d7b7ee', label: t('Đền của {0}', temple.owner) });
     if (shown('outposts')) for (const outpost of this.outposts) markers.push({ x: outpost.x, y: outpost.y, color: '#e9bd76', label: outpost.name });
 
@@ -692,8 +717,12 @@ export class WorldMapScreen {
       this.panX = Math.max(-limitX, Math.min(limitX, this.panX)); this.panY = Math.max(-limitY, Math.min(limitY, this.panY));
     }
     this.detailMap.element.hidden=!detail;this.compass.hidden=!detail;
+    const overview = String(!detail);
+    if (this.overviewButton.getAttribute('aria-pressed') !== overview) {
+      this.overviewButton.textContent = detail ? t('Toàn thế giới') : t('Về bản đồ chi tiết');
+      this.overviewButton.setAttribute('aria-pressed', overview);
+    }
     this.stage.dataset.presentation=detail?'detail':'atlas';this.element.dataset.presentation=detail?'detail':'atlas';
-    for(const [key,button] of this.presentationButtons)button.setAttribute('aria-pressed',String(key===(detail?'detail':'atlas')));
     this.layer.style.transform = `translate(-50%, -50%) translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
     this.layer.style.setProperty('--map-zoom', String(this.zoom));
     this.layer.classList.toggle('show-regions', this.zoom >= (rect.width < 620 ? CITY_NAME_ZOOM : REGION_LABEL_ZOOM));
@@ -753,7 +782,10 @@ export class WorldMapScreen {
       if (this.disposed) return;
       const [{ enemies, lairs, total }, state, army, overview, heroes] = core;
       this.coreReady = true;
-      if(profile)this.homeName=profile.cityName;
+      if (profile) {
+        this.homeName = profile.cityName;
+        this.homeGuildName = profile.guild?.name ?? null;
+      }
       this.worldAge.textContent=`${state.age.name} · ${formatNumber(state.glory)} ${t('Vinh quang')}`;
       if(resources){this.worldResources.replaceChildren();for(const resource of resources.resources){const code=resource.resourceCode as ResourceCode;const chip=el('span',{className:'world-resource',attrs:{title:RESOURCE_LABELS[code]??code}});chip.append(el('span',{className:'icon',html:iconMarkup(REGION_ICONS[code])}),el('strong',{text:formatNumber(resource.amount)}));this.worldResources.appendChild(chip);}}
       this.camps = enemies;
@@ -912,8 +944,6 @@ export class WorldMapScreen {
     const advancedBody = el('div', { className: 'world-advanced-body' });
     advanced.append(advancedBody);
 
-    const presentation=el('div',{className:'world-presentation',attrs:{role:'group','aria-label':t('Góc nhìn bản đồ')}});
-    for(const [key,label] of [['detail',t('Chi tiết')],['atlas',t('Toàn thế giới')]] as const){const button=el('button',{className:'small-btn',text:label,attrs:{'aria-pressed':String(key==='detail')}});button.addEventListener('click',()=>{if(key==='atlas')this.resetView();else {this.preferredPresentation='detail';const point=this.detailCenter??this.me;if(point)this.goTo(point.x,point.y,REGION_FOCUS_ZOOM);}});this.presentationButtons.set(key,button);}
     const influence=el('div',{className:'world-detail-territory',attrs:{role:'group','aria-label':t('Lọc lãnh thổ')}});
     for(const [key,label] of [['all',t('Mọi lãnh thổ')],['mine',t('Của tôi')],['country',t('Cùng quốc gia')]] as const){const button=el('button',{className:'small-btn',text:label,attrs:{'aria-pressed':String(key===this.territoryView)}});button.onclick=()=>{this.territoryView=key;for(const b of influence.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));this.updateDetailData();};influence.appendChild(button);}
     advancedBody.appendChild(influence);
@@ -961,6 +991,8 @@ export class WorldMapScreen {
       button.addEventListener('click', action); zoomTools.appendChild(button);
     }
     zoomTools.appendChild(this.zoomReadout);
+    advancedBody.append(home, zoomTools);
+    tools.appendChild(advanced);
     return tools;
   }
 
@@ -1014,7 +1046,12 @@ export class WorldMapScreen {
   }
 
   /** Opens the target finder in the side panel. */
-  openFinder() { this.element.classList.add('intel-open'); this.targetFinder.open(); }
+  openFinder() { this.closeAtlas(); this.element.classList.add('intel-open'); this.targetFinder.open(); }
+
+  private closeAtlas() {
+    this.element.classList.remove('atlas-open');
+    this.atlas.element.open = false;
+  }
 
   /** The whole atlas at once: what the "Whole world" tool does. */
   showAtlas() { this.resetView(); }
@@ -1889,6 +1926,7 @@ export class WorldMapScreen {
   }
 
   private pin(region: Region | null) {
+    this.closeAtlas();
     this.tooltip.classList.remove('visible');
     this.pinnedRegion = region;
     this.selectedCamp = null;
@@ -1918,6 +1956,7 @@ export class WorldMapScreen {
     }
     const province = this.world?.provinces.find((candidate) => candidate.id === region.province);
     if (province) this.details.appendChild(el('p', { text: t('Tỉnh: {0} · {1}', province.name, province.group) }));
+    this.details.appendChild(el('p', { text: t('Địa hình: {0}', biomeName(biomeOf(region.mapId))) }));
     this.details.appendChild(el('p', { text: t('Thuộc về: {0}{1}', owner.name, region.owner === this.ownCiv ? t(' (nước bạn)') : '') }));
     const note = OWNER_NOTES[region.owner];
     if (note) this.details.appendChild(el('p', { className: 'unit-subtitle', text: note }));
@@ -2002,7 +2041,13 @@ export class WorldMapScreen {
     this.pin(null);this.details.classList.add('visible');
     const agent=kind==='heroes'?this.heroes.find(h=>h.id===id):kind==='trade'?this.trade?.merchants.find(m=>m.id===id):this.religion?.missionaries.find(m=>m.id===id);
     if(!agent)return;
-    this.details.append(el('h3',{text:agent.name}),artFrame(personArt(kind==='heroes'?'hero':kind==='trade'?'merchant':'missionary',agent.name,agent.gender,'isMain' in agent&&agent.isMain),{size:'large',portrait:true}),el('p',{text:t('Cấp {0}',agent.level)}));
+    const top = el('div', { className: 'art-top' });
+    const role = kind === 'heroes' ? 'hero' : kind === 'trade' ? 'merchant' : 'missionary';
+    top.appendChild(artFrame(personArt(role, agent.name, agent.gender, 'isMain' in agent && agent.isMain), { portrait: true, rarity: agent.rarity }));
+    const info = el('div', { className: 'art-top-info' });
+    info.append(el('h3', { className: `agent-name rarity-${agent.rarity.toLowerCase()}`, text: agent.name }), el('p', { text: t('Cấp {0}', agent.level) }));
+    top.appendChild(info);
+    this.details.appendChild(top);
     const p=this.agentLocation(kind,id);this.details.appendChild(el('p',{text:t('Tọa độ: {0}:{1}',Math.round(p.x),Math.round(p.y))}));
     if(kind==='heroes'){const hero=this.heroes.find(h=>h.id===id)!;this.details.appendChild(el('p',{text:t('Sức chỉ huy: {0} lính',formatNumber(hero.capacity))}));this.details.appendChild(el('p',{text:hero.busy?t('Đang hành quân'):hero.woundedSeconds>0?t('Đang hồi phục'):t('Sẵn sàng')}));}
     if(kind==='trade'){const m=this.trade!.merchants.find(m=>m.id===id)!;this.details.appendChild(el('p',{text:`${t('Vàng')}: ${formatNumber(m.gold)} · ${t('Hàng hóa')}: ${m.load}/${m.capacity}`}));}
@@ -2012,32 +2057,122 @@ export class WorldMapScreen {
   private updateDetailData() {
     if(!this.world||!this.ids||this.disposed)return;
     const entities:DetailEntity[]=[],home=this.me,shown=(layer:string)=>!this.element.classList.contains(`hide-${layer}`);
+    const isHome = (point: WorldPoint) => home?.x === point.x && home?.y === point.y;
     const relation=(civ:string|null|undefined)=>civ===this.ownCiv?'country' as const:'other' as const;
     const animal=(composition:Record<string,number>)=>Object.keys(composition).some(k=>k.includes('ELEPHANT'))?'elephant':Object.keys(composition).some(k=>k.includes('BOAR'))?'boar':Object.keys(composition).some(k=>k.includes('WOLF'))?'wolf':'barbarian';
-    if(home)entities.push({id:'home',...home,name:this.homeName,kind:'city',buildingCode:'TOWN_HALL',era:buildingEra(this.ageOrder[this.currentAge]),civilization:this.ownCiv,relation:'own',onSelect:()=>this.showHome()});
+    if(home)entities.push({id:'home',...home,name:this.homeName,guildName:this.homeGuildName,kind:'city',buildingCode:'TOWN_HALL',era:buildingEra(this.ageOrder[this.currentAge]),civilization:this.ownCiv,relation:'own',onSelect:()=>this.showHome()});
     if(shown('cities')) for(const city of this.cities)if(!home||city.x!==home.x||city.y!==home.y)entities.push({...city,id:`city-${city.id}`,kind:'city',buildingCode:'TOWN_HALL',era:buildingEra(city.age),civilization:city.civilization,relation:relation(city.civilization),selected:city.id===this.selectedCity?.id,onSelect:()=>this.showCity(city)});
     if(shown('camps')) for(const camp of this.camps)if(camp.x!==null&&camp.y!==null)entities.push({id:`camp-${camp.id}`,x:camp.x,y:camp.y,name:camp.name,level:camp.level,kind:camp.kind==='LAIR'?'lair':'camp',actor:animal(camp.composition),relation:'neutral',muted:camp.cooldownRemainingSeconds>0,selected:camp.id===this.selectedCamp,onSelect:()=>this.showCamp(camp.id)});
     if(shown('temples'))for(const temple of this.religion?.world??[])if(!temple.isHome)entities.push({...temple,id:`temple-${temple.id}`,name:t('Đền của {0}',temple.owner),kind:'temple',relation:temple.mine?'own':relation(temple.civilization),civilization:temple.civilization,selected:temple.id===this.selectedTemple,onSelect:()=>this.showTemple(temple)});
     if(shown('outposts'))for(const p of this.outposts)entities.push({...p,id:`outpost-${p.id}`,name:p.name,kind:'outpost',civilization:p.civilization,relation:relation(p.civilization),onSelect:()=>this.showOutpost(p)});
-    if(shown('trade'))for(const place of this.trade?.places??[])if(!home||place.x!==home.x||place.y!==home.y)entities.push({id:`trade-${place.code}`,...place,kind:'trade',relation:'neutral',onSelect:()=>this.showPlace(place)});
-    if(shown('cities'))for(const city of this.sieges?.cities??[])entities.push({id:`siege-${city.code}`,...city,kind:'city',relation:relation(city.holder.civilization),civilization:city.holder.civilization,onSelect:()=>this.showSiegeCity(city)});
+    const siegeCities = new Set((this.sieges?.cities ?? []).map(city => city.code));
+    if (shown('trade')) for (const place of this.trade?.places ?? []) {
+      if (isHome(place) || shown('cities') && siegeCities.has(place.code)) continue;
+      const village = place.kind === 'VILLAGE';
+      entities.push({
+        id: `trade-${place.code}`, ...place, kind: village ? 'trade' : 'city',
+        civilization: this.regionOnTile(place.x, place.y)?.owner, village, relation: 'neutral',
+        selected: this.selectedPlace === place.code, onSelect: () => this.showPlace(place),
+      });
+    }
+    if (shown('cities')) for (const city of this.sieges?.cities ?? []) {
+      const place = shown('trade') ? this.trade?.places.find(entry => entry.code === city.code) : undefined;
+      entities.push({
+        id: `siege-${city.code}`, ...city, kind: 'city', guildName: city.holder.guildName,
+        relation: relation(city.holder.civilization), civilization: city.holder.civilization,
+        selected: this.selectedPlace === city.code, onSelect: () => place ? this.showPlace(place) : this.showSiegeCity(city),
+      });
+    }
     if(shown('zones'))for(const zone of this.zones)entities.push({id:`zone-${zone.code}`,...zone,kind:'zone',civilization:zone.owner?.civilization,relation:relation(zone.owner?.civilization),onSelect:()=>this.showZone(zone)});
     if(shown('marches')){
-      for(const march of this.marches){const returning=march.status==='RETURNING',hero=this.heroes.find(h=>march.heroIds.includes(h.id));entities.push({id:`march-${march.id}`,x:march.from.x,y:march.from.y,name:hero?.name??march.campName,kind:'army',actor:'commander',relation:'own',move:{from:returning?march.to:march.from,to:returning?march.from:march.to,startsAt:Date.parse(returning?march.arrivesAt:march.departedAt),endsAt:Date.parse(returning?(march.returnsAt??march.arrivesAt):march.arrivesAt)},onSelect:()=>hero?this.showAgent('heroes',hero.id):this.showWarRoom()});}
-      for(const camp of this.camped){const hero=this.heroes.find(h=>camp.heroIds.includes(h.id)),tile={x:camp.to.x,y:camp.to.y};entities.push({id:`camped-${camp.id}`,...tile,name:hero?.name??camp.campName,kind:'army',actor:'commander',relation:'own',selected:this.pinnedTile?.x===tile.x&&this.pinnedTile?.y===tile.y,onSelect:()=>{const region=this.regionOnTile(tile.x,tile.y);this.pinnedTile=tile;if(region)this.pin(region);else this.pin(null);}});}
+      for (const march of this.marches) {
+        const returning = march.status === 'RETURNING';
+        const hero = this.heroes.find(h => march.heroIds.includes(h.id));
+        entities.push({
+          id: `march-${march.id}`, ...march.from, name: hero?.name ?? march.campName,
+          rarity: hero?.rarity, kind: 'army', actor: 'commander', relation: 'own',
+          move: {
+            from: returning ? march.to : march.from, to: returning ? march.from : march.to,
+            startsAt: Date.parse(returning ? march.arrivesAt : march.departedAt),
+            endsAt: Date.parse(returning ? march.returnsAt ?? march.arrivesAt : march.arrivesAt),
+            hideAtArrival: returning && isHome(march.from),
+          },
+          onSelect: () => hero ? this.showAgent('heroes', hero.id) : this.showWarRoom(),
+        });
+      }
+      for(const camp of this.camped){const hero=this.heroes.find(h=>camp.heroIds.includes(h.id)),tile={x:camp.to.x,y:camp.to.y};entities.push({id:`camped-${camp.id}`,...tile,name:hero?.name??camp.campName,rarity:hero?.rarity,kind:'army',actor:'commander',relation:'own',selected:this.pinnedTile?.x===tile.x&&this.pinnedTile?.y===tile.y,onSelect:()=>{const region=this.regionOnTile(tile.x,tile.y);this.pinnedTile=tile;if(region)this.pin(region);else this.pin(null);}});}
       for(const raid of this.incoming)entities.push({id:`incoming-${raid.id}`,x:raid.from.x,y:raid.from.y,name:t('Quân địch đang tới'),kind:'army',relation:'other',move:{from:raid.from,to:raid.to,startsAt:Date.parse(raid.departedAt),endsAt:Date.parse(raid.arrivesAt)},onSelect:()=>{this.pin(null);this.details.classList.add('visible');this.details.append(el('h3',{text:t('Quân địch đang tới')}),el('p',{text:`${raid.from.x}:${raid.from.y} → ${raid.to.x}:${raid.to.y}`}));}});
     }
     const roster:WorldRosterData={cities:[],heroes:[],missionaries:[],merchants:[]};
     if(home)roster.cities.push({id:'home',name:this.homeName,subtitle:`${home.x}:${home.y}`,portrait:null,onSelect:()=>{this.focusHome();this.showHome();}});
-    for(const hero of this.heroes){const point=this.agentLocation('heroes',hero.id);roster.heroes.push({id:hero.id,name:hero.name,subtitle:`Lv.${hero.level} · ${hero.busy?t('Đang hành quân'):t('Sẵn sàng')}`,portrait:personArt('hero',hero.name,hero.gender,hero.isMain),rarity:hero.rarity,onSelect:()=>{this.pin(null);this.details.classList.remove('visible');if(this.options.onManage)this.options.onManage('heroes',hero.id);else{this.navigateTo(this.agentLocation('heroes',hero.id));this.showAgent('heroes',hero.id);}}});
-      if(!hero.busy&&hero.isMain&&home)entities.push({id:`hero-${hero.id}`,...point,name:hero.name,level:hero.level,kind:'hero',relation:'own',onSelect:()=>this.showAgent('heroes',hero.id)});
+    const openAgent = (kind: 'heroes' | 'trade' | 'religion', id: string, locate = false) => {
+      if (this.options.onManage) {
+        this.pin(null);
+        this.details.classList.remove('visible');
+        this.options.onManage(kind, id);
+      } else {
+        if (locate) this.navigateTo(this.agentLocation(kind, id));
+        this.showAgent(kind, id);
+      }
+    };
+    for (const hero of this.heroes) {
+      roster.heroes.push({
+        id: hero.id, name: hero.name, rarity: hero.rarity,
+        subtitle: `Lv.${hero.level} · ${hero.busy ? t('Đang hành quân') : t('Sẵn sàng')}`,
+        portrait: personArt('hero', hero.name, hero.gender, hero.isMain),
+        onSelect: () => openAgent('heroes', hero.id, true),
+      });
     }
-    for(const m of this.trade?.merchants??[]){const point=this.agentLocation('trade',m.id),to=m.travelling?(this.trade?.places.find(p=>p.code===m.travelling!.to)??home):null;entities.push({id:`merchant-${m.id}`,...point,name:m.name,level:m.level,kind:'merchant',relation:'own',move:m.travelling&&to?{from:m.travelling.from,to,startsAt:Date.parse(m.travelling.departedAt),endsAt:Date.parse(m.travelling.arrivesAt)}:undefined,onSelect:()=>{if(this.options.onManage){this.pin(null);this.details.classList.remove('visible');this.options.onManage('trade',m.id);}else this.showAgent('trade',m.id);}});roster.merchants.push({id:m.id,name:m.name,rarity:m.rarity,subtitle:`Lv.${m.level} · ${m.travelling?t('Đang đến'):m.locationName??t('Thành của bạn')}`,portrait:personArt('merchant',m.name,m.gender),onSelect:()=>{if(this.options.onManage){this.pin(null);this.details.classList.remove('visible');this.options.onManage('trade',m.id);}else{this.navigateTo(this.agentLocation('trade',m.id));this.showAgent('trade',m.id);}}});}
-    for(const m of this.religion?.missionaries??[]){const point=this.agentLocation('religion',m.id);entities.push({id:`missionary-${m.id}`,...point,name:m.name,level:m.level,kind:'missionary',relation:'own',onSelect:()=>{if(this.options.onManage){this.pin(null);this.details.classList.remove('visible');this.options.onManage('religion',m.id);}else this.showAgent('religion',m.id);}});roster.missionaries.push({id:m.id,name:m.name,rarity:m.rarity,subtitle:`Lv.${m.level} · ${m.busySeconds>0?t('Đang làm nhiệm vụ'):t('Sẵn sàng')}`,portrait:personArt('missionary',m.name,m.gender),onSelect:()=>{if(this.options.onManage){this.pin(null);this.details.classList.remove('visible');this.options.onManage('religion',m.id);}else{this.navigateTo(this.agentLocation('religion',m.id));this.showAgent('religion',m.id);}}});}
+    for (const merchant of this.trade?.merchants ?? []) {
+      const trip = merchant.travelling;
+      const place = this.trade?.places.find(p => p.code === (trip?.to ?? merchant.location));
+      const to = trip ? place ?? home ?? this.trade?.home : undefined;
+      const move = trip && to ? {
+        from: trip.from, to, startsAt: Date.parse(trip.departedAt), endsAt: Date.parse(trip.arrivesAt),
+        hideAtArrival: trip.to === 'HOME' || place?.kind === 'CITY' || isHome(to),
+      } : undefined;
+      const atOutdoorStop = merchant.location !== null && place?.kind !== 'CITY' && !isHome(merchant);
+      if (move || (!trip && atOutdoorStop)) {
+        entities.push({
+          id: `merchant-${merchant.id}`, x: merchant.x, y: merchant.y, name: merchant.name,
+          level: merchant.level, rarity: merchant.rarity, kind: 'merchant', relation: 'own', move,
+          onSelect: () => openAgent('trade', merchant.id),
+        });
+      }
+      roster.merchants.push({
+        id: merchant.id, name: merchant.name, rarity: merchant.rarity,
+        subtitle: `Lv.${merchant.level} · ${trip ? t('Đang đến') : merchant.locationName ?? t('Thành của bạn')}`,
+        portrait: personArt('merchant', merchant.name, merchant.gender),
+        onSelect: () => openAgent('trade', merchant.id, true),
+      });
+    }
+    for (const missionary of this.religion?.missionaries ?? []) {
+      const temple = this.religion?.temples.find(candidate => candidate.id === missionary.templeId);
+      if (temple && !temple.isHome && !isHome(temple)) {
+        entities.push({
+          id: `missionary-${missionary.id}`, x: temple.x, y: temple.y, name: missionary.name,
+          level: missionary.level, rarity: missionary.rarity, kind: 'missionary', relation: 'own',
+          onSelect: () => openAgent('religion', missionary.id),
+        });
+      }
+      roster.missionaries.push({
+        id: missionary.id, name: missionary.name, rarity: missionary.rarity,
+        subtitle: `Lv.${missionary.level} · ${missionary.busySeconds > 0 ? t('Đang làm nhiệm vụ') : t('Sẵn sàng')}`,
+        portrait: personArt('missionary', missionary.name, missionary.gender),
+        onSelect: () => openAgent('religion', missionary.id, true),
+      });
+    }
     const fields:DetailField[]=(this.religion?.world??[]).map(f=>({...f,owner:f.owner,relation:f.mine?'own':relation(f.civilization)}));
     const selected = this.camps.find(c => c.id === this.selectedCamp);
     const route = home && selected?.x != null && selected?.y != null ? { from: home, to: { x: selected.x, y: selected.y } } : undefined;
-    this.detailMap.setData({size:this.world.grid,entities,fields,route,civilization:this.ownCiv??'ROME',labels:shown('labels'),influence:shown('influence'),political:this.mapMode==='political',territory:this.territoryView,tile:(x,y)=>{const r=this.regionOnTile(x,y);return{land:!!r,owner:r?.owner??'WILD'};}});
+    this.detailMap.setData({
+      size: this.world.grid, entities, fields, route, civilization: this.ownCiv ?? 'ROME',
+      labels: shown('labels'), influence: shown('influence'), political: this.mapMode === 'political', territory: this.territoryView,
+      tile: (x, y) => {
+        const region = this.regionOnTile(x, y);
+        return { land: Boolean(region), owner: region?.owner ?? 'WILD', biome: biomeOf(region?.mapId) };
+      },
+    });
     this.roster.setData(roster);
   }
 

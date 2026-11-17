@@ -16,7 +16,7 @@ export class WorldService {
   /** Cities in a tile rectangle, for the part of the map on screen, each with the viewer's raid status. */
   async getCities(playerId: string, x0: number, y0: number, x1: number, y1: number) {
     if (![x0,y0,x1,y1].every(Number.isFinite)) throw new BadRequestException('Invalid map bounds');
-    const include = { player: { include: { civilization: true } } };
+    const include = { player: { include: { civilization: true, guildMember: { select: { guild: { select: { name: true } } } } } } } as const;
     const [viewer, cities, config] = await Promise.all([
       this.prisma.city.findUnique({ where: { playerId }, include }),
       this.prisma.city.findMany({ where: { worldX: { gte: x0, lte: x1 }, worldY: { gte: y0, lte: y1 } }, take: 200, orderBy: { id: 'asc' }, include }),
@@ -29,6 +29,7 @@ export class WorldService {
     return {
       cities: await Promise.all(cities.map(async (city) => ({
         ...this.marchService.publicCity(city),
+        guildName: city.player.guildMember?.guild.name ?? null,
         block: viewerSide ? plunderBlock(viewerSide, { civilization: city.player.civilization?.code ?? null, age: city.player.age }) : 'Chưa có thành',
         cooldownSeconds: viewer ? cooldowns.get(city.id) ?? 0 : 0,
       }))),

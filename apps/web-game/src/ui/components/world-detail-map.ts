@@ -3,14 +3,20 @@ import { isoProject, isoUnproject, isoViewport, ISO_TILE, type IsoView } from '.
 import type { WorldPoint } from '../../game/map/world-coordinates';
 import type { KitSprite } from '../../game/art/civ-art-kit';
 import { t } from '../../i18n';
+import {
+  paintSettlementGround, paintWorldGround, readGroundTexture, settlementStreamBends, streamDistance, terrainNoise, terrainRelief,
+  worldHash as hash, type GroundMaterial, type GroundPaintBuffers, type GroundTexture, type WorldTerrainTile,
+} from './world-detail-ground';
+import { guildInitial } from './guild-crest';
 import './world-detail-map.css';
 
 export type DetailKind = 'city' | 'temple' | 'mine' | 'deposit' | 'camp' | 'lair' | 'outpost' | 'trade' | 'zone' | 'hero' | 'merchant' | 'missionary' | 'army';
 export type Relation = 'own' | 'country' | 'other' | 'neutral';
 export interface DetailEntity extends WorldPoint {
   id: string; name: string; kind: DetailKind; civilization?: string | null; level?: number;
-  era?: BuildingEra; buildingCode?: string; actor?: string; relation?: Relation; selected?: boolean; muted?: boolean;
-  move?: { from: WorldPoint; to: WorldPoint; startsAt: number; endsAt: number };
+  era?: BuildingEra; buildingCode?: string; actor?: string; rarity?: string; guildName?: string | null; relation?: Relation; selected?: boolean; muted?: boolean;
+  village?: boolean;
+  move?: { from: WorldPoint; to: WorldPoint; startsAt: number; endsAt: number; hideAtArrival?: boolean };
   onSelect: () => void;
 }
 export interface DetailField extends WorldPoint { radius: number; spirit: number; owner: string; relation: Relation }
@@ -18,17 +24,85 @@ export interface DetailData {
   route?: { from: WorldPoint; to: WorldPoint };
   size?: {width:number;height:number}; terrainUrl?: string; era?: BuildingEra; entities: DetailEntity[]; fields: DetailField[]; civilization: string;
   labels: boolean; influence: boolean; political: boolean; territory: 'all' | 'mine' | 'country';
-  tile: (x: number, y: number) => { land: boolean; owner: string };
+  tile: (x: number, y: number) => WorldTerrainTile;
 }
 interface Kit { eras: Record<string, { buildings: Record<string, KitSprite> }>; decorations: Record<string, KitSprite> }
-interface Decoration {x:number;y:number;civ:string;name:string;size:number}
-interface Sprite { image: HTMLImageElement; meta: KitSprite }
+interface Decoration {x:number;y:number;civ:string;name:string;size:number;plant?:true;relief?:true;flip?:boolean}
+const reliefAssets = ['relief-foothills', 'relief-range', 'relief-spur', 'relief-massif'];
+const plantHeight = {
+  acacia: 48, bamboo: 49, birch: 67, fir: 78, reeds: 22, willow: 63,
+  'date-palm': 65, 'old-pine': 53, olive: 49, oak: 61, cypress: 71, sage: 23,
+} as const;
+type Plant = keyof typeof plantHeight;
+interface Sprite { image: HTMLImageElement | HTMLCanvasElement; meta: KitSprite }
 const BASE = '/assets/world/detail/';
 const CIVS = new Set(['ROME','EGYPT','PERSIA','ZHONGGUO']);
+const commanderByCivilization = new Map([
+  ['ROME', 'commander-rome'],
+  ['EGYPT', 'commander-egypt'],
+  ['PERSIA', 'commander-persia'],
+  ['ZHONGGUO', 'commander-zhongguo'],
+]);
 const loadedImages = new Map<string, Promise<HTMLImageElement | null>>();
+const loadedGround = new Map<GroundMaterial, Promise<GroundTexture | null>>();
 const loadedKits = new Map<string, Promise<Kit | null>>();
 const relationColor: Record<Relation,string> = { own:'#40c879', country:'#5799db', other:'#df813e', neutral:'#d8c394' };
-const hash = (x: number,y: number,s=0) => { let n = Math.imul(x + 173, 374761393) ^ Math.imul(y + 317, 668265263) ^ s; n = Math.imul(n ^ (n >>> 13),1274126177); return (n ^ (n >>> 16)) >>> 0; };
+const politicalColors: Record<string, string> = { ROME: '#b74f44', EGYPT: '#368fbd', PERSIA: '#d8aa43', ZHONGGUO: '#429970', CONTESTED: '#88728e' };
+const actorHeight: Record<string, number> = {
+  commander: 39, 'commander-rome': 42, 'commander-egypt': 41, 'commander-persia': 53, 'commander-zhongguo': 42,
+  merchant: 32, missionary: 26, barbarian: 29, boar: 18, wolf: 20, elephant: 48,
+};
+// Ground contacts measured in each sprite's normalized image space.
+const actorGrounding: Partial<Record<string, { anchor: WorldPoint; spread: number; contacts: WorldPoint[] }>> = {
+  commander: {
+    anchor: { x: .58, y: .95 }, spread: .40,
+    contacts: [{ x: .40, y: .93 }, { x: .53, y: .98 }, { x: .80, y: .96 }],
+  },
+  'commander-rome': {
+    anchor: { x: .59, y: .95 }, spread: .40,
+    contacts: [{ x: .40, y: .93 }, { x: .54, y: .97 }, { x: .83, y: .96 }],
+  },
+  'commander-egypt': {
+    anchor: { x: .49, y: .91 }, spread: .46,
+    contacts: [{ x: .17, y: .93 }, { x: .32, y: .83 }, { x: .62, y: .96 }, { x: .79, y: .95 }],
+  },
+  'commander-persia': {
+    anchor: { x: .53, y: .94 }, spread: .39,
+    contacts: [{ x: .35, y: .92 }, { x: .46, y: .97 }, { x: .71, y: .96 }],
+  },
+  'commander-zhongguo': {
+    anchor: { x: .58, y: .96 }, spread: .40,
+    contacts: [{ x: .37, y: .94 }, { x: .52, y: .97 }, { x: .83, y: .96 }],
+  },
+  merchant: {
+    anchor: { x: .53, y: .88 }, spread: .46,
+    contacts: [{ x: .13, y: .76 }, { x: .39, y: .86 }, { x: .64, y: .90 }, { x: .90, y: .98 }],
+  },
+  missionary: {
+    anchor: { x: .51, y: .95 }, spread: .38,
+    contacts: [{ x: .26, y: .92 }, { x: .76, y: .98 }],
+  },
+};
+const idleOffsets = { hero: [-91, 36], merchant: [91, 42], missionary: [-41, 66] } as const;
+const cityDefenses = [
+  { x: -1, y: -1, pieces: ['WATCH_TOWER', 'WALL_ARM_X_PLUS', 'WALL_ARM_Y_PLUS'] },
+  { x: -1, y: 0, pieces: ['WALL_ARM_Y_MINUS', 'WALL_POST', 'WALL_ARM_Y_PLUS'] },
+  { x: 0, y: -1, pieces: ['WALL_ARM_X_MINUS', 'WALL_POST', 'WALL_ARM_X_PLUS'] },
+  { x: 0, y: 0, pieces: ['TOWN_HALL'] },
+  { x: -1, y: 1, pieces: ['WALL_ARM_Y_MINUS', 'WATCH_TOWER', 'WALL_ARM_X_PLUS'] },
+  { x: 1, y: -1, pieces: ['WALL_ARM_X_MINUS', 'WATCH_TOWER', 'WALL_ARM_Y_PLUS'] },
+  { x: 0, y: 1, pieces: ['WALL_ARM_X_MINUS', 'GATE_X', 'WALL_ARM_X_PLUS'] },
+  { x: 1, y: 0, pieces: ['WALL_ARM_Y_MINUS', 'WALL_POST', 'WALL_ARM_Y_PLUS'] },
+  { x: 1, y: 1, pieces: ['WALL_ARM_X_MINUS', 'WALL_ARM_Y_MINUS', 'WATCH_TOWER'] },
+] as const;
+const cityPieces = [...new Set(cityDefenses.flatMap(({ pieces }) => [...pieces]))];
+const FORTIFIED_CITY_WIDTH = 252;
+const WORLD_LANDMARK_SCALE = 1.12;
+const buildingCodes: Partial<Record<DetailKind, string>> = {
+  city: 'CASTLE', zone: 'CASTLE', temple: 'HOLY_PLACE', mine: 'SAWMILL', deposit: 'QUARRY',
+  outpost: 'WATCH_TOWER', trade: 'TRADE_POST', lair: 'ARSENAL',
+};
+const buildingWidths: Partial<Record<DetailKind, number>> = { city: 210, zone: 175, temple: 118, deposit: 65 };
 const clamp = (n:number,a:number,b:number) => Math.max(a,Math.min(b,n));
 function image(url:string) {
   let result=loadedImages.get(url);
@@ -36,6 +110,81 @@ function image(url:string) {
   return result;
 }
 function rounded(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r=3) { ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function groundShadow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, opacity: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  ctx.globalAlpha *= opacity;
+  const shade = ctx.createRadialGradient(0, 0, .1, 0, 0, 1);
+  shade.addColorStop(0, '#182013');
+  shade.addColorStop(1, '#18201300');
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function drawCityFlag(ctx: CanvasRenderingContext2D, x: number, top: number, ground: number, scale: number, color: string, guildName?: string | null) {
+  ctx.save();
+  ctx.translate(x, top);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#cbb172';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, (ground - top) / scale);
+  ctx.stroke();
+  ctx.fillStyle = '#eed49a';
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(1, 5);
+  ctx.bezierCurveTo(12, 2, 22, 8, 35, 4);
+  ctx.lineTo(32, 18);
+  ctx.lineTo(35, 30);
+  ctx.bezierCurveTo(22, 34, 12, 28, 1, 31);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#3a2a1d9e';
+  ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  const folds = ctx.createLinearGradient(1, 0, 35, 0);
+  folds.addColorStop(0, '#22140d55');
+  folds.addColorStop(.39, '#ffe7b826');
+  folds.addColorStop(.75, '#32204635');
+  folds.addColorStop(1, '#ffe7b81a');
+  ctx.fillStyle = folds;
+  ctx.fillRect(1, 3, 34, 30);
+  ctx.restore();
+
+  const initial = guildName ? guildInitial(guildName) : '';
+  if (initial) {
+    const bronze = ctx.createLinearGradient(0, 8, 0, 28);
+    bronze.addColorStop(0, '#f4d68c');
+    bronze.addColorStop(1, '#c39b56');
+    ctx.beginPath();
+    ctx.moveTo(10, 8);
+    ctx.lineTo(26, 8);
+    ctx.lineTo(26, 20);
+    ctx.lineTo(18, 28);
+    ctx.lineTo(10, 20);
+    ctx.closePath();
+    ctx.fillStyle = bronze;
+    ctx.fill();
+    ctx.strokeStyle = '#2a1906';
+    ctx.stroke();
+    ctx.fillStyle = '#2a1906';
+    ctx.font = '800 12px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(initial, 18, 16.5, 13);
+  }
+  ctx.restore();
+}
 
 /** A local, isometric view of the SAME world grid. It never changes object coordinates or permissions. */
 export class WorldDetailMap {
@@ -48,10 +197,18 @@ export class WorldDetailMap {
   private pending=new Set<string>();
   private actors=new Map<string,HTMLImageElement>();
   private nature=new Map<string,HTMLImageElement>();
-  private grass:HTMLImageElement|null=null;
+  private groundBuffers: GroundPaintBuffers = {
+    terrain: document.createElement('canvas'),
+    mask: document.createElement('canvas'),
+    detail: document.createElement('canvas'),
+  };
+  private groundTextures = new Map<GroundMaterial, GroundTexture>();
+  private requestedGroundTextures = false;
+  private rarityColors = new Map<string, string>();
   private data:DetailData|null=null;
   private view:IsoView={center:{x:200,y:103},scale:1,width:800,height:600};
   private groundDirty=true;
+  private terrainMotionTimer = 0;
   private frame=0;
   private lastFrame=0;
   private disposed=false;
@@ -67,9 +224,19 @@ export class WorldDetailMap {
     this.ground.setAttribute('aria-hidden','true'); this.objects.setAttribute('aria-hidden','true');
     this.hits.className='world-detail-hits';
     this.element.append(this.ground,this.objects,this.hits);
-    void image(`${BASE}grass.jpg`).then(i=> { if(this.disposed)return;this.grass=i;this.groundDirty=true;this.requestDraw(); });
-    for(const name of ['grove-oak','grove-palms','grove-pine','rocks','scrub','elephant'])void image(`/assets/scenery/${name}.webp`).then(i=>{if(this.disposed)return;if(i){if(name==='elephant')this.actors.set(name,i);else this.nature.set(name,i);}this.requestDraw();});
-    for(const actor of ['boar','wolf','barbarian','commander','merchant','missionary']) void image(`${BASE}${actor}.webp`).then(i=>{if(this.disposed)return;if(i)this.actors.set(actor,i);this.requestDraw();});
+    const palette = getComputedStyle(document.documentElement);
+    for (const grade of ['white', 'green', 'blue', 'purple']) {
+      this.rarityColors.set(grade, palette.getPropertyValue(`--rarity-${grade}`).trim());
+    }
+    for(const name of ['grove-oak','grove-palms','grove-pine','rocks','scrub','elephant','ridge','dunes','fields'])void image(`/assets/scenery/${name}.webp`).then(i=>{if(this.disposed)return;if(i){if(name==='elephant')this.actors.set(name,i);else this.nature.set(name,i);}this.requestDraw();});
+    const actors = ['boar', 'wolf', 'barbarian', 'commander', 'merchant', 'missionary', ...commanderByCivilization.values()];
+    for (const actor of actors) {
+      void image(`${BASE}${actor === 'commander' ? 'commander-mounted' : actor}.webp`).then(sprite => {
+        if (this.disposed) return;
+        if (sprite) this.actors.set(actor, sprite);
+        this.requestDraw();
+      });
+    }
   }
   tick() { this.requestDraw(); }
   get center() { return {...this.view.center}; }
@@ -85,13 +252,48 @@ export class WorldDetailMap {
   }
   setView(center:WorldPoint,scale:number,width:number,height:number) {
     if(this.disposed)return;
-    if(this.view.center.x!==center.x||this.view.center.y!==center.y||this.view.scale!==scale||this.view.width!==width||this.view.height!==height)this.groundDirty=true;
+    const cameraMoved = this.view.center.x !== center.x || this.view.center.y !== center.y || this.view.scale !== scale;
+    if (cameraMoved || this.view.width !== width || this.view.height !== height) this.groundDirty = true;
+    if (cameraMoved && this.data && !this.data.terrainUrl) {
+      window.clearTimeout(this.terrainMotionTimer);
+      this.terrainMotionTimer = window.setTimeout(() => {
+        this.terrainMotionTimer = 0;
+        this.groundDirty = true;
+        this.requestDraw();
+      }, 135);
+    }
     this.view={center:{...center},scale:clamp(scale,.15,1.8),width:Math.max(1,width),height:Math.max(1,height)};
     this.element.dataset.center=`${center.x.toFixed(2)}:${center.y.toFixed(2)}`;
     this.requestDraw();
   }
   setData(data:DetailData) {
     this.data=data;
+    if (!data.terrainUrl && !this.requestedGroundTextures) {
+      this.requestedGroundTextures = true;
+      const scenery = [...Object.keys(plantHeight).map(plant => `vegetation-${plant}`), ...reliefAssets];
+      for (const asset of scenery) {
+        void image(`/assets/scenery/${asset}.webp`).then(source => {
+          if (source && !this.disposed) {
+            this.nature.set(asset, source);
+            this.requestDraw();
+          }
+        });
+      }
+      for (const material of ['meadow', 'sand', 'stone'] as const) {
+        let loading = loadedGround.get(material);
+        if (!loading) {
+          const file = material === 'meadow' ? 'ground-city-grass' : `ground-${material}`;
+          loading = image(`${BASE}${file}.webp`).then(source => source ? readGroundTexture(source, material) : null);
+          loadedGround.set(material, loading);
+        }
+        void loading.then(texture => {
+          if (this.disposed || !texture) return;
+          this.groundTextures.set(material, texture);
+          this.groundDirty = true;
+          this.requestDraw();
+        });
+      }
+    }
     if(data.terrainUrl!==this.terrainUrl){this.terrainUrl=data.terrainUrl;this.terrainPlate=null;const url=data.terrainUrl;if(url)void image(url).then(i=>{if(!this.disposed&&this.terrainUrl===url){this.terrainPlate=i;this.groundDirty=true;this.requestDraw();}});}
     this.groundDirty=true;this.requestDraw();
   }
@@ -118,13 +320,14 @@ export class WorldDetailMap {
     });
   }
   private context(canvas:HTMLCanvasElement) {
-    const ratio=Math.min(devicePixelRatio||1,1.5),{width,height}=this.view;
+    const maxRatio = canvas === this.ground && !this.data?.terrainUrl ? 2 : 1.5;
+    const ratio=Math.min(devicePixelRatio||1,maxRatio),{width,height}=this.view;
     const w=Math.round(width*ratio),h=Math.round(height*ratio);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     const ctx=canvas.getContext('2d')!;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.imageSmoothingEnabled=true;return ctx;
   }
-  private diamond(ctx:CanvasRenderingContext2D,x:number,y:number,expand=0) {
-    const p=isoProject({x,y},this.view),hw=ISO_TILE.width/2*this.view.scale+expand,hh=ISO_TILE.height/2*this.view.scale+expand;
+  private diamond(ctx:CanvasRenderingContext2D,x:number,y:number) {
+    const p=isoProject({x,y},this.view),hw=ISO_TILE.width/2*this.view.scale,hh=ISO_TILE.height/2*this.view.scale;
     ctx.beginPath();ctx.moveTo(p.x,p.y-hh);ctx.lineTo(p.x+hw,p.y);ctx.lineTo(p.x,p.y+hh);ctx.lineTo(p.x-hw,p.y);ctx.closePath();return {p,hw,hh};
   }
   private holding(x:number,y:number):DetailField|null {
@@ -137,18 +340,82 @@ export class WorldDetailMap {
     }
     return best;
   }
-  private landscape(x: number, y: number, owner: string) {
-    const moisture = (Math.sin(x * .043 + Math.cos(y * .027)) + Math.cos(y * .051 - x * .012)) / 2;
-    const ridge = (Math.sin(x * .081 + y * .034) + Math.cos(y * .067 - x * .023)) / 2;
+  private landscape(x: number, y: number, {owner, biome}: WorldTerrainTile) {
+    const relief = terrainRelief(x, y);
+    const grove = terrainNoise(x + y * .24, y, .27, 1255);
+    const cover = grove * .76 + (1 - relief) * .24;
     const polar = y / (this.data?.size?.height ?? 1648);
     const snow = polar < .07 || polar > .91;
-    const dry = owner === 'EGYPT' || owner === 'PERSIA';
-    const mountain = ridge > .56;
-    const forest = !dry && !snow && moisture > .15;
-    const hue = snow ? 94 : mountain ? (dry ? 39 : 51) : dry ? 38 + moisture * 5 : 77 + moisture * 18;
-    const saturation = snow ? 8 : mountain ? (dry ? 29 : 13) : dry ? 40 : 30 + moisture * 7;
-    const light = snow ? 82 : mountain ? 48 + ridge * 8 : dry ? 58 + moisture * 5 : 39 + moisture * 5;
-    return { color: `hsl(${hue} ${saturation}% ${light}%)`, mountain, forest, snow, dry };
+    const climate = biome ?? (owner === 'EGYPT' || owner === 'PERSIA' ? 'steppe' : 'plains');
+    const dry = climate === 'desert' || climate === 'steppe';
+    const forest = !dry && cover > (biome === 'forest' ? .42 : .58);
+    return { relief, forest, snow, dry, cover, polar, climate };
+  }
+
+  private reliefDecoration(x: number, y: number, tile: WorldTerrainTile, distance: number): Decoration | undefined {
+    const upland = tile.biome === 'highlands';
+    if (tile.biome === 'desert' || tile.biome === 'riverland' || distance < .083) return;
+    const n = hash(x, y, 1479);
+    if (n % (upland ? 5 : 13) !== 0) return;
+    const elevation = terrainRelief(x, y);
+    // Select the spine of the slope along its cross section. Gaps leave room for wooded foothills.
+    if (elevation < (upland ? .49 : .64) || elevation < terrainRelief(x + 1, y - 1)
+      || elevation < terrainRelief(x - 1, y + 1)) return;
+    const data = this.data!;
+    const radius = upland ? 2 : 1;
+    if (!data.tile(x - radius, y).land || !data.tile(x + radius, y).land
+      || !data.tile(x, y - radius).land || !data.tile(x, y + radius).land) return;
+    const kind = hash(x, y, 8411) % 3;
+    const name = !upland ? 'relief-foothills' : kind === 0 ? 'relief-range' : kind === 1 ? 'relief-spur' : 'relief-massif';
+    const width = upland ? 236 + n % 137 : 198 + n % 100;
+    return { x, y, civ: 'ROME', name, relief: true, size: width * this.view.scale };
+  }
+
+  private worldDecoration(
+    x: number, y: number, tile: WorldTerrainTile, bends: ReturnType<typeof settlementStreamBends>,
+  ): Decoration | undefined {
+    const n = hash(x, y);
+    const { relief, forest, snow, dry, cover, polar, climate } = this.landscape(x, y, tile);
+    const east = x > (this.data?.size?.width ?? 3296) * .63;
+    const cool = polar < .135 || polar > .77;
+    const point = {
+      x: x + (hash(x, y, 113) % 100 / 100 - .5) * .84,
+      y: y + (hash(x, y, 907) % 100 / 100 - .5) * .84,
+    };
+    const distance = dry ? Infinity : streamDistance(point.x, point.y, bends);
+    const riverWidth = climate === 'riverland' ? .034 : .021;
+    if (distance < riverWidth) return;
+    const scale = this.view.scale;
+    const prop = (name: string, size: number): Decoration => ({ ...point, civ: 'ROME', name, size: size * scale });
+    const plant = (species: Plant): Decoration => ({
+      ...point, civ: 'ROME', name: species, plant: true, flip: Boolean(hash(x, y, 237) & 1),
+      size: plantHeight[species] * (.75 + hash(x, y, 1201) % 58 / 100) * scale,
+    });
+    const variant = hash(x, y, 659) % 10;
+
+    if (distance < riverWidth + .040 && !snow && n % 5 < (climate === 'riverland' ? 3 : 1)) {
+      if (variant < 5) return plant('reeds');
+      if (polar > .35 && !cool && !east) return plant('date-palm');
+      return plant(east && variant > 7 ? 'bamboo' : 'willow');
+    }
+    if (relief > .64 && climate === 'highlands' && n % 18 === 0) return prop('rock', 53 + n % 52);
+    if (climate === 'desert') {
+      if (n % 13 === 0) return prop('dunes', 92 + n % 64);
+      if (n % 41 === 0) return plant(variant < 5 ? 'acacia' : 'sage');
+      return;
+    }
+    if (dry) {
+      if (n % 16 !== 0) return;
+      return variant < 8 ? plant(variant < 5 ? 'sage' : 'acacia') : prop('rock', 31 + n % 24);
+    }
+    if (n % (forest ? 14 : 24) >= (forest ? (cover > .66 ? 5 : 3) : 2)) return;
+    if (snow) return variant < 5 ? plant('fir') : prop('rock', 38 + n % 34);
+    if (variant === 0) return plant('sage');
+    if (climate === 'highlands' || cool) return plant(variant < 7 ? 'fir' : 'birch');
+    if (east) return plant(variant < 6 ? 'old-pine' : 'bamboo');
+    if (polar > .49) return plant(variant < 7 ? 'acacia' : 'date-palm');
+    if (polar < .21 && climate === 'forest') return plant(variant < 6 ? 'oak' : 'birch');
+    return plant(variant < 5 ? 'olive' : variant < 8 ? 'oak' : 'cypress');
   }
 
   private paintGround() {
@@ -174,58 +441,60 @@ export class WorldDetailMap {
       }
       this.groundDirty=false;return;
     }
-    const origin=isoProject({x:0,y:0},this.view);
-    const pattern=this.grass?ctx.createPattern(this.grass,'repeat'):null;
-    pattern?.setTransform(new DOMMatrix().translate(origin.x,origin.y).scale(scale*.5));
-    const busy=new Set(data.entities.map(e=>`${Math.round(e.x)}:${Math.round(e.y)}`));
-    const tiles:Array<{x:number;y:number}>=[];
-    for(let y=Math.max(-1,bounds.y);y<=Math.min(data.size?.height??206,bounds.y+bounds.height);y++)for(let x=Math.max(-1,bounds.x);x<=Math.min(data.size?.width??400,bounds.x+bounds.width);x++)tiles.push({x,y});
-    tiles.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
-    for(const {x,y} of tiles) {
-      const {p,hw,hh}=this.diamond(ctx,x,y,.65);
-      if(p.x+hw<0||p.x-hw>width||p.y+hh<0||p.y-hh>height)continue;
-      const tile=data.tile(x,y),n=hash(x,y);
-      if(!tile.land) {
-        ctx.fillStyle='hsl(183 37% 29%)';ctx.fill();
-        ctx.save();ctx.clip();ctx.strokeStyle='#9ec2b31c';ctx.lineWidth=.8;ctx.beginPath();
-        for(let i=0;i<3;i++){const yy=p.y+(i-1)*hh*.55;ctx.moveTo(p.x-hw*.6,yy);ctx.quadraticCurveTo(p.x,yy+3*scale,p.x+hw*.6,yy);}ctx.stroke();ctx.restore();continue;
-      }
-      ctx.save();ctx.clip();ctx.fillStyle='#7e8750';ctx.fillRect(p.x-hw,p.y-hh,hw*2,hh*2);
-      if(pattern){ctx.fillStyle=pattern;ctx.fillRect(p.x-hw,p.y-hh,hw*2,hh*2);}
-      const landscape = this.landscape(x, y, tile.owner);
-      ctx.fillStyle = landscape.color; ctx.globalAlpha = landscape.snow ? .88 : .67;
-      ctx.fillRect(p.x-hw,p.y-hh,hw*2,hh*2); ctx.globalAlpha = 1;
-      if(data.political) {
-        const colors:Record<string,string>={ROME:'#b74f44',EGYPT:'#368fbd',PERSIA:'#d8aa43',ZHONGGUO:'#429970',CONTESTED:'#88728e'};
-        ctx.fillStyle=colors[tile.owner]??'#788374';ctx.globalAlpha=.07;ctx.fillRect(p.x-hw,p.y-hh,hw*2,hh*2);ctx.globalAlpha=1;
-      }
-      if(data.influence) {
-        const field=this.holding(x,y);
-        if(field&&(data.territory==='all'||data.territory==='mine'&&field.relation==='own'||data.territory==='country'&&(field.relation==='own'||field.relation==='country'))){ctx.globalAlpha=.40;ctx.fillStyle=relationColor[field.relation];ctx.fillRect(p.x-hw,p.y-hh,hw*2,hh*2);ctx.globalAlpha=1;}
-      }
-      ctx.restore();
-      this.diamond(ctx,x,y);
-      // Territorial edges follow the same Manhattan reach and strength contest as the server.
-      if (data.influence) {
-        const field = this.holding(x,y);
-        if (field && (data.territory === 'all' || data.territory === 'mine' && field.relation === 'own' || data.territory === 'country' && ['own','country'].includes(field.relation))) {
+    const settlements = data.entities.filter(entity =>
+      !entity.move && (entity.kind === 'city' || entity.kind === 'zone' || entity.village)
+      && entity.x >= bounds.x - 4 && entity.x <= bounds.x + bounds.width + 4
+      && entity.y >= bounds.y - 4 && entity.y <= bounds.y + bounds.height + 4);
+    const streamBends = settlementStreamBends(settlements);
+    paintWorldGround(ctx, this.groundBuffers, this.view, data.tile, data.size?.height ?? 206,
+      this.groundTextures, settlements, streamBends, this.terrainMotionTimer !== 0);
+    const reliefMargin = 205 * scale;
+    for (let y = Math.max(0, bounds.y); y < Math.min(data.size?.height ?? 206, bounds.y + bounds.height); y++) {
+      for (let x = Math.max(0, bounds.x); x < Math.min(data.size?.width ?? 400, bounds.x + bounds.width); x++) {
+        const { p, hw, hh } = this.diamond(ctx, x, y);
+        if (p.x + hw < -reliefMargin || p.x - hw > width + reliefMargin
+          || p.y + hh < -reliefMargin || p.y - hh > height + reliefMargin) continue;
+        const tile = data.tile(x, y);
+        if (!tile.land) continue;
+        const relief = this.reliefDecoration(x, y, tile, streamDistance(x, y, streamBends));
+        const clearRelief = relief && !settlements.some(site => Math.hypot(site.x - x, site.y - y) < 3.1);
+        if (clearRelief) this.decorations.push(relief);
+        if (p.x + hw < 0 || p.x - hw > width || p.y + hh < 0 || p.y - hh > height) continue;
+        if (data.political) {
+          ctx.fillStyle = politicalColors[tile.owner] ?? '#788374';
+          ctx.globalAlpha = .09;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        const field = data.influence ? this.holding(x, y) : null;
+        const showField = field && (data.territory === 'all' || data.territory === 'mine' && field.relation === 'own' || data.territory === 'country' && (field.relation === 'own' || field.relation === 'country'));
+        if (showField) {
+          ctx.globalAlpha = .11;
+          ctx.fillStyle = relationColor[field.relation];
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          // The overlay still follows the server's tile-by-tile territory rules.
           const vertices = [{x:p.x,y:p.y-hh},{x:p.x+hw,y:p.y},{x:p.x,y:p.y+hh},{x:p.x-hw,y:p.y}];
-          const neighbors = [[x,y-1],[x+1,y],[x,y+1],[x-1,y]];
-          ctx.strokeStyle = relationColor[field.relation]; ctx.lineWidth = 2;
-          for (let edge=0;edge<4;edge++) if (this.holding(...neighbors[edge] as [number,number])?.owner !== field.owner) {
-            ctx.beginPath(); ctx.moveTo(vertices[edge].x,vertices[edge].y); ctx.lineTo(vertices[(edge+1)%4].x,vertices[(edge+1)%4].y); ctx.stroke();
+          const neighbors = [[x,y-1],[x+1,y],[x,y+1],[x-1,y]] as const;
+          ctx.strokeStyle = relationColor[field.relation];
+          ctx.globalAlpha = .72;
+          ctx.lineWidth = 1.5;
+          for (let edge = 0; edge < 4; edge++) {
+            if (this.holding(...neighbors[edge])?.owner === field.owner) continue;
+            ctx.beginPath();
+            ctx.moveTo(vertices[edge].x, vertices[edge].y);
+            ctx.lineTo(vertices[(edge+1)%4].x, vertices[(edge+1)%4].y);
+            ctx.stroke();
           }
+          ctx.globalAlpha = 1;
+        }
+        const decoration = clearRelief ? undefined : this.worldDecoration(x, y, tile, streamBends);
+        if (decoration && !data.entities.some(e => !e.move && Math.hypot(e.x-decoration.x,e.y-decoration.y) < (e.kind === 'city' ? 1.55 : 1.1))) {
+          this.decorations.push(decoration);
         }
       }
-      // Coastal edges come from the actual land mask, not invented terrain ownership.
-      if(!data.tile(x-1,y).land||!data.tile(x,y-1).land||!data.tile(x+1,y).land||!data.tile(x,y+1).land){ctx.strokeStyle='#d5ca8b6b';ctx.lineWidth=2*scale;ctx.stroke();}
-      const clear = !data.entities.some(e => !e.move && Math.hypot(e.x-x,e.y-y) < (e.kind === 'city' ? 2.4 : 1.1));
-      if(!busy.has(`${x}:${y}`) && clear && (landscape.mountain || landscape.snow ? n%17===0 : landscape.forest ? n%9<2 : n%17<2)) {
-        const count=1;
-        for(let k=0;k<count;k++)this.decorations.push({x:x+(k-.5)*.25,y:y+(k%2)*.2,civ:data.civilization,name:landscape.mountain||landscape.snow?'rock':landscape.dry?(n%3===0?'oak':'shrub'):n%7===0?'rock':n%5===0?'cypress':n%3===0?'shrub':'oak',size:(landscape.mountain?100+n%65:landscape.forest?70+n%35:48+n%24)*scale});
-      }
     }
-    this.element.dataset.terrain = 'biomes-v1';
+    this.element.dataset.terrain = 'biomes-v2';
     this.element.dataset.influence = String(data.influence);
     this.groundDirty=false;
   }
@@ -235,10 +504,98 @@ export class WorldDetailMap {
     const rect={x:point.x-(meta.anchor.x-b.left)*r,y:point.y-(meta.anchor.y-b.top)*r,width:w*r,height:h*r};
     ctx.drawImage(image,b.left,b.top,w,h,rect.x,rect.y,rect.width,rect.height);return rect;
   }
-  private actorName(entity:DetailEntity) {
-    if(entity.actor)return entity.actor;
-    if(entity.kind==='merchant')return 'merchant';if(entity.kind==='missionary')return 'missionary';
-    if(entity.kind==='army'||entity.kind==='hero')return 'commander';return 'barbarian';
+  /** Assemble the civilization's town hall and defenses once per age. */
+  private fortifiedCity(civ: string, era: BuildingEra = 'empire'): Sprite | undefined {
+    const key = `fortified-city:${civ}:${era}`;
+    const cached = this.sprites.get(key);
+    if (cached) return cached;
+    const pieces = new Map(cityPieces.map(code => [code, this.sprite(civ, code, false, era)]));
+    if ([...pieces.values()].some(sprite => !sprite)) return;
+
+    const hall = pieces.get('TOWN_HALL')!;
+    const tileWidth = ISO_TILE.width / hall.meta.scale;
+    const tileHeight = ISO_TILE.height / hall.meta.scale;
+    const layers = cityDefenses.flatMap(({ x, y, pieces: codes }) => codes.map(code => {
+      const sprite = pieces.get(code)!;
+      const { meta } = sprite;
+      const bounds = meta.bounds ?? { left: 0, top: 0, right: meta.size.width, bottom: meta.size.height };
+      return {
+        sprite,
+        bounds,
+        x: (x - y) * tileWidth / 2 + bounds.left - meta.anchor.x,
+        y: (x + y) * tileHeight / 2 + bounds.top - meta.anchor.y,
+        width: bounds.right - bounds.left,
+        height: bounds.bottom - bounds.top,
+      };
+    }));
+    const left = Math.floor(Math.min(...layers.map(layer => layer.x)));
+    const top = Math.floor(Math.min(...layers.map(layer => layer.y)));
+    const width = Math.ceil(Math.max(...layers.map(layer => layer.x + layer.width))) - left;
+    const height = Math.ceil(Math.max(...layers.map(layer => layer.y + layer.height))) - top;
+    const city = document.createElement('canvas');
+    city.width = width;
+    city.height = height;
+    const ctx = city.getContext('2d')!;
+    for (const layer of layers) {
+      ctx.drawImage(layer.sprite.image, layer.bounds.left, layer.bounds.top, layer.width, layer.height,
+        layer.x - left, layer.y - top, layer.width, layer.height);
+    }
+    const fortified = {
+      image: city,
+      meta: { ...hall.meta, size: { width, height }, anchor: { x: -left, y: -top }, bounds: null },
+    };
+    this.sprites.set(key, fortified);
+    return fortified;
+  }
+  private buildingDisplay(entity: DetailEntity, data: DetailData, landmarkScale: number) {
+    const code = entity.buildingCode ?? buildingCodes[entity.kind] ?? 'TAVERN';
+    const civ = entity.civilization ?? data.civilization;
+    const era = entity.era ?? data.era;
+    const fortress = entity.kind === 'city' && code === 'TOWN_HALL' ? this.fortifiedCity(civ, era) : undefined;
+    const sprite = fortress ?? this.sprite(civ, code, false, era);
+    const width = (fortress ? FORTIFIED_CITY_WIDTH : buildingWidths[entity.kind] ?? 100) * this.view.scale * landmarkScale;
+    return { sprite, width, fortified: Boolean(fortress) };
+  }
+  private paintSettlement(ctx: CanvasRenderingContext2D, entity: DetailEntity, point: WorldPoint, data: DetailData) {
+    const { sprite, width, fortified } = this.buildingDisplay(entity, data, WORLD_LANDMARK_SCALE);
+    if (!sprite || (entity.buildingCode === 'TOWN_HALL' && !fortified)) return;
+    const tile = data.tile(entity.x, entity.y);
+    if (!tile.land) return;
+    const { dry, snow } = this.landscape(entity.x, entity.y, tile);
+    const bounds = sprite.meta.bounds;
+    const spriteWidth = bounds ? bounds.right - bounds.left : sprite.meta.size.width;
+    const scale = width / spriteWidth / sprite.meta.scale;
+
+    // Clip the decorative apron at coasts so it cannot cover neighboring sea tiles.
+    const land = new Path2D();
+    const hw = ISO_TILE.width / 2 * this.view.scale;
+    const hh = ISO_TILE.height / 2 * this.view.scale;
+    let coast = false;
+    for (let y = entity.y - 3; y <= entity.y + 3; y++) {
+      for (let x = entity.x - 3; x <= entity.x + 3; x++) {
+        if (!data.tile(x, y).land) { coast = true; continue; }
+        const p = isoProject({ x, y }, this.view);
+        land.moveTo(p.x, p.y - hh);
+        land.lineTo(p.x + hw, p.y);
+        land.lineTo(p.x, p.y + hh);
+        land.lineTo(p.x - hw, p.y);
+        land.closePath();
+      }
+    }
+    ctx.save();
+    if (coast) ctx.clip(land);
+    paintSettlementGround(ctx, point, scale, snow ? 'snow' : dry ? 'dry' : 'meadow', fortified);
+    ctx.restore();
+  }
+  private actorName(entity: DetailEntity, civilization: string) {
+    if (entity.actor && entity.actor !== 'commander') return entity.actor;
+    if (entity.kind === 'merchant' || entity.kind === 'missionary') return entity.kind;
+    if (entity.kind === 'army' || entity.kind === 'hero' || entity.actor === 'commander') {
+      const armyCivilization = entity.civilization ?? (entity.relation === 'own' ? civilization : '');
+      const actor = commanderByCivilization.get(armyCivilization.toUpperCase());
+      return actor && this.actors.has(actor) ? actor : 'commander';
+    }
+    return 'barbarian';
   }
   private point(entity:DetailEntity,now:number) {
     if(!entity.move)return {x:entity.x,y:entity.y};
@@ -253,9 +610,14 @@ export class WorldDetailMap {
       this.buttons.set(entity.id,button);this.hits.appendChild(button);
     }
     button.onclick=entity.onSelect;
-    button.setAttribute('aria-label',`${entity.name}${entity.level?` · Lv.${entity.level}`:''} · ${Math.round(entity.x)}:${Math.round(entity.y)}`);
+    const guild = entity.guildName ? ` · ${t('Bang hội')}: ${entity.guildName}` : '';
+    button.setAttribute('aria-label',`${entity.name}${entity.level?` · Lv.${entity.level}`:''} · ${Math.round(entity.x)}:${Math.round(entity.y)}${guild}`);
     button.title=button.getAttribute('aria-label')!;
-    button.style.left=`${rect.x}px`;button.style.top=`${rect.y}px`;button.style.width=`${Math.max(44,rect.width)}px`;button.style.height=`${Math.max(44,rect.height)}px`;
+    const width = Math.max(44, rect.width), height = Math.max(44, rect.height);
+    button.style.left = `${rect.x + (rect.width - width) / 2}px`;
+    button.style.top = `${rect.y + (rect.height - height) / 2}px`;
+    button.style.width = `${width}px`;
+    button.style.height = `${height}px`;
   }
   private draw(now:number) {
     this.frame=0;if(this.disposed||!this.data||this.element.hidden)return;
@@ -264,12 +626,41 @@ export class WorldDetailMap {
     const ctx=this.context(this.objects),{width,height,scale}=this.view,data=this.data;
     ctx.clearRect(0,0,width,height);
     const time=Date.now(),visible=new Set<string>();
-    const all:Array<{depth:number;decoration?:Decoration;entity?:DetailEntity;point:WorldPoint}>=this.decorations.map(d=>({depth:d.x+d.y,decoration:d,point:isoProject(d,this.view)}));
-    for(const entity of data.entities){const p=this.point(entity,time),screen=isoProject(p,this.view);
-      if(!entity.move){if(entity.kind==='hero'){screen.x-=90*scale;screen.y+=44*scale;}else if(entity.kind==='merchant'){screen.x+=74*scale;screen.y+=52*scale;}else if(entity.kind==='missionary'){screen.x-=45*scale;screen.y+=65*scale;}}
-      all.push({depth:p.x+p.y+(['hero','merchant','missionary'].includes(entity.kind)?.3:0),entity,point:screen});}
-
-    all.sort((a,b)=>a.depth-b.depth);
+    const entities = data.entities.filter(({ move }) => !(move?.hideAtArrival && time >= move.endsAt));
+    const all: Array<{decoration?: Decoration; entity?: DetailEntity; point: WorldPoint}> =
+      this.decorations.map(decoration => ({ decoration, point: isoProject(decoration, this.view) }));
+    const idle = new Map<string, number>();
+    for (const entity of entities) {
+      const point = isoProject(this.point(entity, time), this.view);
+      const offset = idleOffsets[entity.kind as keyof typeof idleOffsets];
+      if (offset && !entity.move) {
+        const key = `${entity.x}:${entity.y}:${entity.kind}`;
+        const index = idle.get(key) ?? 0;
+        idle.set(key, index + 1);
+        point.x += (offset[0] + (index % 3) * Math.sign(offset[0]) * 51) * scale;
+        point.y += (offset[1] + Math.floor(index / 3) * 37 + index % 3 * 9) * scale;
+      }
+      all.push({ entity, point });
+    }
+    all.sort((a, b) => a.point.y - b.point.y);
+    const labels: Array<{ x: number; y: number; width: number; height: number }> = [];
+    if (!data.terrainUrl) {
+      const margin = 300 * scale;
+      for (const { entity, point } of all) {
+        if (entity?.kind !== 'city' && entity?.kind !== 'zone' && !entity?.village) continue;
+        if (point.x < -margin || point.x > width + margin || point.y < -margin || point.y > height + margin) continue;
+        if (entity.village) {
+          const fields = this.nature.get('fields');
+          if (fields && data.tile(entity.x, entity.y + 1).land) {
+            const field = isoProject({ x: entity.x + .12, y: entity.y + .82 }, this.view);
+            const w = 95 * scale, h = w * fields.height / fields.width;
+            ctx.drawImage(fields, field.x - w / 2, field.y - h / 2, w, h);
+          }
+          continue;
+        }
+        this.paintSettlement(ctx, entity, point, data);
+      }
+    }
     // Preview uses the same endpoints/projection as the actual march.
     this.element.dataset.route = data.route ? `${data.route.from.x}:${data.route.from.y}->${data.route.to.x}:${data.route.to.y}` : '';
     if (data.route) {
@@ -279,43 +670,148 @@ export class WorldDetailMap {
       ctx.beginPath(); ctx.arc(b.x, b.y, 13, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
     // Orders are paths in the same projected world grid.
-    for(const entity of data.entities)if(entity.move){const a=isoProject(entity.move.from,this.view),b=isoProject(entity.move.to,this.view);ctx.strokeStyle=entity.relation==='other'?'#e8976dbb':'#f1dc8ba8';ctx.lineWidth=1.4;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+    for(const entity of entities)if(entity.move){const a=isoProject(entity.move.from,this.view),b=isoProject(entity.move.to,this.view);ctx.strokeStyle=entity.relation==='other'?'#e8976dbb':'#f1dc8ba8';ctx.lineWidth=1.4;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+    const horizontalMargin = Math.max(240, 160 * scale);
+    const topMargin = Math.max(40, 85 * scale);
+    const bottomMargin = Math.max(260, 230 * scale);
     for(const item of all){
-      const p=item.point;if(p.x<-240||p.x>width+240||p.y<-40||p.y>height+260)continue;
-      if(item.decoration){const d=item.decoration,key=d.name==='rock'?'rocks':d.name==='shrub'?'scrub':d.civ==='EGYPT'?'grove-palms':d.civ==='ZHONGGUO'?'grove-pine':'grove-oak';const natural=this.nature.get(key);if(natural)ctx.drawImage(natural,p.x-d.size/2,p.y-d.size*natural.height/natural.width,d.size,d.size*natural.height/natural.width);else{const sprite=this.sprite(d.civ,d.name,true);if(sprite)this.drawSprite(ctx,sprite,p,d.size);}continue;}
+      const p=item.point;if(p.x < -horizontalMargin || p.x > width + horizontalMargin || p.y < -topMargin || p.y > height + bottomMargin)continue;
+      if (item.decoration) {
+        const d = item.decoration;
+        if (d.relief) {
+          const natural = this.nature.get(d.name);
+          if (!natural) continue;
+          const h = d.size * natural.height / natural.width;
+          ctx.drawImage(natural, p.x - d.size / 2, p.y - h * .79, d.size, h);
+          continue;
+        }
+        if (d.plant) {
+          const natural = this.nature.get(`vegetation-${d.name}`);
+          if (!natural) continue;
+          const w = d.size * natural.width / natural.height;
+          groundShadow(ctx, p.x, p.y, Math.max(w * .25, 4 * scale), Math.max(w * .09, 2 * scale), .27);
+          ctx.save();
+          if (d.flip) { ctx.translate(p.x * 2, 0); ctx.scale(-1, 1); }
+          ctx.drawImage(natural, p.x - w / 2, p.y - d.size, w, d.size);
+          ctx.restore();
+          continue;
+        }
+        const key = d.name === 'ridge' || d.name === 'dunes' ? d.name : d.name === 'rock' ? 'rocks'
+          : d.name === 'shrub' ? 'scrub' : d.civ === 'EGYPT' ? 'grove-palms' : d.civ === 'ZHONGGUO' ? 'grove-pine' : 'grove-oak';
+        const natural = this.nature.get(key);
+        if (natural) {
+          const h = d.size * natural.height / natural.width;
+          ctx.drawImage(natural, p.x - d.size / 2, p.y - h, d.size, h);
+        } else {
+          const sprite = this.sprite(d.civ, d.name, true);
+          if (sprite) this.drawSprite(ctx, sprite, p, d.size);
+        }
+        continue;
+      }
       const entity=item.entity!,actor=['camp','hero','army','merchant','missionary'].includes(entity.kind);
       const relation=entity.relation??'neutral',color=relationColor[relation];
       const selected=entity.selected||entity.id===this.hovered;
-      if(selected){ctx.strokeStyle='#ffe4a5';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+4,actor?28*scale:80*scale,actor?12*scale:32*scale,0,0,Math.PI*2);ctx.stroke();}
-      if(actor){ctx.fillStyle='#16221c25';ctx.beginPath();ctx.ellipse(p.x+5*scale,p.y+4*scale,18*scale,7*scale,-.18,0,Math.PI*2);ctx.fill();}
-      ctx.globalAlpha=entity.muted?.55:1;
-      let rect={x:p.x-25*scale,y:p.y-50*scale,width:50*scale,height:55*scale};
-      if(actor){const i=this.actors.get(this.actorName(entity));if(i){const h=(entity.actor==='elephant'?90:entity.kind==='merchant'?76:entity.actor==='boar'||entity.actor==='wolf'?48:68)*scale,w=h*i.width/i.height;const bob=entity.move&&!this.motion.matches?Math.sin(now/110)*1.7*scale:0;rect={x:p.x-w/2,y:p.y-h+bob,width:w,height:h};ctx.drawImage(i,rect.x,rect.y,w,h);}}
+      const actorName = this.actorName(entity, data.civilization);
+      const silhouette = actor ? this.actors.get(actorName) : undefined;
+      const h = (actorHeight[actorName] ?? 29) * scale;
+      const w = silhouette ? h * silhouette.width / silhouette.height : h;
+      const landmarkScale = !data.terrainUrl && (entity.kind === 'city' || entity.kind === 'zone') ? WORLD_LANDMARK_SCALE : 1;
+      if (selected) {
+        ctx.strokeStyle = '#ffe4a5';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 2, actor ? Math.max(10, w * .62) : 80 * scale * landmarkScale, actor ? Math.max(4, w * .24) : 32 * scale * landmarkScale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = entity.muted ? .55 : 1;
+      let rect = {x:p.x-25*scale,y:p.y-50*scale,width:50*scale,height:55*scale};
+      if (actor) {
+        rect = { x: p.x - w / 2, y: p.y - h, width: w, height: h };
+        if (silhouette) {
+          const move = entity.move;
+          const westbound = move && move.to.x - move.from.x < move.to.y - move.from.y;
+          const flipped = westbound && (actorName.startsWith('commander') || actorName === 'merchant');
+          const grounding = actorGrounding[actorName];
+          if (grounding) {
+            rect.x = p.x - (flipped ? 1 - grounding.anchor.x : grounding.anchor.x) * w;
+            rect.y = p.y - grounding.anchor.y * h;
+            groundShadow(ctx, p.x - h * .09, p.y - h * .045, w * grounding.spread, h * .11, .28);
+            for (const contact of grounding.contacts) {
+              const x = rect.x + (flipped ? 1 - contact.x : contact.x) * w;
+              const y = rect.y + contact.y * h;
+              groundShadow(ctx, x - h * .015, y, h * .065, h * .035, .60);
+            }
+          } else {
+            groundShadow(ctx, p.x, p.y, Math.max(4, w * .48), Math.max(2, w * .17), .53);
+          }
+
+          ctx.save();
+          ctx.translate(rect.x + (flipped ? w : 0), rect.y);
+          if (flipped) ctx.scale(-1, 1);
+          ctx.drawImage(silhouette, 0, 0, w, h);
+          ctx.restore();
+        }
+      }
       else if(entity.kind==='deposit'&&this.nature.size){
         const key=entity.buildingCode==='SAWMILL'?(data.civilization==='EGYPT'?'grove-palms':data.civilization==='ZHONGGUO'?'grove-pine':'grove-oak'):entity.buildingCode==='FARM'?'scrub':'rocks';
         const i=this.nature.get(key);if(i){const w=(entity.buildingCode==='SAWMILL'?100:75)*scale,h=w*i.height/i.width;rect={x:p.x-w/2,y:p.y-h,width:w,height:h};ctx.drawImage(i,rect.x,rect.y,w,h);}
       }
       else {
-        const code=entity.buildingCode??({city:'CASTLE',temple:'HOLY_PLACE',mine:'SAWMILL',deposit:'QUARRY',outpost:'WATCH_TOWER',trade:'TRADE_POST',zone:'CASTLE',lair:'ARSENAL'} as Partial<Record<DetailKind,string>>)[entity.kind]??'TAVERN';
-        const sprite=this.sprite(entity.civilization??data.civilization,code,false,entity.era??data.era);
-        if(sprite)rect=this.drawSprite(ctx,sprite,p,(entity.kind==='city'?210:entity.kind==='zone'?175:entity.kind==='temple'?118:entity.kind==='deposit'?65:100)*scale);
+        const { sprite, width } = this.buildingDisplay(entity, data, landmarkScale);
+        if (sprite) {
+          let houseRect: typeof rect | undefined;
+          if (entity.village) {
+            const house = this.sprite(entity.civilization ?? data.civilization, 'CIVILIAN_HOUSE', false, entity.era ?? 'feudal');
+            if (house) {
+              const housePoint = { x: p.x + 56 * scale, y: p.y - 8 * scale };
+              houseRect = this.drawSprite(ctx, house, housePoint, 58 * scale);
+            }
+          }
+          rect = this.drawSprite(ctx, sprite, p, width);
+          if (houseRect) {
+            const top = Math.min(rect.y, houseRect.y);
+            const right = Math.max(rect.x + rect.width, houseRect.x + houseRect.width);
+            rect = { ...rect, y: top, width: right - rect.x, height: Math.max(rect.y + rect.height, houseRect.y + houseRect.height) - top };
+          }
+        }
         else {ctx.fillStyle='#a69366';ctx.fillRect(p.x-17*scale,p.y-26*scale,34*scale,28*scale);}
-        if(entity.kind==='city'){ctx.strokeStyle='#dbc479';ctx.lineWidth=2*scale;ctx.beginPath();ctx.moveTo(rect.x-8*scale,p.y);ctx.lineTo(rect.x-8*scale,rect.y+10*scale);ctx.stroke();ctx.fillStyle=color;ctx.fillRect(rect.x-8*scale,rect.y+10*scale,18*scale,26*scale);}
+        if (entity.kind === 'city') {
+          if (data.terrainUrl) {
+            ctx.strokeStyle = '#dbc479';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(rect.x - 8 * scale, p.y);
+            ctx.lineTo(rect.x - 8 * scale, rect.y + 10 * scale);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.fillRect(rect.x - 8 * scale, rect.y + 10 * scale, 18 * scale, 26 * scale);
+          } else {
+            drawCityFlag(ctx, rect.x - 10 * scale, rect.y - 6 * scale, p.y, scale, color, entity.guildName);
+          }
+        }
       }
       ctx.globalAlpha=1;
       if(data.labels||selected){
         const label=`${entity.level?`Lv.${entity.level} `:''}${entity.name}`;
         const font=Math.max(10,Math.min(13,12*scale));ctx.font=`600 ${font}px 'Be Vietnam Pro',sans-serif`;
         const tw=Math.min(240,ctx.measureText(label).width)+12,lh=font+9,lx=clamp(p.x-tw/2,2,width-tw-2),ly=rect.y-lh-5;
-        rounded(ctx,lx,ly,tw,lh);ctx.fillStyle='#15211ce0';ctx.fill();ctx.strokeStyle=selected?'#ffe4a5':'#c8c6a54d';ctx.lineWidth=1;ctx.stroke();
-        ctx.fillStyle=entity.kind==='camp'||entity.kind==='lair'?'#efe7cf':color;ctx.textAlign='center';ctx.fillText(label,lx+tw/2,ly+font+2,tw-8);
-        rect={x:Math.min(rect.x,lx),y:ly,width:Math.max(rect.width,tw),height:rect.height+lh+5};
+        if (selected || !actor || !labels.some(box => lx < box.x + box.width && lx + tw > box.x && ly < box.y + box.height && ly + lh > box.y)) {
+          rounded(ctx,lx,ly,tw,lh);ctx.fillStyle='#15211ce0';ctx.fill();ctx.strokeStyle=selected?'#ffe4a5':'#c8c6a54d';ctx.lineWidth=1;ctx.stroke();
+          ctx.fillStyle = this.rarityColors.get(entity.rarity?.toLowerCase() ?? '') || (entity.kind === 'camp' || entity.kind === 'lair' ? '#efe7cf' : color);
+          ctx.textAlign = 'center';
+          ctx.fillText(label, lx + tw / 2, ly + font + 2, tw - 8);
+          labels.push({ x: lx, y: ly, width: tw, height: lh });
+          if (!actor) {
+            const x = Math.min(rect.x, lx);
+            rect = { x, y: ly, width: Math.max(rect.x + rect.width, lx + tw) - x, height: rect.height + lh + 5 };
+          }
+        }
       }
       if(rect.y+rect.height>=0&&rect.y<height&&rect.x+rect.width>=0&&rect.x<width)this.button(entity,rect,visible);
     }
     for(const [id,button] of this.buttons)if(!visible.has(id)){button.remove();this.buttons.delete(id);}
     this.element.dataset.objects=String(visible.size);
-    if(!this.motion.matches&&data.entities.some(e=>e.move&&e.move.endsAt>time))this.requestDraw();
+    if(!this.motion.matches&&entities.some(e=>e.move&&e.move.endsAt>time))this.requestDraw();
   }
-  destroy(){this.disposed=true;if(this.frame)cancelAnimationFrame(this.frame);this.buttons.clear();this.element.remove();}
+  destroy(){this.disposed=true;if(this.frame)cancelAnimationFrame(this.frame);window.clearTimeout(this.terrainMotionTimer);this.buttons.clear();this.element.remove();}
 }

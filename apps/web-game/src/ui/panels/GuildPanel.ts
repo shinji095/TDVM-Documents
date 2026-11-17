@@ -5,6 +5,7 @@ import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import { eventBus } from '../../app/event-bus';
 import { locale, t } from '../../i18n';
+import { guildInitial } from '../components/guild-crest';
 
 export interface GuildPanelOptions {
   onClose: () => void;
@@ -75,7 +76,7 @@ export class GuildPanel {
     const list = el('div', { className: 'guild-directory' });
     for (const guild of [...data.guilds].sort((a, b) => b.level - a.level || b.members - a.members)) {
       const row = el('div', { className: 'guild-directory-row' });
-      row.appendChild(this.crest(guild.name.charAt(0).toUpperCase()));
+      row.appendChild(this.crest(guildInitial(guild.name)));
       const info = el('div', { className: 'guild-directory-info' });
       const title = el('strong', { text: guild.name });
       title.appendChild(el('span', { className: 'guild-chip', text: t('Cấp {0}', guild.level) }));
@@ -99,7 +100,7 @@ export class GuildPanel {
     const leader = guild.myRole === 'LEADER';
 
     const banner = el('section', { className: 'guild-banner' });
-    banner.appendChild(this.crest(guild.name.charAt(0).toUpperCase(), 'large'));
+    banner.appendChild(this.crest(guildInitial(guild.name), 'large'));
     const heading = el('div', { className: 'guild-banner-text' });
     heading.appendChild(el('h4', { text: guild.name }));
     const sub = el('p');

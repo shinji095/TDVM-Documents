@@ -22,6 +22,11 @@ const UNITS = {
 export type BattleArtCivilization = 'roman' | 'egypt' | 'persia' | 'zhongguo';
 type OtherCivilization = Exclude<BattleArtCivilization, 'roman'>;
 
+export function battleCivilization(code?: string): BattleArtCivilization {
+  const value = code?.toLowerCase();
+  return value === 'egypt' || value === 'persia' || value === 'zhongguo' ? value : 'roman';
+}
+
 function civilizationUnit(
   base: (typeof UNITS)[keyof typeof UNITS],
   row: number,
@@ -70,6 +75,34 @@ const CIVILIZATION_SPECIALS = {
     MANGUDAI: civilizationUnit(UNITS.CAVALRY, 5, 1.28, 210, 300),
   },
 };
+const SPECIAL_CIVILIZATIONS: Readonly<Record<string, BattleArtCivilization>> = {
+  CHARIOT: 'egypt', ANUBIS_GUARD: 'egypt',
+  WAR_ELEPHANT: 'persia', MUSLIM_CAVALIER: 'persia',
+  CHU_KO_NU: 'zhongguo', MANGUDAI: 'zhongguo',
+  GLADIATOR: 'roman', ARMORED_KNIGHT: 'roman',
+};
+
+export function squadArtCivilization(code: string, fallback: BattleArtCivilization): BattleArtCivilization {
+  return Object.prototype.hasOwnProperty.call(SPECIAL_CIVILIZATIONS, code) ? SPECIAL_CIVILIZATIONS[code] : fallback;
+}
+
+export function battleSquadCivilization(squad: Squad, fallback: BattleArtCivilization) {
+  return squadArtCivilization(squad.code, squad.civilizationCode ? battleCivilization(squad.civilizationCode) : fallback);
+}
+
+function monsterSprite(code: string) {
+  if (code === 'BULLDROME' || code.includes('BOAR')) return { file: 'animals', row: 0 };
+  if (code === 'KING_OF_WOLVES' || code.includes('WOLF')) return { file: 'animals', row: code === 'KING_OF_WOLVES' ? 2 : 1 };
+  if (code.includes('ELEPHANT')) return { file: 'leaders', row: 0 };
+  if (code === 'ELDERLY_POLITICIAN') return { file: 'leaders', row: 1 };
+  if (code === 'TRIBAL_CHIEF') return { file: 'leaders', row: 2 };
+  return { file: 'bandits', row: 0 };
+}
+
+export function monsterBattlePortrait(code: string) {
+  const { file, row } = monsterSprite(code);
+  return `/assets/battle/npc/portraits/${file}-${row}.webp`;
+}
 const FALL_MS = 520;
 const RANKS = [
   [0, 0], [-40, -22], [-40, 22], [22, -27],
@@ -101,6 +134,11 @@ function rankOf(code: string) {
   if (code === 'TREBUCHET' || isImperialTroop(code)) return 3;
   if (code === 'GIANT_CROSSBOW' || code.endsWith('_GUARD')) return 2;
   return code.endsWith('_ELITE') ? 1 : 0;
+}
+
+export function battleTroopRank(code: string) {
+  const index = rankOf(code);
+  return { index, ...RANK_METALS[index] };
 }
 
 type UnitArt = (typeof UNITS)[keyof typeof UNITS] | ReturnType<typeof civilizationUnit>;
@@ -151,12 +189,10 @@ function ready(image: HTMLImageElement) {
 
 /** Visual state only. Soldiers are drawn around the squad's interpolated position. */
 export class BattleArt {
-  private readonly romanAtlases: Partial<Record<'regular' | 'extended' | 'combat', HTMLImageElement>>;
+  private readonly romanAtlases: Partial<Record<'regular' | 'extended' | 'combat', HTMLImageElement>> = {};
   private readonly specialAtlas: HTMLImageElement;
-  private readonly heroAtlas: HTMLImageElement | null;
-  private readonly animalAtlas: HTMLImageElement | null;
-  private readonly banditAtlas: HTMLImageElement | null;
-  private readonly leaderAtlas: HTMLImageElement | null;
+  private heroAtlas: HTMLImageElement | null = null;
+  private readonly npcAtlases = new Map<string, HTMLImageElement>();
   private readonly civilizationAtlases = new Map<OtherCivilization, HTMLImageElement>();
   private readonly shadows = [FRIENDLY_GROUND, ENEMY_GROUND].map((glow) => {
     const shadow = document.createElement('canvas');
@@ -178,31 +214,24 @@ export class BattleArt {
   private lastFrame: number | null = null;
 
   constructor(private readonly civilizations: readonly [BattleArtCivilization, BattleArtCivilization], private readonly npc = false) {
-    this.romanAtlases = civilizations.includes('roman') ? {
-      regular: loadImage('roman/soldiers-motion.webp'),
-      extended: loadImage('roman/soldiers-pike-cavalry.webp'),
-      combat: loadImage('roman/soldiers-combat.webp'),
-    } : {};
     this.specialAtlas = loadImage('roman/soldiers-special-siege.webp');
-    this.heroAtlas = npc || civilizations.includes('zhongguo') ? loadImage('zhongguo/mounted-heroes.webp') : null;
-    this.animalAtlas = npc ? loadImage('npc/animals.webp') : null;
-    this.banditAtlas = npc ? loadImage('npc/bandits.webp') : null;
-    this.leaderAtlas = npc ? loadImage('npc/leaders.webp') : null;
-    for (const civilization of new Set(civilizations)) {
-      if (civilization !== 'roman') this.civilizationAtlases.set(civilization, loadImage(`${civilization}/soldiers.webp`));
-    }
   }
 
   private artFor(squad: Squad): SquadArt | undefined {
+    const art = this.resolveArt(squad);
+    return art && ready(art.atlas) ? art : undefined;
+  }
+
+  private resolveArt(squad: Squad): SquadArt | undefined {
     if (squad.structure) return undefined;
-    const civilization = this.civilizations[squad.side];
+    const civilization = battleSquadCivilization(squad, this.civilizations[squad.side]);
     if (squad.heroId) {
-      return (this.npc || civilization === 'zhongguo') && this.heroAtlas && ready(this.heroAtlas)
-        ? { unit: HERO_UNITS[squad.side], atlas: this.heroAtlas } : undefined;
+      this.heroAtlas ??= loadImage('zhongguo/mounted-heroes.webp');
+      return { unit: HERO_UNITS[squad.side], atlas: this.heroAtlas };
     }
-    if (this.npc && squad.side !== ATTACKER) {
+    if (squad.troopType === 'MONSTER' || (this.npc && squad.side !== ATTACKER)) {
       const art = this.npcArt(squad);
-      if (art) return ready(art.atlas) ? art : undefined;
+      if (art) return art;
     }
     const lookup = (catalog: Readonly<Record<string, UnitArt>>, code: string) =>
       Object.prototype.hasOwnProperty.call(catalog, code) ? catalog[code] : undefined;
@@ -211,31 +240,52 @@ export class BattleArt {
     if (civilization === 'roman' || squad.troopType === 'SIEGE') {
       unit = lookup(UNITS, squad.code) ?? lookup(UNITS, squad.troopType);
       if (unit?.family === 'special') atlas = this.specialAtlas;
-      else if (unit && unit.family !== 'civilization') atlas = this.romanAtlases[unit.family];
+      else if (unit?.family === 'regular') {
+        atlas = this.romanAtlases.regular ??= loadImage('roman/soldiers-motion.webp');
+        this.romanAtlases.combat ??= loadImage('roman/soldiers-combat.webp');
+      } else if (unit?.family === 'extended') {
+        atlas = this.romanAtlases.extended ??= loadImage('roman/soldiers-pike-cavalry.webp');
+      }
     } else {
       unit = lookup(CIVILIZATION_SPECIALS[civilization], squad.code) ?? lookup(BASIC_CIVILIZATION_UNITS, squad.troopType);
       atlas = this.civilizationAtlases.get(civilization);
+      if (unit && !atlas) {
+        atlas = loadImage(`${civilization}/soldiers.webp`);
+        this.civilizationAtlases.set(civilization, atlas);
+      }
     }
-    return unit && atlas && ready(atlas) ? { unit, atlas } : undefined;
+    return unit && atlas ? { unit, atlas } : undefined;
+  }
+
+  /** A crop of the actual idle pose for the compact roster, with its alpha intact. */
+  rosterPortrait(squad: Squad): HTMLCanvasElement | undefined {
+    const art = this.resolveArt(squad);
+    if (!art) return undefined;
+    const canvas = document.createElement('canvas');
+    const infantry = !squad.heroId && ['FOOT', 'PIKE', 'ARCHER'].includes(squad.troopType);
+    const crop = infantry ? 86 : 108;
+    canvas.width = canvas.height = crop;
+    const context = canvas.getContext('2d');
+    if (!context) return undefined;
+    const draw = () => context.drawImage(art.atlas, PIVOT_X - crop / 2, art.unit.row * FRAME_HEIGHT + 4, crop, crop, 0, 0, crop, crop);
+    if (ready(art.atlas)) draw();
+    else art.atlas.addEventListener('load', draw, { once: true });
+    return canvas;
   }
 
   private npcArt(squad: Squad): SquadArt | undefined {
     const { code, troopType } = squad;
-    if (this.animalAtlas) {
-      if (code.includes('BOAR') || code === 'BULLDROME') {
-        const unit = code === 'BULLDROME' ? { ...ANIMALS[0], size: 1.55 } : ANIMALS[0];
-        return { unit, atlas: this.animalAtlas };
-      }
-      if (code === 'KING_OF_WOLVES') return { unit: ANIMALS[2], atlas: this.animalAtlas };
-      if (code.includes('WOLF')) return { unit: ANIMALS[1], atlas: this.animalAtlas };
+    if (!['FOOT', 'PIKE', 'ARCHER', 'CAVALRY', 'MONSTER'].includes(troopType)) return undefined;
+    const { file, row } = troopType === 'MONSTER' ? monsterSprite(code)
+      : { file: 'bandits', row: troopType === 'ARCHER' ? 1 : troopType === 'CAVALRY' ? 2 : 0 };
+    const catalog = file === 'animals' ? ANIMALS : file === 'leaders' ? NPC_LEADERS : BANDITS;
+    const unit = code === 'BULLDROME' ? { ...catalog[row], size: 1.55 } : catalog[row];
+    let atlas = this.npcAtlases.get(file);
+    if (!atlas) {
+      atlas = loadImage(`npc/${file}.webp`);
+      this.npcAtlases.set(file, atlas);
     }
-    if (this.leaderAtlas) {
-      if (code.includes('ELEPHANT')) return { unit: NPC_LEADERS[0], atlas: this.leaderAtlas };
-      if (code === 'ELDERLY_POLITICIAN') return { unit: NPC_LEADERS[1], atlas: this.leaderAtlas };
-      if (code === 'TRIBAL_CHIEF') return { unit: NPC_LEADERS[2], atlas: this.leaderAtlas };
-    }
-    if (!this.banditAtlas || !['FOOT', 'PIKE', 'ARCHER', 'CAVALRY', 'MONSTER'].includes(troopType)) return undefined;
-    return { unit: BANDITS[troopType === 'ARCHER' ? 1 : troopType === 'CAVALRY' ? 2 : 0], atlas: this.banditAtlas };
+    return { unit, atlas };
   }
 
   supports(squad: Squad) {

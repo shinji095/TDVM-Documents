@@ -42,15 +42,15 @@
 .world-roster-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 6px 8px; background: none; border: 0; border-bottom: 1px solid #b8aa6b35; color: var(--ink); cursor: pointer; text-align: left; }
 .world-roster-row:hover { background: #3a4c32; }
 .world-roster-row:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: -2px; }
-.world-roster-row img { width: 38px; height: 42px; object-fit: cover; border: 1px solid var(--gilt-line); }
+.world-roster-row img { width: 38px; height: 42px; object-fit: contain; border: 1px solid var(--gilt-line); }
 .world-roster-row > span:not(.world-roster-locate):not(.world-roster-seal) { min-width: 0; flex: 1; }
 .world-roster-row strong,.world-roster-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .world-roster-row strong { color: #a8d690; font-size: 12px; }
 .world-roster-row small { margin-top: 3px; color: var(--ink-dim); font-size: 10px; }
-.world-roster-row strong.rarity-white { color: #e4e0d4; }
-.world-roster-row strong.rarity-green { color: #7fd57f; }
-.world-roster-row strong.rarity-blue { color: #74aef0; }
-.world-roster-row strong.rarity-purple { color: #f08a78; }
+.world-roster-row strong.rarity-white { color: var(--rarity-white); }
+.world-roster-row strong.rarity-green { color: var(--rarity-green); }
+.world-roster-row strong.rarity-blue { color: var(--rarity-blue); }
+.world-roster-row strong.rarity-purple { color: var(--rarity-purple); }
 .world-roster-row strong.rarity-gold { color: var(--gilt-bright); }
 .world-roster-locate { color: var(--gilt-bright); font-size: 24px; }
 .world-roster-seal { display: grid; place-items: center; width: 38px; height: 42px; color: var(--gilt-bright); font-size: 28px; }

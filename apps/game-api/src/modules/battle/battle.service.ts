@@ -176,13 +176,15 @@ export class BattleService {
     cityId: string, npcEnemyId: string, units: Record<string, number>, gameConfig: any, heroes: HeroBonus,
     leaders: Array<{ hero: any; vitals: HeroVitals }> = [],
   ): Promise<BattleSetup> {
-    const { npcEnemy, attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
+    const { city, npcEnemy, attackerArmy, defenderArmy } = await this.lineUp(cityId, npcEnemyId, units, gameConfig, heroes);
     const squads = (army: { units: any[] }) => this.squads(army, gameConfig);
     const rules = rulesFromConfig(gameConfig);
     const definition = npcDefinition(gameConfig, npcEnemy.code);
     rules.terrain = definition?.kind === 'LAIR' ? 'boss' : definition?.kind === 'REGION' ? 'hunt' : 'camp';
     const heroSquads = leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
-    return { seed: randomBytes(16).toString('hex'), attacker: [...squads(attackerArmy), ...heroSquads], defender: squads(defenderArmy), rules };
+    const civilizationCode = city.player.civilization?.code;
+    const attacker = [...squads(attackerArmy), ...heroSquads].map(squad => ({ ...squad, civilizationCode }));
+    return { seed: randomBytes(16).toString('hex'), attacker, defender: squads(defenderArmy), rules };
   }
 
   /**
@@ -204,7 +206,8 @@ export class BattleService {
       seed: randomBytes(16).toString('hex'),
       // Against walls the attacker's siege engines carry their building damage.
       attacker: this.warSquads(attacker, gameConfig, null, attackerLeaders, defenderStructures.length > 0),
-      defender: [...this.squads(army(defender), gameConfig), ...heroes(defenderLeaders), ...defenderStructures],
+      defender: [...[...this.squads(army(defender), gameConfig), ...heroes(defenderLeaders)]
+        .map(squad => ({ ...squad, civilizationCode: defender.civilization?.code })), ...defenderStructures],
       rules,
     };
   }
@@ -225,7 +228,7 @@ export class BattleService {
       return { ...squad, ...(owner ? { owner } : {}), ...(battering ? { buildingDamage: battering } : {}) };
     });
     const heroes = leaders.map(({ hero, vitals }) => ({ ...heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond), ...(owner ? { owner } : {}) }));
-    return [...squads, ...heroes];
+    return [...squads, ...heroes].map(squad => ({ ...squad, civilizationCode: side.civilization?.code }));
   }
 
   private squads(army: { units: any[] }, gameConfig: any): SquadSetup[] {

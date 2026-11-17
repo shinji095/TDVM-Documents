@@ -34,6 +34,7 @@ import { BattlefieldScreen } from './BattlefieldScreen';
 import { LiveWarModal } from '../modals/LiveWarModal';
 import { liveApi, liveSocketUrl, type LiveWar } from '../../services/api/live-api';
 import { LiveSession } from '../../game/battle/live-session';
+import { battleCivilization } from '../../game/battle/battle-art';
 import { tokenStorage } from '../../services/token-storage';
 import type { ResourceEntry } from '../../types/api.types';
 import type { PlacementSystem } from '../../game/systems/PlacementSystem';
@@ -569,8 +570,7 @@ export class CityHud {
 
   private enterBattle(march: March, battle: FieldBattle) {
     this.passedBattles.add(march.id);
-    const civilization = document.body.dataset.civ?.toLowerCase();
-    const ownArt = civilization === 'egypt' || civilization === 'persia' || civilization === 'zhongguo' ? civilization : 'roman';
+    const ownArt = battleCivilization(document.body.dataset.civ);
     const screen = new BattlefieldScreen({
       enemyName: march.campName,
       battle,

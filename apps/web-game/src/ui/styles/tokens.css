@@ -31,6 +31,10 @@
   --wood-3: #49301d;
   --well: var(--surface-deep);
   --card: linear-gradient(135deg, var(--surface), var(--surface-deep));
+  --rarity-white: #f0ede6;
+  --rarity-green: #8cdb86;
+  --rarity-blue: #89bdf9;
+  --rarity-purple: #d4a4fc;
   --good: #9acb8a;
   --bad: #f09380;
   --radius: 2px;

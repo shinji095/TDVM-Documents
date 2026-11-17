@@ -37,6 +37,8 @@ type Scenario = {
   art?: readonly [BattleArtCivilization, BattleArtCivilization];
   terrain?: BattleTerrain;
   encounter?: EncounterTerrain;
+  wide?: boolean;
+  fieldSize?: { width: number; height: number };
 };
 
 function civilizationBattle(
@@ -49,6 +51,7 @@ function civilizationBattle(
     name: 'Quân La Mã',
     art: [civilization, 'roman'],
     terrain,
+    wide: true,
     attacker: [
       { ...unit('INFANTRY', 'FOOT', 120, 100, 20, 15, `Bộ binh ${name}`), x: 650, y: 395 },
       { ...unit('PIKE_GUARD', 'PIKE', 72, 243, 40, 17, `Giáo binh Cận vệ ${name}`), x: 680, y: 645 },
@@ -70,6 +73,7 @@ const SCENARIOS: Record<string, Scenario> = {
   roman: {
     art: ['roman', 'roman'],
     name: 'Quân địch',
+    wide: true,
     attacker: [
       { ...unit('INFANTRY', 'FOOT', 120, 100, 20, 15, 'Lính lê dương'), x: 590, y: 570 },
       { ...unit('ARCHER_ELITE', 'ARCHER', 84, 80, 38, 8, 'Cung thủ Tinh nhuệ'), x: 390, y: 755 },
@@ -86,6 +90,7 @@ const SCENARIOS: Record<string, Scenario> = {
   'roman-special': {
     art: ['roman', 'roman'],
     name: 'Quân địch',
+    wide: true,
     attacker: [
       { ...unit('GLADIATOR', 'FOOT', 38, 750, 225, 36), x: 690, y: 520 },
       { ...unit('ARMORED_KNIGHT', 'CAVALRY', 26, 938, 150, 75), x: 560, y: 865 },
@@ -97,6 +102,24 @@ const SCENARIOS: Record<string, Scenario> = {
       { ...unit('ARMORED_KNIGHT', 'CAVALRY', 25, 938, 150, 75), x: 1440, y: 335 },
       { ...unit('GIANT_CROSSBOW', 'SIEGE', 11, 180, 40, 8), x: 1440, y: 870, buildingDamage: 30 },
       { ...unit('TREBUCHET', 'SIEGE', 9, 260, 30, 15), x: 1610, y: 505, buildingDamage: 150 },
+    ],
+  },
+  valley: {
+    art: ['roman', 'zhongguo'],
+    encounter: 'coast',
+    name: 'Quân Trung Hoa',
+    fieldSize: { width: 5000, height: 3000 },
+    attacker: [
+      { ...unit('INFANTRY_GUARD', 'FOOT', 160, 243, 40, 17), x: 1190, y: 1670 },
+      { ...unit('PIKE_GUARD', 'PIKE', 98, 243, 40, 17), x: 1400, y: 1400 },
+      { ...unit('ARCHER_ELITE', 'ARCHER', 120, 80, 38, 8), x: 1020, y: 1860 },
+      { ...unit('CAVALRY_IMPERIAL', 'CAVALRY', 55, 488, 50, 30), x: 1330, y: 2040 },
+    ],
+    defender: [
+      { ...unit('INFANTRY_GUARD', 'FOOT', 155, 243, 40, 17), x: 3100, y: 1260 },
+      { ...unit('PIKE_GUARD', 'PIKE', 105, 243, 40, 17), x: 3340, y: 1510 },
+      { ...unit('ARCHER_ELITE', 'ARCHER', 115, 80, 38, 8), x: 3630, y: 1160 },
+      { ...unit('MANGUDAI', 'CAVALRY', 24, 1125, 132, 75), x: 3240, y: 1020 },
     ],
   },
   egypt: civilizationBattle('egypt', 'Ai Cập', 'desert', [
@@ -161,23 +184,27 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   siege: {
     art: ['roman', 'roman'],
-    terrain: 'siege',
+    encounter: 'terraced-siege',
+    fieldSize: { width: 4400, height: 2640 },
     name: 'Thành Lutetia',
     attacker: [
-      { ...unit('TREBUCHET', 'SIEGE', 40, 260, 30, 15), buildingDamage: 150 },
-      unit('INFANTRY', 'FOOT', 200, 100, 20, 15), unit('ARCHER', 'ARCHER', 150, 60, 25, 5), unit('CAVALRY', 'CAVALRY', 80, 150, 30, 10),
+      { ...unit('TREBUCHET', 'SIEGE', 40, 260, 30, 15), buildingDamage: 150, x: 2590, y: 1320 },
+      { ...unit('INFANTRY', 'FOOT', 200, 100, 20, 15), x: 2470, y: 1120 },
+      { ...unit('ARCHER', 'ARCHER', 150, 60, 25, 5), x: 2270, y: 1280 },
+      { ...unit('CAVALRY', 'CAVALRY', 80, 150, 30, 10), x: 2340, y: 1550 },
     ],
     defender: [
-      unit('PIKE', 'PIKE', 140, 100, 25, 8), unit('ARCHER', 'ARCHER', 120, 60, 25, 5),
-      // The wall at x 1400 in five stretches, the gate in the middle, as siegeStructures lays it out.
-      ...[0, 1, 2, 3, 4].map((index) => ({
+      { ...unit('PIKE', 'PIKE', 140, 100, 25, 8), x: 3430, y: 1360 },
+      { ...unit('ARCHER', 'ARCHER', 120, 60, 25, 5), x: 3830, y: 1120 },
+      // The gate meets the paved causeway; the curtain reaches the north and south map edges.
+      ...[[0, 590], [590, 1210], [1210, 1430], [1430, 2050], [2050, 2640]].map(([top, bottom], index) => ({
         code: index === 2 ? 'GATE' : 'WALL', troopType: index === 2 ? 'GATE' : 'WALL', structure: (index === 2 ? 'GATE' : 'WALL') as 'GATE' | 'WALL',
         name: index === 2 ? 'Cổng thành' : `Tường ${index < 2 ? index + 1 : index}`,
-        quantity: 1, hp: index === 2 ? 1500 : 2500, attack: 0, defense: 40, x: 1400, y: 120 + index * 240, span: 120,
+        quantity: 1, hp: index === 2 ? 1500 : 2500, attack: 0, defense: 40, x: 3060, y: (top + bottom) / 2, span: (bottom - top) / 2,
       })),
-      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh 1', quantity: 20, hp: 50, attack: 50, defense: 40, x: 1560, y: 400 },
-      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh 2', quantity: 20, hp: 50, attack: 50, defense: 40, x: 1560, y: 800 },
-      { code: 'CENTER', troopType: 'CENTER', structure: 'CENTER', name: 'Trung tâm Lutetia', quantity: 1, hp: 3000, attack: 0, defense: 60, x: 1880, y: 600 },
+      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh phía bắc', quantity: 20, hp: 50, attack: 50, defense: 40, x: 3155, y: 1160 },
+      { code: 'TOWER', troopType: 'TOWER', structure: 'TOWER', name: 'Tháp canh phía nam', quantity: 20, hp: 50, attack: 50, defense: 40, x: 3155, y: 1490 },
+      { code: 'CENTER', troopType: 'CENTER', structure: 'CENTER', name: 'Trung tâm Lutetia', quantity: 1, hp: 3000, attack: 0, defense: 60, x: 3960, y: 1330 },
     ],
   },
   outnumbered: {
@@ -232,9 +259,16 @@ function run() {
   const chosen = SCENARIOS[scenario.value];
   const scenarioName = scenario.selectedOptions[0].text;
   document.body.setAttribute('data-civ', (chosen.art?.[0] ?? 'roman').toUpperCase());
+  const size = chosen.fieldSize ?? (chosen.wide ? { width: 3300, height: 1400 } : null);
+  const field = size ? { ...rules, ...size, maxTicks: 220 * rules.ticksPerSecond } : rules;
+  const place = (squads: SquadSetup[]) => chosen.wide ? squads.map(squad => ({
+    ...squad,
+    x: squad.x === undefined ? undefined : Math.round(squad.x * field.width / rules.width),
+    y: squad.y === undefined ? undefined : Math.round(squad.y * field.height / rules.height),
+  })) : squads;
   const setup: BattleSetup = {
-    seed: `review-${scenario.value}`, attacker: chosen.attacker, defender: chosen.defender,
-    rules: chosen.encounter ? { ...rules, terrain: chosen.encounter } : rules,
+    seed: `review-${scenario.value}`, attacker: place(chosen.attacker), defender: place(chosen.defender),
+    rules: chosen.encounter ? { ...field, terrain: chosen.encounter } : field,
   };
   const enter = () => {
     const title = chosen.art && scenario.value !== 'siege' ? `Kết quả trận chiến · ${scenarioName}` : undefined;
@@ -245,6 +279,7 @@ function run() {
       transport: server.transport,
       artCivilizations: chosen.art,
       terrain: chosen.terrain,
+      scrollable: Boolean(size),
       onEnd: (_result, report) => {
         screen?.destroy();
         screen = null;

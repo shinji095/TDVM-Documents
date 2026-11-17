@@ -41,6 +41,15 @@
 .world-atlas-entry { display: grid; gap: var(--space-1); text-align: left; padding: var(--space-2); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--step-small); border: 1px solid var(--gilt-line); border-left: 4px solid var(--owner-color); cursor: pointer; overflow-wrap: anywhere; }
 .world-atlas-entry:hover { background: var(--surface-raised); border-color: var(--gilt-bright); }
 .world-atlas-entry.at-war { border-top-color: var(--bad); }
+.world-atlas-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.world-atlas-actions [aria-pressed='true'] { border-color: var(--gilt-bright); color: var(--gilt-bright); }
+.world-atlas-entry:focus-visible { outline-offset: -2px; }
+.world-command-view.atlas-open .world-sidebar > :not(.world-atlas, .world-dismiss-intel) { display: none; }
+@media (max-width: 600px) {
+  .world-atlas-actions > button { flex: 1; min-width: 0; }
+  .world-command-view.atlas-open .world-sidebar { width: min(380px, calc(100% - 16px)); }
+  .shared-game-shell:has(> .world-command-view.intel-open) > .kingdom-rail { visibility: hidden; }
+}
 .hide-cities :is(.world-city, .world-player, .world-place.siege-city),
 .hide-zones .world-zone, .hide-camps .world-camp, .hide-outposts .world-outpost, .hide-temples .world-temple,
 .hide-influence .world-temple-area, .hide-trade .world-place:not(.siege-city),
@@ -309,3 +318,5 @@
 .world-command-view .world-sidebar > .world-dismiss-intel::after { transform: rotate(-45deg); }
 .world-command-view .world-sidebar > .world-dismiss-intel:hover { color: var(--gilt-bright); border-color: var(--gilt); background: rgba(214, 173, 92, 0.12); }
 .world-command-view .world-sidebar > .world-dismiss-intel:focus-visible { outline: 2px solid var(--gilt-bright); outline-offset: 2px; }
+
+.world-details h3.agent-name { color: var(--rarity-tone, var(--ink)); overflow-wrap: anywhere; }

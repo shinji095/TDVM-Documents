@@ -6,6 +6,17 @@ The scenario uses the shared engine and an in-browser checkpoint transport.
 
 ## Battlefield terrain
 
+Biên Ải Ven Biển and Công thành Lutetia use original ImageGen art inspired by the
+composition of the supplied game references. The two 1619 × 971 sources were
+encoded as WebP at quality 88. The battle engine places rock and water blockers
+inside a selection of the painted areas. Lutetia's stone road is aligned with the
+live gate, and the wall, towers and keep are rendered over the ground.
+
+| Review scenario | World size | Terrain file | SHA-256 |
+| --- | --- | --- | --- |
+| Biên Ải Ven Biển | 5000 × 3000 | `roman/coastal-frontier.webp` | `a8dc86470c5664daa6481e50a3a3a6e97c5ae02eb8885b105f046891d9fbeeb3` |
+| Công thành Lutetia | 4400 × 2640 | `roman/lutetia-terraces.webp` | `aab9fae5029e8862208d175dfd9b7ad9eb5f749b41f247767b1f56b854b85cc9` |
+
 The scenario picks terrain separately from the armies. Rome uses the existing open plains,
 Egypt uses sand and dunes, Persia uses rocky highlands, Zhongguo uses a river valley, and the
 siege uses a worn road aligned with the gate. Those five backgrounds are presentation-only.

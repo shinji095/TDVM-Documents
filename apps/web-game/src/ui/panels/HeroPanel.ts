@@ -124,7 +124,7 @@ export class HeroPanel {
     const column = el('div', { className: 'hero-list' });
     for (const hero of data.overview.heroes) {
       const row = el('button', { className: `hero-list-row${hero.id === this.selected ? ' selected' : ''}`, attrs: { 'aria-pressed': String(hero.id === this.selected), 'data-hero-focus': `hero-${hero.id}` } });
-      row.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'small', portrait: true, rarity: hero.rarity }));
+      row.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain, 'bust'), { size: 'small', portrait: true, rarity: hero.rarity }));
       const text = el('span', { className: 'hero-list-text' });
       text.appendChild(el('span', { className: `hero-list-name rarity-${hero.rarity.toLowerCase()}`, text: hero.name }));
       text.appendChild(el('span', { className: 'hero-list-meta', text: `Lv.${hero.level} · ${this.status(hero)}` }));
@@ -153,6 +153,12 @@ export class HeroPanel {
 
   private stage(hero: Hero, data: Data) {
     const stage = el('div', { className: `hero-stage rarity-${hero.rarity.toLowerCase()}` });
+    const heading = el('div', { className: 'hero-stage-heading' });
+    heading.append(
+      el('h4', { className: `rarity-${hero.rarity.toLowerCase()}`, text: hero.name }),
+      el('p', { text: t('{0}Phẩm {1} · Lv.{2} · {3}', hero.isMain ? t('Anh hùng chính · ') : '', hero.rarityName, hero.level, this.status(hero)) }),
+    );
+    stage.appendChild(heading);
     const doll = el('div', { className: 'hero-doll' });
     // The config's order (left column top to bottom, then right); the database doesn't keep key order.
     const slots = [...SLOT_ORDER.filter((slot) => slot in data.overview.slots), ...Object.keys(data.overview.slots).filter((slot) => !SLOT_ORDER.includes(slot))]
@@ -162,16 +168,13 @@ export class HeroPanel {
     const right = el('div', { className: 'hero-slot-column' });
     slots.forEach(([slot, label], index) => (index < half ? left : right).appendChild(this.slot(hero, slot, label, data)));
     const portrait = el('div', { className: 'hero-portrait' });
-    portrait.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain, true), { size: 'large', portrait: true, rarity: hero.rarity }));
+    portrait.appendChild(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain, 'standing'), { size: 'large', portrait: true, rarity: hero.rarity }));
     const image = portrait.querySelector('img');
     if (image) { image.alt = `${hero.name} · ${this.civilization()}`; image.loading = 'eager'; }
-    portrait.appendChild(el('span', { className: 'hero-portrait-level', text: String(hero.level) }));
     doll.append(left, portrait, right);
     stage.appendChild(doll);
 
     const plate = el('div', { className: 'hero-plate' });
-    plate.appendChild(el('h4', { className: `rarity-${hero.rarity.toLowerCase()}`, text: hero.name }));
-    plate.appendChild(el('p', { text: t('{0}Phẩm {1} · Lv.{2} · {3}', hero.isMain ? t('Anh hùng chính · ') : '', hero.rarityName, hero.level, this.status(hero)) }));
     plate.appendChild(this.bar('exp', 'EXP', hero.exp, hero.expToNext));
     plate.appendChild(this.bar('hp', 'HP', hero.vitals.hp, hero.vitals.maxHp));
     plate.appendChild(this.bar('mp', 'MP', hero.vitals.mp, hero.vitals.maxMp));
@@ -786,12 +789,12 @@ export class HeroPanel {
     return view;
   }
 
-  /** One guest at a glance: the whole standing portrait beside their numbers and the price. */
+  /** One guest at a glance: the mounted illustration beside their numbers and the price. */
   private offer(offer: HeroOffer, full: boolean, data: Data) {
     const rarity = offer.rarity.toLowerCase();
     const card = el('div', { className: `hero-offer rarity-${rarity}` });
     const portrait = el('div', { className: `hero-offer-portrait rarity-${rarity}` });
-    const url = personArt('hero', offer.name, offer.gender, false, true);
+    const url = personArt('hero', offer.name, offer.gender);
     if (url) portrait.appendChild(el('img', { attrs: { src: url, alt: offer.name, draggable: 'false', loading: 'lazy' } }));
     card.appendChild(portrait);
     const info = el('div', { className: 'hero-offer-info' });

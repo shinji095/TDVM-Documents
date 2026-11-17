@@ -249,6 +249,25 @@
 /* Panels open on the side the kingdom rail is not on. */
 .shared-game-shell > .side-panel { left:16px; right:auto; }
 .shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window { top:calc(var(--shell-top) + 8px + var(--ministry-tabs)); left:16px; right:auto; width:var(--ministry-width); height:auto; transform:none; }
+.shared-game-shell.has-ministry:has(> .hero-window.visible) {
+  --ministry-width: min(924px, calc(100vw - 32px));
+}
+.shared-game-shell.has-ministry:has(> :is(.trade-panel, .religion-panel).visible) {
+  --ministry-width: min(648px, calc(100vw - 32px));
+}
+.shared-game-shell > :is(.trade-panel, .religion-panel) {
+  --agent-top-inset: calc(var(--shell-top) + 8px);
+  --agent-bottom-inset: calc(var(--shell-bottom) + 8px);
+  height: max-content;
+  max-height: calc(100% - var(--agent-top-inset) - var(--agent-bottom-inset));
+}
+.shared-game-shell.has-ministry > :is(.trade-panel, .religion-panel) {
+  --agent-top-inset: calc(var(--shell-top) + 8px + var(--ministry-tabs));
+  height: max-content;
+}
+.shared-game-shell.has-ministry.has-building-card:not(.has-army-building) > :is(.trade-panel, .religion-panel) {
+  --agent-bottom-inset: calc(var(--shell-bottom) + var(--building-card-height, 180px) + 16px);
+}
 .shared-game-shell.has-ministry > .side-panel.army-panel { max-height:none; }
 .shared-game-shell > .building-card { z-index:86; bottom:calc(var(--shell-bottom) + 8px); }
 .shared-game-shell.has-ministry > .building-card { z-index:101; left:16px; right:auto; width:var(--ministry-width); transform:none; }
@@ -297,7 +316,10 @@
  .ministry-btn .icon { width:22px; height:22px; }
  .shared-context-tools { grid-column:2; grid-row:3; }
  .ministry-tabs { left:8px; }
+ .shared-game-shell.has-ministry:has(> :is(.trade-panel, .religion-panel).visible) { --ministry-width: calc(100vw - 16px); }
  .shared-game-shell.has-ministry > .side-panel, .shared-game-shell.has-ministry > .hero-window, .shared-game-shell.has-ministry > .building-card { left:8px; }
+ .shared-game-shell.has-ministry:has(> .hero-window.visible) { --ministry-width: calc(100vw - 8px); }
+ .shared-game-shell.has-ministry:has(> .hero-window.visible) > :is(.ministry-tabs, .hero-window, .building-card) { left:4px; }
  .shared-context-tools .world-dock-commands { overflow:visible; }
  .shared-context-tools .world-mobile-quick { display:flex; flex-wrap:wrap; gap:4px; }
  .shared-context-tools .world-mobile-quick .small-btn { flex:1; min-height:36px; }

@@ -173,7 +173,7 @@ export class ReligionPanel {
   private missionary(missionary: Missionary, data: ReligionOverview) {
     const card = el('div', { className: `hero-card rarity-${missionary.rarity.toLowerCase()}` });
     const top = el('div', { className: 'art-top' });
-    top.appendChild(artFrame(personArt('missionary', missionary.name, missionary.gender), { size: 'large', portrait: true, rarity: missionary.rarity, badge: `Lv.${missionary.level}` }));
+    top.appendChild(artFrame(personArt('missionary', missionary.name, missionary.gender), { portrait: true, rarity: missionary.rarity, badge: `Lv.${missionary.level}` }));
     const head = el('div', { className: 'art-top-info' });
     head.appendChild(el('h4', { className: 'art-name', text: missionary.name }));
     const temple = data.temples.find((candidate) => candidate.id === missionary.templeId);

@@ -76,6 +76,8 @@ export type Structure = 'TOWER' | 'CENTER' | 'WALL' | 'GATE';
 
 export interface SquadSetup {
   code: string;
+  /** Optional display identity for armies with different civilizations on one side. */
+  civilizationCode?: string;
   troopType: string;
   quantity: number;
   hp: number;
@@ -124,6 +126,7 @@ export type Order =
 
 export interface Squad {
   id: number;
+  civilizationCode?: string;
   side: Side;
   code: string;
   troopType: string;

@@ -118,6 +118,7 @@ function deploy(squads: Squad[], rules: BattleSetup['rules'], side: Side, entrie
       escaped: false,
       buffs: [],
       ...(entry.owner ? { owner: entry.owner } : {}),
+      ...(entry.civilizationCode ? { civilizationCode: entry.civilizationCode } : {}),
       ...(entry.structure ? { structure: entry.structure } : {}),
       ...(entry.structure && entry.span ? { span: Math.max(0, Math.floor(entry.span)) } : {}),
       ...(entry.buildingDamage ? { buildingDamage: Math.max(0, Math.floor(entry.buildingDamage)) } : {}),

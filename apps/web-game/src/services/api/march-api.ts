@@ -89,6 +89,7 @@ export interface WorldCity {
   level: number;
   age: string;
   civilization: string | null;
+  guildName?: string | null;
   activity: 'ACTIVE' | 'AWAY' | 'INACTIVE';
   /** Why the viewer can't raid this city, if they can't. */
   block: string | null;

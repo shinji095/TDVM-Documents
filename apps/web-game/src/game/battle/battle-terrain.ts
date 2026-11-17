@@ -2,10 +2,13 @@ import { terrainAreas, type BattleRules } from '@tdvm/battle-engine';
 
 const TERRAIN = {
   plains: { file: 'roman/field.webp', shade: '#111b1722', ground: ['#24402e', '#2f4a2c', '#40382a'] },
+  valley: { file: 'roman/frontier-valley.webp', shade: '#202b1410', ground: ['#555c32', '#737247', '#494c30'] },
+  coast: { file: 'roman/coastal-frontier.webp', shade: '#30231314', ground: ['#5f6337', '#9d7941', '#3b6360'] },
   desert: { file: 'egypt/field.webp', shade: '#39271028', ground: ['#695038', '#9a7850', '#745438'] },
   highlands: { file: 'persia/field.webp', shade: '#231a2026', ground: ['#4b3734', '#795444', '#524139'] },
   river: { file: 'zhongguo/field.webp', shade: '#13271c29', ground: ['#233f39', '#43543a', '#434b30'] },
   siege: { file: 'roman/siege-field.webp', shade: '#17171524', ground: ['#332c24', '#655644', '#4a4032'] },
+  'terraced-siege': { file: 'roman/lutetia-terraces.webp', shade: '#35251517', ground: ['#64563a', '#907a49', '#726349'] },
   camp: { file: 'npc/camp.webp', shade: '#1f271222', ground: ['#444934', '#65654a', '#443a2e'] },
   hunt: { file: 'npc/hunt.webp', shade: '#172c2022', ground: ['#364e32', '#596843', '#3e4c34'] },
   boss: { file: 'npc/boss.webp', shade: '#26202818', ground: ['#38393d', '#56514b', '#302c31'] },

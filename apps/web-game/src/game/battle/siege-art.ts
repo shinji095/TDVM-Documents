@@ -34,12 +34,28 @@ export class SiegeArt {
     const image = this.image(keep ? isActive(squad) ? 'keep' : 'keep-ruins'
       : isActive(squad) ? 'tower' : 'tower-ruins');
     if (!image) return false;
-    if (isActive(squad)) c.drawImage(image, box.left, box.top, box.width, box.height);
+    const standing = isActive(squad);
+    const baseX = box.left + box.width / 2;
+    const baseY = box.top + box.height * 0.79;
+    const radius = box.width * (standing ? 0.78 : 0.42);
+    c.save();
+    c.translate(0, baseY);
+    c.scale(1, 0.47);
+    c.translate(0, -baseY);
+    const shadow = c.createRadialGradient(baseX - radius * 0.36, baseY, 0, baseX - radius * 0.36, baseY, radius);
+    shadow.addColorStop(0, '#2b201bbb');
+    shadow.addColorStop(1, '#2b201b00');
+    c.fillStyle = shadow;
+    c.beginPath();
+    c.arc(baseX - radius * 0.36, baseY, radius, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    if (standing) c.drawImage(image, box.left, box.top, box.width, box.height);
     else c.drawImage(image, box.left, box.top + box.height * 0.48, box.width, box.height * 0.52);
     return true;
   }
 
-  drawBarrier(c: CanvasRenderingContext2D, squad: Squad, box: Box, ratio: number) {
+  drawBarrier(c: CanvasRenderingContext2D, squad: Squad, box: Box, ratio: number, fieldTop: number) {
     if (!isActive(squad)) {
       const side = box.width * 0.33;
       c.fillStyle = '#786e5a';
@@ -53,27 +69,33 @@ export class SiegeArt {
       return true;
     }
     const gate = squad.structure === 'GATE';
-    const image = this.image(gate ? 'gate' : 'wall');
-    if (!image) return false;
-    if (gate) {
-      const width = Math.min(box.height * 0.78, Math.max(box.width * 3.5, 34 * ratio));
-      const height = width * 0.8;
-      c.fillStyle = '#726652';
-      c.fillRect(box.left, box.top, box.width, box.height);
-      c.drawImage(image, box.left + (box.width - width) / 2, box.top + (box.height - height) / 2, width, height);
-    } else {
-      c.fillStyle = '#776d58';
-      c.fillRect(box.left, box.top, box.width, box.height);
-      const width = box.width * 1.55;
-      const step = Math.max(box.width * 2.5, 18 * ratio);
-      c.save();
-      c.beginPath();
-      c.rect(box.left - box.width * 0.3, box.top, width, box.height);
-      c.clip();
-      for (let top = box.top - step * 0.36; top < box.top + box.height; top += step * 0.54) {
-        c.drawImage(image, box.left - box.width * 0.3, top, width, step);
-      }
-      c.restore();
+    const wall = this.image('wall');
+    const door = gate ? this.image('gate') : null;
+    if (!wall || (gate && !door)) return false;
+    const shadow = c.createLinearGradient(box.left - box.width * 1.7, 0, box.left + box.width * 0.4, 0);
+    shadow.addColorStop(0, '#2b201b00');
+    shadow.addColorStop(1, '#2b201b83');
+    c.fillStyle = shadow;
+    c.fillRect(box.left - box.width * 1.7, box.top, box.width * 2.3, box.height);
+    c.fillStyle = '#665948';
+    c.fillRect(box.left, box.top, box.width, box.height);
+    const width = box.width * 1.55;
+    const step = Math.max(box.width * 2.5, 18 * ratio);
+    c.save();
+    c.beginPath();
+    c.rect(box.left - box.width * 0.3, box.top, width, box.height);
+    c.clip();
+    const stride = step * 0.54;
+    const first = fieldTop + Math.floor((Math.max(0, box.top) - fieldTop - step) / stride) * stride;
+    const end = Math.min(c.canvas.height, box.top + box.height);
+    for (let top = first; top < end; top += stride) {
+      c.drawImage(wall, box.left - box.width * 0.3, top, width, step);
+    }
+    c.restore();
+    if (door) {
+      const gateWidth = Math.min(box.height * 0.78, Math.max(box.width * 3.5, 34 * ratio));
+      const gateHeight = gateWidth * 0.8;
+      c.drawImage(door, box.left + (box.width - gateWidth) / 2, box.top + (box.height - gateHeight) / 2, gateWidth, gateHeight);
     }
     return true;
   }

@@ -35,7 +35,7 @@ export function offersView(options: OffersView): HTMLElement {
   for (const offer of [...options.offers].sort((a, b) => grade(b.rarity) - grade(a.rarity))) {
     const rarity = offer.rarity.toLowerCase();
     const card = el('div', { className: `agent-offer rarity-${rarity}` });
-    card.appendChild(artFrame(personArt(options.kind, offer.name, offer.gender), { size: 'large', portrait: true, rarity: offer.rarity }));
+    card.appendChild(artFrame(personArt(options.kind, offer.name, offer.gender), { portrait: true, rarity: offer.rarity }));
     const info = el('div', { className: 'agent-offer-info' });
     info.appendChild(el('h4', { className: `rarity-${rarity}`, text: offer.name }));
     info.appendChild(el('p', { className: 'unit-subtitle', text: `${t('Phẩm {0}', offer.rarityName)} · ${options.note(offer)}` }));

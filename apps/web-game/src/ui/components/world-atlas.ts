@@ -4,7 +4,7 @@ import { TERRITORY_COLORS } from './territory-map';
 
 export interface AtlasEntry {
   key: string; name: string; kind: string; owner: string; x: number; y: number;
-  note?: string; distance?: number; war?: boolean; select: () => void;
+  note?: string; search?: string; distance?: number; war?: boolean; select: () => void;
 }
 const KINDS: Record<string, string> = {
   all: t('Mọi địa điểm'), zones: t('Vùng tranh chấp'), cities: t('Thành phố'),
@@ -19,7 +19,7 @@ const normalized = (value: string) => value.toLocaleLowerCase().normalize('NFD')
 
 export class WorldAtlas {
   readonly element = el('details', { className: 'world-atlas' });
-  private query = el('input', { attrs: { type: 'search', placeholder: t('Tìm tên địa điểm'), 'aria-label': t('Tìm địa điểm trên bản đồ') } });
+  private query = el('input', { attrs: { type: 'search', placeholder: t('Tên, mã vùng hoặc mặt hàng'), 'aria-label': t('Tìm địa điểm trên bản đồ') } });
   private kind = el('select', { attrs: { 'aria-label': t('Loại địa điểm') } });
   private owner = el('select', { attrs: { 'aria-label': t('Quốc gia kiểm soát') } });
   private count = el('p', { className: 'world-atlas-count', attrs: { role: 'status' } });
@@ -39,13 +39,19 @@ export class WorldAtlas {
 
   setEntries(entries: AtlasEntry[]) { this.entries = entries; this.render(); }
 
+  open() {
+    this.element.open = true;
+    this.query.focus({ preventScroll: true });
+    this.element.scrollIntoView({ block: 'nearest' });
+  }
+
   private render() {
     const focused = this.list.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.placeKey : null;
     const scroll = this.list.scrollTop;
     const query = normalized(this.query.value.trim());
     const entries = this.entries.filter(entry => (this.kind.value === 'all' || entry.kind === this.kind.value)
       && (!this.owner.value || entry.owner === this.owner.value)
-      && (!query || normalized(`${entry.name} ${entry.note ?? ''}`).includes(query)))
+      && (!query || normalized(`${entry.name} ${entry.note ?? ''} ${entry.search ?? ''} ${entry.x}:${entry.y}`).includes(query)))
       .sort((a, b) => Number(Boolean(b.war))-Number(Boolean(a.war)) || (a.distance ?? Infinity)-(b.distance ?? Infinity) || a.name.localeCompare(b.name));
     this.count.textContent = t('{0} địa điểm · ưu tiên giao tranh, sau đó gần bạn', entries.length);
     this.list.replaceChildren();

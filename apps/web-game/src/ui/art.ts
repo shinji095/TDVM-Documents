@@ -49,6 +49,8 @@ const PORTRAITS = {
   missionary: { MALE: [1], FEMALE: [2] },
 } as const;
 
+const HERO_ART_SUFFIX = { mounted: 'mounted', bust: 'realistic', standing: 'realistic-full' } as const;
+
 /** Technologies that improve one soldier show that soldier. */
 export function techArt(tech: { code: string; art?: string | null }): string | null {
   if (tech.art) return portraitUrl(tech.art);
@@ -85,17 +87,15 @@ const SKILL_ICONS: Record<string, string> = {
 export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book');
 
 /**
- * The same name and gender always get the same face. A player's main hero is the commander, the
- * first picture of their gender. Heroes use the approved realistic portrait family; other people
- * retain their renders.
+ * Each hero keeps the same character design across their mounted and unmounted illustrations.
  */
-export function personArt(kind: keyof typeof PORTRAITS, name: string, gender: Gender, main = false, full = false): string | null {
+export function personArt(kind: keyof typeof PORTRAITS, name: string, gender: Gender, main = false, heroPose: keyof typeof HERO_ART_SUFFIX = 'mounted'): string | null {
   let hash = 0;
   for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   const faces: readonly number[] = PORTRAITS[kind][gender];
   const stem = `${kind}-${main ? faces[0] : faces[hash % faces.length]}`;
-  if (kind === 'hero') return portraitUrl(`${stem}-realistic${full ? '-full' : ''}`, 'webp');
-  return portraitUrl(`${stem}-realistic`, 'webp');
+  const suffix = kind === 'hero' ? HERO_ART_SUFFIX[heroPose] : 'realistic';
+  return portraitUrl(`${stem}-${suffix}`, 'webp');
 }
 
 export interface ArtFrameOptions {

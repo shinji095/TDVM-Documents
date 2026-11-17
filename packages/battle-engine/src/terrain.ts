@@ -7,6 +7,25 @@ type Area = { kind: AreaKind; left: number; top: number; right: number; bottom: 
 
 /** Field coordinates as thousandths of the map, shared by the renderer and the engine. */
 const MAPS = {
+  // Match the interiors of the painted rock faces and inlet. Their irregular edges stay walkable.
+  coast: [
+    ['rock', 0, 0, 97, 127],
+    ['rock', 300, 76, 568, 176],
+    ['rock', 0, 393, 161, 508],
+    ['rock', 677, 546, 830, 620],
+    ['rock', 0, 871, 164, 1000],
+    ['rock', 826, 776, 942, 860],
+    ['water', 966, 701, 1000, 1000],
+    ['water', 901, 844, 1000, 1000],
+    ['water', 815, 924, 1000, 1000],
+  ],
+  'terraced-siege': [
+    ['rock', 144, 0, 415, 151],
+    ['rock', 676, 0, 870, 101],
+    ['rock', 296, 260, 590, 291],
+    ['rock', 227, 907, 606, 1000],
+    ['rock', 812, 851, 1000, 1000],
+  ],
   camp: [
     ['rock', 355, 0, 585, 363],
     ['rock', 410, 715, 685, 1000],

@@ -14,6 +14,20 @@ names live in `apps/web-game/tools/world-source/v3/catalog.json`.
   ownership was preserved. `world-review.jpg` shows the original neutral groups.
 - Use `localhost`, matching the local API's configured CORS origin.
 
+## Detailed world view
+
+The live World screen has an overview toggle and a place directory. The directory
+indexes all 80 province codes, visible city and camp records, and the server's
+trading places and goods. The [Snail Games interview](https://www.gamedeveloper.com/game-platforms/interview-snail-games-usa-s-miller-on-upcoming-mmorts-em-ministry-of-war-em-)
+describes the MoW distinction between village markets and famous cities.
+
+Terrain follows a visual interpretation of the approved province geography.
+Terrain colors blend across province edges and stay anchored to map coordinates.
+Original isometric cutouts for ridges, dunes and crop fields were created with
+built-in image generation and trimmed and resized to 420px wide for the game.
+The cultivated fields mark trading villages visually. Prices, trading points,
+land masks, and region placement come from the existing game data.
+
 ## Rebuild geography
 
 From the repository root, install `apps/web-game/tools/requirements-world.txt`
