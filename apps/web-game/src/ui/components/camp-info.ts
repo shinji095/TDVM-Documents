@@ -36,3 +36,33 @@ export function appendCampInfo(parent: HTMLElement, npc: NPCEnemySummary) {
     parent.appendChild(el('p', { className: 'unit-subtitle', text: t('Có thể rơi: {0}', odds) }));
   }
 }
+
+/** The map panel's version: enemy units as tiles, then what the camp pays and may drop. */
+export function appendCampDetail(parent: HTMLElement, npc: NPCEnemySummary) {
+  const entries = Object.entries(npc.composition).filter(([, qty]) => Number(qty) > 0);
+  const total = entries.reduce((sum, [, qty]) => sum + Number(qty), 0);
+  parent.appendChild(el('p', { className: 'march-section-label', text: t('Quân địch · {0} lính', formatNumber(total)) }));
+  const tiles = el('div', { className: 'enemy-tiles' });
+  for (const [code, qty] of entries) {
+    const tile = el('div', { className: 'enemy-tile' });
+    tile.append(el('strong', { text: formatNumber(Number(qty)) }), el('span', { text: UNIT_LABELS[code] ?? code }));
+    tiles.appendChild(tile);
+  }
+  if (entries.length === 0) tiles.appendChild(el('p', { className: 'unit-subtitle', text: t('Không có quân') }));
+  parent.appendChild(tiles);
+
+  parent.appendChild(el('p', { className: 'march-section-label', text: t('Phần thưởng') }));
+  const rewards = el('div', { className: 'cost-row' });
+  for (const code of REWARD_ORDER) {
+    const amount = npc.rewards[code];
+    if (!amount) continue;
+    const label = RESOURCE_LABELS[code as keyof typeof RESOURCE_LABELS] ?? code;
+    rewards.appendChild(el('span', { className: 'cost-chip', text: `${label}: ${formatNumber(Number(amount))}` }));
+  }
+  parent.appendChild(rewards);
+  if (npc.drops.length) {
+    const odds = npc.drops.slice(0, 6).map((drop) => `${drop.name} ${Math.round(drop.chance * 100)}%`).join(' · ');
+    const more = npc.drops.length > 6 ? t(' · +{0} món khác', npc.drops.length - 6) : '';
+    parent.appendChild(el('p', { className: 'unit-subtitle', text: t('Có thể rơi: {0}', odds + more) }));
+  }
+}

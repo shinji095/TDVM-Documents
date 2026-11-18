@@ -18,6 +18,7 @@ import { iconMarkup, type IconName } from '../icons';
 import type { ArmyUnitEntry, NPCEnemySummary, NPCListResponse } from '../../types/api.types';
 import { locale, placeName, t } from '../../i18n';
 import { npcLevelLabel } from '../components/npc-label';
+import { appendCampDetail } from '../components/camp-info';
 import { bindDialog } from '../components/dialog';
 import { TERRITORY_COLORS, territoryPixels } from '../components/territory-map';
 import { WorldTargetFinder } from '../components/world-target-finder';
@@ -876,22 +877,20 @@ export class WorldMapScreen {
     this.details.innerHTML = '';
     this.details.classList.add('visible');
     this.details.appendChild(el('span', { className: 'world-focus-marker', attrs: { 'aria-hidden': 'true' } }));
-    this.details.appendChild(el('h3', { text: `${camp.name} (${npcLevelLabel(camp)})`, attrs: { tabindex: '-1' } }));
-    this.details.append(el('p', { className: 'world-route-summary', text: t('{0} ô · {1} mỗi chiều từ thành', (camp.distance ?? 0).toFixed(1), formatDuration(camp.secondsOneWay ?? 0)) }));
-    const dismiss = el('button', { className: 'small-btn', text: t('Bỏ chọn mục tiêu') });
-    dismiss.onclick = () => { this.selectedCamp = null; this.details.replaceChildren(); this.details.classList.remove('visible'); this.updateDetailData(); this.updateMinimap(); this.stage.focus(); };
-    this.details.append(dismiss);
+    const head = el('div', { className: 'camp-head' });
+    const titles = el('div', { className: 'camp-titles' });
+    titles.appendChild(el('h3', { text: camp.name, attrs: { tabindex: '-1' } }));
+    const region = this.world?.provinces.find((candidate) => candidate.id === camp.region);
+    const facts = [npcLevelLabel(camp), region?.name, `${camp.x}:${camp.y}`, t('{0} ô · {1} mỗi chiều', (camp.distance ?? 0).toFixed(1), formatDuration(camp.secondsOneWay ?? 0))].filter(Boolean);
+    if (camp.kind === 'LAIR' && this.lairStatus) facts.push(t('hôm nay {0}/{1}', this.lairStatus.usedToday, this.lairStatus.dailyLimit));
+    titles.appendChild(el('p', { className: 'camp-facts', text: facts.join(' · ') }));
+    const tools = el('div', { className: 'camp-tools' });
+    this.appendSaveButton(`${camp.name} (${npcLevelLabel(camp)})`, camp.x ?? 0, camp.y ?? 0, tools);
+    head.append(titles, tools);
+    this.details.appendChild(head);
     this.sidebar.scrollTop = 0;
     this.updateDetailData();
-
-    const region = this.world?.provinces.find((candidate) => candidate.id === camp.region);
-    if (region) this.details.appendChild(el('p', { text: t('Vùng: {0}', region.name) }));
-    this.details.appendChild(el('p', { text: t('Tọa độ: {0}:{1}', camp.x, camp.y) }));
-    if (camp.kind === 'LAIR' && this.lairStatus) {
-      this.details.appendChild(el('p', { text: t('Hang boss · hôm nay đã đánh {0}/{1}', this.lairStatus.usedToday, this.lairStatus.dailyLimit) }));
-    }
-    appendCampInfo(this.details, camp);
-    this.appendSaveButton(`${camp.name} (${npcLevelLabel(camp)})`, camp.x ?? 0, camp.y ?? 0);
+    appendCampDetail(this.details, camp);
     // Lairs share one cooldown, so one on the way blocks the rest.
     const targets = new Set(this.marches.filter((march) => march.status === 'MARCHING').map((march) => march.npcEnemyId));
     const underway = camp.kind === 'LAIR'
@@ -907,6 +906,7 @@ export class WorldMapScreen {
       autoFormation: true,
       underway,
       spent,
+      recommended: camp.recommended?.quantity,
       verb: t('Hành quân'),
       send: (units, heroIds) => marchApi.send(camp.id, units, heroIds),
     });
@@ -1198,16 +1198,18 @@ export class WorldMapScreen {
     }
   }
 
-  private appendSaveButton(name: string, x: number, y: number) {
+  private appendSaveButton(name: string, x: number, y: number, host: HTMLElement = this.details) {
     const known = this.savedPlaces().some((place) => place.x === x && place.y === y);
-    const save = el('button', { className: 'small-btn world-save', text: known ? t('Đã lưu tọa độ') : t('Lưu tọa độ') }) as HTMLButtonElement;
+    const compact = host !== this.details;
+    const label = (saved: boolean) => compact ? (saved ? '★' : '☆') : saved ? t('Đã lưu tọa độ') : t('Lưu tọa độ');
+    const save = el('button', { className: 'small-btn world-save', text: label(known), attrs: compact ? { 'aria-label': t('Lưu tọa độ'), title: known ? t('Đã lưu tọa độ') : t('Lưu tọa độ'), type: 'button' } : {} }) as HTMLButtonElement;
     save.disabled = known;
     save.addEventListener('click', () => {
       this.writeSavedPlaces([...this.savedPlaces(), { name, x, y }]);
       save.disabled = true;
-      save.textContent = t('Đã lưu tọa độ');
+      save.textContent = label(true);
     });
-    this.details.appendChild(save);
+    host.appendChild(save);
   }
 
   private drawMarches() {

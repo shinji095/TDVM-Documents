@@ -333,3 +333,60 @@
 .world-stage[data-location]::after { top: 6px; left: 8px; padding: 3px 8px; font-size: 12px; }
 .world-command-view .world-detail-compass, .world-map-overlay .world-detail-compass { top: 36px; left: 8px; grid-template-columns: repeat(3, 30px); gap: 2px; }
 .world-command-view .world-detail-compass button, .world-map-overlay .world-detail-compass button { min-height: 30px; min-width: 0; padding: 0; font-size: 13px; }
+
+/* Camp panel: header, enemy tiles, hero cards, forecast, pinned march bar. */
+.camp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-2); }
+.camp-titles { min-width: 0; }
+.camp-titles h3 { margin: 0 0 2px; }
+.world-details .camp-facts { margin: 0; color: var(--ink-dim); font-size: 12px; }
+.camp-tools { display: flex; gap: 4px; flex: none; }
+.camp-tools .small-btn { min-height: 28px; min-width: 28px; padding: 0 6px; }
+.march-section-label { margin: var(--space-2) 0 4px; color: var(--ink-dim); font-size: 12px; }
+.enemy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px; }
+.enemy-tile { padding: 6px 4px; text-align: center; background: var(--surface-deep); border: 1px solid var(--gilt-hair); }
+.enemy-tile strong { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.enemy-tile span { display: block; font-size: 11px; color: var(--ink-dim); overflow-wrap: anywhere; }
+
+.hero-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px; margin-bottom: 6px; }
+.hero-cards .hero-pick { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; text-align: left; color: var(--ink); background: var(--surface-deep); border: 1px solid var(--gilt-hair); border-radius: 4px; }
+.hero-cards .hero-pick.picked { background: rgba(214, 173, 92, 0.14); border: 2px solid var(--gilt-bright); padding: 5px; font-weight: inherit; color: var(--ink); }
+.hero-cards .hero-pick.unavailable { opacity: 0.55; }
+.hero-pick-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.hero-pick-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; }
+.hero-pick-level { margin-left: auto; font-size: 11px; color: var(--ink-dim); }
+.hero-pick-hp { display: block; height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
+.hero-pick-hp > span { display: block; height: 100%; background: #2ea84a; }
+.hero-pick-hp.low > span { background: #e2572f; }
+.hero-pick-note { font-size: 11px; color: var(--ink-dim); }
+.march-best { width: 100%; margin-bottom: 6px; }
+
+.march-forecast { margin-top: var(--space-2); }
+.march-forecast-bar { height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 4px; overflow: hidden; }
+.march-forecast-bar > span { display: block; height: 100%; background: #e2572f; }
+.march-forecast-bar > span.good { background: #2ea84a; }
+.march-forecast-bar > span.even { background: #e6c02e; }
+.march-forecast-bar > span.risky { background: #e8892f; }
+.march-forecast-labels { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: 4px; }
+.march-verdict { padding: 2px 8px; font-size: 12px; font-weight: 600; border-radius: 4px; background: var(--surface-deep); }
+.march-verdict.good { color: #6fd38a; }
+.march-verdict.even { color: #e6c02e; }
+.march-verdict.risky { color: #e8892f; }
+.march-verdict.bad { color: #ff8d7a; }
+
+.world-march-form .march-actions { position: sticky; bottom: 0; z-index: 2; margin: var(--space-2) calc(-1 * var(--space-2)) 0; padding: var(--space-2); background: var(--surface-deep); border-top: 1px solid var(--gilt-hair); }
+.world-march-form .march-actions .world-attack { width: 100%; }
+
+/* The panel's own ✕ sits in the top-right corner; keep the header clear of it. */
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-head { padding-right: 48px; }
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-titles h3 { padding-right: 0; }
+.camp-tools .small-btn { min-height: 36px; min-width: 36px; font-size: 16px; }
+
+/* ☆ sits beside the panel's ✕ in the same corner row: same size, same top, 8px apart. */
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-tools .world-save {
+  position: absolute; top: 28px; right: 72px; z-index: 10; margin: 0;
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+  font-size: 18px; line-height: 1; color: var(--ink-dim); background: var(--well); border: 1px solid var(--gilt-hair); border-radius: var(--radius); cursor: pointer;
+}
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-tools .world-save:hover:not(:disabled) { color: var(--gilt-bright); border-color: var(--gilt); background: rgba(214, 173, 92, 0.12); }
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-tools .world-save:disabled { color: var(--gilt-bright); opacity: 1; cursor: default; }
+.world-command-view .world-sidebar:has(.world-focus-marker) .camp-head { padding-right: 92px; }

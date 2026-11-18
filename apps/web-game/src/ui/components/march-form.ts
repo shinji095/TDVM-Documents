@@ -31,6 +31,8 @@ export interface MarchTarget {
   deadlineSeconds?: () => number;
   /** Heroes and soldiers come from the army screen's formation; the form shows no pickers. */
   autoFormation?: boolean;
+  /** Size of the force that beats this target, as the server recommends; enables the outcome forecast. */
+  recommended?: number;
   underway: boolean;
   spent: boolean;
   verb: string;
@@ -47,7 +49,7 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
   const form = el('div', { className: 'world-march-form' });
   if (ctx.army.length === 0) form.appendChild(el('p', { className: 'unit-subtitle', text: t('Không có lính trong thành để gửi đi.') }));
   const summary = el('p', { className: 'world-march-summary', attrs: { role: 'status', 'aria-live': 'polite' } });
-  form.appendChild(el('p', { className: 'unit-subtitle', text: t('Khoảng cách thực: {0} ô', new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(target.distance)) }));
+  if (target.recommended === undefined) form.appendChild(el('p', { className: 'unit-subtitle', text: t('Khoảng cách thực: {0} ô', new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(target.distance)) }));
   const send = el('button', { className: 'small-btn primary world-attack', text: target.verb }) as HTMLButtonElement;
 
   // Why a hero can't go on this march, if they can't.
@@ -74,6 +76,29 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     if (free) ctx.pickedHeroes.add(free.id);
   }
 
+  const forecast = el('div', { className: 'march-forecast' });
+  const forecastBar = el('div', { className: 'march-forecast-bar' });
+  const forecastFill = el('span');
+  forecastBar.appendChild(forecastFill);
+  const forecastLabels = el('div', { className: 'march-forecast-labels' });
+  const forecastVerdict = el('span', { className: 'march-verdict' });
+  const forecastAdvice = el('span', { className: 'unit-subtitle' });
+  forecastLabels.append(forecastVerdict, forecastAdvice);
+  forecast.append(el('p', { className: 'march-section-label', text: t('Dự đoán') }), forecastBar, forecastLabels);
+  /** Heads against the recommended force, which by definition wins losing under 30%. */
+  const updateForecast = (heads: number) => {
+    const need = target.recommended ?? 0;
+    if (need <= 0) return;
+    const ratio = heads / need;
+    const [name, tone] = ratio >= 1 ? [t('Thắng dễ'), 'good'] : ratio >= 0.7 ? [t('Cân bằng'), 'even'] : ratio >= 0.4 ? [t('Rủi ro cao'), 'risky'] : [t('Khó thắng'), 'bad'];
+    forecastVerdict.textContent = name;
+    forecastVerdict.className = `march-verdict ${tone}`;
+    forecastFill.style.width = `${Math.min(100, Math.round(ratio * 100))}%`;
+    forecastFill.className = tone;
+    forecastBar.title = t('{0} lính của bạn / {1} lính đề xuất', formatNumber(heads), formatNumber(need));
+    forecastAdvice.textContent = ratio >= 1 ? t('Đủ quân đề xuất ({0})', formatNumber(need)) : t('Nên thêm khoảng {0} lính', formatNumber(Math.max(0, Math.ceil(need - heads))));
+  };
+
   const update = () => {
     const heads = ctx.army.reduce((sum, unit) => sum + (ctx.sendAmounts.get(unit.unitCode) ?? 0), 0);
     const leaders = ctx.heroes.filter((hero) => ctx.pickedHeroes.has(hero.id));
@@ -91,6 +116,7 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     summary.textContent = t('{0}/{1} lính · {2} mỗi chiều · {3} lương thực', formatNumber(heads), formatNumber(capacity), formatDuration(seconds), formatNumber(food))
       + (tooMuch ? t(' (tối đa {0})', formatNumber(maxFood)) : '')
       + (leaders.length === 0 ? t(' · cần anh hùng dẫn quân') : tooMany ? t(' · quá sức chỉ huy') : heads === 0 && target.autoFormation ? t(' · chưa gán lính cho tướng, hãy gán trong phần Quân đội') : '');
+    updateForecast(heads);
     const tooLate = target.deadlineSeconds !== undefined && seconds > target.deadlineSeconds();
     if (tooLate) summary.textContent += t(' · không kịp đến trước giờ giao tranh');
     summary.classList.toggle('over', tooMuch || tooMany || leaders.length === 0 || tooLate);
@@ -98,26 +124,51 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
   };
 
   const assigned = (hero: { troops?: Record<string, number> }) => Object.values(hero.troops ?? {}).reduce((sum, quantity) => sum + quantity, 0);
-  const picker = el('div', { className: 'hero-picker' });
+  const picker = el('div', { className: 'hero-picker hero-cards' });
+  const cards = new Map<string, HTMLButtonElement>();
+  const refreshCards = () => { for (const [id, card] of cards) card.classList.toggle('picked', ctx.pickedHeroes.has(id)); };
   for (const hero of ctx.heroes) {
     const reason = unavailable(hero);
-    const chip = el('button', {
-      className: `hero-pick rarity-${hero.rarity.toLowerCase()}${ctx.pickedHeroes.has(hero.id) ? ' picked' : ''}`,
-      text: `${hero.name} Lv.${hero.level}${reason ? ` (${reason})` : assigned(hero) > 0 ? t(' · biên chế {0}/{1}', formatNumber(assigned(hero)), formatNumber(hero.capacity)) : t(' · chỉ huy tối đa {0}', formatNumber(hero.capacity))}`,
-    }) as HTMLButtonElement;
-    chip.disabled = reason !== null;
-    chip.prepend(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }));
-    chip.addEventListener('click', () => {
+    const card = el('button', { className: `hero-pick rarity-${hero.rarity.toLowerCase()}${ctx.pickedHeroes.has(hero.id) ? ' picked' : ''}${reason ? ' unavailable' : ''}`, attrs: { type: 'button', 'aria-pressed': String(ctx.pickedHeroes.has(hero.id)) } }) as HTMLButtonElement;
+    card.disabled = reason !== null;
+    const head = el('span', { className: 'hero-pick-head' });
+    head.append(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }), el('strong', { text: hero.name }), el('span', { className: 'hero-pick-level', text: `Lv.${hero.level}` }));
+    const hpRatio = hero.vitals.maxHp > 0 ? Math.max(0, Math.min(1, hero.vitals.hp / hero.vitals.maxHp)) : 1;
+    const hp = el('span', { className: `hero-pick-hp${hpRatio < 0.4 ? ' low' : ''}` });
+    const hpFill = el('span');
+    hpFill.style.width = `${Math.round(hpRatio * 100)}%`;
+    hp.appendChild(hpFill);
+    const note = el('span', { className: 'hero-pick-note', text: reason ?? (assigned(hero) > 0 ? t('Biên chế {0}/{1}', formatNumber(assigned(hero)), formatNumber(hero.capacity)) : t('Chưa gán lính · chỉ huy {0}', formatNumber(hero.capacity))) });
+    card.append(head, hp, note);
+    card.addEventListener('click', () => {
       if (ctx.pickedHeroes.has(hero.id)) ctx.pickedHeroes.delete(hero.id);
       else if (ctx.pickedHeroes.size < (ctx.heroRules?.max_per_march ?? 3)) ctx.pickedHeroes.add(hero.id);
       else return showToast(t('Mỗi đạo quân có tối đa {0} anh hùng', ctx.heroRules?.max_per_march), 'error');
-      chip.classList.toggle('picked', ctx.pickedHeroes.has(hero.id));
+      card.setAttribute('aria-pressed', String(ctx.pickedHeroes.has(hero.id)));
+      refreshCards();
       if (target.autoFormation) fill();
       update();
     });
-    picker.appendChild(chip);
+    cards.set(hero.id, card);
+    picker.appendChild(card);
   }
+  form.appendChild(el('p', { className: 'march-section-label', text: t('Đội hình · chọn tối đa {0} tướng', ctx.heroRules?.max_per_march ?? 3) }));
   form.appendChild(picker);
+  if (target.autoFormation) {
+    const best = el('button', { className: 'small-btn march-best', text: t('Chọn đội tốt nhất'), attrs: { type: 'button' } });
+    best.addEventListener('click', () => {
+      const max = ctx.heroRules?.max_per_march ?? 3;
+      const ready = ctx.heroes.filter((hero) => !unavailable(hero) && assigned(hero) > 0).sort((a, b) => assigned(b) - assigned(a));
+      if (ready.length === 0) return showToast(t('Chưa tướng nào có biên chế. Hãy gán lính trong phần Quân đội.'), 'error');
+      ctx.pickedHeroes.clear();
+      for (const hero of ready.slice(0, max)) ctx.pickedHeroes.add(hero.id);
+      for (const [id, card] of cards) card.setAttribute('aria-pressed', String(ctx.pickedHeroes.has(id)));
+      refreshCards();
+      fill();
+      update();
+    });
+    form.appendChild(best);
+  }
 
   // Takes the troops assigned to the chosen heroes, as far as the city has them.
   const inputs = new Map<string, HTMLInputElement>();
@@ -162,13 +213,16 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     row.appendChild(input);
     form.appendChild(row);
   }
-  form.appendChild(summary);
+  if (target.recommended !== undefined) form.appendChild(forecast);
+  const actions = el('div', { className: 'march-actions' });
+  actions.appendChild(summary);
   if (target.blocked) send.textContent = target.blocked;
   else if (spent) send.textContent = t('Hôm nay đã đánh đủ');
   else if (cooling) send.textContent = `${target.cooldownLabel}: ${formatDuration(cooldownSeconds)}`;
   else if (underway) send.textContent = t('Quân đang trên đường');
   send.addEventListener('click', () => onSend(send));
-  form.appendChild(send);
+  actions.appendChild(send);
+  form.appendChild(actions);
   update();
   return form;
 }
