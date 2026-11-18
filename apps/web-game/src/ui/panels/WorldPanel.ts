@@ -8,6 +8,7 @@ import { ApiRequestError } from '../../services/api/api-client';
 import { showToast } from '../components/Toast';
 import type { NPCEnemySummary } from '../../types/api.types';
 import { t } from '../../i18n';
+import { npcLevelLabel } from '../components/npc-label';
 
 export interface WorldPanelOptions {
   onClose: () => void;
@@ -78,7 +79,7 @@ export class WorldPanel {
     for (const npc of shown) {
       const item = el('div', { className: 'list-item unit-row' });
       const info = el('div', { className: 'list-item-info' });
-      info.appendChild(el('h4', { text: `${npc.name} (Lv.${npc.level})` }));
+      info.appendChild(el('h4', { text: `${npc.name} (${npcLevelLabel(npc)})` }));
 
       appendCampInfo(info, npc);
       if (npc.distance !== null && npc.secondsOneWay !== null) {

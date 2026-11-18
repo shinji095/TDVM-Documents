@@ -1,5 +1,6 @@
 import { el, formatDuration } from '../dom';
 import { t } from '../../i18n';
+import { npcLevelLabel } from './npc-label';
 import { worldApi } from '../../services/api/world-api';
 import type { NPCEnemySummary } from '../../types/api.types';
 
@@ -21,6 +22,7 @@ export class WorldTargetFinder {
     const label = el('label', { text: t('Cấp tối đa') }); label.append(this.level);
     filters.append(this.kind, label, this.search);
     this.status.textContent = t('Tìm trong 80 ô quanh tâm bản đồ. Thời gian đi tính từ thành của bạn.');
+    this.element.append(el('p', { className: 'unit-subtitle', text: t('Cấp trại và cấp hang tính theo hai thang khác nhau, đừng so trực tiếp.') }));
     this.element.append(filters, this.status, this.results);
     this.search.onclick = () => void this.find();
     for (const field of [this.kind, this.level]) field.addEventListener('input', () => { ++this.request; this.results.replaceChildren(); this.status.textContent = t('Bộ lọc đã đổi. Bấm Tìm quanh đây để cập nhật.'); this.search.disabled = false; });
@@ -46,7 +48,7 @@ export class WorldTargetFinder {
       this.status.textContent = enemies.length ? t('{0} mục tiêu quanh {1}:{2} · gần tâm bản đồ trước', enemies.length, Math.round(point.x), Math.round(point.y)) : t('Không có mục tiêu phù hợp trong 80 ô. Tăng cấp tối đa hoặc dịch bản đồ rồi tìm lại.');
       for (const camp of enemies.slice(0, 25)) {
         const row = el('button', { className: 'world-target-result', attrs: { 'data-target-id': camp.id } });
-        row.append(el('strong', { text: `Lv.${camp.level} · ${camp.name}` }), el('span', { text: `${camp.x}:${camp.y} · ${formatDuration(camp.secondsOneWay ?? 0)} ${t('mỗi chiều')}` }), el('span', { text: camp.cooldownRemainingSeconds > 0 ? t('Tập hợp lại: {0}', formatDuration(camp.cooldownRemainingSeconds)) : t('Xem mục tiêu & đường đi') }));
+        row.append(el('strong', { text: `${npcLevelLabel(camp)} · ${camp.name}` }), el('span', { text: `${camp.x}:${camp.y} · ${formatDuration(camp.secondsOneWay ?? 0)} ${t('mỗi chiều')}` }), el('span', { text: camp.cooldownRemainingSeconds > 0 ? t('Tập hợp lại: {0}', formatDuration(camp.cooldownRemainingSeconds)) : t('Xem mục tiêu & đường đi') }));
         row.onclick = () => this.select(camp);
         this.results.append(row);
       }

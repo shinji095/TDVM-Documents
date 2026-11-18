@@ -90,19 +90,20 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
     const tooMany = heads > capacity;
     summary.textContent = t('{0}/{1} lính · {2} mỗi chiều · {3} lương thực', formatNumber(heads), formatNumber(capacity), formatDuration(seconds), formatNumber(food))
       + (tooMuch ? t(' (tối đa {0})', formatNumber(maxFood)) : '')
-      + (leaders.length === 0 ? t(' · cần anh hùng dẫn quân') : tooMany ? t(' · quá sức chỉ huy') : '');
+      + (leaders.length === 0 ? t(' · cần anh hùng dẫn quân') : tooMany ? t(' · quá sức chỉ huy') : heads === 0 && target.autoFormation ? t(' · chưa gán lính cho tướng, hãy gán trong phần Quân đội') : '');
     const tooLate = target.deadlineSeconds !== undefined && seconds > target.deadlineSeconds();
     if (tooLate) summary.textContent += t(' · không kịp đến trước giờ giao tranh');
     summary.classList.toggle('over', tooMuch || tooMany || leaders.length === 0 || tooLate);
     send.disabled = heads === 0 || leaders.length === 0 || tooMany || tooMuch || cooling || underway || spent || tooLate || Boolean(target.blocked);
   };
 
+  const assigned = (hero: { troops?: Record<string, number> }) => Object.values(hero.troops ?? {}).reduce((sum, quantity) => sum + quantity, 0);
   const picker = el('div', { className: 'hero-picker' });
   for (const hero of ctx.heroes) {
     const reason = unavailable(hero);
     const chip = el('button', {
       className: `hero-pick rarity-${hero.rarity.toLowerCase()}${ctx.pickedHeroes.has(hero.id) ? ' picked' : ''}`,
-      text: `${hero.name} Lv.${hero.level}${reason ? ` (${reason})` : t(' · {0} lính', formatNumber(hero.capacity))}`,
+      text: `${hero.name} Lv.${hero.level}${reason ? ` (${reason})` : assigned(hero) > 0 ? t(' · biên chế {0}/{1}', formatNumber(assigned(hero)), formatNumber(hero.capacity)) : t(' · chỉ huy tối đa {0}', formatNumber(hero.capacity))}`,
     }) as HTMLButtonElement;
     chip.disabled = reason !== null;
     chip.prepend(artFrame(personArt('hero', hero.name, hero.gender, hero.isMain), { size: 'tiny', portrait: true, rarity: hero.rarity }));
@@ -118,26 +119,16 @@ export function marchForm(ctx: MarchContext, target: MarchTarget, onSend: (butto
   }
   form.appendChild(picker);
 
-  // Takes as many soldiers as the chosen heroes can lead, the first units listed first.
+  // Takes the troops assigned to the chosen heroes, as far as the city has them.
   const inputs = new Map<string, HTMLInputElement>();
   const fill = () => {
     const leaders = ctx.heroes.filter((hero) => ctx.pickedHeroes.has(hero.id));
     // Heroes with troops assigned bring those, as far as the city has them.
     const planned = new Map<string, number>();
     for (const hero of leaders) for (const [code, quantity] of Object.entries<number>(hero.troops ?? {})) planned.set(code, (planned.get(code) ?? 0) + quantity);
-    if (planned.size > 0) {
-      for (const unit of ctx.army) {
-        const amount = Math.min(unit.quantity, planned.get(unit.unitCode) ?? 0);
-        ctx.sendAmounts.set(unit.unitCode, amount);
-        const input = inputs.get(unit.unitCode);
-        if (input) input.value = String(amount);
-      }
-      return;
-    }
-    let room = leaders.reduce((sum, hero) => sum + hero.capacity, 0);
+    // No assigned troops means none go: the army screen decides who marches with each hero.
     for (const unit of ctx.army) {
-      const amount = Math.min(unit.quantity, room);
-      room -= amount;
+      const amount = Math.min(unit.quantity, planned.get(unit.unitCode) ?? 0);
       ctx.sendAmounts.set(unit.unitCode, amount);
       const input = inputs.get(unit.unitCode);
       if (input) input.value = String(amount);

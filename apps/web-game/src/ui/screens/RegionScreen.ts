@@ -1,6 +1,7 @@
 import { buildingEra } from '../../game/art/building-style';
 import { el } from '../dom';
 import { t } from '../../i18n';
+import { npcLevelLabel } from '../components/npc-label';
 import { bindDialog } from '../components/dialog';
 import { WorldDetailMap, type DetailEntity } from '../components/world-detail-map';
 import { Minimap } from '../components/minimap';
@@ -67,7 +68,9 @@ export class RegionScreen {
     this.stage.dataset.presentation = 'detail'; this.stage.append(this.map.element);
     workspace.append(this.stage, sidebar); this.element.append(this.header, tools, state, workspace);
     this.releaseDialog = navigation.sharedChrome ? () => {} : bindDialog(this.element, this.element, this.heading, navigation.onCity);
-    this.releaseProgress = eventBus.on('progress:changed', () => void this.refresh());
+    const stopProgress = eventBus.on('progress:changed', () => void this.refresh());
+    const stopHeroes = eventBus.on('heroes:changed', () => void this.refresh());
+    this.releaseProgress = () => { stopProgress(); stopHeroes(); };
     this.resize = new ResizeObserver(() => this.redraw()); this.resize.observe(this.stage);
     const signal = this.events.signal;
     this.stage.addEventListener('keydown', e => {
@@ -116,7 +119,7 @@ export class RegionScreen {
     if (!this.data) return;
     const details = el('details'); details.open = (this.list.querySelector('details') as HTMLDetailsElement | null)?.open ?? true; details.append(el('summary', { text: t('Mỏ và quái quanh thành') }));
     for (const d of this.data.deposits) this.appendLocation(details, BUILDING_LABELS[d.buildingCode] ?? d.buildingCode, d.x, d.y, 'deposit', d.id);
-    for (const m of this.data.mobs) this.appendLocation(details, `${m.name} · Lv.${m.level}`, m.x, m.y, 'mob', m.id);
+    for (const m of this.data.mobs) this.appendLocation(details, `${m.name} · ${npcLevelLabel(m)}`, m.x, m.y, 'mob', m.id);
     this.list.replaceChildren(details);
   }
   private appendLocation(parent: HTMLElement, name: string, x: number, y: number, kind: 'deposit' | 'mob', id: string) {
@@ -135,7 +138,7 @@ export class RegionScreen {
       const card = depositDetails(d, data, this.progression, () => void this.refresh()); this.details.append(card.element); this.releaseDetail = card.destroy;
     } else {
       const mob = data.mobs.find(m => m.id === id); if (!mob) return;
-      this.details.append(el('h3', { text: `${mob.name} · Lv.${mob.level}` }), el('p', { text: t('Tọa độ nội vùng: {0}:{1}', mob.x, mob.y) }));
+      this.details.append(el('h3', { text: `${mob.name} · ${npcLevelLabel(mob)}` }), el('p', { text: t('Tọa độ nội vùng: {0}:{1}', mob.x, mob.y) }));
       appendCampInfo(this.details, mob);
       const order: MarchTarget = { distance: mob.distance, secondsOneWay: mob.secondsOneWay, cooldownSeconds: mob.cooldownRemainingSeconds, cooldownLabel: t('Hồi sinh'), underway: Boolean(mob.marchArrivesAt), spent: false, verb: t('Xuất quân'), blocked: data.permissions.canInteract ? undefined : t('Chỉ chủ thành được tương tác với mỏ và quái này.'), send: (units, heroes) => marchApi.send(mob.id, units, heroes, mob.worldSpotId) };
       this.details.append(marchForm(this.context, order, button => { button.disabled = true; void sendMarch(this.context, order.send).then(sent => { if (sent) void this.refresh(); else if (!this.disposed) this.showSelection(); }); }));

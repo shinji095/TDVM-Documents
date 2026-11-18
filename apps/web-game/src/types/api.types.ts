@@ -352,7 +352,7 @@ export interface InitiateBattleResponse {
   battleId: string;
   result: 'VICTORY' | 'DEFEAT' | 'DRAW';
   totalRounds: number;
-  npcEnemy: { name: string; level: number };
+  npcEnemy: { name: string; level: number; kind?: 'CAMP' | 'LAIR' | 'REGION' };
   casualties: {
     attacker: { unitCode: string; lost: number }[];
     defender: { unitCode: string; lost: number }[];

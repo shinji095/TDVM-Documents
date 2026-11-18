@@ -823,6 +823,7 @@ export class HeroPanel {
       await action();
       done?.();
       eventBus.emit('progress:refresh', undefined);
+      eventBus.emit('heroes:changed', undefined);
       this.options.onChanged();
     } catch (error) {
       showToast(error instanceof ApiRequestError ? error.message : t('Không thể thực hiện'), 'error');

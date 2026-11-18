@@ -17,6 +17,7 @@ import { UNIT_LABELS, RESOURCE_LABELS, BUILDING_LABELS, type ResourceCode } from
 import { iconMarkup, type IconName } from '../icons';
 import type { ArmyUnitEntry, NPCEnemySummary, NPCListResponse } from '../../types/api.types';
 import { locale, placeName, t } from '../../i18n';
+import { npcLevelLabel } from '../components/npc-label';
 import { bindDialog } from '../components/dialog';
 import { TERRITORY_COLORS, territoryPixels } from '../components/territory-map';
 import { WorldTargetFinder } from '../components/world-target-finder';
@@ -325,7 +326,9 @@ export class WorldMapScreen {
     this.loadState.append(this.loadMessage, this.retry);
 
     this.tickHandle = window.setInterval(() => this.tickMarches(), 1000);
-    this.unsubscribe = eventBus.on('progress:changed', () => void this.refreshCamps());
+    const stopProgress = eventBus.on('progress:changed', () => void this.refreshCamps());
+    const stopHeroes = eventBus.on('heroes:changed', () => void this.refreshCamps());
+    this.unsubscribe = () => { stopProgress(); stopHeroes(); };
     this.element.appendChild(workspace);
     this.element.dataset.mapMode = this.mapMode;
     this.minimapBox.open = true;
@@ -559,7 +562,7 @@ export class WorldMapScreen {
     for (const city of this.cities) add({ key: `player-${city.id}`, name: city.name, kind: 'cities', owner: city.civilization ?? 'WILD',
       x: city.x, y: city.y, note: city.username, select: () => this.showCity(city) });
     for (const camp of this.camps) if (camp.x !== null && camp.y !== null) add({ key: `camp-${camp.id}`, name: camp.name,
-      kind: 'camps', owner: this.ownerAtTile(camp.x, camp.y), x: camp.x, y: camp.y, note: t('Cấp {0}', camp.level), select: () => this.focusCamp(camp.id) });
+      kind: 'camps', owner: this.ownerAtTile(camp.x, camp.y), x: camp.x, y: camp.y, note: npcLevelLabel(camp), select: () => this.focusCamp(camp.id) });
     for (const temple of this.religion?.world ?? []) add({ key: `temple-${temple.id}`, name: t('Đền của {0}', temple.owner), kind: 'temples',
       owner: temple.civilization ?? 'WILD', x: temple.x, y: temple.y, select: () => this.showTemple(temple) });
     for (const place of this.trade?.places ?? []) {
@@ -873,7 +876,7 @@ export class WorldMapScreen {
     this.details.innerHTML = '';
     this.details.classList.add('visible');
     this.details.appendChild(el('span', { className: 'world-focus-marker', attrs: { 'aria-hidden': 'true' } }));
-    this.details.appendChild(el('h3', { text: `${camp.name} (Lv.${camp.level})`, attrs: { tabindex: '-1' } }));
+    this.details.appendChild(el('h3', { text: `${camp.name} (${npcLevelLabel(camp)})`, attrs: { tabindex: '-1' } }));
     this.details.append(el('p', { className: 'world-route-summary', text: t('{0} ô · {1} mỗi chiều từ thành', (camp.distance ?? 0).toFixed(1), formatDuration(camp.secondsOneWay ?? 0)) }));
     const dismiss = el('button', { className: 'small-btn', text: t('Bỏ chọn mục tiêu') });
     dismiss.onclick = () => { this.selectedCamp = null; this.details.replaceChildren(); this.details.classList.remove('visible'); this.updateDetailData(); this.updateMinimap(); this.stage.focus(); };
@@ -888,7 +891,7 @@ export class WorldMapScreen {
       this.details.appendChild(el('p', { text: t('Hang boss · hôm nay đã đánh {0}/{1}', this.lairStatus.usedToday, this.lairStatus.dailyLimit) }));
     }
     appendCampInfo(this.details, camp);
-    this.appendSaveButton(`${camp.name} (Lv.${camp.level})`, camp.x ?? 0, camp.y ?? 0);
+    this.appendSaveButton(`${camp.name} (${npcLevelLabel(camp)})`, camp.x ?? 0, camp.y ?? 0);
     // Lairs share one cooldown, so one on the way blocks the rest.
     const targets = new Set(this.marches.filter((march) => march.status === 'MARCHING').map((march) => march.npcEnemyId));
     const underway = camp.kind === 'LAIR'
@@ -1120,7 +1123,7 @@ export class WorldMapScreen {
       button.addEventListener('click', action); this.details.appendChild(button);
     };
     if (this.warTab === 'camps') {
-      for (const camp of this.camps) if (camp.x !== null && camp.y !== null) locate(`${camp.name} · Lv.${camp.level}`, `${camp.x}:${camp.y}`, () => this.focusCamp(camp.id));
+      for (const camp of this.camps) if (camp.x !== null && camp.y !== null) locate(`${camp.name} · ${npcLevelLabel(camp)}`, `${camp.x}:${camp.y}`, () => this.focusCamp(camp.id));
       return;
     }
     if (this.warTab === 'sieges') {

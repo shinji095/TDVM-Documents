@@ -2,6 +2,7 @@ import { el, formatNumber } from '../dom';
 import { RESOURCE_LABELS, UNIT_LABELS } from '../../types/game.types';
 import type { InitiateBattleResponse } from '../../types/api.types';
 import { t } from '../../i18n';
+import { npcLevelLabel } from '../components/npc-label';
 import { bindDialog } from '../components/dialog';
 
 export class BattleResultModal {
@@ -16,7 +17,9 @@ export class BattleResultModal {
       ? t('Thành bị tấn công bởi {0}', result.npcEnemy.name)
       : result.kind === 'PLUNDER'
         ? t('Cướp phá {0} (Lv.{1})', result.npcEnemy.name, result.npcEnemy.level)
-        : t('Kết quả trận chiến với {0} (Lv.{1})', result.npcEnemy.name, result.npcEnemy.level));
+        : result.npcEnemy.kind
+          ? t('Kết quả trận chiến với {0} ({1})', result.npcEnemy.name, npcLevelLabel({ kind: result.npcEnemy.kind, level: result.npcEnemy.level }))
+          : t('Kết quả trận chiến với {0} (Lv.{1})', result.npcEnemy.name, result.npcEnemy.level));
     const heading = el('h2', { text: title });
     box.appendChild(heading);
 

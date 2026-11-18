@@ -404,6 +404,7 @@ export class BattleService {
         npcEnemy: {
           name: npcEnemy.name,
           level: npcEnemy.level,
+          kind: npcDefinition(gameConfig, npcEnemy.code)?.kind ?? 'CAMP',
         },
         casualties: {
           attacker: battleResult.attacker.units.map(u => ({
