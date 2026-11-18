@@ -390,3 +390,54 @@
 .world-command-view .world-sidebar:has(.world-focus-marker) .camp-tools .world-save:hover:not(:disabled) { color: var(--gilt-bright); border-color: var(--gilt); background: rgba(214, 173, 92, 0.12); }
 .world-command-view .world-sidebar:has(.world-focus-marker) .camp-tools .world-save:disabled { color: var(--gilt-bright); opacity: 1; cursor: default; }
 .world-command-view .world-sidebar:has(.world-focus-marker) .camp-head { padding-right: 92px; }
+
+/* Contested-zone panel: badges, war timeline, stat tiles and the pinned action bar. */
+.zone-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-2); }
+.zone-badge { padding: 2px 8px; font-size: 12px; color: var(--ink-dim); background: var(--surface-deep); border: 1px solid var(--gilt-hair); border-radius: 4px; }
+.zone-badge.danger { color: #ff8d7a; border-color: #a33a2a; }
+.march-timeline-track { height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
+.march-timeline-track > span { display: block; height: 100%; background: #e2572f; transition: width 1s linear; }
+.march-timeline-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--ink-dim); }
+.world-details .march-countdown { margin: 6px 0 0; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zone-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: var(--space-2); }
+.zone-tile { padding: 8px; background: var(--surface-deep); border: 1px solid var(--gilt-hair); }
+.zone-tile span { display: block; font-size: 12px; color: var(--ink-dim); }
+.zone-tile strong { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.zone-hint { margin: var(--space-2) 0 0; font-size: 12px; color: var(--ink-dim); }
+.zone-actions { display: grid; gap: 6px; }
+.zone-main-row { display: flex; gap: 6px; }
+.zone-main-row .world-attack { flex: 1; width: auto; }
+.zone-more { min-width: 40px; font-size: 18px; line-height: 1; }
+.zone-menu { display: grid; gap: 4px; }
+.zone-menu[hidden] { display: none; }
+.world-zone-panel > .march-actions { position: sticky; bottom: 0; z-index: 2; margin: var(--space-2) calc(-1 * var(--space-2)) 0; padding: var(--space-2); background: var(--surface-deep); border-top: 1px solid var(--gilt-hair); }
+
+/* Zone action bar: sits inside the panel's content width, and both buttons share one height. */
+.world-zone-panel > .march-actions, .world-march-form .march-actions { margin-inline: 0; padding: var(--space-2) 0 0; background: transparent; }
+.zone-main-row { align-items: stretch; }
+.zone-main-row > button { min-height: 44px; margin: 0; box-sizing: border-box; }
+.zone-main-row .zone-more { flex: none; width: 48px; padding: 0; }
+.zone-main-row .world-attack + .world-attack { margin-top: 0; }
+
+/* Guild pennant: hue comes from the guild's name; a bronze pole and swallow-tail make it read as a flag. */
+.guild-flag { position: relative; display: inline-grid; place-items: start center; flex: none; width: 26px; height: 34px; padding-top: 5px; box-sizing: border-box; font: 800 14px var(--font-display, Georgia, serif); line-height: 1; color: #f6e7b8; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, hsl(var(--flag-hue) 55% 40%), hsl(var(--flag-hue) 60% 24%)); border-top: 2px solid var(--gilt-bright); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.guild-flag.medium { width: 34px; height: 44px; padding-top: 7px; font-size: 18px; }
+.camp-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.siege-holder-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.siege-holder-box .siege-holder { display: block; }
+.siege-holder-sub { display: block; font-size: 12px; color: var(--ink-dim); }
+
+/* Guild pennant: hue comes from the guild's name; the swallow-tail and gilt top edge make it read as a flag. */
+.guild-flag { display: inline-grid; place-items: start center; flex: none; width: 26px; height: 34px; padding-top: 5px; box-sizing: border-box; font: 800 14px var(--font-display, Georgia, serif); line-height: 1; color: #f6e7b8; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, hsl(var(--flag-hue) 55% 40%), hsl(var(--flag-hue) 60% 24%)); border-top: 2px solid var(--gilt-bright);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.guild-flag.medium { width: 34px; height: 44px; padding-top: 7px; font-size: 18px; }
+.camp-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.siege-holder-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.siege-holder-box .siege-holder { display: block; }
+.siege-holder-sub { display: block; font-size: 12px; color: var(--ink-dim); }
+
+.siege-defender { display: grid; gap: 2px; margin-top: var(--space-2); padding: var(--space-2); background: rgba(46, 168, 74, 0.12); border-left: 3px solid #2ea84a; font-size: 12px; color: var(--ink-dim); }
+.siege-defender strong { color: var(--ink); font-size: 14px; }
