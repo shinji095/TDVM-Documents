@@ -8,7 +8,7 @@ import { HeroService } from '../hero/hero.service';
 import { WarService } from './war.service';
 import { FieldBattleService, choiceUntil, fieldSettings } from './field-battle.service';
 import { addCarnage, asCounts, loseSoldiers, total } from '../city/civic';
-import { PLOTS, isLand, zoneCenter } from './zones';
+import { PLOTS, zoneCenter } from './zones';
 import { PrerequisiteNotMetException, InsufficientArmyException } from '../../common/exceptions/game.exceptions';
 import { outcomeOf, resumeBattle, rulesFromConfig, type BattleOutcome, type BattleSetup, type BattleState } from '@tdvm/battle-engine';
 import { LiveBattleService, type Running } from './live-battle.service';

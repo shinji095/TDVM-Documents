@@ -1,6 +1,6 @@
 /** Backend-free visual review of the actual game panel, using clearly marked fixture data. */
 import { HeroPanel } from '../ui/panels/HeroPanel';
-import { heroApi, type Hero, type HeroOverview } from '../services/api/hero-api';
+import { heroApi, type HeroOverview } from '../services/api/hero-api';
 import { armyApi } from '../services/api/army-api';
 import { progressionApi } from '../services/api/progression-api';
 

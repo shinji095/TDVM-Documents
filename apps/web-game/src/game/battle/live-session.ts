@@ -1,4 +1,4 @@
-import { ATTACKER, DEFENDER, stateHash, step, type BattleEvent, type BattleResult, type BattleState, type Command, type Side, type TimedCommand } from '@tdvm/battle-engine';
+import { ATTACKER, DEFENDER, stateHash, step, type BattleEvent, type BattleResult, type BattleState, type Side, type TimedCommand } from '@tdvm/battle-engine';
 import type { InitiateBattleResponse } from '../../types/api.types';
 import type { BattleDriver, Order } from './battle-session';
 
@@ -45,7 +45,8 @@ export class LiveSession implements BattleDriver {
   private hooks: LiveHooks | null = null;
   private socket: WebSocket | null = null;
   private frames: Array<{ upto: number; commands: TimedCommand[]; hash: string }> = [];
-  private lastFrameAt = 0;
+  private nextStepAt: number | null = null;
+  private lastStepAt: number | null = null;
   private ended = false;
   private retry = 0;
   private ready: Promise<LiveSnapshot>;
@@ -79,16 +80,26 @@ export class LiveSession implements BattleDriver {
 
   update(now: number): number {
     if (this.ended || !this.state) return 1;
+    const tickMs = 1000 / this.state.rules.ticksPerSecond;
     let steps = 0;
-    while (this.frames.length && steps < MAX_STEPS_PER_FRAME) {
+    while (this.frames.length && this.nextStepAt !== null && steps < MAX_STEPS_PER_FRAME) {
       const frame = this.frames[0];
-      while (this.state.tick < frame.upto && !this.state.result && steps++ < MAX_STEPS_PER_FRAME) {
+      if (this.state.tick < frame.upto && !this.state.result) {
+        const confirmed = this.frames[this.frames.length - 1].upto;
+        // After a suspended tab, replay old confirmed ticks silently. Keep the
+        // most recent ones at normal speed so the player sees current exchanges.
+        const catchingUp = confirmed - this.state.tick > 6;
+        if (!catchingUp && now < this.nextStepAt) break;
         for (const squad of this.state.squads) this.previous.set(squad.id, { x: squad.x, y: squad.y });
         const tick = this.state.tick;
-        const commands = frame.commands.filter((entry) => entry.tick === tick).map((entry) => entry.command as Command);
-        this.hooks?.onEvents(step(this.state, commands, [ATTACKER, DEFENDER]), this.state);
+        const commands = frame.commands.filter(entry => entry.tick === tick).map(entry => entry.command);
+        const events = step(this.state, commands, [ATTACKER, DEFENDER]);
+        this.hooks?.onEvents(catchingUp ? events.filter(event => event.type === 'JOINED' || event.type === 'DESTROYED' || event.type === 'ESCAPED') : events, this.state);
+        this.lastStepAt = catchingUp ? now - tickMs : Math.max(now - tickMs, this.nextStepAt);
+        this.nextStepAt = this.lastStepAt + tickMs;
+        steps++;
       }
-      if (this.state.tick < frame.upto && !this.state.result) break;
+      if (this.state.tick < frame.upto && !this.state.result) continue;
       this.frames.shift();
       if (stateHash(this.state) !== frame.hash) {
         console.warn(`Live battle out of step at tick ${frame.upto}`);
@@ -97,13 +108,25 @@ export class LiveSession implements BattleDriver {
         break;
       }
     }
-    // Between frames the field glides on from the last tick it showed.
-    return Math.min(1, (now - this.lastFrameAt) / (1000 / (this.state.rules.ticksPerSecond)));
+    if (this.lastStepAt === null) return 1;
+    return Math.max(0, Math.min(1, (now - this.lastStepAt) / tickMs));
   }
 
   order(order: Order) {
-    if (this.ended) return;
-    this.send({ t: 'order', order: { ...order, owner: this.ownerOf(order.squadIds) } });
+    if (this.ended || this.watching || !this.state) return;
+    const byOwner = new Map<string, number[]>();
+    for (const id of order.squadIds) {
+      const owner = this.state.squads[id]?.owner;
+      if (!owner || !this.myOwners.includes(owner)) continue;
+      const group = byOwner.get(owner) ?? [];
+      group.push(id);
+      byOwner.set(owner, group);
+    }
+    for (const [owner, ids] of byOwner) {
+      for (let i = 0; i < ids.length; i += 64) {
+        this.send({ t: 'order', order: { ...order, owner, squadIds: ids.slice(i, i + 64) } });
+      }
+    }
   }
 
   handOver() {
@@ -117,12 +140,6 @@ export class LiveSession implements BattleDriver {
     this.ended = true;
     this.socket?.close();
     this.socket = null;
-  }
-
-  /** Squads in one order belong to one army; the server picks the player's first if it can't tell. */
-  private ownerOf(squadIds: number[]): string | undefined {
-    const squad = this.state.squads[squadIds[0]];
-    return squad?.owner && this.myOwners.includes(squad.owner) ? squad.owner : this.myOwners[0];
   }
 
   private connect() {
@@ -154,12 +171,15 @@ export class LiveSession implements BattleDriver {
       this.watching = Boolean(snapshot.watching);
       this.previous.clear();
       this.frames = [];
-      this.lastFrameAt = performance.now();
+      this.nextStepAt = this.lastStepAt = null;
       this.resolveReady(snapshot);
     } else if (message.t === 'frame') {
       if (!this.state || message.upto <= this.state.tick) return;
+      if (this.frames.length && message.upto <= this.frames[this.frames.length - 1].upto) return;
+      const now = performance.now(), tickMs = 1000 / this.state.rules.ticksPerSecond;
+      if (this.nextStepAt === null) this.nextStepAt = now + tickMs * .4;
+      else if (!this.frames.length && this.nextStepAt < now - tickMs) this.nextStepAt = now;
       this.frames.push({ upto: message.upto, commands: message.commands, hash: message.hash });
-      this.lastFrameAt = performance.now();
     } else if (message.t === 'joined') {
       if (!this.myOwners.includes(message.owner)) this.myOwners = [...this.myOwners, message.owner];
       this.hooks?.onJoined?.(message.owner);

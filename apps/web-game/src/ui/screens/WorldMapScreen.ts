@@ -2,7 +2,6 @@ import { buildingEra } from '../../game/art/building-style';
 import { el, formatDuration, formatNumber } from '../dom';
 import { showToast } from '../components/Toast';
 import { artFrame, goodArt, personArt } from '../art';
-import { appendCampInfo } from '../components/camp-info';
 import { worldApi } from '../../services/api/world-api';
 import { armyApi } from '../../services/api/army-api';
 import { marchApi, type IncomingMarch, type March, type HeroRules, MarchRules, type PlunderRules, type WorldCity } from '../../services/api/march-api';
@@ -13,7 +12,7 @@ import { guildApi, type OutpostInfo, type SiegeCityInfo, type SiegeOverview, typ
 import { progressionApi } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
 import { eventBus } from '../../app/event-bus';
-import { UNIT_LABELS, RESOURCE_LABELS, BUILDING_LABELS, type ResourceCode } from '../../types/game.types';
+import { UNIT_LABELS, RESOURCE_LABELS, type ResourceCode } from '../../types/game.types';
 import { iconMarkup, type IconName } from '../icons';
 import type { ArmyUnitEntry, NPCEnemySummary, NPCListResponse } from '../../types/api.types';
 import { locale, placeName, t } from '../../i18n';
@@ -795,7 +794,7 @@ export class WorldMapScreen {
         optional(tradeApi.overview(), t('Giao thương')), optional(guildApi.sieges(), t('Công thành')), optional(playerApi.getOverview(), t('Chủ thành')), optional(resourceApi.getAll(),t('Tài nguyên')),
       ]);
       if (this.disposed) return;
-      const [{ enemies, lairs, total }, state, army, overview, heroes] = core;
+      const [{ enemies, lairs }, state, army, overview, heroes] = core;
       this.coreReady = true;
       if (profile) {
         this.homeName = profile.cityName;
@@ -1024,20 +1023,6 @@ export class WorldMapScreen {
   }
 
   get chrome() { return { minimap: this.minimap.element, tools: this.element.querySelector<HTMLElement>('.world-dock-commands')!, people: this.element.querySelector<HTMLDetailsElement>('.world-people')! }; }
-
-  private cameraKey() { return this.me ? `civ.worldCamera.v3.${this.ownCiv}.${this.me.x}:${this.me.y}` : null; }
-
-  private restoreCamera() {
-    const key = this.cameraKey();
-    if (!key || !this.world) return false;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-      if (!saved || ![saved.x, saved.y, saved.zoom].every(Number.isFinite) || saved.x < 0 || saved.y < 0 || saved.x >= this.world.grid.width || saved.y >= this.world.grid.height || saved.zoom < MIN_ZOOM || saved.zoom > MAX_ZOOM || !['detail', 'atlas'].includes(saved.presentation)) return false;
-      this.goTo(saved.x, saved.y, saved.presentation === 'detail' ? Math.max(REGION_ZOOM, saved.zoom) : saved.zoom);
-      if (saved.presentation === 'atlas') this.resetView();
-      return true;
-    } catch { return false; }
-  }
 
   /** Center the shared World on the city entrance. */
   focusHome() {
@@ -2371,10 +2356,6 @@ export class WorldMapScreen {
   }
 
   destroy() {
-    const key = this.cameraKey(), point = this.detailCenter ?? this.me;
-    if (key && point && this.world) {
-      try { sessionStorage.setItem(key, JSON.stringify({ ...point, zoom: this.zoom, presentation: this.detailActive ? 'detail' : 'atlas' })); } catch { /* Camera memory is optional when browser storage is unavailable. */ }
-    }
     this.disposed = true;
     this.dockMediaCleanup();
     this.intelObserver.disconnect();

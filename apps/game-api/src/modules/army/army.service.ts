@@ -218,7 +218,7 @@ export class ArmyService {
     }
 
     const now = new Date();
-    const remainingSeconds = Math.max(0, Math.floor((queue.completesAt.getTime() - now.getTime()) / 1000));
+    const remainingSeconds = Math.max(0, Math.ceil((queue.completesAt.getTime() - now.getTime()) / 1000));
 
     // Check if completed
     if (remainingSeconds === 0) {

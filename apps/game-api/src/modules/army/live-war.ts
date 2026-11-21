@@ -1,16 +1,16 @@
-import type { BattleRules, SquadSetup } from '@tdvm/battle-engine';
+import { czSiegeLayout, isCzSiegeTerrain, type BattleRules, type SquadSetup } from '@tdvm/battle-engine';
 import { siegeCity } from '../progression/progression.rules';
 
 /** How zone wars and sieges are fought live. Off unless the game config turns it on. */
 export function liveSettings(config: any): {
   enabled: boolean; max_seconds: number; tower_crew: number; orders_per_second: number; save_every_seconds: number;
 } {
-  return { enabled: false, max_seconds: 600, tower_crew: 20, orders_per_second: 20, save_every_seconds: 5, ...(config?.combat?.live ?? {}) };
+  return { enabled: false, max_seconds: 600, tower_crew: 20, orders_per_second: 20, save_every_seconds: 5, ...config?.combat?.live };
 }
 
 /** The city wall's layout, from `sieges.wall`: how many stretches, and where across the field. */
 export function wallSettings(config: any): { segments: number; x_percent: number; defense: number } {
-  return { segments: 5, x_percent: 70, defense: 40, ...(config?.sieges?.wall ?? {}) };
+  return { segments: 5, x_percent: 70, defense: 40, ...config?.sieges?.wall };
 }
 
 /** How a player's own city walls, gate and watch towers stand on the field, from `buildings.defense.field`. */
@@ -21,7 +21,7 @@ export function cityDefenseSettings(config: any): {
   return {
     segments: 5, x_percent: 70, defense: 40, wall_hp_per_piece: 300, gate_hp_per_gate: 2000,
     tower_hp: 800, tower_attack: 600, tower_crew: 20, max_towers: 6,
-    ...(config?.buildings?.defense?.field ?? {}),
+    ...config?.buildings?.defense?.field,
   };
 }
 
@@ -66,13 +66,25 @@ export function siegeStructures(config: any, code: string, rules: BattleRules): 
   if (!city) return [];
   const tower = config.sieges.tower;
   // A volley of the tower's attack, on the same footing as an archer squad's.
-  const towers = towerLine(rules, city.towers, tower.hp, tower.attack * tower.volleys, liveSettings(config).tower_crew);
+  const count = rules.terrain === 'cz-highlands' ? 4 : city.towers;
+  const share = count ? city.towers / count : 1;
+  const towers = towerLine(rules, count, tower.hp * share, tower.attack * tower.volleys * share, liveSettings(config).tower_crew);
   const centre: SquadSetup = {
     code: 'CENTER', troopType: 'CENTER', structure: 'CENTER', name: `Trung tâm ${city.name}`,
     quantity: 1, hp: city.center_hp, attack: 0, defense: 60,
     x: rules.width - Math.floor(rules.width * 6 / 100), y: Math.floor(rules.height / 2),
   };
   const layout = wallSettings(config);
+  if (isCzSiegeTerrain(rules.terrain)) {
+    const fort = czSiegeLayout(rules, towers.length);
+    const gates = city.wall_hp ? fort.gates.map((gate, index): SquadSetup => ({
+      ...gate,
+      code: 'GATE', troopType: 'GATE', structure: 'GATE', quantity: 1, attack: 0,
+      hp: index === 0 ? city.wall_hp : city.gate_hp || city.wall_hp,
+      defense: layout.defense,
+    })) : [];
+    return [...gates, ...towers.map((tower, index) => ({ ...tower, ...fort.towers[index] })), { ...centre, ...fort.keep }];
+  }
   const walls = city.wall_hp ? wallLine(rules, layout.segments, layout.x_percent, city.wall_hp, city.gate_hp ?? city.wall_hp, layout.defense) : [];
   return [...walls, ...towers, centre];
 }

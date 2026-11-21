@@ -1,7 +1,9 @@
 import { clamp, distance, hashString, nextRandom, stepToward } from './math';
-import { terrainBlocked, terrainCrossing, terrainSpeed } from './terrain';
+import { isCzSiegeTerrain } from './cz-siege';
+import { marchToward, terrainBlocked, terrainCrossing, terrainSpeed } from './terrain';
 import { counterPermille, profileOf } from './rules';
 import { chooseOrders } from './ai';
+import { formationDestinations } from './formation';
 import { aimPoint, isBarrier, route, settle } from './walls';
 import type {
   BattleEvent, BattleOutcome, BattleSetup, BattleState, Command, HeroOutcome, OwnerOutcome, Side, SideOutcome, Squad, SquadSetup, UnitOutcome,
@@ -79,9 +81,11 @@ function cast(state: BattleState, hero: Squad, index: number, x: number, y: numb
 export function createBattle(setup: BattleSetup): BattleState {
   const { rules } = setup;
   const squads: Squad[] = [];
-  const front = Math.floor(rules.width * 15 / 100);
-  deploy(squads, rules, 0, setup.attacker, (profile) => front - (profile.range > 100 ? 120 : 0));
-  deploy(squads, rules, 1, setup.defender, (profile) => rules.width - front + (profile.range > 100 ? 120 : 0));
+  const czSiege = isCzSiegeTerrain(rules.terrain);
+  const front = Math.floor(rules.width * (czSiege ? .095 : .15));
+  const rear = czSiege ? Math.floor(rules.width * .025) : 120;
+  deploy(squads, rules, 0, setup.attacker, (profile) => front - (profile.range > 100 ? rear : 0));
+  deploy(squads, rules, 1, setup.defender, (profile) => rules.width - front + (profile.range > 100 ? rear : 0));
   const state: BattleState = { tick: 0, rng: hashString(setup.seed), squads, result: null, rules };
   settleResult(state);
   return state;
@@ -91,6 +95,8 @@ export function createBattle(setup: BattleSetup): BattleState {
 function deploy(squads: Squad[], rules: BattleSetup['rules'], side: Side, entries: SquadSetup[], lineX: (profile: ReturnType<typeof profileOf>) => number): number[] {
   const valid = entries.filter((entry) => entry && entry.quantity > 0 && entry.hp > 0 && Number.isFinite(entry.quantity) && Number.isFinite(entry.hp));
   const lined = valid.filter((entry) => !Number.isFinite(entry.x) || !Number.isFinite(entry.y));
+  const [top, spread] = rules.terrain === 'cz-highlands' ? [.391, .102]
+    : isCzSiegeTerrain(rules.terrain) ? [.438, .102] : [0, 1];
   const ids: number[] = [];
   valid.forEach((entry) => {
     const profile = profileOf(rules, entry.troopType);
@@ -112,7 +118,8 @@ function deploy(squads: Squad[], rules: BattleSetup['rules'], side: Side, entrie
       defense: Math.floor(entry.defense),
       hpPool: quantity * Math.floor(entry.hp),
       x: placed ? clamp(Math.floor(entry.x!), 0, rules.width) : clamp(lineX(profile), 0, rules.width),
-      y: placed ? clamp(Math.floor(entry.y!), 0, rules.height) : Math.floor((rules.height * (index + 1)) / (lined.length + 1)),
+      y: placed ? clamp(Math.floor(entry.y!), 0, rules.height)
+        : Math.floor(top * rules.height + rules.height * spread * (index + 1) / (lined.length + 1)),
       cooldown: 0,
       order: { type: 'IDLE' },
       escaped: false,
@@ -147,7 +154,8 @@ export function applyCommand(state: BattleState, command: Command): BattleEvent 
   if (command.type === 'JOIN') {
     // Late arrivals march in at their own side's edge.
     if (!Array.isArray(command.squads) || (command.side !== 0 && command.side !== 1)) return null;
-    const edge = command.side === 0 ? 40 : rules.width - 40;
+    const inset = isCzSiegeTerrain(rules.terrain) ? Math.floor(rules.width * .05) : 40;
+    const edge = command.side === 0 ? inset : rules.width - inset;
     const squads = command.squads.map((entry) => ({ ...entry, owner: command.owner, x: undefined, y: undefined, structure: undefined, span: undefined }));
     const ids = deploy(state.squads, rules, command.side, squads, () => edge);
     return ids.length ? { type: 'JOINED', side: command.side, owner: command.owner ?? null, squadIds: ids } : null;
@@ -163,17 +171,21 @@ export function applyCommand(state: BattleState, command: Command): BattleEvent 
     if (command.squadIds.length !== 1 || !obeys(hero, command) || !Number.isInteger(command.skill)) return null;
     return cast(state, hero, command.skill, command.x, command.y);
   }
+  if (command.type === 'MOVE' || command.type === 'ADVANCE') {
+    if (!Number.isFinite(command.x) || !Number.isFinite(command.y)) return null;
+    const x = clamp(Math.floor(command.x), 0, rules.width);
+    const y = clamp(Math.floor(command.y), 0, rules.height);
+    if (terrainBlocked(rules, x, y)) return null;
+    const squads = [...new Set(command.squadIds)].map(id => state.squads[id])
+      .filter(squad => obeys(squad, command) && isActive(squad));
+    const slots = command.formation && formationDestinations(state, squads, { x, y }, command.type === 'ADVANCE');
+    for (const squad of squads) squad.order = { type: command.type, ...(slots?.get(squad.id) ?? { x, y }) };
+    return null;
+  }
   for (const id of command.squadIds) {
     const squad = state.squads[id];
     if (!obeys(squad, command) || !isActive(squad)) continue;
     switch (command.type) {
-      case 'MOVE': {
-        if (!Number.isFinite(command.x) || !Number.isFinite(command.y)) break;
-        const x = clamp(Math.floor(command.x), 0, rules.width);
-        const y = clamp(Math.floor(command.y), 0, rules.height);
-        if (!terrainBlocked(rules, x, y)) squad.order = { type: 'MOVE', x, y };
-        break;
-      }
       case 'ATTACK': {
         const target = state.squads[command.targetId];
         if (target && target.side !== squad.side && isActive(target)) squad.order = { type: 'ATTACK', targetId: target.id };
@@ -193,15 +205,15 @@ export function applyCommand(state: BattleState, command: Command): BattleEvent 
   return null;
 }
 
-function nearestEnemy(state: BattleState, squad: Squad, within: number): Squad | null {
+function nearestEnemy(state: BattleState, squad: Squad, within: number, requireClearMelee = false): Squad | null {
   let best: Squad | null = null;
   let bestDistance = within + 1;
   for (const other of state.squads) {
     // Nobody goes for a wall unprompted: it is broken on the way somewhere, or when ordered.
     if (other.side === squad.side || !isActive(other) || isBarrier(other)) continue;
-    const aim = aimPoint(other, squad.x, squad.y);
+    const aim = aimPoint(other, squad.x, squad.y, state.rules);
     const d = distance(squad.x, squad.y, aim.x, aim.y);
-    if (d < bestDistance) {
+    if (d < bestDistance && (!requireClearMelee || !terrainCrossing(state.rules, squad, aim))) {
       best = other;
       bestDistance = d;
     }
@@ -246,28 +258,33 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     if (squad.order.type === 'RETREAT') {
       const edge = squad.side === 0 ? 0 : rules.width;
       const way = route(state, squad, edge, squad.y);
-      moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, speed) });
+      moves.push({ squad, ...marchToward(rules, squad, way, speed) });
       continue;
     }
-    if (squad.order.type === 'MOVE') {
+    // Advance only engages enemies already in reach, then resumes the original route.
+    const advancing = squad.order.type === 'ADVANCE';
+    const localTarget = advancing
+      ? nearestEnemy(state, squad, profile.range, Boolean(rules.terrain && profile.range <= rules.closeQuartersRange))
+      : null;
+    if (squad.order.type === 'MOVE' || (squad.order.type === 'ADVANCE' && !localTarget)) {
       const way = route(state, squad, squad.order.x, squad.order.y);
-      const next = stepToward(squad.x, squad.y, way.x, way.y, speed);
+      const next = marchToward(rules, squad, way, speed);
       moves.push({ squad, ...next });
       if (next.x === squad.order.x && next.y === squad.order.y) squad.order = { type: 'IDLE' };
       continue;
     }
 
-    let target: Squad | null = null;
+    let target: Squad | null = localTarget;
     if (squad.order.type === 'ATTACK') {
       const ordered = state.squads[squad.order.targetId];
       if (ordered && isActive(ordered)) target = ordered;
       else squad.order = { type: 'IDLE' };
     }
-    const holding = squad.order.type === 'HOLD';
+    const holding = advancing || squad.order.type === 'HOLD';
     if (!target) target = nearestEnemy(state, squad, holding ? profile.range : Math.max(rules.aggroRadius, profile.range));
     if (!target) continue;
 
-    const aim = aimPoint(target, squad.x, squad.y);
+    const aim = aimPoint(target, squad.x, squad.y, state.rules);
     let gap = distance(squad.x, squad.y, aim.x, aim.y);
     const blockedMelee = rules.terrain && profile.range <= rules.closeQuartersRange && terrainCrossing(rules, squad, aim);
     if (gap > profile.range || blockedMelee) {
@@ -280,7 +297,7 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
         gap = distance(squad.x, squad.y, breach.x, breach.y);
       } else {
         const direct = way.x === aim.x && way.y === aim.y;
-        moves.push({ squad, ...stepToward(squad.x, squad.y, way.x, way.y, direct ? Math.min(speed, gap - profile.range) : speed) });
+        moves.push({ squad, ...marchToward(rules, squad, way, direct ? Math.min(speed, gap - profile.range) : speed) });
         continue;
       }
     }
@@ -342,7 +359,7 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     strike.to.hpPool = Math.max(0, strike.to.hpPool - strike.damage);
     const killed = had - headCount(strike.to);
     if (killed > 0 && !strike.to.structure && !strike.to.heroId) {
-      strike.from.killed = { ...(strike.from.killed ?? {}), [strike.to.code]: (strike.from.killed?.[strike.to.code] ?? 0) + killed };
+      strike.from.killed = { ...strike.from.killed, [strike.to.code]: (strike.from.killed?.[strike.to.code] ?? 0) + killed };
     }
     events.push({ type: 'STRIKE', from: strike.from.id, to: strike.to.id, damage: strike.damage, killed });
   }
@@ -382,7 +399,7 @@ export function stateHash(state: BattleState): string {
   const parts = [state.tick, state.rng, state.result ?? '-', (state.commanders ?? []).join(',')];
   if (state.rules.terrain) parts.push(state.rules.terrain);
   for (const s of state.squads) {
-    const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
+    const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ADVANCE' ? `V${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
     const buffs = (s.buffs ?? []).map((buff) => `${buff.code}/${buff.attackPermille}/${buff.defensePermille}/${buff.until}`).join(',');
     const skills = (s.skills ?? []).map((skill) => skill.cooldown).join(',');
     parts.push(`${s.id}:${s.hpPool}:${s.x}:${s.y}:${s.cooldown}:${order}:${s.escaped ? 1 : 0}:${buffs}:${s.mp ?? ''}:${skills}`);

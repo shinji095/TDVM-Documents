@@ -9,3 +9,6 @@ apps/web-game/tools/blender/vendor/
 
 # Reproducible local art staging and render checkpoints
 .art-cache/
+
+# Raw image-generation outputs (sources for committed .webp art)
+generated_images/

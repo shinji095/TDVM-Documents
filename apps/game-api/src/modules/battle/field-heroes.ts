@@ -5,8 +5,8 @@ import { heroAttributes, heroSkill, heroSkillList, skillEffect, skillMp, type He
 export function fieldHeroRules(config: any) {
   const field = config?.combat?.field ?? {};
   return {
-    hero: { guard: 20, hp_scale: 1, attack_base: 15, attack_per_power: 0.4, defense_base: 5, defense_per_physique: 0.25, ...(field.hero ?? {}) },
-    skills: { scale: 3, max_permille: 800, duration_seconds: 15, cooldown_seconds: 30, radius: 250, ...(field.skills ?? {}) },
+    hero: { guard: 20, hp_scale: 1, attack_base: 15, attack_per_power: 0.4, defense_base: 5, defense_per_physique: 0.25, ...field.hero },
+    skills: { scale: 3, max_permille: 800, duration_seconds: 15, cooldown_seconds: 30, radius: 250, ...field.skills },
   };
 }
 

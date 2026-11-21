@@ -112,7 +112,7 @@ export class BattleSession implements BattleDriver {
     }
     // Past the server's deadline it has already finished the fight itself.
     if (!this.state.result && Date.now() > this.deadlineAt + 2000) void this.resync();
-    return Math.min(1, ((now - this.startedAt) % this.tickMs) / this.tickMs);
+    return this.state.result ? 1 : Math.min(1, ((now - this.startedAt) % this.tickMs) / this.tickMs);
   }
 
   private async flush() {

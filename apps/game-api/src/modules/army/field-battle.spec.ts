@@ -69,7 +69,7 @@ describe('opening', () => {
 describe('checkpoints', () => {
   const orders = [
     { tick: 0, type: 'ATTACK', squadIds: [1], targetId: 3 },
-    { tick: 12, type: 'MOVE', squadIds: [0], x: 800, y: 500 },
+    { tick: 12, type: 'MOVE', squadIds: [0, 1], x: 800, y: 500, formation: true },
   ];
 
   it('reaches the state the client reached with the same commands', async () => {
@@ -77,7 +77,7 @@ describe('checkpoints', () => {
     const checkpoint = await service.advance(row(), orders, 50, after(5));
     const client = createBattle(setup());
     while (client.tick < 50) {
-      step(client, orders.filter((order) => order.tick === client.tick).map(({ tick, ...order }) => ({ side: 0, ...order }) as any), [DEFENDER]);
+      step(client, orders.filter((order) => order.tick === client.tick).map(({ tick: _tick, ...order }) => ({ side: 0, ...order }) as any), [DEFENDER]);
     }
     expect(checkpoint.tick).toBe(50);
     expect(checkpoint.hash).toBe(stateHash(client));

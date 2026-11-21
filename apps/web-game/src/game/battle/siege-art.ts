@@ -1,14 +1,29 @@
-import { isActive, type Squad } from '@tdvm/battle-engine';
+import { SiegeDepth } from './siege-depth';
+import { CZ_HIGHLANDS_LANDMARKS, aimPoint, isActive, profileOf, type BattleRules, type Squad } from '@tdvm/battle-engine';
 
 type Box = { left: number; top: number; width: number; height: number };
 type Piece = 'tower' | 'keep' | 'gate' | 'wall' | 'tower-ruins' | 'keep-ruins';
 
+// Pixel-aligned regions of the integrated fortress painting, in map thousandths.
+// The standing and demolished plates share these bounds and the same camera.
+const HIGHLAND_BUILDINGS = CZ_HIGHLANDS_LANDMARKS;
+
 export class SiegeArt {
+  readonly depth?: SiegeDepth;
   private readonly sprites = new Map<Piece, HTMLImageElement>();
+  private readonly collapseAt = new Map<number, number>();
   private impacts: Array<{ x: number; y: number; born: number; breach: boolean }> = [];
   private readonly motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  readonly demolished?: HTMLImageElement;
+  private readonly highlands: boolean;
 
-  constructor() {
+  constructor(private readonly rules: BattleRules) {
+    this.highlands = rules.terrain === 'cz-highlands';
+    if (this.highlands) {
+      this.depth = new SiegeDepth(rules);
+      this.demolished = new Image();
+      this.demolished.src = '/assets/battle/roman/cz-highlands-demolished.webp';
+    }
     const pieces: Piece[] = ['tower', 'keep', 'gate', 'wall', 'tower-ruins', 'keep-ruins'];
     for (const piece of pieces) {
       const image = new Image();
@@ -23,18 +38,46 @@ export class SiegeArt {
   }
 
   buildingBox(squad: Squad, x: number, y: number, ratio: number, scale: number): Box {
+    if (this.highlands) {
+      const region = this.highlandRegion(squad);
+      const hit = region.hit;
+      const sx = this.rules.width * scale / 1000;
+      const sy = this.rules.height * scale / 1000;
+      return { left: x + (hit.left - region.x) * sx, top: y + (hit.top - region.y) * sy,
+        width: (hit.right - hit.left) * sx, height: (hit.bottom - hit.top) * sy };
+    }
     const keep = squad.structure === 'CENTER';
-    const width = Math.max((keep ? 43 : 31) * ratio, (keep ? 214 : 122) * scale);
+    const footprint = keep ? 214 : 122;
+    const width = Math.max((keep ? 43 : 31) * ratio, footprint * scale);
     const height = width * (keep ? 0.9 : 1.65);
     return { left: x - width / 2, top: y - height * 0.78, width, height };
   }
 
+  combatPoint(squad: Squad, opponent: Squad, firing: boolean, rules: BattleRules) {
+    const box = this.buildingBox(squad, squad.x, squad.y, 1, 1);
+    if (!firing && this.highlands && rules.siegeFootprints) {
+      const face = aimPoint(squad, opponent.x, opponent.y, rules);
+      const ranged = profileOf(rules, opponent.troopType).range > rules.closeQuartersRange;
+      return { x: face.x, y: face.y - box.height * (ranged ? .22 : .06) };
+    }
+    return { x: box.left + box.width * (.5 + Math.sign(opponent.x - squad.x) * (firing ? .16 : .32)),
+      y: box.top + box.height * (firing ? .22 : .65) };
+  }
+
+  collapse(squad: Squad, at: number, breach: boolean) {
+    this.collapseAt.set(squad.id, at);
+    this.impact(squad.x, squad.y, at, breach);
+  }
+
   drawBuilding(c: CanvasRenderingContext2D, squad: Squad, box: Box) {
+    // These buildings are painted into the terrain with matching perspective,
+    // masonry and shadows. The simulation still owns their targets and health.
+    if (this.highlands) return true;
     const keep = squad.structure === 'CENTER';
-    const image = this.image(keep ? isActive(squad) ? 'keep' : 'keep-ruins'
-      : isActive(squad) ? 'tower' : 'tower-ruins');
+    const standing = isActive(squad) || performance.now() < (this.collapseAt.get(squad.id) ?? 0);
+    const image = this.image(keep ? standing ? 'keep' : 'keep-ruins'
+      : standing ? 'tower' : 'tower-ruins');
     if (!image) return false;
-    const standing = isActive(squad);
     const baseX = box.left + box.width / 2;
     const baseY = box.top + box.height * 0.79;
     const radius = box.width * (standing ? 0.78 : 0.42);
@@ -53,6 +96,47 @@ export class SiegeArt {
     if (standing) c.drawImage(image, box.left, box.top, box.width, box.height);
     else c.drawImage(image, box.left, box.top + box.height * 0.48, box.width, box.height * 0.52);
     return true;
+  }
+
+  private highlandRegion(squad: Squad) {
+    const keep = squad.structure === 'CENTER';
+    return HIGHLAND_BUILDINGS.filter(region => region.keep === keep).reduce((best, region) => {
+      const distance = (r: typeof region) => Math.hypot(squad.x - r.x * this.rules.width / 1000,
+        squad.y - r.y * this.rules.height / 1000);
+      return distance(region) < distance(best) ? region : best;
+    });
+  }
+
+  syncDepth(squads: readonly Squad[], now: number, paintingReady: boolean) {
+    if (!this.depth) return;
+    const hidden: number[] = [];
+    const ruinsReady = !!this.demolished?.complete && !!this.demolished.naturalWidth;
+    if (ruinsReady) {
+      for (const squad of squads) {
+        if ((squad.structure === 'TOWER' || squad.structure === 'CENTER') && !isActive(squad) && now >= (this.collapseAt.get(squad.id) ?? 0)) {
+          hidden.push(HIGHLAND_BUILDINGS.indexOf(this.highlandRegion(squad)));
+        }
+      }
+    }
+    this.depth.enabled = paintingReady;
+    this.depth.setRuins(hidden);
+  }
+
+  drawTerrainDamage(c: CanvasRenderingContext2D, squads: readonly Squad[],
+    view: { offsetX: number; offsetY: number; scale: number }) {
+    const image = this.demolished;
+    if (!this.highlands || !image?.complete || !image.naturalWidth) return;
+    const sx = this.rules.width * view.scale / 1000;
+    const sy = this.rules.height * view.scale / 1000;
+    for (const squad of squads) {
+      if (isActive(squad) || performance.now() < (this.collapseAt.get(squad.id) ?? 0) || (squad.structure !== 'CENTER' && squad.structure !== 'TOWER')) continue;
+      const region = this.highlandRegion(squad);
+      c.drawImage(image,
+        region.left * image.naturalWidth / 1000, region.top * image.naturalHeight / 1000,
+        (region.right - region.left) * image.naturalWidth / 1000, (region.bottom - region.top) * image.naturalHeight / 1000,
+        view.offsetX + region.left * sx, view.offsetY + region.top * sy,
+        (region.right - region.left) * sx, (region.bottom - region.top) * sy);
+    }
   }
 
   drawBarrier(c: CanvasRenderingContext2D, squad: Squad, box: Box, ratio: number, fieldTop: number) {

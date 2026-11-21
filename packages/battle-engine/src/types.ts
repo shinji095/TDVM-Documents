@@ -16,6 +16,8 @@ export interface TroopProfile {
 
 export interface BattleRules {
   terrain?: EncounterTerrain;
+  /** New CZ battles use the painted base of a fort as its melee perimeter. */
+  siegeFootprints?: true;
   ticksPerSecond: number;
   /** The battle ends here with the defender holding the field. */
   maxTicks: number;
@@ -121,6 +123,7 @@ export type Order =
   | { type: 'IDLE' }
   | { type: 'HOLD' }
   | { type: 'MOVE'; x: number; y: number }
+  | { type: 'ADVANCE'; x: number; y: number }
   | { type: 'ATTACK'; targetId: number }
   | { type: 'RETREAT' };
 
@@ -190,7 +193,8 @@ export interface BattleState {
  * a player taking or giving up command of their own army.
  */
 export type Command = { side: Side; squadIds: number[]; owner?: string } & (
-  | { type: 'MOVE'; x: number; y: number }
+  | { type: 'MOVE'; x: number; y: number; formation?: true }
+  | { type: 'ADVANCE'; x: number; y: number; formation?: true }
   | { type: 'ATTACK'; targetId: number }
   | { type: 'HOLD' }
   | { type: 'STOP' }

@@ -203,3 +203,24 @@ describe('closing in', () => {
     expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(41.1);
   });
 });
+
+describe('advance orders', () => {
+  it('engages in range without discarding the destination and resumes after the enemy falls', () => {
+    const state = createBattle(setup(
+      [{ ...foot(50), x: 400, y: 400, attack: 1000 }],
+      [{ ...foot(1), x: 410, y: 400 }, { ...foot(1), x: 1800, y: 1100 }],
+    ));
+    const squad = state.squads[0];
+    const destination = { x: 560, y: 400 };
+    const events = step(state, [{ side: ATTACKER, squadIds: [0], type: 'ADVANCE', ...destination }]);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'STRIKE', from: 0, to: 1 }));
+    expect(squad).toMatchObject({ x: 400, order: { type: 'ADVANCE', ...destination } });
+    const replay = JSON.parse(JSON.stringify(state)) as typeof state;
+    for (let tick = 0; tick < 100 && squad.order.type !== 'IDLE'; tick++) {
+      step(state);
+      step(replay);
+    }
+    expect(squad).toMatchObject({ ...destination, order: { type: 'IDLE' } });
+    expect(stateHash(replay)).toBe(stateHash(state));
+  });
+});

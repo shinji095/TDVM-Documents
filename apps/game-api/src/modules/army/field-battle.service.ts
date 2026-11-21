@@ -7,11 +7,11 @@ import { PrismaService } from '../../database/prisma.service';
 
 const MAX_COMMANDS_PER_REQUEST = 400;
 const MAX_SQUADS_PER_COMMAND = 64;
-const COMMAND_TYPES = new Set(['MOVE', 'ATTACK', 'HOLD', 'STOP', 'RETREAT', 'CAST']);
+const COMMAND_TYPES = new Set(['MOVE', 'ADVANCE', 'ATTACK', 'HOLD', 'STOP', 'RETREAT', 'CAST']);
 
 /** How battles by hand are offered. Off unless the game config turns it on. */
 export function fieldSettings(config: any): { enabled: boolean; choice_seconds: number; grace_seconds: number } {
-  return { enabled: false, choice_seconds: 30, grace_seconds: 20, ...(config?.combat?.field ?? {}) };
+  return { enabled: false, choice_seconds: 30, grace_seconds: 20, ...config?.combat?.field };
 }
 
 /** Until when a march that has arrived waits for its player to choose. */
@@ -117,7 +117,9 @@ export class FieldBattleService {
       if (!COMMAND_TYPES.has(entry.type) || !Array.isArray(entry.squadIds) || entry.squadIds.length > MAX_SQUADS_PER_COMMAND) throw new BadRequestException('Lệnh không hợp lệ');
       const squadIds = entry.squadIds.filter((id: unknown) => Number.isInteger(id));
       const base = { side: ATTACKER, squadIds };
-      if (entry.type === 'MOVE') commands.push({ tick, command: { ...base, type: 'MOVE', x: Number(entry.x), y: Number(entry.y) } });
+      if (entry.type === 'MOVE' || entry.type === 'ADVANCE') commands.push({ tick, command: {
+        ...base, type: entry.type, x: Number(entry.x), y: Number(entry.y), ...(entry.formation === true ? { formation: true } : {}),
+      } });
       else if (entry.type === 'CAST') commands.push({ tick, command: { ...base, squadIds: squadIds.slice(0, 1), type: 'CAST', skill: Number(entry.skill), x: Number(entry.x), y: Number(entry.y) } });
       else if (entry.type === 'ATTACK') commands.push({ tick, command: { ...base, type: 'ATTACK', targetId: Number(entry.targetId) } });
       else commands.push({ tick, command: { ...base, type: entry.type } });

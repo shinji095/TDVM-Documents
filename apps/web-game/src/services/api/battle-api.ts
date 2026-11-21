@@ -24,8 +24,9 @@ export interface FieldBattle {
 /** An order as it goes over the wire: the side is always the player's own. */
 export interface WireCommand {
   tick: number;
-  type: 'MOVE' | 'ATTACK' | 'HOLD' | 'STOP' | 'RETREAT' | 'CAST';
+  type: 'MOVE' | 'ADVANCE' | 'ATTACK' | 'HOLD' | 'STOP' | 'RETREAT' | 'CAST';
   squadIds: number[];
+  formation?: true;
   /** For CAST: which of the hero's skills. */
   skill?: number;
   x?: number;

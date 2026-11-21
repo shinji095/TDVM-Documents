@@ -8,7 +8,7 @@ const LINE = 1400;
 const rules = { ...DEFAULT_RULES, maxTicks: 6000 };
 
 /** Five stretches across the whole field at x 1400, the middle one the gate. */
-function wall(hp = 50000, gateHp = 20000, fallen: number[] = []): SquadSetup[] {
+function wall(hp = 50000, gateHp = 20000): SquadSetup[] {
   return [0, 1, 2, 3, 4].map((index) => ({
     code: index === 2 ? 'GATE' : 'WALL', troopType: index === 2 ? 'GATE' : 'WALL', structure: index === 2 ? 'GATE' : 'WALL',
     quantity: 1, hp: index === 2 ? gateHp : hp, attack: 0, defense: 60, x: LINE, y: 120 + index * 240, span: 120,

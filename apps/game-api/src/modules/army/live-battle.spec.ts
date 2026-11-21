@@ -59,6 +59,19 @@ describe('a live war battle', () => {
     expect(battle.log.map((entry) => entry.command.type)).toEqual(['COMMAND', 'HOLD', 'ATTACK']);
   });
 
+  it('broadcasts the formation flag with an advance for the authorized march', async () => {
+    const { service, battle, member, sent } = fixture();
+    const player = member('p1');
+    service.watch(player, 'b1');
+    service.order(player, battle, { type: 'ADVANCE', squadIds: [0, 1], x: 700, y: 400, formation: true });
+    await service.advance(battle, OPENED + 500);
+    const frame = sent.p1.find(message => message.t === 'frame');
+    expect(frame.commands.map((entry: TimedCommand) => entry.command)).toContainEqual(expect.objectContaining({
+      type: 'ADVANCE', owner: 'm-a', formation: true, x: 700, y: 400,
+    }));
+    expect(battle.state.squads[1].order.type).not.toBe('ADVANCE');
+  });
+
   it('lets a player command only their own army, on their own side', async () => {
     const { service, battle, member } = fixture();
     const p1 = member('p1');

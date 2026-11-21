@@ -14,7 +14,7 @@ import { liveSettings } from './live-war';
 
 const LOOP_MS = 100;
 const HOUSEKEEPING_MS = 2000;
-const ORDER_TYPES = new Set(['MOVE', 'ATTACK', 'HOLD', 'STOP', 'RETREAT', 'CAST']);
+const ORDER_TYPES = new Set(['MOVE', 'ADVANCE', 'ATTACK', 'HOLD', 'STOP', 'RETREAT', 'CAST']);
 const MAX_SQUADS_PER_ORDER = 64;
 
 interface Member {
@@ -461,7 +461,9 @@ export class LiveBattleService implements OnApplicationBootstrap, OnModuleDestro
     const squadIds = raw.squadIds.filter((id: unknown) => Number.isInteger(id)).slice(0, MAX_SQUADS_PER_ORDER);
     const base = { side: member.side, owner, squadIds };
     let command: Command;
-    if (raw.type === 'MOVE') command = { ...base, type: 'MOVE', x: Number(raw.x), y: Number(raw.y) };
+    if (raw.type === 'MOVE' || raw.type === 'ADVANCE') command = {
+      ...base, type: raw.type, x: Number(raw.x), y: Number(raw.y), ...(raw.formation === true ? { formation: true } : {}),
+    };
     else if (raw.type === 'ATTACK') command = { ...base, type: 'ATTACK', targetId: Number(raw.targetId) };
     else if (raw.type === 'CAST') command = { ...base, squadIds: squadIds.slice(0, 1), type: 'CAST', skill: Number(raw.skill), x: Number(raw.x), y: Number(raw.y) };
     else command = { ...base, type: raw.type };

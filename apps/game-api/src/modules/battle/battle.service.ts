@@ -180,7 +180,7 @@ export class BattleService {
     const squads = (army: { units: any[] }) => this.squads(army, gameConfig);
     const rules = rulesFromConfig(gameConfig);
     const definition = npcDefinition(gameConfig, npcEnemy.code);
-    rules.terrain = definition?.kind === 'LAIR' ? 'boss' : definition?.kind === 'REGION' ? 'hunt' : 'camp';
+    rules.terrain = definition?.kind === 'LAIR' ? 'boss-river' : definition?.kind === 'REGION' ? 'hunt' : 'camp';
     const heroSquads = leaders.map(({ hero, vitals }) => heroSquad(gameConfig, hero, vitals, rules.ticksPerSecond));
     const civilizationCode = city.player.civilization?.code;
     const attacker = [...squads(attackerArmy), ...heroSquads].map(squad => ({ ...squad, civilizationCode }));

@@ -1,14 +1,14 @@
-import { ATTACKER, headCount, isActive, type Side, type Squad } from '@tdvm/battle-engine';
+import { BattleGround, type GroundSample } from './battle-ground';
+import { drawCastShadow, drawGroundedFrame, groundedFrame, FRAME_WIDTH, FRAME_HEIGHT, type GroundedFrame } from './battle-frames';
+import type { SiegeDepth } from './siege-depth';
+import { MarchTrail, rankPosition } from './march-formation';
+import { ATTACKER, headCount, isActive, type BattleRules, type Side, type Squad } from '@tdvm/battle-engine';
+import { attackMotion, BATTLE_MOTION, hitMotion, locomotionPhase, battlePose, plantedStep, smoothStep } from './battle-motion';
 
 const ASSETS = '/assets/battle';
-const FRAME_WIDTH = 144;
-const FRAME_HEIGHT = 124;
 const PIVOT_X = 64;
-const PIVOT_Y = 116;
 const RUN_FRAMES = 6;
 const STRIKE_FRAME = RUN_FRAMES + 1;
-const POSE_BLEND_MS = 90;
-const TURN_MS = 155;
 const UNITS = {
   FOOT: { row: 0, size: 1, family: 'regular', stride: 43, runFrames: 6, contact: 95, recoil: 165, reset: 270, end: 390 },
   ARCHER: { row: 1, size: 1, family: 'regular', stride: 43, runFrames: 6, contact: 245, recoil: 245, reset: 365, end: 515 },
@@ -21,6 +21,17 @@ const UNITS = {
 } as const;
 export type BattleArtCivilization = 'roman' | 'egypt' | 'persia' | 'zhongguo';
 type OtherCivilization = Exclude<BattleArtCivilization, 'roman'>;
+type UnitArt = {
+  row: number;
+  size: number;
+  family: 'regular' | 'extended' | 'special' | 'civilization' | 'hero' | 'sequence';
+  stride: number;
+  runFrames: number;
+  contact: number;
+  recoil: number;
+  reset: number;
+  end: number;
+};
 
 export function battleCivilization(code?: string): BattleArtCivilization {
   const value = code?.toLowerCase();
@@ -28,13 +39,13 @@ export function battleCivilization(code?: string): BattleArtCivilization {
 }
 
 function civilizationUnit(
-  base: (typeof UNITS)[keyof typeof UNITS],
+  base: UnitArt,
   row: number,
   size: number = base.size,
   contact: number = base.contact,
   recoil: number = base.recoil,
-) {
-  return { ...base, row, size, contact, recoil, family: 'civilization', runFrames: 2 } as const;
+): UnitArt {
+  return { ...base, row, size, contact, recoil, family: 'civilization', runFrames: 2 };
 }
 
 const BASIC_CIVILIZATION_UNITS = {
@@ -43,7 +54,20 @@ const BASIC_CIVILIZATION_UNITS = {
   ARCHER: civilizationUnit(UNITS.ARCHER, 2),
   CAVALRY: civilizationUnit(UNITS.CAVALRY, 3),
 };
-const HERO_UNITS = [civilizationUnit(UNITS.CAVALRY, 0, 1.55), civilizationUnit(UNITS.CAVALRY, 1, 1.55)] as const;
+export const BATTLE_HERO_IDENTITIES = {
+  roman: { row: 0, color: '#bc5949', label: 'La Mã' },
+  egypt: { row: 1, color: '#45b5bf', label: 'Ai Cập' },
+  persia: { row: 2, color: '#b889d1', label: 'Ba Tư' },
+  zhongguo: { row: 3, color: '#7bbd90', label: 'Trung Hoa' },
+} as const;
+const HERO_UNITS = Object.fromEntries(Object.entries(BATTLE_HERO_IDENTITIES).map(([civilization, identity]) => [
+  civilization, { ...UNITS.CAVALRY, row: identity.row, size: 1.55, family: 'hero',
+    contact: 190, recoil: 265, reset: 440, end: 550 },
+])) as Record<BattleArtCivilization, UnitArt>;
+const INFANTRY_UNITS = Object.fromEntries(Object.entries(BATTLE_HERO_IDENTITIES).map(([civilization, identity]) => [
+  civilization, { ...UNITS.FOOT, row: identity.row, family: 'sequence', runFrames: 4,
+    contact: 155, recoil: 230, reset: 375, end: 475 },
+])) as Record<BattleArtCivilization, UnitArt>;
 const HERO_RANK = [[0, 0]] as const;
 const ANIMALS = [
   civilizationUnit(UNITS.FOOT, 0, 0.86),
@@ -56,7 +80,7 @@ const BANDITS = [
   civilizationUnit(UNITS.CAVALRY, 2),
 ] as const;
 const NPC_LEADERS = [
-  civilizationUnit(UNITS.CAVALRY, 0, 1.55),
+  { ...civilizationUnit(UNITS.CAVALRY, 0, 1.55, 190, 285), reset: 390, end: 540 },
   civilizationUnit(UNITS.FOOT, 1, 1.3),
   civilizationUnit(UNITS.FOOT, 2, 1.3),
 ] as const;
@@ -120,8 +144,6 @@ const RANK_METALS = [
   { numeral: 'IV', color: '#fff0b0' },
   { numeral: 'V', color: '#ffc27a' },
 ] as const;
-const FRIENDLY_GROUND = '#64da65';
-const ENEMY_GROUND = '#f65d50';
 const IMPERIAL_GLOW = '#f0ba3a';
 
 export function isImperialTroop(code: string) {
@@ -141,7 +163,6 @@ export function battleTroopRank(code: string) {
   return { index, ...RANK_METALS[index] };
 }
 
-type UnitArt = (typeof UNITS)[keyof typeof UNITS] | ReturnType<typeof civilizationUnit>;
 type SquadArt = { unit: UnitArt; atlas: HTMLImageElement };
 type Point = { x: number; y: number };
 type Palette = { fill: string; edge: string; text: string };
@@ -151,30 +172,44 @@ type Soldier = Point & {
   squadId: number;
   art: SquadArt;
   side: Side;
-  frame: number;
+  phase: number;
+  support?: ReturnType<typeof plantedStep>;
+  idle: number;
+  surface: GroundSample;
+  pose: GroundedFrame;
+  slash: number;
+  impact: number;
   facing: number;
   lift: number;
   lean: number;
-  previousFrame: number;
-  poseMix: number;
+  width: number;
+  shiftX: number;
+  shiftY: number;
+  gait: number;
+  standard?: BattleArtCivilization;
+  detour?: Point;
   fall: number;
 };
-type Pose = 'idle' | 'run' | 'strike';
 type Formation = {
   facing: number;
   heading: number;
-  center: Point | null;
-  distance: number;
-  pose: Pose;
-  poseSince: number;
+  trail: MarchTrail;
   soldiers: Soldier[];
-  strike?: { born: number; facing: number };
+  strike?: { born: number; facing: number; direction: Point };
   cast?: { born: number; facing: number };
+  hits: Array<{ born: number; x: number; y: number }>;
 };
 
-function ease(progress: number) {
-  const t = Math.min(1, Math.max(0, progress));
-  return t * t * (3 - 2 * t);
+function motionFor(squad: Squad) {
+  if (squad.troopType === 'SIEGE') return BATTLE_MOTION.siege;
+  if (squad.code.includes('ELEPHANT') || squad.code === 'CHARIOT') return BATTLE_MOTION.heavy;
+  if (squad.heroId || squad.troopType === 'CAVALRY' || squad.code === 'MUSLIM_CAVALIER') return BATTLE_MOTION.rider;
+  if (squad.troopType === 'MONSTER' && /WOLF|WOLVES|BOAR|BULLDROME/.test(squad.code)) return BATTLE_MOTION.beast;
+  return BATTLE_MOTION.foot;
+}
+
+function rankLag(index: number, squadId: number) {
+  return index === 0 ? 0 : 12 + ((index * 23 + squadId * 11) % 54);
 }
 
 function loadImage(file: string) {
@@ -187,25 +222,32 @@ function ready(image: HTMLImageElement) {
   return image.complete && image.naturalWidth > 0;
 }
 
+function softStamp(center: string, middle: string, edge: string) {
+  const stamp = document.createElement('canvas');
+  stamp.width = stamp.height = 36;
+  const c = stamp.getContext('2d')!;
+  const shade = c.createRadialGradient(18, 18, 1, 18, 18, 17);
+  shade.addColorStop(0, center);
+  shade.addColorStop(.45, middle);
+  shade.addColorStop(1, edge);
+  c.fillStyle = shade;
+  c.fillRect(0, 0, 36, 36);
+  return stamp;
+}
+
 /** Visual state only. Soldiers are drawn around the squad's interpolated position. */
 export class BattleArt {
   private readonly romanAtlases: Partial<Record<'regular' | 'extended' | 'combat', HTMLImageElement>> = {};
   private readonly specialAtlas: HTMLImageElement;
   private heroAtlas: HTMLImageElement | null = null;
+  private infantryAtlas: HTMLImageElement | null = null;
   private readonly npcAtlases = new Map<string, HTMLImageElement>();
   private readonly civilizationAtlases = new Map<OtherCivilization, HTMLImageElement>();
-  private readonly shadows = [FRIENDLY_GROUND, ENEMY_GROUND].map((glow) => {
-    const shadow = document.createElement('canvas');
-    shadow.width = shadow.height = 64;
-    const context = shadow.getContext('2d')!;
-    const gradient = context.createRadialGradient(32, 32, 2, 32, 32, 31);
-    gradient.addColorStop(0, glow + 'dc');
-    gradient.addColorStop(0.48, glow + 'a6');
-    gradient.addColorStop(1, glow + '00');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 64, 64);
-    return shadow;
-  });
+  private readonly shadowLayer = document.createElement('canvas');
+  private readonly shadows = this.shadowLayer.getContext('2d')!;
+  private readonly contactShadow = softStamp('#252319e8', '#302c218a', '#302c2100');
+  private readonly dustStamp = softStamp('#bfa578', '#b19a72b3', '#b19a7200');
+  private footprints: Array<{ x: number; y: number; born: number; size: number; drift: number; shade: number }> = [];
   private readonly motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private readonly formations = new Map<number, Formation>();
   private fallen: Array<{ soldier: Soldier; born: number }> = [];
@@ -213,7 +255,13 @@ export class BattleArt {
   private badges: Badge[] = [];
   private lastFrame: number | null = null;
 
-  constructor(private readonly civilizations: readonly [BattleArtCivilization, BattleArtCivilization], private readonly npc = false) {
+  constructor(
+    private readonly civilizations: readonly [BattleArtCivilization, BattleArtCivilization],
+    private readonly npc: boolean,
+    private readonly compactScale: boolean,
+    private readonly ground: BattleGround,
+    private readonly depth?: SiegeDepth,
+  ) {
     this.specialAtlas = loadImage('roman/soldiers-special-siege.webp');
   }
 
@@ -226,12 +274,16 @@ export class BattleArt {
     if (squad.structure) return undefined;
     const civilization = battleSquadCivilization(squad, this.civilizations[squad.side]);
     if (squad.heroId) {
-      this.heroAtlas ??= loadImage('zhongguo/mounted-heroes.webp');
-      return { unit: HERO_UNITS[squad.side], atlas: this.heroAtlas };
+      this.heroAtlas ??= loadImage('heroes/commanders-sequence.webp');
+      return { unit: HERO_UNITS[civilization], atlas: this.heroAtlas };
     }
     if (squad.troopType === 'MONSTER' || (this.npc && squad.side !== ATTACKER)) {
       const art = this.npcArt(squad);
       if (art) return art;
+    }
+    if (squad.troopType === 'FOOT' && !['GLADIATOR', 'ANUBIS_GUARD'].includes(squad.code)) {
+      this.infantryAtlas ??= loadImage('heroes/infantry-sequence.webp');
+      return { unit: INFANTRY_UNITS[civilization], atlas: this.infantryAtlas };
     }
     const lookup = (catalog: Readonly<Record<string, UnitArt>>, code: string) =>
       Object.prototype.hasOwnProperty.call(catalog, code) ? catalog[code] : undefined;
@@ -267,7 +319,12 @@ export class BattleArt {
     canvas.width = canvas.height = crop;
     const context = canvas.getContext('2d');
     if (!context) return undefined;
-    const draw = () => context.drawImage(art.atlas, PIVOT_X - crop / 2, art.unit.row * FRAME_HEIGHT + 4, crop, crop, 0, 0, crop, crop);
+    const draw = () => {
+      if (art.unit.family === 'hero' || art.unit.family === 'sequence') {
+        const cellWidth = art.atlas.naturalWidth / 8, cellHeight = art.atlas.naturalHeight / 4;
+        context.drawImage(art.atlas, 0, art.unit.row * cellHeight, cellWidth, cellHeight, 0, 0, crop, crop);
+      } else context.drawImage(art.atlas, PIVOT_X - crop / 2, art.unit.row * FRAME_HEIGHT + 4, crop, crop, 0, 0, crop, crop);
+    };
     if (ready(art.atlas)) draw();
     else art.atlas.addEventListener('load', draw, { once: true });
     return canvas;
@@ -279,7 +336,8 @@ export class BattleArt {
     const { file, row } = troopType === 'MONSTER' ? monsterSprite(code)
       : { file: 'bandits', row: troopType === 'ARCHER' ? 1 : troopType === 'CAVALRY' ? 2 : 0 };
     const catalog = file === 'animals' ? ANIMALS : file === 'leaders' ? NPC_LEADERS : BANDITS;
-    const unit = code === 'BULLDROME' ? { ...catalog[row], size: 1.55 } : catalog[row];
+    const unit = code === 'BULLDROME' ? { ...catalog[row], size: 1.28 }
+      : code === 'WILD_ELEPHANT' ? { ...catalog[row], size: 1.23 } : catalog[row];
     let atlas = this.npcAtlases.get(file);
     if (!atlas) {
       atlas = loadImage(`npc/${file}.webp`);
@@ -296,7 +354,7 @@ export class BattleArt {
     let formation = this.formations.get(squad.id);
     if (!formation) {
       const facing = squad.side === ATTACKER ? 1 : -1;
-      formation = { facing, heading: facing, center: null, distance: 0, pose: 'idle', poseSince: -Infinity, soldiers: [] };
+      formation = { facing, heading: facing, trail: new MarchTrail(facing), soldiers: [], hits: [] };
       this.formations.set(squad.id, formation);
     }
     return formation;
@@ -305,11 +363,12 @@ export class BattleArt {
   strike(squad: Squad, target: Squad, now: number) {
     const sprite = this.artFor(squad);
     if (!sprite) return null;
-    if (squad.heroId) return null;
     const art = sprite.unit;
     const formation = this.formation(squad);
+    const dx = target.x - squad.x, dy = target.y - squad.y;
+    const length = Math.hypot(dx, dy) || 1;
     formation.strike = {
-      born: now,
+      direction: { x: dx / length, y: dy / length }, born: now,
       facing: Math.sign(target.x - squad.x) || formation.facing,
     };
     if ((art.family === 'regular' && !this.combatReady) || this.motion.matches) return null;
@@ -322,80 +381,127 @@ export class BattleArt {
     formation.cast = { born: now, facing: Math.sign(x - hero.x) || formation.facing };
   }
 
-  update(squads: Squad[], previous: ReadonlyMap<number, Point>, now: number, alpha: number) {
+  impact(squad: Squad, from: Squad, now: number) {
+    if (!this.supports(squad) || this.motion.matches) return;
+    const dx = squad.x - from.x;
+    const dy = squad.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const hits = this.formation(squad).hits;
+    hits.push({ born: now, x: dx / length, y: dy / length });
+    hits.sort((a, b) => a.born - b.born);
+    if (hits.length > 24) hits.shift();
+  }
+
+  update(squads: Squad[], previous: ReadonlyMap<number, Point>, now: number, alpha: number, terrain?: BattleRules) {
     this.badges = [];
-    const elapsed = this.lastFrame === null ? 0 : Math.max(0, now - this.lastFrame);
+    const elapsed = this.lastFrame === null ? 0 : Math.min(45, Math.max(0, now - this.lastFrame));
     this.lastFrame = now;
     const reduced = this.motion.matches;
     const visible: Soldier[] = [];
+    this.footprints = reduced ? [] : this.footprints.filter(p => now - p.born < 460);
     for (const squad of squads) {
       const sprite = this.artFor(squad);
       if (!sprite) continue;
       const art = sprite.unit;
+      const motion = motionFor(squad);
+      const heavy = motion === BATTLE_MOTION.heavy;
       const active = isActive(squad);
       const formation = this.formation(squad);
       const heads = active ? headCount(squad) : 0;
       const siege = squad.troopType === 'SIEGE';
+      const ranged = squad.troopType === 'ARCHER' || squad.code === 'MANGUDAI' || siege;
       const mounted = squad.heroId || squad.troopType === 'CAVALRY' || squad.code === 'MUSLIM_CAVALIER';
       const ranks = squad.heroId || NPC_BOSSES.has(squad.code) ? HERO_RANK
-        : siege || art.size >= 1.5 ? SIEGE_RANKS : mounted ? MOUNTED_RANKS : RANKS;
+        : siege || heavy ? SIEGE_RANKS : mounted ? MOUNTED_RANKS : RANKS;
       const count = Math.min(heads, Math.ceil(ranks.length * heads / squad.initialQuantity));
       if (!squad.escaped && !reduced) {
-        for (const soldier of formation.soldiers.slice(count)) this.fallen.push({ soldier, born: now });
+        const born = formation.hits.find(hit => hit.born >= now)?.born ?? now;
+        for (const soldier of formation.soldiers.slice(count)) this.fallen.push({ soldier, born });
       }
       const before = previous.get(squad.id) ?? squad;
       const dx = squad.x - before.x;
       const dy = squad.y - before.y;
+      const standard = squad.heroId ? battleSquadCivilization(squad, this.civilizations[squad.side]) : undefined;
       const hasCombat = art.family !== 'regular' || this.combatReady;
       const strike = formation.strike;
       const cast = formation.cast;
-      const casting = cast && now - cast.born < 650;
+      const casting = cast && now - cast.born < (reduced ? 230 : 540);
       const strikeAge = strike ? Math.max(0, now - strike.born) : Infinity;
-      const striking = strike && strikeAge < (reduced ? 230 : art.end);
-      const moving = !striking && !casting && (dx !== 0 || dy !== 0);
+      const striking = strike && strikeAge < (reduced ? 230 : art.end + 66);
+      const moving = dx !== 0 || dy !== 0;
       if (casting) formation.facing = cast.facing;
       else if (striking) formation.facing = strike.facing;
-      else if (moving && dx !== 0) formation.facing = Math.sign(dx);
-      const turn = Math.min(Math.abs(formation.facing - formation.heading), elapsed * 2 / TURN_MS);
+      else if (moving && Math.abs(dx) >= Math.max(1, Math.abs(dy) * .32)) formation.facing = Math.sign(dx);
+      const turn = Math.min(Math.abs(formation.facing - formation.heading), elapsed * 2 / motion.turn);
       formation.heading = reduced ? formation.facing : formation.heading + Math.sign(formation.facing - formation.heading) * turn;
       const facing = Math.sign(formation.heading) || formation.facing;
       const centerX = before.x + dx * alpha;
       const centerY = before.y + dy * alpha;
-      if (formation.center && moving) {
-        // The gait follows ground covered and stops with the squad, even after a slow frame.
-        const travelled = Math.hypot(centerX - formation.center.x, centerY - formation.center.y);
-        formation.distance = (formation.distance + Math.min(travelled, art.stride * 0.5)) % art.stride;
-      }
-      formation.center = { x: centerX, y: centerY };
-      const pose: Pose = striking || casting ? 'strike' : moving && !reduced ? 'run' : 'idle';
-      const changed = pose !== formation.pose;
-      if (changed) {
-        formation.pose = pose;
-        formation.poseSince = now;
-      }
-      const poseMix = reduced ? 1 : ease((now - formation.poseSince) / POSE_BLEND_MS);
+      const stride = art.stride * motion.stride;
+      const center = { x: centerX, y: centerY };
+      const march = formation.trail.update(center, striking ? strike.direction : undefined, elapsed);
+      formation.hits = formation.hits.filter(hit => now - hit.born < motion.recover);
+      const hit = formation.hits.filter(hit => hit.born <= now).pop();
+      const recoil = !reduced && hit ? hitMotion(now - hit.born, motion.recover) * motion.recoil : 0;
+      const spacing = this.compactScale ? .96 : 1;
       formation.soldiers = ranks.slice(0, count).map(([x, y], index) => {
-        const phase = (formation.distance / art.stride + ((index * 7 + squad.id * 3) % 11) / 11) % 1;
-        // The lead soldier lands on the cue. The remaining ranks react over the next few frames.
-        const age = strikeAge - (index === 0 ? 0 : 12 + ((index * 23 + squad.id * 11) % 63));
-        let frame = pose === 'run' ? 1 + Math.floor(phase * art.runFrames) : 0;
-        if (casting) frame = STRIKE_FRAME;
-        else if (striking) {
-          if (reduced || !hasCombat) frame = STRIKE_FRAME;
-          else if (age >= 0) {
-            const stage = age < art.contact ? (squad.troopType === 'ARCHER' && age >= 105 ? 1 : 0)
-              : age < art.recoil ? 1 : age < art.reset ? 2 : 3;
-            frame = STRIKE_FRAME + 1 + stage;
-          }
+        const last = march.reset ? undefined : formation.soldiers[index];
+        const position = rankPosition(formation.trail, center, x * spacing, y * spacing, moving,
+          last, elapsed * .085 + march.travel * 1.4, terrain);
+        const surface = this.ground.sample(position.x, position.y);
+        const travelled = last ? Math.hypot(position.x - last.x, position.y - last.y) : 0;
+        const stepping = travelled > .02 && !reduced;
+        const gait = reduced ? 0 : (last?.gait ?? 0) + ((stepping ? 1 : 0) - (last?.gait ?? 0)) * (1 - Math.exp(-elapsed / (stepping ? 80 : 125)));
+        const phase = reduced ? 0 : locomotionPhase(last?.phase ?? ((index * 7 + squad.id * 3) % 13) / 13,
+          travelled * (1 + surface.stone * .24) / stride, elapsed, !stepping && !striking && !casting);
+        const cycle = phase * Math.PI * 2;
+        const lag = rankLag(index, squad.id);
+        const age = casting ? now - cast.born - lag : strikeAge - lag;
+        const contact = casting ? 205 : art.contact;
+        const recovery = casting ? 540 : art.end;
+        const attacking = (casting || striking) && age >= 0 && age < recovery;
+        const effort = attacking && !reduced ? attackMotion(age, contact, recovery) : 0;
+        const sequence = art.family === 'hero' || art.family === 'sequence';
+        const frame = battlePose({ phase, gait, age: attacking ? age : -1, contact,
+          recoil: casting ? 280 : art.recoil, reset: casting ? 440 : art.reset, end: recovery,
+          frames: art.runFrames, sparse: !sequence && (casting || art.runFrames === 2),
+          heavy, reduced, combat: hasCombat });
+        const idle = reduced || siege ? 0 : Math.sin(now / 610 + squad.id * 1.7 + index * .9)
+          * (1 - gait) * (attacking ? 0 : 1);
+        const slashAge = age - contact;
+        const slash = !reduced && striking && !casting && !ranged && !heavy
+          && index < 3 && slashAge >= 0 && slashAge < 155 ? 1 - slashAge / 155 : 0;
+        const impactAge = hit ? now - hit.born - lag : Infinity;
+        const impact = !reduced && index === 0 && impactAge >= 0 && impactAge < 145 ? 1 - impactAge / 145 : 0;
+        const pose = this.frameFor(sprite, frame);
+        const support = stepping && !attacking && !siege && !heavy && gait > .22
+          ? plantedStep(position.x, position.y, phase, facing, last?.support) : undefined;
+        const planted = last && Math.floor(last.phase * 2) !== Math.floor(phase * 2);
+        if (planted && stepping && !attacking && gait > .32 && index < 3 && surface.stone < .35 && this.footprints.length < 96) {
+          this.footprints.push({ x: position.x, y: position.y, born: now,
+            size: siege || mounted ? 1.3 : .8, drift: (position.x-last.x)/travelled, shade: surface.shade });
         }
-        const last = formation.soldiers[index];
-        const previousFrame = changed ? last?.frame ?? frame : last?.previousFrame ?? frame;
-        const lift = pose === 'run' && !siege ? (mounted ? 3 : 1.2) * Math.sin(phase * Math.PI * 2) ** 2 * poseMix : 0;
-        const lean = pose === 'run' && !siege ? (mounted ? 0.025 : 0.035) * poseMix : 0;
+        const climb = stepping && last
+          ? ((position.x-last.x)*surface.uphillX + (position.y-last.y)*surface.uphillY)/travelled * surface.stone : 0;
+        // The new sheets already contain weight transfer: keep their grounded
+        // feet stable instead of bouncing the entire drawing a second time.
+        const targetLift = sequence ? 0 : attacking ? Math.max(0, effort) * motion.rise * .28 : motion.rise * (1 - Math.cos(cycle * 2)) * gait * .5;
+        const targetLean = climb * .034 * gait + (sequence ? 0 : attacking
+          ? effort * (ranged ? .035 : mounted ? .055 : .075) : (1 + Math.sin(cycle) * .35) * motion.lean * gait);
+        const follow = reduced ? 1 : 1 - Math.exp(-elapsed / 42);
+        const lift = (last?.lift ?? targetLift) + (targetLift - (last?.lift ?? targetLift)) * follow;
+        const lean = (last?.lean ?? targetLean) + (targetLean - (last?.lean ?? targetLean)) * follow;
+        const attackDirection = striking && !casting ? strike.direction : { x: facing, y: 0 };
+        const reach = effort * (ranged ? 2 : sequence ? motion.lunge * .55 : motion.lunge);
+        const targetShiftX = attackDirection.x * reach + recoil * (hit?.x ?? 0)
+          + (sequence ? 0 : facing * Math.sin(cycle) * motion.sway * gait);
         return {
-          squadId: squad.id, art: sprite, side: squad.side, facing, frame, previousFrame, poseMix, lift, lean, fall: 0,
-          x: centerX + x * (squad.side === ATTACKER ? 1 : -1),
-          y: centerY + y,
+          squadId: squad.id, art: sprite, side: squad.side, facing, phase, support, idle, surface, pose, slash, impact,
+          lift, lean, gait, standard, fall: 0,
+          width: .86 + .14 * smoothStep(Math.abs(formation.heading)),
+          shiftX: (last?.shiftX ?? targetShiftX) + (targetShiftX - (last?.shiftX ?? targetShiftX)) * follow,
+          shiftY: (recoil * (hit?.y ?? 0) + attackDirection.y * reach) * .65,
+          ...position,
         };
       });
       visible.push(...formation.soldiers);
@@ -407,7 +513,20 @@ export class BattleArt {
   }
 
   private spriteScale(scale: number, ratio: number) {
-    return Math.max(0.19 * ratio, Math.min(0.68 * ratio, scale * 0.94));
+    if (this.compactScale) return Math.max(.15 * ratio, Math.min(.64 * ratio, scale * .64));
+    return Math.max(.21 * ratio, Math.min(.74 * ratio, scale * 1.05));
+  }
+
+  /** Positions above actual figures, expressed in world space for the lifetime of a shot. */
+  missilePoints(squad: Squad, view: View, volley = false) {
+    const soldiers = this.formations.get(squad.id)?.soldiers;
+    if (!soldiers?.length) return [{ x: squad.x, y: squad.y, lag: 0 }];
+    const count = volley && !this.motion.matches && squad.troopType === 'ARCHER' ? 3 : 1;
+    const base = this.spriteScale(view.scale, view.ratio) / view.scale;
+    return soldiers.slice(0, count).map((s, i) => {
+      const unit = base * s.art.unit.size;
+      return { x: s.x + s.shiftX * unit, y: s.y - s.surface.rise + (s.shiftY - s.lift - 51) * unit, lag: rankLag(i, squad.id) };
+    });
   }
 
   /** Pick visible bodies in paint order, with a small margin for narrow sprites. */
@@ -421,46 +540,134 @@ export class BattleArt {
       const soldier = this.visible[i];
       if (soldier.fall) continue;
       const unit = base * soldier.art.unit.size;
-      const x = soldier.x * scale + offsetX;
-      const y = soldier.y * scale + offsetY;
+      const x = soldier.x * scale + offsetX + soldier.shiftX * unit;
+      const y = (soldier.y - soldier.surface.rise) * scale + offsetY + soldier.shiftY * unit;
       if (Math.abs(px - x) <= (soldier.art.unit.size >= 1.28 ? 40 : 23) * unit + 2 * ratio
-        && py >= y - (94 + soldier.lift) * unit && py <= y + 5 * ratio) return soldier.squadId;
+        && py >= y - (94 + soldier.lift) * unit && py <= y + 5 * ratio
+        && !this.depth?.occludes((px - offsetX) / scale, (py - offsetY) / scale, soldier.y)) return soldier.squadId;
     }
     return null;
   }
 
-  drawSoldiers(context: CanvasRenderingContext2D, { scale, ratio, offsetX, offsetY }: View, mySide: Side) {
+  drawSoldiers(context: CanvasRenderingContext2D, view: View, mySide: Side) {
+    const { scale, ratio, offsetX, offsetY } = view;
     const base = this.spriteScale(scale, ratio);
-    for (const soldier of this.visible) {
-      if (soldier.fall) continue;
-      const unit = base * soldier.art.unit.size;
-      const spread = (soldier.art.unit.size >= 1.28 ? 46 : 30) * unit;
-      const x = soldier.x * scale + offsetX;
-      const y = soldier.y * scale + offsetY;
-      context.drawImage(this.shadows[soldier.side === mySide ? 0 : 1], x - spread, y - 10 * unit, spread * 2, 24 * unit);
-    }
-    for (const soldier of this.visible) {
-      const unit = base * soldier.art.unit.size;
-      const x = soldier.x * scale + offsetX;
-      const y = soldier.y * scale + offsetY;
+    const now = this.lastFrame ?? 0;
+    for (const puff of this.footprints) {
+      const age = (now - puff.born) / 460;
+      const size = puff.size * base * (4 + 7 * age);
+      const x = puff.x * scale + offsetX - puff.drift * age * size;
+      const y = puff.y * scale + offsetY - age * size * .52;
       context.save();
-      context.translate(x, y);
+      this.depth?.clip(context, view, puff.x, puff.y, Math.max(8 * ratio, size * 3));
+      context.globalAlpha = (.32 - puff.shade * .09) * (1 - age) ** 2;
+      context.drawImage(this.dustStamp, x - size, y - size * .42, size * 2, size * .84);
+      context.restore();
+    }
+
+    const actors = [];
+    let left = context.canvas.width, top = context.canvas.height, right = 0, bottom = 0;
+    for (const soldier of this.visible) {
+      const unit = base * soldier.art.unit.size;
+      const reach = unit * 164;
+      const x = soldier.x * scale + offsetX + soldier.shiftX * unit;
+      const y = (soldier.y - soldier.surface.rise) * scale + offsetY + soldier.shiftY * unit;
+      if (x + reach < 0 || x - reach > context.canvas.width || y + reach * .5 < 0 || y - reach > context.canvas.height) continue;
+      const support = !soldier.fall && soldier.support;
+      const dx = support ? support.dx * scale : 0;
+      const dy = support ? support.dy * scale : 0;
+      const limit = Math.min(1, 8 * unit / (Math.hypot(dx, dy) || 1));
+      actors.push({ soldier, x, y, unit, reach, dx: dx * limit, dy: dy * limit });
+      left = Math.min(left, x - unit * 88);
+      right = Math.max(right, x + unit * 180);
+      top = Math.min(top, y - unit * 44);
+      bottom = Math.max(bottom, y + unit * 26);
+    }
+
+    if (!actors.length) return;
+    const { width: canvasWidth, height: canvasHeight } = context.canvas;
+    if (this.shadowLayer.width !== canvasWidth) this.shadowLayer.width = canvasWidth;
+    if (this.shadowLayer.height !== canvasHeight) this.shadowLayer.height = canvasHeight;
+    const shadows = this.shadows;
+    left = Math.max(0, Math.floor(left));
+    top = Math.max(0, Math.floor(top));
+    const w = Math.min(canvasWidth, Math.ceil(right)) - left;
+    const h = Math.min(canvasHeight, Math.ceil(bottom)) - top;
+    shadows.clearRect(left, top, w, h);
+
+    // One sun casts one patch of shade, including where several silhouettes overlap.
+    for (const { soldier, x, y, unit, reach, dx, dy } of actors) {
+      const shade = soldier.surface.shade;
       const opacity = 1 - soldier.fall ** 2;
-      context.globalAlpha = opacity;
-      context.fillStyle = '#10150c73';
-      context.beginPath();
-      context.ellipse(0, 0, (soldier.art.unit.size >= 1.28 ? 30 : 15) * unit, 3.2 * unit, 0, 0, Math.PI * 2);
-      context.fill();
-      context.translate(0, -soldier.lift * unit);
-      context.scale(unit * soldier.facing, unit);
-      context.rotate(soldier.lean);
-      if (soldier.fall) context.rotate(-ease(soldier.fall * 2.1) * Math.PI * 0.47);
-      if (soldier.poseMix < 1 && soldier.previousFrame !== soldier.frame) {
-        context.globalAlpha = opacity * (1 - soldier.poseMix);
-        this.drawFrame(context, soldier.art, soldier.previousFrame);
-        context.globalAlpha = opacity * soldier.poseMix;
+      shadows.save();
+      this.depth?.clip(shadows, view, soldier.x, soldier.y, reach);
+      shadows.globalAlpha = opacity * (1 - .54 * shade);
+      drawCastShadow(shadows, soldier.pose, soldier.facing, x + dx, y + dy,
+        unit * soldier.width * (1 - .52 * soldier.fall), unit * (1 + .25 * soldier.surface.stone));
+      const footprint = unit * (soldier.art.unit.size >= 1.28 ? 28 : 12);
+      shadows.globalAlpha = opacity * .41;
+      shadows.drawImage(this.contactShadow, x + dx - footprint, y + dy - footprint * .23, footprint * 2, footprint * .51);
+      shadows.globalAlpha = opacity * (.92 + .08 * shade);
+      for (const contact of soldier.pose.contacts) {
+        const cx = x + dx + (contact.x - soldier.pose.pivotX) * unit * soldier.facing * soldier.width;
+        const radius = Math.max(unit * 3, contact.radius * unit * 1.45);
+        shadows.drawImage(this.contactShadow, cx - radius, y + dy - radius * .34, radius * 2, radius * .71);
       }
-      this.drawFrame(context, soldier.art, soldier.frame);
+      shadows.restore();
+    }
+
+    if (w > 0 && h > 0) {
+      context.save();
+      context.globalCompositeOperation = 'multiply';
+      context.globalAlpha = .49;
+      context.drawImage(this.shadowLayer, left, top, w, h, left, top, w, h);
+      context.restore();
+    }
+
+    for (const { soldier, x, y, unit, reach, dx, dy } of actors) {
+      const opacity = 1 - soldier.fall ** 2;
+      const width = unit * soldier.facing * soldier.width;
+      const bendX = dx / width;
+      const bendY = dy / unit + (soldier.support && !soldier.fall ? soldier.lift : 0);
+      context.save();
+      this.depth?.clip(context, view, soldier.x, soldier.y, reach);
+      context.translate(x, y - soldier.lift * unit);
+      context.globalAlpha = opacity;
+      context.scale(width, unit * (1 + soldier.idle * .006));
+      context.rotate(soldier.lean);
+      if (soldier.fall) context.rotate(-smoothStep(soldier.fall * 1.85) * Math.PI * .47);
+      if (soldier.standard && !soldier.fall) this.drawStandard(context, soldier.standard, soldier, mySide);
+      drawGroundedFrame(context, soldier.pose, false, bendX, bendY);
+      const dim = soldier.surface.shade * .39;
+      if (dim > .018) {
+        context.globalAlpha = opacity * dim;
+        drawGroundedFrame(context, soldier.pose, true, bendX, bendY);
+        context.globalAlpha = opacity;
+      }
+      if (!soldier.fall && soldier.slash > 0) {
+        const reach = soldier.art.unit.size >= 1.28 ? 52 : 28;
+        context.globalAlpha = soldier.slash * .65;
+        context.strokeStyle = '#ffe0a2';
+        context.lineWidth = 2.6 * soldier.slash;
+        context.beginPath();
+        context.moveTo(reach - 13, -70);
+        context.quadraticCurveTo(reach + 20, -66, reach + 9, -43);
+        context.stroke();
+      }
+      if (!soldier.fall && soldier.impact > 0) {
+        const spread = 5 + (1 - soldier.impact) * 13;
+        context.globalAlpha = soldier.impact * .8;
+        context.strokeStyle = '#ffdb8c';
+        context.lineWidth = 1.5;
+        context.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const angle = i * Math.PI / 2 + .35;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          context.moveTo(dx * spread * .55, -55 + dy * spread * .55);
+          context.lineTo(dx * spread, -55 + dy * spread);
+        }
+        context.stroke();
+      }
       context.restore();
     }
   }
@@ -470,15 +677,54 @@ export class BattleArt {
     return image !== undefined && ready(image);
   }
 
-  private drawFrame(context: CanvasRenderingContext2D, { unit: art, atlas }: SquadArt, frame: number) {
+  private drawStandard(c: CanvasRenderingContext2D, civilization: BattleArtCivilization, soldier: Soldier, mySide: Side) {
+    // A standard behind the saddle identifies a commander even when badges bunch up.
+    const ripple = Math.sin(soldier.phase * Math.PI * 2) * soldier.gait * 3;
+    c.save();
+    c.translate(-17, -39);
+    c.lineWidth = 2.5;
+    c.strokeStyle = '#4b3320';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(-3, -70);
+    c.stroke();
+    c.strokeStyle = '#e9c681';
+    c.lineWidth = 1.3;
+    c.stroke();
+    c.fillStyle = BATTLE_HERO_IDENTITIES[civilization].color;
+    c.beginPath();
+    c.moveTo(-3, -67);
+    c.quadraticCurveTo(-14, -63, -27, -65 + ripple);
+    c.lineTo(civilization === 'persia' || civilization === 'egypt' ? -17 : -27, -55 + ripple);
+    c.lineTo(-26, -46 + ripple);
+    c.quadraticCurveTo(-14, -48, -2, -50);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = soldier.side === mySide ? '#ffe4a7' : '#922f29';
+    c.lineWidth = 2;
+    c.stroke();
+    c.fillStyle = '#ffe7b4';
+    c.beginPath();
+    c.arc(-11, -58, 2.5, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  private frameFor({ unit: art, atlas }: SquadArt, frame: number) {
+    if (art.family === 'hero' || art.family === 'sequence') {
+      return groundedFrame(atlas, 8, 4, EXTENDED_COLUMNS[frame] ?? 0, art.row, FRAME_WIDTH / 2, this.ground.grade);
+    }
     const combat = frame > STRIKE_FRAME;
-    const image = art.family === 'regular' && combat ? this.romanAtlases.combat : atlas;
-    if (!image) return;
+    const image = art.family === 'regular' && combat && this.combatReady ? this.romanAtlases.combat! : atlas;
     const column = art.family === 'special' || art.family === 'civilization' ? (SPECIAL_COLUMNS[frame] ?? 0)
       : art.family === 'extended' ? (EXTENDED_COLUMNS[frame] ?? 0)
       : combat ? frame - STRIKE_FRAME - 1 : frame;
-    context.drawImage(image, column * FRAME_WIDTH, art.row * FRAME_HEIGHT,
-      FRAME_WIDTH, FRAME_HEIGHT, -PIVOT_X, -PIVOT_Y, FRAME_WIDTH, FRAME_HEIGHT);
+    return groundedFrame(image, image.naturalWidth / FRAME_WIDTH, image.naturalHeight / FRAME_HEIGHT,
+      column, art.row, PIVOT_X, this.ground.grade);
+  }
+
+  reserveBadge(squadId: number, x: number, y: number, width: number, height: number) {
+    this.badges.push({ squadId, x, y, width, height });
   }
 
   drawBanner(context: CanvasRenderingContext2D, x: number, y: number, radius: number, ratio: number, palette: Palette, squad: Squad, selected: boolean, count: string) {
@@ -497,13 +743,28 @@ export class BattleArt {
     const leftEdge = width / 2 + 3 * ratio;
     const rightEdge = context.canvas.width - leftEdge;
     badge.x = Math.max(leftEdge, Math.min(rightEdge, badge.x));
-    for (const other of this.badges) {
-      const overlapX = (width + other.width) / 2 + 3 * ratio - Math.abs(badge.x - other.x);
-      if (overlapX > 0 && Math.abs(badge.y - other.y) < height + 2 * ratio) {
-        const next = badge.x + (badge.x < other.x ? -1 : 1) * overlapX;
-        if (next >= leftEdge && next <= rightEdge) badge.x = next;
-        else badge.y = other.y + other.height + 2 * ratio;
+    const preferredX = badge.x, preferredY = badge.y;
+    const gap = 2 * ratio;
+    // Try the closest spots on the same row first, then use the next row.
+    // Check every previously placed label, including the names of objectives.
+    const overlaps = () => this.badges.some(other =>
+      Math.abs(badge.x - other.x) < (width + other.width) / 2 + gap
+      && badge.y < other.y + other.height + gap && badge.y + height + gap > other.y);
+    let placed = false;
+    for (let row = 0; !placed && row <= this.badges.length; row++) {
+      badge.y = preferredY + row * (height + gap);
+      for (const file of [0, -1, 1]) {
+        badge.x = Math.max(leftEdge, Math.min(rightEdge, preferredX + file * (width + gap)));
+        if (!overlaps()) { placed = true; break; }
       }
+    }
+    if (Math.abs(badge.x - x) > width * .5 || badge.y - preferredY > gap) {
+      context.strokeStyle = palette.edge + '9a';
+      context.lineWidth = ratio;
+      context.beginPath();
+      context.moveTo(x, preferredY - 3 * ratio);
+      context.lineTo(badge.x, badge.y);
+      context.stroke();
     }
     this.badges.push(badge);
     context.translate(badge.x, badge.y);
@@ -519,6 +780,11 @@ export class BattleArt {
     }
     context.stroke();
     context.shadowBlur = 0;
+    if (squad.heroId) {
+      const civilization = battleSquadCivilization(squad, this.civilizations[squad.side]);
+      context.fillStyle = BATTLE_HERO_IDENTITIES[civilization].color;
+      context.fillRect(-width / 2 + ratio, 3 * ratio, 2 * ratio, height - 6 * ratio);
+    }
 
     // A shield for infantry or an arrow for archers, visible even at phone scale.
     const markX = -width / 2 + 9 * ratio;

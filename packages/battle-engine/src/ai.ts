@@ -31,7 +31,7 @@ export function chooseOrders(state: BattleState, side: Side): Command[] {
     let best = pool[0];
     let bestCost = Infinity;
     for (const enemy of pool) {
-      const aim = aimPoint(enemy, squad.x, squad.y);
+      const aim = aimPoint(enemy, squad.x, squad.y, state.rules);
       const reach = distance(squad.x, squad.y, aim.x, aim.y) + 100;
       const cost = Math.floor((reach * 1000) / counterPermille(state.rules, squad.troopType, enemy.troopType));
       if (cost < bestCost) {

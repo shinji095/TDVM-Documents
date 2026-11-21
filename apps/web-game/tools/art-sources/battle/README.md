@@ -133,6 +133,24 @@ count. Imperial troops also have a gold glow around their battlefield badge and 
 
 ## Generation prompts
 
+### Commander and infantry sequences (November 2026)
+
+`heroes/commanders-sequence.webp` and `heroes/infantry-sequence.webp` replace the
+four-pose sheets for mounted heroes and ordinary FOOT units respectively. Each
+sheet has eight columns and four civilization rows. Layout, generation sources
+and pose order are recorded in `public/assets/battle/heroes/animation-manifest.json`.
+Unique special infantry, archers, pikes, cavalry and siege retain their existing
+dedicated sheets. Civilization identity is independent of battle side.
+
+The sequence renderer uses native image dimensions divided by eight and four;
+the logical ground anchor remains `(72, 116)` in the 144 × 124 destination cell.
+Walking uses four articulated poses. Combat uses anticipation, contact,
+follow-through and idle recovery, with hit reactions scheduled at contact.
+Do not cross-fade silhouettes or add a second whole-body bounce to these sheets.
+Each soldier advances gait by ground distance and settles onto the next planted
+foot when stopping. `npm run test:motion` verifies timing, stopping, frame-rate
+independence and reduced-motion behavior.
+
 ### Soldiers
 
 Create a production 2D ancient Roman isometric strategy game sprite sheet, 4 columns by 2 rows of equal cells, on true alpha transparent background. Each cell has ONE isolated, fully visible human from helmet to boots, neutral foot anchors near bottom center of its cell, large transparent gutters between sprites, zero cell overlap. The view is orthographic from 30 degrees overhead, three-quarter right, feet facing SCREEN RIGHT in ALL 8 cells. Camera, soldier size, proportions, weapon length and soft daylight identical. Realistic miniature from a high fidelity Blender render with readable silhouette, warm bronze and weathered iron, muted ivory and terracotta. No ground, no shadow, no text or grid. TOP ROW same Roman legionary in 4 poses: (1) idle shield held steady, (2) long running stride shield forward, (3) opposite running stride, (4) attack thrusting short sword out to the right. Legionary has an oval broad dark terracotta shield with bronze trim, iron helmet, offwhite tunic, bronze armor. BOTTOM ROW same distinct Roman archer in 4 poses: (1) ready pose holding a clearly curved bow low, (2) long running stride carrying bow, (3) opposite running stride carrying bow, (4) firing bow drawn to the right, extended arms. Archer has an olive linen tunic, leather armor and small iron helmet, longbow and visible quiver, no shield. Use a clean regular horizontal 4x2 atlas, margins safe around weapons, visually consistent full figures for a game played at small scale.

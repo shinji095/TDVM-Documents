@@ -54,10 +54,10 @@ export class CivilizationService {
 
   private getCivilizationDescription(code: string): string {
     const descriptions = {
-      ZHONGGUO: 'Construction time -5%',
-      PERSIA: 'Gold production +10%',
-      ROME: 'Infantry attack +5%',
-      EGYPT: 'Food production +10%',
+      ZHONGGUO: 'Construction time -5%, wood production +10%, ranged attack +8%',
+      PERSIA: 'Gold production +10%, cavalry attack +16%',
+      ROME: 'Territory gives double unit HP',
+      EGYPT: 'Food production +10%, attack +3% for infantry, ranged and cavalry',
     };
     return descriptions[code] || '';
   }

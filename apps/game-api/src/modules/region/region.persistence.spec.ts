@@ -128,7 +128,7 @@ describe('persistent private Region positions', () => {
     await expect(world.getNPCEnemyById('template')).rejects.toThrow('NPC enemy not found');
   });
   it('keeps World travel unchanged and uses separate Region timing with identical food/capacity rules', async () => {
-    const { service, db, tx } = fixture();
+    const { service, tx } = fixture();
     const to = { x: home.x+2, y: home.y+1 };
     const distance = tileDistance(home.x,home.y,to.x,to.y);
     const resources = { deductResources: vi.fn() };

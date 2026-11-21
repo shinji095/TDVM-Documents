@@ -1,0 +1,23 @@
+{
+  "file": "cz-fortress.webp",
+  "footprint": {
+    "width": 2,
+    "height": 2
+  },
+  "size": {
+    "width": 640,
+    "height": 560
+  },
+  "anchor": {
+    "x": 320,
+    "y": 396
+  },
+  "scale": 0.5,
+  "bounds": {
+    "left": 100,
+    "top": 177,
+    "right": 542,
+    "bottom": 504
+  },
+  "smoke": []
+}

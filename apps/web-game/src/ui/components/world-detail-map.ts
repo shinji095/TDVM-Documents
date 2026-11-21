@@ -34,7 +34,9 @@ const plantHeight = {
   'date-palm': 65, 'old-pine': 53, olive: 49, oak: 61, cypress: 71, sage: 23,
 } as const;
 type Plant = keyof typeof plantHeight;
-interface Sprite { image: HTMLImageElement | HTMLCanvasElement; meta: KitSprite }
+interface Sprite { image: HTMLImageElement | HTMLCanvasElement; meta: KitSprite; includesGroundShadow?: boolean }
+interface SpriteRect { x: number; y: number; width: number; height: number }
+interface LandmarkBounds { depth: number; rect: SpriteRect }
 const BASE = '/assets/world/detail/';
 const CIVS = new Set(['ROME','EGYPT','PERSIA','ZHONGGUO']);
 const commanderByCivilization = new Map([
@@ -46,6 +48,7 @@ const commanderByCivilization = new Map([
 const loadedImages = new Map<string, Promise<HTMLImageElement | null>>();
 const loadedGround = new Map<GroundMaterial, Promise<GroundTexture | null>>();
 const loadedKits = new Map<string, Promise<Kit | null>>();
+let loadedZoneFortress: Promise<Sprite | undefined> | undefined;
 const relationColor: Record<Relation,string> = { own:'#40c879', country:'#5799db', other:'#df813e', neutral:'#d8c394' };
 const politicalColors: Record<string, string> = { ROME: '#b74f44', EGYPT: '#368fbd', PERSIA: '#d8aa43', ZHONGGUO: '#429970', CONTESTED: '#88728e' };
 const actorHeight: Record<string, number> = {
@@ -184,6 +187,13 @@ function drawCityFlag(ctx: CanvasRenderingContext2D, x: number, top: number, gro
     ctx.fillText(initial, 18, 16.5, 13);
   }
   ctx.restore();
+}
+
+function overlapsLandmark(rect: SpriteRect, depth: number, landmarks: readonly LandmarkBounds[]) {
+  // The painter draws scenery behind a landmark first, so only foreground scenery can cover it.
+  return landmarks.some(({ depth: landmarkDepth, rect: landmark }) => depth > landmarkDepth
+    && rect.x < landmark.x + landmark.width && rect.x + rect.width > landmark.x
+    && rect.y < landmark.y + landmark.height && rect.y + rect.height > landmark.y);
 }
 
 /** A local, isometric view of the SAME world grid. It never changes object coordinates or permissions. */
@@ -498,11 +508,23 @@ export class WorldDetailMap {
     this.element.dataset.influence = String(data.influence);
     this.groundDirty=false;
   }
-  private drawSprite(ctx:CanvasRenderingContext2D,sprite:Sprite,point:WorldPoint,targetWidth:number) {
-    const {image,meta}=sprite,b=meta.bounds??{left:0,top:0,right:meta.size.width,bottom:meta.size.height};
+  private spriteRect({ meta }: Sprite, point: WorldPoint, targetWidth: number): SpriteRect {
+    const b=meta.bounds??{left:0,top:0,right:meta.size.width,bottom:meta.size.height};
     const w=b.right-b.left,h=b.bottom-b.top,r=targetWidth/w;
-    const rect={x:point.x-(meta.anchor.x-b.left)*r,y:point.y-(meta.anchor.y-b.top)*r,width:w*r,height:h*r};
-    ctx.drawImage(image,b.left,b.top,w,h,rect.x,rect.y,rect.width,rect.height);return rect;
+    return {x:point.x-(meta.anchor.x-b.left)*r,y:point.y-(meta.anchor.y-b.top)*r,width:w*r,height:h*r};
+  }
+  private drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, point: WorldPoint, targetWidth: number,
+    rect = this.spriteRect(sprite, point, targetWidth)) {
+    const { image, meta } = sprite;
+    const b = meta.bounds ?? { left: 0, top: 0, right: meta.size.width, bottom: meta.size.height };
+    if (sprite.includesGroundShadow) {
+      const ratio = rect.width / (b.right - b.left);
+      ctx.drawImage(image, rect.x - b.left * ratio, rect.y - b.top * ratio,
+        meta.size.width * ratio, meta.size.height * ratio);
+    } else {
+      ctx.drawImage(image, b.left, b.top, b.right - b.left, b.bottom - b.top, rect.x, rect.y, rect.width, rect.height);
+    }
+    return rect;
   }
   /** Assemble the civilization's town hall and defenses once per age. */
   private fortifiedCity(civ: string, era: BuildingEra = 'empire'): Sprite | undefined {
@@ -552,15 +574,34 @@ export class WorldDetailMap {
     const civ = entity.civilization ?? data.civilization;
     const era = entity.era ?? data.era;
     const fortress = entity.kind === 'city' && code === 'TOWN_HALL' ? this.fortifiedCity(civ, era) : undefined;
-    const sprite = fortress ?? this.sprite(civ, code, false, era);
+    const sprite = fortress ?? (entity.kind === 'zone' ? this.zoneFortress() : undefined) ?? this.sprite(civ, code, false, era);
     const width = (fortress ? FORTIFIED_CITY_WIDTH : buildingWidths[entity.kind] ?? 100) * this.view.scale * landmarkScale;
     return { sprite, width, fortified: Boolean(fortress) };
+  }
+  private zoneFortress() {
+    const key = 'cz-fortress';
+    const cached = this.sprites.get(key);
+    if (cached || this.pending.has(key)) return cached;
+
+    this.pending.add(key);
+    loadedZoneFortress ??= fetch(`${BASE}${key}.json`).then(async response => {
+      if (!response.ok) return;
+      const meta: KitSprite = await response.json();
+      const source = await image(`${BASE}${meta.file}`);
+      if (source) return { image: source, meta, includesGroundShadow: true };
+    }).catch(() => undefined);
+    void loadedZoneFortress.then(sprite => {
+      if (!sprite || this.disposed) return;
+      this.sprites.set(key, sprite);
+      this.requestDraw();
+    });
   }
   private paintSettlement(ctx: CanvasRenderingContext2D, entity: DetailEntity, point: WorldPoint, data: DetailData) {
     const { sprite, width, fortified } = this.buildingDisplay(entity, data, WORLD_LANDMARK_SCALE);
     if (!sprite || (entity.buildingCode === 'TOWN_HALL' && !fortified)) return;
+    const rect = this.spriteRect(sprite, point, width);
     const tile = data.tile(entity.x, entity.y);
-    if (!tile.land) return;
+    if (!tile.land) return rect;
     const { dry, snow } = this.landscape(entity.x, entity.y, tile);
     const bounds = sprite.meta.bounds;
     const spriteWidth = bounds ? bounds.right - bounds.left : sprite.meta.size.width;
@@ -586,6 +627,39 @@ export class WorldDetailMap {
     if (coast) ctx.clip(land);
     paintSettlementGround(ctx, point, scale, snow ? 'snow' : dry ? 'dry' : 'meadow', fortified);
     ctx.restore();
+    return rect;
+  }
+  private drawDecoration(ctx: CanvasRenderingContext2D, decoration: Decoration, point: WorldPoint,
+    landmarks: readonly LandmarkBounds[]) {
+    const { name, civ, size, plant, relief, flip } = decoration;
+    const key = plant ? `vegetation-${name}` : relief || name === 'ridge' || name === 'dunes' ? name
+      : name === 'rock' ? 'rocks' : name === 'shrub' ? 'scrub'
+      : civ === 'EGYPT' ? 'grove-palms' : civ === 'ZHONGGUO' ? 'grove-pine' : 'grove-oak';
+    const natural = this.nature.get(key);
+    if (!natural) {
+      if (plant || relief) return;
+      const sprite = this.sprite(civ, name, true);
+      if (!sprite) return;
+      const rect = this.spriteRect(sprite, point, size);
+      if (!overlapsLandmark(rect, point.y, landmarks)) this.drawSprite(ctx, sprite, point, size, rect);
+      return;
+    }
+
+    const width = plant ? size * natural.width / natural.height : size;
+    const height = plant ? size : size * natural.height / natural.width;
+    const rect = { x: point.x - width / 2, y: point.y - height * (relief ? .79 : 1), width, height };
+    if (overlapsLandmark(rect, point.y, landmarks)) return;
+    if (plant) {
+      const scale = this.view.scale;
+      groundShadow(ctx, point.x, point.y, Math.max(width * .25, 4 * scale), Math.max(width * .09, 2 * scale), .27);
+    }
+    if (flip) {
+      ctx.save();
+      ctx.translate(point.x * 2, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(natural, rect.x, rect.y, width, height);
+    if (flip) ctx.restore();
   }
   private actorName(entity: DetailEntity, civilization: string) {
     if (entity.actor && entity.actor !== 'commander') return entity.actor;
@@ -644,6 +718,7 @@ export class WorldDetailMap {
     }
     all.sort((a, b) => a.point.y - b.point.y);
     const labels: Array<{ x: number; y: number; width: number; height: number }> = [];
+    const landmarks: LandmarkBounds[] = [];
     if (!data.terrainUrl) {
       const margin = 300 * scale;
       for (const { entity, point } of all) {
@@ -658,7 +733,8 @@ export class WorldDetailMap {
           }
           continue;
         }
-        this.paintSettlement(ctx, entity, point, data);
+        const rect = this.paintSettlement(ctx, entity, point, data);
+        if (rect) landmarks.push({ depth: point.y, rect });
       }
     }
     // Preview uses the same endpoints/projection as the actual march.
@@ -677,35 +753,7 @@ export class WorldDetailMap {
     for(const item of all){
       const p=item.point;if(p.x < -horizontalMargin || p.x > width + horizontalMargin || p.y < -topMargin || p.y > height + bottomMargin)continue;
       if (item.decoration) {
-        const d = item.decoration;
-        if (d.relief) {
-          const natural = this.nature.get(d.name);
-          if (!natural) continue;
-          const h = d.size * natural.height / natural.width;
-          ctx.drawImage(natural, p.x - d.size / 2, p.y - h * .79, d.size, h);
-          continue;
-        }
-        if (d.plant) {
-          const natural = this.nature.get(`vegetation-${d.name}`);
-          if (!natural) continue;
-          const w = d.size * natural.width / natural.height;
-          groundShadow(ctx, p.x, p.y, Math.max(w * .25, 4 * scale), Math.max(w * .09, 2 * scale), .27);
-          ctx.save();
-          if (d.flip) { ctx.translate(p.x * 2, 0); ctx.scale(-1, 1); }
-          ctx.drawImage(natural, p.x - w / 2, p.y - d.size, w, d.size);
-          ctx.restore();
-          continue;
-        }
-        const key = d.name === 'ridge' || d.name === 'dunes' ? d.name : d.name === 'rock' ? 'rocks'
-          : d.name === 'shrub' ? 'scrub' : d.civ === 'EGYPT' ? 'grove-palms' : d.civ === 'ZHONGGUO' ? 'grove-pine' : 'grove-oak';
-        const natural = this.nature.get(key);
-        if (natural) {
-          const h = d.size * natural.height / natural.width;
-          ctx.drawImage(natural, p.x - d.size / 2, p.y - h, d.size, h);
-        } else {
-          const sprite = this.sprite(d.civ, d.name, true);
-          if (sprite) this.drawSprite(ctx, sprite, p, d.size);
-        }
+        this.drawDecoration(ctx, item.decoration, p, landmarks);
         continue;
       }
       const entity=item.entity!,actor=['camp','hero','army','merchant','missionary'].includes(entity.kind);

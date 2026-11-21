@@ -135,8 +135,12 @@
       "name": "Trung Thổ",
       "bonuses": {
         "construction_time_multiplier": 0.95,
-        "production_multipliers": {},
-        "unit_attack_multipliers": {}
+        "production_multipliers": {
+          "WOOD": 1.1
+        },
+        "unit_attack_multipliers": {
+          "RANGED": 1.08
+        }
       }
     },
     {
@@ -147,7 +151,9 @@
         "production_multipliers": {
           "GOLD": 1.1
         },
-        "unit_attack_multipliers": {}
+        "unit_attack_multipliers": {
+          "CAVALRY": 1.16
+        }
       }
     },
     {
@@ -156,9 +162,7 @@
       "bonuses": {
         "construction_time_multiplier": 1,
         "production_multipliers": {},
-        "unit_attack_multipliers": {
-          "INFANTRY": 1.05
-        }
+        "unit_attack_multipliers": {}
       }
     },
     {
@@ -169,7 +173,11 @@
         "production_multipliers": {
           "FOOD": 1.1
         },
-        "unit_attack_multipliers": {}
+        "unit_attack_multipliers": {
+          "INFANTRY": 1.03,
+          "RANGED": 1.03,
+          "CAVALRY": 1.03
+        }
       }
     }
   ],
@@ -398,8 +406,8 @@
         "name": "Town Hall",
         "category": "CORE",
         "base_cost": {
-          "WOOD": 350,
-          "STONE": 350,
+          "WOOD": 340,
+          "STONE": 340,
           "FOOD": 150,
           "GOLD": 150
         },
@@ -1190,18 +1198,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-1",
-        "hp": 938,
-        "attack": 150,
+        "hp": 1026,
+        "attack": 165,
         "defense": 75,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 100,
+          "WOOD": 105,
           "STONE": 0,
-          "FOOD": 270,
-          "GOLD": 100
+          "FOOD": 300,
+          "GOLD": 105
         },
-        "training_duration_seconds_per_unit": 465,
+        "training_duration_seconds_per_unit": 515,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "ARMORED_KNIGHT_REFINEMENT": 1
@@ -1217,18 +1225,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-2",
-        "hp": 750,
-        "attack": 225,
+        "hp": 787,
+        "attack": 236,
         "defense": 36,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 85,
+          "WOOD": 95,
           "STONE": 0,
-          "FOOD": 225,
-          "GOLD": 85
+          "FOOD": 245,
+          "GOLD": 95
         },
-        "training_duration_seconds_per_unit": 390,
+        "training_duration_seconds_per_unit": 425,
         "requires_tech": {
           "RANGE_ARMOR": 20,
           "GLADIATOR_REFINEMENT": 1
@@ -1244,18 +1252,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-1",
-        "hp": 1125,
-        "attack": 225,
+        "hp": 769,
+        "attack": 154,
         "defense": 75,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 140,
+          "WOOD": 110,
           "STONE": 0,
-          "FOOD": 380,
-          "GOLD": 140
+          "FOOD": 300,
+          "GOLD": 110
         },
-        "training_duration_seconds_per_unit": 655,
+        "training_duration_seconds_per_unit": 525,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "CHARIOT_REFINEMENT": 1
@@ -1271,18 +1279,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-2",
-        "hp": 750,
-        "attack": 150,
+        "hp": 1039,
+        "attack": 208,
         "defense": 36,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 80,
+          "WOOD": 90,
           "STONE": 0,
-          "FOOD": 210,
-          "GOLD": 80
+          "FOOD": 250,
+          "GOLD": 90
         },
-        "training_duration_seconds_per_unit": 360,
+        "training_duration_seconds_per_unit": 425,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "ANUBIS_GUARD_REFINEMENT": 1
@@ -1298,18 +1306,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-1",
-        "hp": 1312,
-        "attack": 236,
+        "hp": 1016,
+        "attack": 182,
         "defense": 45,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 150,
+          "WOOD": 110,
           "STONE": 0,
-          "FOOD": 395,
-          "GOLD": 150
+          "FOOD": 280,
+          "GOLD": 110
         },
-        "training_duration_seconds_per_unit": 680,
+        "training_duration_seconds_per_unit": 475,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "WAR_ELEPHANT_REFINEMENT": 1
@@ -1325,18 +1333,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-2",
-        "hp": 938,
-        "attack": 173,
+        "hp": 865,
+        "attack": 160,
         "defense": 75,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 110,
+          "WOOD": 95,
           "STONE": 0,
-          "FOOD": 295,
-          "GOLD": 110
+          "FOOD": 245,
+          "GOLD": 95
         },
-        "training_duration_seconds_per_unit": 510,
+        "training_duration_seconds_per_unit": 430,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "MUSLIM_CAVALIER_REFINEMENT": 1
@@ -1352,18 +1360,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-1",
-        "hp": 750,
-        "attack": 150,
+        "hp": 1296,
+        "attack": 259,
         "defense": 40,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 70,
+          "WOOD": 110,
           "STONE": 0,
-          "FOOD": 180,
-          "GOLD": 70
+          "FOOD": 290,
+          "GOLD": 110
         },
-        "training_duration_seconds_per_unit": 310,
+        "training_duration_seconds_per_unit": 495,
         "requires_tech": {
           "RANGE_ARMOR": 20,
           "CHU_KO_NU_REFINEMENT": 1
@@ -1379,18 +1387,18 @@
         "line": "special",
         "tier": 5,
         "art": "special-2",
-        "hp": 1125,
-        "attack": 132,
+        "hp": 839,
+        "attack": 98,
         "defense": 75,
         "training_building": "CASTLE",
         "training_building_level": 1,
         "training_cost": {
-          "WOOD": 100,
+          "WOOD": 90,
           "STONE": 0,
-          "FOOD": 270,
-          "GOLD": 100
+          "FOOD": 255,
+          "GOLD": 90
         },
-        "training_duration_seconds_per_unit": 470,
+        "training_duration_seconds_per_unit": 440,
         "requires_tech": {
           "MELEE_ARMOR": 20,
           "MANGUDAI_REFINEMENT": 1
@@ -171054,7 +171062,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171077,7 +171085,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171100,7 +171108,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171123,7 +171131,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171146,7 +171154,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171169,7 +171177,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171192,7 +171200,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {
@@ -171215,7 +171223,7 @@
           "FOOD": 20000,
           "GOLD": 40000
         },
-        "cost_multiplier": 1.1,
+        "cost_multiplier": 1.05,
         "base_duration_seconds": 3600
       },
       {

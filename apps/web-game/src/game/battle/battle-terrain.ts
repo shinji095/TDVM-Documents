@@ -1,4 +1,4 @@
-import { terrainAreas, type BattleRules } from '@tdvm/battle-engine';
+import { CZ_HIGHLANDS_STAIRS, CZ_TERRAIN_PLATE, czStairPoint, terrainAreas, type BattleRules } from '@tdvm/battle-engine';
 
 const TERRAIN = {
   plains: { file: 'roman/field.webp', shade: '#111b1722', ground: ['#24402e', '#2f4a2c', '#40382a'] },
@@ -9,9 +9,12 @@ const TERRAIN = {
   river: { file: 'zhongguo/field.webp', shade: '#13271c29', ground: ['#233f39', '#43543a', '#434b30'] },
   siege: { file: 'roman/siege-field.webp', shade: '#17171524', ground: ['#332c24', '#655644', '#4a4032'] },
   'terraced-siege': { file: 'roman/lutetia-terraces.webp', shade: '#35251517', ground: ['#64563a', '#907a49', '#726349'] },
+  'cz-siege': { file: 'roman/cz-siege.webp', shade: '#3928170c', ground: ['#6c5c35', '#8d7745', '#676443'] },
+  'cz-highlands': { file: 'roman/cz-highlands.webp', shade: '#3928170c', ground: ['#6c5c35', '#8d7745', '#676443'] },
   camp: { file: 'npc/camp.webp', shade: '#1f271222', ground: ['#444934', '#65654a', '#443a2e'] },
   hunt: { file: 'npc/hunt.webp', shade: '#172c2022', ground: ['#364e32', '#596843', '#3e4c34'] },
   boss: { file: 'npc/boss.webp', shade: '#26202818', ground: ['#38393d', '#56514b', '#302c31'] },
+  'boss-river': { file: 'npc/boss-river.webp', shade: '#29201608', ground: ['#645230', '#97834b', '#5b4d30'] },
 } as const;
 
 export type BattleTerrain = keyof typeof TERRAIN;
@@ -31,6 +34,18 @@ export function drawTerrainFeatures(
 ) {
   c.save();
   for (const area of terrainAreas(rules)) {
+    if (area.outline) {
+      if (area.kind === 'slope') continue;
+      c.beginPath();
+      for (const [i, p] of area.outline.entries()) {
+        const x = offsetX + p.x * scale, y = offsetY + p.y * scale;
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.closePath();
+      c.fillStyle = '#38362ac9';
+      c.fill();
+      continue;
+    }
     const x = offsetX + area.left * scale, y = offsetY + area.top * scale;
     const w = (area.right - area.left) * scale, h = (area.bottom - area.top) * scale;
     if (area.kind === 'slope') {
@@ -66,6 +81,26 @@ export function drawTerrainFeatures(
         c.beginPath();
         c.moveTo(x + w * (i % 2 ? 0.14 : 0.35), sy);
         c.quadraticCurveTo(x + w * 0.55, sy - h * 0.023, x + w * 0.84, sy + h * 0.015);
+        c.stroke();
+      }
+    }
+  }
+  if (rules.terrain === 'cz-highlands') {
+    const sx = scale * rules.width / CZ_TERRAIN_PLATE.width, sy = scale * rules.height / CZ_TERRAIN_PLATE.height;
+    for (const stair of CZ_HIGHLANDS_STAIRS) {
+      for (let i = 0; i < stair.treads; i++) {
+        const t = i / stair.treads, next = (i + 1) / stair.treads;
+        const from = czStairPoint(stair, t, -1);
+        c.beginPath();
+        c.moveTo(offsetX + from.x * sx, offsetY + from.y * sy);
+        for (const p of [czStairPoint(stair, t, 1), czStairPoint(stair, next, 1), czStairPoint(stair, next, -1)]) {
+          c.lineTo(offsetX + p.x * sx, offsetY + p.y * sy);
+        }
+        c.closePath();
+        c.fillStyle = '#aa9068';
+        c.fill();
+        c.strokeStyle = '#685640';
+        c.lineWidth = ratio;
         c.stroke();
       }
     }

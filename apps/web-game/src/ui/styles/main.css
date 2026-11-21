@@ -141,33 +141,6 @@ body {
   justify-content: center;
 }
 
-.hud-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.15s, box-shadow 0.15s;
-}
-
-.hud-btn:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -3px 4px rgba(0, 0, 0, 0.4),
-    0 5px 10px rgba(0, 0, 0, 0.4);
-}
-
-.hud-btn:active {
-  transform: translateY(0);
-}
-
-.hud-btn.hud-btn-exit {
-  border-color: #7a3a2f;
-}
-
-.hud-btn.hud-btn-exit:hover {
-  border-color: #c0392b;
-}
-
 .placement-banner {
   position: absolute;
   top: 78px;
@@ -1322,7 +1295,6 @@ body {
 
 @media (max-width: 480px) {
   .hud-bottom { flex-wrap: nowrap; gap: 4px; padding: 8px 6px 10px; }
-  .hud-bottom .hud-btn { flex: 1 1 0; min-width: 0; padding: 7px 2px 5px; font-size: 10px; }
 
 }
 

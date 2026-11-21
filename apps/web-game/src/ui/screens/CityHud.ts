@@ -106,7 +106,6 @@ export class CityHud {
   /** City, Region or World: which of the three places the player is in. */
   private scene: SceneKey = 'city';
   private switcher: SceneSwitcher;
-  private bottomBar: HTMLElement;
   private minimapHost = el('div', { className: 'shared-minimap-host' });
   private contextTools = el('div', { className: 'shared-context-tools' });
   private cityMinimap: HTMLElement | null = null;
@@ -154,7 +153,6 @@ export class CityHud {
     this.switcher = new SceneSwitcher((scene) => this.setScene(scene));
     const sceneHost = el('div', { className: 'shared-scene-host' }); sceneHost.append(this.switcher.element);
     bottomBar.append(this.minimapHost, sceneHost, this.ministries.element, this.contextTools);
-    this.bottomBar = bottomBar;
 
     this.buildingCard = new BuildingCard({
       onMove: (id, code) => {
@@ -290,18 +288,6 @@ export class CityHud {
     this.switcher.setActive(this.scene);
   }
 
-  private hudButton(icon: IconName, label: string, onClick: () => void, isExit = false): HTMLButtonElement {
-    const btn = el('button', {
-      className: isExit ? 'hud-btn hud-btn-exit' : 'hud-btn',
-    }) as HTMLButtonElement;
-    const iconEl = el('span', { className: 'icon', html: iconMarkup(icon) });
-    const labelEl = el('span', { text: label });
-    btn.appendChild(iconEl);
-    btn.appendChild(labelEl);
-    btn.addEventListener('click', onClick);
-    return btn;
-  }
-
   /**
    * Moves the player between the Hall (management offices), the City (buildings), the Region
    * (camps and outposts around the city) and the World (the whole atlas). Region and World
@@ -314,7 +300,6 @@ export class CityHud {
       return;
     }
     if(scene!=='city')this.options.placementSystem.cancel(true);
-    const previous = this.scene;
     this.scene = scene;
     this.clearBuilding();
     // A panel opened in one place doesn't follow the player to another.
@@ -382,13 +367,6 @@ export class CityHud {
       this.setScene('world');
       this.worldMap?.openFinder();
     } else this.openPanel(target);
-  }
-
-  /** The War Room is laid over the world map, so it is the one tab that changes place. */
-  private openWarRoom() {
-    if (this.activePanel) this.hidePanel(this.activePanel);
-    if (this.scene !== 'world') this.setScene('world');
-    this.worldMap?.openWarRoom();
   }
 
   private followTracker(target: TrackerTarget) {

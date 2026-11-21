@@ -1,6 +1,7 @@
 import { clamp } from './math';
+import { czBuildingFootprint, isCzSiegeTerrain } from './cz-siege';
 import { terrainCrossing, terrainRoute } from './terrain';
-import type { BattleState, Squad } from './types';
+import type { BattleRules, BattleState, Squad } from './types';
 
 /**
  * Walls on the field. A wall runs along one `x` and is cut into stretches, each a squad of its own
@@ -28,7 +29,14 @@ export function barrierAt(state: BattleState, x: number, y: number): Squad | nul
 }
 
 /** Where to aim at a squad from (x, y): its nearest point, which for a wall is along its length. */
-export function aimPoint(target: Squad, x: number, y: number): { x: number; y: number } {
+export function aimPoint(target: Squad, x: number, y: number, rules?: BattleRules): { x: number; y: number } {
+  const base = rules?.siegeFootprints && czBuildingFootprint(rules, target);
+  if (base) {
+    const dx = x - base.x, dy = y - base.y;
+    const radius = Math.hypot(dx / base.rx, dy / base.ry);
+    if (radius <= 1) return { x, y };
+    return { x: Math.round(base.x + dx / radius), y: Math.round(base.y + dy / radius) };
+  }
   if (!target.span) return { x: target.x, y: target.y };
   return { x: target.x, y: clamp(y, target.y - target.span, target.y + target.span) };
 }
@@ -67,7 +75,10 @@ export interface Path {
  */
 export function route(state: BattleState, squad: Squad, tx: number, ty: number): Path {
   const half = thickness(state);
-  for (const wall of state.squads) {
+  const czSiege = isCzSiegeTerrain(state.rules.terrain);
+  const barriers = czSiege ? state.squads.filter(isBarrier)
+    .sort((a, b) => Math.abs(a.x - squad.x) - Math.abs(b.x - squad.x)) : state.squads;
+  for (const wall of barriers) {
     if (!isBarrier(wall) || wall.hpPool <= 0) continue;
     const line = wall.x;
     const from = Math.sign(squad.x - line);
@@ -88,11 +99,12 @@ export function route(state: BattleState, squad: Squad, tx: number, ty: number):
         bestCost = cost;
       }
     }
-    if (best) return { x: line, y: best.y };
-    if (blocker.side === squad.side) return { x: line + from * half, y: crossing };
+    const approach = (x: number, y: number) => czSiege ? terrainRoute(state, squad, { x, y }) : { x, y };
+    if (best) return approach(line, best.y);
+    if (blocker.side === squad.side) return approach(line + from * half, crossing);
     const gate = stretches.find((other) => other.structure === 'GATE' && other.hpPool > 0);
     const breach = gate ?? blocker;
-    return { x: line + from * half, y: gate ? gate.y : crossing, wall: breach };
+    return { ...approach(line + from * half, gate ? gate.y : crossing), wall: breach };
   }
   return state.rules.terrain ? terrainRoute(state, squad, { x: tx, y: ty }) : { x: tx, y: ty };
 }

@@ -162,8 +162,8 @@ describe('recruitment', () => {
 
   it('applies research and the civilization bonus to a unit together', () => {
     const research = [{ techCode: 'MELEE_ASSAULT', level: 10 }];
-    expect(unitStats(config, unit('INFANTRY'), research, 'ROME').attack).toBe(Math.floor(20 * 1.1 * 1.05));
-    expect(unitStats(config, unit('INFANTRY'), research, 'EGYPT').attack).toBe(22);
+    expect(unitStats(config, unit('CAVALRY'), research, 'PERSIA').attack).toBe(Math.floor(30 * 1.1 * 1.16));
+    expect(unitStats(config, unit('CAVALRY'), research, 'ROME').attack).toBe(33);
   });
 
   it('speeds training with the building level and craft research', () => {

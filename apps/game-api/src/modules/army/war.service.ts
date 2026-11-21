@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'crypto';
-import { createBattle, ownerOutcome, resumeBattle, rulesFromConfig, type BattleSetup, type BattleState, type SquadSetup } from '@tdvm/battle-engine';
+import { CZ_HIGHLANDS_SIZE, createBattle, ownerOutcome, resumeBattle, rulesFromConfig, type BattleSetup, type BattleState, type SquadSetup } from '@tdvm/battle-engine';
 import { liveSettings, siegeStructures } from './live-war';
 import { PrismaService } from '../../database/prisma.service';
 import { BattleService } from '../battle/battle.service';
@@ -67,7 +67,9 @@ export class WarService {
       include: { city: { include: { research: true, player: { include: { civilization: true } } } } },
     });
     const live = liveSettings(config);
-    const rules = { ...rulesFromConfig(config), maxTicks: Math.round(live.max_seconds * rulesFromConfig(config).ticksPerSecond) };
+    const rules = rulesFromConfig(config);
+    rules.maxTicks = Math.round(live.max_seconds * rules.ticksPerSecond);
+    if (siege) Object.assign(rules, CZ_HIGHLANDS_SIZE, { terrain: 'cz-highlands', siegeFootprints: true });
     const attacker: SquadSetup[] = [];
     const defender: SquadSetup[] = [];
     for (const march of marches) (march.warSide === 'ATTACK' ? attacker : defender).push(...await this.liveArmy(march, config, siege));

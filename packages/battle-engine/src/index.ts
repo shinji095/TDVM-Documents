@@ -9,4 +9,6 @@ export { chooseOrders } from './ai';
 export { runBattle, resumeBattle, autoBattle, type RunOptions } from './run';
 export { distance, stepToward } from './math';
 export { aimPoint, barrierAt, isBarrier, route } from './walls';
-export { terrainAreas, terrainBlocked, type EncounterTerrain } from './terrain';
+export { terrainAreas, terrainBlocked, terrainCrossing, terrainPath, type EncounterTerrain } from './terrain';
+export { czSiegeLayout, CZ_HIGHLANDS_SIZE, CZ_HIGHLANDS_LANDMARKS, czBuildingFootprint, isCzSiegeTerrain } from './cz-siege';
+export { CZ_HIGHLANDS_STAIRS, CZ_TERRAIN_PLATE, czStairAt, czStairPoint } from './cz-stairs';

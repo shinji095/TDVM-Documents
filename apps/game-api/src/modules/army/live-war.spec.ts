@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { autoBattle, createBattle, rulesFromConfig } from '@tdvm/battle-engine';
+import { CZ_HIGHLANDS_SIZE, autoBattle, createBattle, rulesFromConfig } from '@tdvm/battle-engine';
 import { cityDefenseSettings, cityDefenses, siegeStructures, wallSettings } from './live-war';
 import { BattleService } from '../battle/battle.service';
 import { siegeCity, siegeGarrison } from '../progression/progression.rules';
@@ -13,6 +13,11 @@ describe('a besieged city on the field', () => {
   const structures = siegeStructures(config, 'C_LUTETIA', rules);
   const stretches = structures.filter((squad) => squad.structure === 'WALL' || squad.structure === 'GATE');
   const city = siegeCity(config, 'C_LUTETIA');
+
+  it('deploys the highlands keep and four towers with every stairway open', () => {
+    const highlands = siegeStructures(config, 'C_LUTETIA', { ...rules, ...CZ_HIGHLANDS_SIZE, terrain: 'cz-highlands' });
+    expect(highlands.map(squad => squad.structure)).toEqual(['TOWER', 'TOWER', 'TOWER', 'TOWER', 'CENTER']);
+  });
 
   it('closes the whole width with a wall, the gate in the middle', () => {
     const { segments, x_percent } = wallSettings(config);

@@ -187,7 +187,6 @@ h4,
 /* ---------- Buttons ---------- */
 .btn,
 .small-btn,
-.hud-btn,
 .unit-tab {
   font-family: var(--font-ui);
 }
@@ -421,25 +420,6 @@ select option { background: #1c120a; color: var(--ink); }
   border: 8px solid var(--gilt-line);
   border-image: var(--frame-image) 32 / 8px stretch;
 }
-.hud-btn {
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  border: 1px solid var(--gilt-line);
-  min-width: 88px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px #080e0d;
-}
-.hud-btn:hover { border-color: var(--gilt); transform: none; }
-.hud-btn.active {
-  color: var(--gilt-bright);
-  border-color: var(--gilt-bright);
-  box-shadow: inset 0 -3px 0 var(--gilt-bright);
-  background: linear-gradient(180deg, #49301d, var(--surface-deep));
-}
 
 .building-card { padding: 12px 14px 14px; gap: 10px; }
 .building-card-header h3 { font-size: 17px; color: var(--gilt-bright); }
@@ -545,8 +525,6 @@ select option { background: #1c120a; color: var(--ink); }
 /* ---------- Small screens ---------- */
 @media (max-width: 480px) {
   .side-panel { width: auto; left: 10px; right: 10px; }
-  .hud-btn { min-width: 0; }
-  .hud-btn .icon { width: 22px; height: 22px; }
 }
 
 /* The queue tracker only shows its frame when something is running. */
@@ -707,12 +685,10 @@ select option { background: #1c120a; color: var(--ink); }
 
 /* ---------- Rendered HUD icons ---------- */
 .icon img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
-.hud-btn .icon { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
 .resource-chip .icon-medallion .icon { width: 28px; height: 28px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
 
 .cost-chip .icon { width: 16px; height: 16px; }
 @media (max-width: 900px) {
-  .hud-btn .icon { width: 28px; height: 28px; }
   .resource-chip .icon-medallion .icon { width: 24px; height: 24px; }
 }
 
@@ -795,7 +771,7 @@ select option { background: #1c120a; color: var(--ink); }
   padding: var(--space-6);
   color: var(--ink-dim);
 }
-@media(max-width:480px){.side-panel-close{min-width:44px;min-height:44px}.hud-bottom{gap:4px;padding:4px}.hud-btn{padding:4px 2px}.world-map-overlay{border-width:4px;border-image-width:4px;padding:0 4px 4px}.world-header h2{font-size:16px;padding:6px 32px}.panel-emblem{width:28px;height:28px}}
+@media(max-width:480px){.side-panel-close{min-width:44px;min-height:44px}.hud-bottom{gap:4px;padding:4px}.world-map-overlay{border-width:4px;border-image-width:4px;padding:0 4px 4px}.world-header h2{font-size:16px;padding:6px 32px}.panel-emblem{width:28px;height:28px}}
 
 .quest-heading { display:flex; justify-content:space-between; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
 .quest-heading h4 { overflow-wrap:anywhere; }

@@ -1,5 +1,5 @@
 import {
-  ATTACKER, DEFENDER, DEFAULT_RULES, createBattle, outcomeOf, resumeBattle, stateHash, step,
+  ATTACKER, DEFENDER, DEFAULT_RULES, CZ_HIGHLANDS_SIZE, createBattle, czSiegeLayout, outcomeOf, resumeBattle, stateHash, step,
   type BattleSetup, type BattleState, type Command, type EncounterTerrain, type SquadSetup,
 } from '@tdvm/battle-engine';
 import type { BattleTransport, Checkpoint } from '../game/battle/battle-session';
@@ -30,6 +30,7 @@ const rules = {
     ARCHER: { FOOT: 1250, CAVALRY: 800, SIEGE: 800 }, CAVALRY: { FOOT: 1250, PIKE: 800, ARCHER: 1250, SIEGE: 1500 },
   },
 };
+const kamixin = czSiegeLayout({ ...rules, ...CZ_HIGHLANDS_SIZE, terrain: 'cz-highlands' }, 4);
 type Scenario = {
   name: string;
   attacker: SquadSetup[];
@@ -150,10 +151,53 @@ const SCENARIOS: Record<string, Scenario> = {
   },
   boss: {
     art: ['roman', 'roman'],
-    encounter: 'boss',
+    encounter: 'boss-river',
     name: 'Hang Vua Sói',
     attacker: [unit('INFANTRY_GUARD', 'FOOT', 115, 243, 40, 17), unit('PIKE_GUARD', 'PIKE', 96, 243, 40, 17), unit('ARCHER_ELITE', 'ARCHER', 125, 80, 38, 8)],
     defender: [unit('KING_OF_WOLVES', 'MONSTER', 1, 5000, 180, 30, 'Vua Sói'), unit('WILD_WOLF', 'MONSTER', 65, 84, 42, 9, 'Sói Hoang')],
+  },
+  elephant: {
+    art: ['roman', 'roman'],
+    encounter: 'boss-river',
+    name: 'Vua Voi',
+    attacker: [
+      unit('INFANTRY_GUARD', 'FOOT', 180, 243, 40, 17),
+      unit('ARCHER_ELITE', 'ARCHER', 220, 80, 38, 8),
+      {
+        ...unit('HERO', 'HERO', 1, 3800, 300, 45, 'Marcus'),
+        heroId: 'review-marcus', mp: 200, maxMp: 200,
+        skills: [
+          { code: 'CHARGE', name: 'Xung Phong', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 180, defensePermille: 0, healPermille: 0 },
+          { code: 'FIELD_MEDIC', name: 'Quân Y', mp: 60, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 0, healPermille: 150 },
+          { code: 'VOLLEY', name: 'Tên Mưa', mp: 50, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 300, defensePermille: 0, healPermille: 0, troop: 'ARCHER' },
+        ],
+      },
+    ],
+    defender: [
+      unit('ELEPHANT_KING', 'MONSTER', 1, 12500, 280, 60, 'Vua Voi'),
+      unit('WILD_ELEPHANT', 'MONSTER', 90, 125, 48, 20, 'Voi Hoang'),
+    ],
+  },
+  'civilization-heroes': {
+    art: ['roman', 'roman'],
+    terrain: 'plains',
+    name: 'Tướng bốn nền văn minh',
+    fieldSize: { width: 2400, height: 1400 },
+    attacker: [
+      ['ROME', 'Marcus'], ['EGYPT', 'Khepri'], ['PERSIA', 'Darius'], ['ZHONGGUO', 'Triệu Vân'],
+    ].map(([civilizationCode, name], index): SquadSetup => ({
+      ...unit('HERO', 'HERO', 1, 20000, 80, 55, name),
+      civilizationCode, heroId: `review-civilization-${index}`, mp: 160, maxMp: 160,
+      x: 600 + Math.floor(index / 2) * 430, y: 430 + index % 2 * 330,
+      skills: [{ code: 'CHARGE', name: 'Xung Phong', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 180, defensePermille: 0, healPermille: 0 }],
+    })),
+    defender: [
+      ['ZHONGGUO', 'Quan Vũ'], ['PERSIA', 'Ardashir'], ['EGYPT', 'Ramses'], ['ROME', 'Aurelius'],
+    ].map(([civilizationCode, name], index): SquadSetup => ({
+      ...unit('HERO', 'HERO', 1, 20000, 80, 55, name),
+      civilizationCode, heroId: `review-opponent-${index}`, mp: 160, maxMp: 160,
+      x: 1570 + Math.floor(index / 2) * 430, y: 430 + index % 2 * 330,
+    })),
   },
   heroes: {
     art: ['zhongguo', 'zhongguo'],
@@ -180,6 +224,34 @@ const SCENARIOS: Record<string, Scenario> = {
         code: 'HERO', troopType: 'HERO', quantity: 20, hp: 250, attack: 45, defense: 22, heroId: 'review-guard', name: 'Hạ Hầu Đôn', mp: 120, maxMp: 120,
         skills: [{ code: 'IRON_WALL', name: 'Thiết Bích', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 150, healPermille: 0 }],
       },
+    ],
+  },
+  cz: {
+    art: ['egypt', 'roman'],
+    encounter: 'cz-highlands',
+    fieldSize: CZ_HIGHLANDS_SIZE,
+    name: 'Thành Kamixin',
+    attacker: [
+      { ...unit('TREBUCHET', 'SIEGE', 35, 260, 30, 15), buildingDamage: 150 },
+      unit('INFANTRY_GUARD', 'FOOT', 170, 243, 40, 17),
+      unit('ARCHER_ELITE', 'ARCHER', 130, 80, 38, 8),
+      unit('CHARIOT', 'CAVALRY', 27, 1125, 225, 75),
+      {
+        ...unit('HERO', 'HERO', 1, 5100, 300, 55, 'Khepri'),
+        heroId: 'kamixin-attacker', mp: 160, maxMp: 160,
+        skills: [
+          { code: 'CHARGE', name: 'Xung Phong', mp: 40, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 180, defensePermille: 0, healPermille: 0 },
+          { code: 'FIELD_MEDIC', name: 'Quân Y', mp: 60, cooldownTicks: 300, durationTicks: 150, radius: 250, attackPermille: 0, defensePermille: 0, healPermille: 150 },
+        ],
+      },
+    ],
+    defender: [
+      unit('PIKE_GUARD', 'PIKE', 140, 243, 40, 17),
+      unit('ARCHER_ELITE', 'ARCHER', 120, 80, 38, 8),
+      ...kamixin.towers.map((point, index): SquadSetup => ({
+        ...unit('TOWER', 'TOWER', 20, 65, 50, 40, `Tháp canh ${index + 1}`), ...point, structure: 'TOWER',
+      })),
+      { ...unit('CENTER', 'CENTER', 1, 4500, 0, 60, 'Thành chính Kamixin'), structure: 'CENTER', ...kamixin.keep },
     ],
   },
   siege: {
@@ -214,6 +286,18 @@ const SCENARIOS: Record<string, Scenario> = {
     attacker: [unit('INFANTRY', 'FOOT', 60, 100, 20, 15), unit('CAVALRY', 'CAVALRY', 30, 150, 30, 10)],
     defender: [unit('PIKE_ELITE', 'PIKE', 200, 157, 35, 13), unit('ARCHER_ELITE', 'ARCHER', 160, 80, 38, 8), unit('INFANTRY_ELITE', 'FOOT', 180, 157, 30, 18)],
   },
+};
+
+// A short approach to the west stair for reviewing movement and the first exchange.
+const westApproach = [[875, 1255], [1060, 1250], [940, 1205], [1020, 1335], [1050, 1295]];
+const westGuard = [[1305, 1270], [1490, 1300]];
+SCENARIOS['cz-assault'] = {
+  ...SCENARIOS.cz,
+  attacker: SCENARIOS.cz.attacker.map((s, i) => ({ ...s, x: westApproach[i][0], y: westApproach[i][1] })),
+  defender: [
+    ...SCENARIOS.cz.defender.map((s, i) => i < westGuard.length ? { ...s, x: westGuard[i][0], y: westGuard[i][1] } : s),
+    { ...unit('INFANTRY_GUARD', 'FOOT', 110, 243, 40, 17, 'Cận vệ dự bị'), x: 3710, y: 1400 },
+  ],
 };
 
 /** Plays the API: keeps its own copy of the battle and only moves it by replaying what it is sent. */
@@ -268,7 +352,8 @@ function run() {
   })) : squads;
   const setup: BattleSetup = {
     seed: `review-${scenario.value}`, attacker: place(chosen.attacker), defender: place(chosen.defender),
-    rules: chosen.encounter ? { ...field, terrain: chosen.encounter } : field,
+    rules: chosen.encounter ? { ...field, terrain: chosen.encounter,
+      ...(chosen.encounter === 'cz-highlands' ? { siegeFootprints: true } : {}) } : field,
   };
   const enter = () => {
     const title = chosen.art && scenario.value !== 'siege' ? `Kết quả trận chiến · ${scenarioName}` : undefined;
