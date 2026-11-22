@@ -530,23 +530,31 @@ export class BattleArt {
   }
 
   /** Pick visible bodies in paint order, with a small margin for narrow sprites. */
-  squadAt(px: number, py: number, view: View) {
+  squadAt(px: number, py: number, view: View, accepts?: (id: number) => boolean) {
     for (const badge of this.badges) {
+      if (accepts && !accepts(badge.squadId)) continue;
       if (Math.abs(px - badge.x) <= badge.width / 2 && py >= badge.y && py <= badge.y + badge.height) return badge.squadId;
     }
     const { scale, ratio, offsetX, offsetY } = view;
     const base = this.spriteScale(scale, ratio);
+    let nearest: number | null = null;
+    let distance = 6 * ratio;
     for (let i = this.visible.length - 1; i >= 0; i--) {
       const soldier = this.visible[i];
-      if (soldier.fall) continue;
+      if (soldier.fall || (accepts && !accepts(soldier.squadId))) continue;
       const unit = base * soldier.art.unit.size;
       const x = soldier.x * scale + offsetX + soldier.shiftX * unit;
       const y = (soldier.y - soldier.surface.rise) * scale + offsetY + soldier.shiftY * unit;
-      if (Math.abs(px - x) <= (soldier.art.unit.size >= 1.28 ? 40 : 23) * unit + 2 * ratio
-        && py >= y - (94 + soldier.lift) * unit && py <= y + 5 * ratio
-        && !this.depth?.occludes((px - offsetX) / scale, (py - offsetY) / scale, soldier.y)) return soldier.squadId;
+      const dx = Math.max(0, Math.abs(px - x) - (soldier.art.unit.size >= 1.28 ? 40 : 23) * unit - 2 * ratio);
+      const dy = Math.max(0, y - (94 + soldier.lift) * unit - py, py - y - 5 * ratio);
+      if (dx >= distance || dy >= distance) continue;
+      const gap = Math.hypot(dx, dy);
+      if (gap >= distance || this.depth?.occludes((px - offsetX) / scale, (py - offsetY) / scale, soldier.y)) continue;
+      if (gap === 0) return soldier.squadId;
+      nearest = soldier.squadId;
+      distance = gap;
     }
-    return null;
+    return nearest;
   }
 
   drawSoldiers(context: CanvasRenderingContext2D, view: View, mySide: Side) {

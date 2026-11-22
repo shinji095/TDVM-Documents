@@ -289,7 +289,7 @@ const SCENARIOS: Record<string, Scenario> = {
 };
 
 // A short approach to the west stair for reviewing movement and the first exchange.
-const westApproach = [[875, 1255], [1060, 1250], [940, 1205], [1020, 1335], [1050, 1295]];
+const westApproach = [[875, 1255], [1060, 1250], [940, 1205], [840, 1340], [885, 1310]];
 const westGuard = [[1305, 1270], [1490, 1300]];
 SCENARIOS['cz-assault'] = {
   ...SCENARIOS.cz,
@@ -391,4 +391,12 @@ document.getElementById('review-restart')!.addEventListener('click', run);
 const query = new URLSearchParams(location.search);
 if (query.get('scenario') && SCENARIOS[query.get('scenario')!]) scenario.value = query.get('scenario')!;
 if (query.get('start') === 'battle') start.value = 'battle';
+const toolsToggle = document.getElementById('review-tools')!;
+const controls = document.getElementById('review-controls')!;
+function showControls(open: boolean) {
+  controls.hidden = !open;
+  toolsToggle.setAttribute('aria-expanded', String(open));
+}
+showControls(start.value !== 'battle');
+toolsToggle.addEventListener('click', () => showControls(controls.hidden));
 run();

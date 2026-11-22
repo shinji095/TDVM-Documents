@@ -74,54 +74,54 @@ const MAPS = {
   // Ground-level outer openings are staggered from the raised inner stairs.
   // The clear circulation corridor between both rings is part of the battlefield.
   'cz-highlands': [
-    // Outer northern arc, with the north opening at x=568..637.
-    ['rock', 105, 354, 125, 485],
+    // Outer northern arc, with the north opening at x=555..651.
+    ['rock', 105, 354, 125, 480],
     ['rock', 115, 286, 150, 366],
     ['rock', 140, 225, 190, 299],
     ['rock', 177, 181, 251, 239],
     ['rock', 239, 145, 330, 193],
     ['rock', 318, 123, 420, 156],
-    ['rock', 408, 119, 563, 144],
-    ['rock', 643, 123, 698, 155],
+    ['rock', 408, 119, 555, 144],
+    ['rock', 651, 123, 698, 155],
     ['rock', 686, 143, 765, 192],
     ['rock', 752, 179, 819, 239],
     ['rock', 806, 225, 851, 299],
-    ['rock', 839, 283, 872, 365],
+    ['rock', 839, 283, 872, 361],
     // Outer southern arc; west/east openings sit at different latitudes.
-    ['rock', 103, 537, 128, 623],
+    ['rock', 103, 542, 128, 623],
     ['rock', 116, 606, 160, 682],
     ['rock', 148, 663, 215, 730],
     ['rock', 202, 712, 279, 770],
-    ['rock', 267, 755, 326, 792],
-    ['rock', 410, 766, 494, 811],
+    ['rock', 267, 755, 318, 792],
+    ['rock', 418, 766, 494, 811],
     ['rock', 480, 777, 591, 815],
     ['rock', 579, 765, 691, 805],
     ['rock', 679, 734, 765, 785],
     ['rock', 752, 691, 820, 749],
     ['rock', 808, 633, 856, 706],
     ['rock', 844, 560, 878, 650],
-    ['rock', 868, 411, 890, 575],
+    ['rock', 868, 415, 890, 575],
     // Inner ring and supporting rock faces. Four separate staircase gaps.
-    ['rock', 224, 313, 249, 392],
+    ['rock', 224, 313, 249, 389],
     ['rock', 240, 274, 289, 326],
     ['rock', 277, 239, 349, 284],
     ['rock', 337, 221, 420, 249],
-    ['rock', 408, 219, 462, 242],
-    ['rock', 533, 219, 599, 245],
+    ['rock', 408, 219, 455, 242],
+    ['rock', 540, 219, 599, 245],
     ['rock', 587, 227, 664, 263],
     ['rock', 652, 249, 716, 297],
     ['rock', 704, 281, 750, 336],
-    ['rock', 738, 324, 766, 392],
-    ['rock', 224, 481, 250, 544],
+    ['rock', 738, 324, 766, 389],
+    ['rock', 224, 484, 250, 544],
     ['rock', 239, 527, 284, 587],
     ['rock', 272, 567, 340, 623],
     ['rock', 328, 605, 409, 655],
-    ['rock', 397, 625, 457, 671],
-    ['rock', 542, 625, 609, 671],
+    ['rock', 397, 625, 450, 671],
+    ['rock', 549, 625, 609, 671],
     ['rock', 597, 605, 672, 655],
     ['rock', 660, 567, 723, 623],
     ['rock', 711, 527, 750, 587],
-    ['rock', 738, 481, 765, 544],
+    ['rock', 738, 484, 765, 544],
     // Compact keep footprint; its front target and all surrounding court are clear.
     ['rock', 444, 397, 548, 451],
     ['rock', 347, 335, 379, 360],
@@ -325,9 +325,9 @@ export function marchToward(rules: BattleRules, from: Point, waypoint: Point, sp
 
 function buildNavigation(rules: BattleRules) {
   const blockers = terrainAreas(rules).filter((area) => area.kind !== 'slope');
-  // Reserve two units for integer-rounded steps along the banks. An order to a
+  // Allow for integer-rounded steps near banks and along diagonal stair curbs. An order to a
   // walkable point by the water can still approach the shoreline itself.
-  const padded = (rules.terrain === 'boss-river' || isCzSiegeTerrain(rules.terrain)) ? blockers.map(area => expanded(area, 2)) : blockers;
+  const padded = (rules.terrain === 'boss-river' || isCzSiegeTerrain(rules.terrain)) ? blockers.map(area => expanded(area, rules.terrain === 'cz-highlands' ? 4 : 2)) : blockers;
   const clear = (a: Point, b: Point) => padded.every((area, index) =>
     !intersects(a, b, inside(area, a.x, a.y) || inside(area, b.x, b.y) ? blockers[index] : area));
   const margin = Math.max(1, Math.min(18, Math.floor(Math.min(rules.width, rules.height) / 60)));

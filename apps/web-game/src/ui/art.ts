@@ -1,9 +1,10 @@
 import { el } from './dom';
 import { portraitUrl } from '../game/art/unit-art';
 import { getCivArtKit, type KitSprite } from '../game/art/civ-art-kit';
-import { iconUrl as icon } from '../game/art/asset-urls';
+import { iconUrl as icon, skillArt } from '../game/art/asset-urls';
 import type { Gender } from '../types/api.types';
 
+export { skillArt };
 
 const TECH_ICONS: Record<string, string> = {
   HEAVY_PLOW: 'plow',
@@ -76,15 +77,6 @@ export function itemArt(item: { code: string; kind: string; slot?: string | null
 
 export const censerArt = () => icon('censer');
 export const potionArt = (code: string) => icon(code.startsWith('MP') ? 'potion_blue' : 'potion_red');
-
-/** Each skill shows the picture closest to what it does. */
-const SKILL_ICONS: Record<string, string> = {
-  CHARGE: 'skill_charge', WAR_DRUM: 'skill_drum', FIRE_ARROWS: 'skill_fire', BERSERK: 'skill_berserk',
-  IRON_WALL: 'skill_wall', RALLY: 'skill_rally', SHIELD_WALL: 'skill_shield_wall', FIELD_MEDIC: 'skill_medic', BANNER: 'skill_banner',
-  SWORD_DANCE: 'skill_sword_dance', SPEAR_WALL: 'skill_spear_wall', VOLLEY: 'skill_volley', CAVALRY_RAID: 'skill_cavalry', SIEGE_CRAFT: 'skill_siege',
-  FORCED_MARCH: 'skill_march', SUPPLY: 'skill_supply', PLUNDER: 'skill_plunder', LEADERSHIP: 'skill_leadership',
-};
-export const skillArt = (code: string) => icon(SKILL_ICONS[code] ?? 'skill_book');
 
 /**
  * Each hero keeps the same character design across their mounted and unmounted illustrations.

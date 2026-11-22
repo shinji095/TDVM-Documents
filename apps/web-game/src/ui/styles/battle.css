@@ -556,3 +556,94 @@
 }
 
 .battlefield-cz-highlands .battlefield-advance kbd { display: inline-block; font-size: inherit; }
+
+/* Kamixin uses the shallow command desk and raised squad strip of the CZ battle view. */
+.battlefield-cz-highlands {
+  --desk-wood: linear-gradient(#33271960, #130c07a8), url('/assets/ui/cz-command-wood.webp');
+  --desk-metal: #977547;
+  font-family: Arial, sans-serif;
+}
+.battlefield-cz-highlands :is(.battlefield-top, .battlefield-bottom) {
+  background: var(--desk-wood);
+  border: 6px solid var(--desk-metal);
+  border-image: url('/assets/ui/hero-bronze-frame.webp') 30 / 8px stretch;
+  border-radius: 0;
+  outline: 1px solid #2c2012;
+  box-shadow: 0 3px 5px #170f0bae;
+}
+.battlefield-cz-highlands .battlefield-top {
+  width: clamp(280px, 32vw, 490px);
+  padding: 1px 6px 3px;
+  gap: 2px 5px;
+}
+.battlefield-cz-highlands .battlefield-force-portrait { width: 29px; height: 32px; }
+.battlefield-cz-highlands .battlefield-clock { min-width: 58px; padding: 1px 5px; }
+.battlefield-cz-highlands .battlefield-timer { font: bold clamp(20px, 2vw, 29px)/1 Georgia, serif; }
+.battlefield-cz-highlands .battlefield-force-head strong { font: bold 11px/1.2 Arial, sans-serif; }
+.battlefield-cz-highlands .battlefield-force-head span { font-size: 10px; }
+.battlefield-cz-highlands .battlefield-balance { height: 6px; border-radius: 0; }
+.battlefield-cz-highlands .battlefield-selection-portrait > img {
+  display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 28%;
+  border: 1px solid #a08355; background: #201911;
+}
+.battlefield-cz-highlands .battlefield-field-orders { display: flex; gap: 3px; }
+.battlefield-cz-highlands .battlefield-field-orders .battlefield-command { flex: 1; }
+.battlefield-cz-highlands .battlefield-journal { right: 6px; gap: 1px; }
+.battlefield-cz-highlands .battlefield-journal li { padding: 0; background: transparent; color: #a9de79; font-weight: bold; text-shadow: 0 1px 2px #100d06, 1px 0 2px #100d06; }
+.battlefield-cz-highlands .battlefield-journal .hostile { color: #fa9b80; }
+.battlefield-cz-highlands .battlefield-target-menu .battlefield-siege-objective { display: grid; gap: 2px; margin-bottom: 5px; border: 0; padding: 2px; background: transparent; text-align: left; }
+@media (min-width: 721px) and (pointer: fine) {
+  .battlefield-cz-highlands .battlefield-bottom {
+    --desk-map: clamp(116px, 12vw, 182px);
+    --desk-orders: clamp(75px, 7vw, 106px);
+    --desk-skills: clamp(175px, 18vw, 280px);
+    width: clamp(694px, 72vw, 1140px);
+    grid-template-columns: minmax(0, 1fr) var(--desk-skills) var(--desk-orders) var(--desk-map);
+    padding: 2px; gap: 2px;
+  }
+  .battlefield-cz-highlands .battlefield-selection {
+    grid-column: 1; grid-row: 1; grid-template-columns: minmax(35px, 23%) minmax(0, 1fr);
+    gap: 2px 8px; padding: 5px; align-content: center; background: var(--desk-wood);
+  }
+  .battlefield-cz-highlands .battlefield-selection-portrait { grid-row: 1 / 3; width: min(100%, 60px); justify-self: center; }
+  .battlefield-cz-highlands .battlefield-selection-stats { grid-column: 2; white-space: normal; border: 0; padding: 0; color: #d2c8a4; }
+  .battlefield-cz-highlands .battlefield-selection-details { gap: 2px; }
+  .battlefield-cz-highlands .battlefield-selection-details strong { font: bold 13px/1.15 Arial, sans-serif; }
+  .battlefield-cz-highlands .battlefield-selection-details span { line-height: 14px; }
+  .battlefield-cz-highlands .battlefield-roster-panel {
+    position: absolute; bottom: calc(100% + 4px); right: calc(var(--desk-map) + var(--desk-orders) + 6px);
+    max-width: min(60%, 470px); display: flex; align-items: end; gap: 2px; padding: 0;
+    background: transparent; border: 0;
+  }
+  .battlefield-cz-highlands .battlefield-roster-heading { flex: none; margin: 0; }
+  .battlefield-cz-highlands .battlefield-roster-heading strong { display: none; }
+  .battlefield-cz-highlands .battlefield-target-toggle { padding: 2px 5px; background: #21180fe6; }
+  .battlefield-cz-highlands .battlefield-cards { padding: 0; gap: 3px; }
+  .battlefield-cz-highlands .battlefield-card {
+    background: var(--desk-wood); flex: 0 0 39px; min-width: 39px; height: 38px;
+    padding: 2px; border: 2px ridge #9b794e;
+  }
+  .battlefield-cz-highlands .battlefield-card > .battlefield-card-portrait { --portrait-size: 30px; }
+  .battlefield-cz-highlands .battlefield-card-count { position: absolute; right: 2px; bottom: 2px; font: bold 9px/10px Arial, sans-serif; text-shadow: 0 1px 2px #000; }
+  .battlefield-cz-highlands .battlefield-card-rank { display: none; }
+  .battlefield-cz-highlands .battlefield-action-panel {
+    grid-column: 2; grid-row: 1; min-width: 0; padding: 4px; gap: 2px;
+    grid-template-rows: auto minmax(0,1fr) auto; background: #112019;
+  }
+  .battlefield-cz-highlands .battlefield-action-heading { font: bold 11px/1.3 Arial, sans-serif; color: #ead1a0; }
+  .battlefield-cz-highlands .battlefield-skill { flex: 0 0 40px; min-height: 36px; padding: 1px; background: #1d271e; }
+  .battlefield-cz-highlands .battlefield-skill-art { width: 23px; height: 23px; }
+  .battlefield-cz-highlands .battlefield-order-rail { grid-column: 3; grid-row: 1; padding: 2px; background: var(--desk-wood); }
+  .battlefield-cz-highlands .battlefield-order-rail .battlefield-commands { grid-template-columns: 1fr; align-content: stretch; gap: 2px; }
+  .battlefield-cz-highlands .battlefield-command { min-height: 20px; padding: 1px 3px; background: linear-gradient(#354b3d,#1c2b22 50%,#111d16); }
+  .battlefield-cz-highlands .battlefield-handover { background: linear-gradient(#583721,#281a12); }
+  .battlefield-cz-highlands .battlefield-map-frame { grid-column: 4; grid-row: 1; background: #37291a; padding: 2px; }
+  .battlefield-cz-highlands .battlefield-map-zoom button { min-height: 18px; padding: 0; }
+  .battlefield-cz-highlands .battlefield-minimap { width: 100%; max-height: 100px; }
+  .battlefield-cz-highlands .battlefield-hint { left: 6px; bottom: 4px; transform: none; width: calc((100% - clamp(694px, 72vw, 1140px)) / 2 - 12px); text-align: left; font-size: 10px; padding: 0; background: none; }
+  .battlefield-cz-highlands .battlefield-status { bottom: calc(var(--battle-dock-height) + 44px); }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .battlefield-cz-highlands .battlefield-order-rail { grid-column: 1 / -1; }
+  .battlefield-cz-highlands .battlefield-order-rail .battlefield-commands { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

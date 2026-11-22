@@ -20,8 +20,10 @@ test('the same tower hides a passing soldier behind it and reveals one standing 
     assert.equal(seeStone(depth, x, foot - 28, foot + 5), false);
     assert.equal(seeStone(depth, x, foot - 85, foot - 12), false);
   }
-  assert.equal(seeStone(depth, 603, 261, 301), true);
-  assert.equal(seeStone(depth, 603, 261, 349), false);
+  assert.equal(seeStone(depth, 575, 264, 278), true);
+  assert.equal(seeStone(depth, 575, 264, 349), false);
+  assert.equal(seeStone(depth, 526, 336, 324), false); // grass in front of the left courtyard wall
+  assert.equal(seeStone(depth, 598, 329, 330), true);  // the projecting near corner
   depth.enabled = false;
   assert.equal(seeStone(depth, 438, 236, 249), false);
 });

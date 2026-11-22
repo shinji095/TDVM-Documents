@@ -1,6 +1,6 @@
 import { clamp } from './math';
 import { czBuildingFootprint, isCzSiegeTerrain } from './cz-siege';
-import { terrainCrossing, terrainRoute } from './terrain';
+import { terrainBlocked, terrainCrossing, terrainRoute } from './terrain';
 import type { BattleRules, BattleState, Squad } from './types';
 
 /**
@@ -35,7 +35,12 @@ export function aimPoint(target: Squad, x: number, y: number, rules?: BattleRule
     const dx = x - base.x, dy = y - base.y;
     const radius = Math.hypot(dx / base.rx, dy / base.ry);
     if (radius <= 1) return { x, y };
-    return { x: Math.round(base.x + dx / radius), y: Math.round(base.y + dy / radius) };
+    const edge = { x: Math.round(base.x + dx / radius), y: Math.round(base.y + dy / radius) };
+    if (rules && terrainBlocked(rules, edge.x, edge.y)) {
+      // A tower can overhang the terrace wall. Approach its walkable base via the stairs.
+      return { x: target.x, y: target.y };
+    }
+    return edge;
   }
   if (!target.span) return { x: target.x, y: target.y };
   return { x: target.x, y: clamp(y, target.y - target.span, target.y + target.span) };

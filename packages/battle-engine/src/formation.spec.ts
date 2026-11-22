@@ -67,6 +67,16 @@ describe('group orders on siege terrain', () => {
     }
   });
 
+  it.each(czSiegeLayout(rules, 4).towers)('can attack the tower at $x, $y from the western approach', ({ x, y }) => {
+    const state = createBattle({ seed: 'west-tower', rules: { ...rules, siegeFootprints: true },
+      attacker: [unit('FOOT', 1060, 1250)],
+      defender: [{ ...unit('TOWER', x, y), structure: 'TOWER' }, unit('FOOT', 4100, 1400)] });
+    const tower = state.squads[1], hp = tower.hpPool;
+    applyCommand(state, { type: 'ATTACK', side: 0, squadIds: [0], targetId: tower.id });
+    for (let tick = 0; tick < 400 && tower.hpPool === hp; tick++) step(state, [], []);
+    expect(tower.hpPool).toBeLessThan(hp);
+  });
+
   it('can hit opposite sides of the keep without walking inside its painted footprint', () => {
     const fieldRules = { ...rules, siegeFootprints: true as const };
     const { keep } = czSiegeLayout(fieldRules, 4);

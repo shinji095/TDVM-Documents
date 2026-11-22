@@ -13,7 +13,7 @@ import type { InitiateBattleResponse } from '../../types/api.types';
 import { UNIT_LABELS, UNIT_TIER_NAMES } from '../../types/game.types';
 import { el, formatDuration, formatNumber } from '../dom';
 import { t } from '../../i18n';
-import { skillArt } from '../art';
+import { skillArt } from '../../game/art/asset-urls';
 
 export interface BattlefieldOptions {
   /** Who the army is fighting, for the heading. */
@@ -78,6 +78,7 @@ export class BattlefieldScreen {
   private canvas = el('canvas', { className: 'battlefield-canvas', attrs: { 'aria-label': t('Chiến trường: quân ta bên trái, quân địch bên phải'), role: 'img' } });
   private context = this.canvas.getContext('2d')!;
   private stage = el('div', { className: 'battlefield-stage' });
+  private readonly topBar = el('header', { className: 'battlefield-top' });
   private readonly dock = el('footer', { className: 'battlefield-bottom' });
   private readonly minimap = el('canvas', { className: 'battlefield-minimap', attrs: {
     width: '288', height: '172', role: 'img', 'aria-label': t('Bản đồ nhỏ chiến trường'),
@@ -111,7 +112,7 @@ export class BattlefieldScreen {
   /** A skill picked and waiting for the player to choose where it lands. */
   private aiming: { heroId: number; index: number } | null = null;
   private hover: { x: number; y: number } | null = null;
-  private drag: { startX: number; startY: number; x: number; y: number; moved: boolean } | null = null;
+  private drag: { pressedSquad: Squad | null; startX: number; startY: number; x: number; y: number; moved: boolean } | null = null;
   private pan: { id: number; x: number; y: number; moved: boolean } | null = null;
   private edgePointer: { x: number; y: number } | null = null;
   private lastCameraFrame = 0;
@@ -173,9 +174,9 @@ export class BattlefieldScreen {
       const x = lead?.x ?? rules.width / 2;
       const siegeX = rules.width / 2;
       this.camera = {
-        x: this.czHighlands ? x + (siegeX - x) * .3 : this.czSiege ? siegeX : this.bossField ? x + rules.width * 0.09 : gate ? x + (gate.x - x) * 0.36 : x,
+        x: this.czHighlands ? x + (siegeX - x) * .69 : this.czSiege ? siegeX : this.bossField ? x + rules.width * 0.09 : gate ? x + (gate.x - x) * 0.36 : x,
         y: this.czHighlands ? rules.height * .46 : this.compactHud ? rules.height / 2 : lead?.y ?? rules.height / 2,
-        zoom: this.czHighlands ? .85 : this.czSiege ? .85 : 1,
+        zoom: this.czSiege && !this.czHighlands ? .85 : 1,
       };
     }
     this.build();
@@ -205,7 +206,7 @@ export class BattlefieldScreen {
   // ---- layout -----------------------------------------------------------------------------
 
   private build() {
-    const top = el('header', { className: 'battlefield-top' });
+    const top = this.topBar;
     const force = (label: string, count: HTMLElement, fill: HTMLElement, side: string) => {
       const box = el('div', { className: `battlefield-force ${side}` });
       const head = el('div', { className: 'battlefield-force-head' });
@@ -266,7 +267,7 @@ export class BattlefieldScreen {
       commands.appendChild(button);
       return button;
     };
-    command(t('Chọn tất cả'), 'A', () => this.selectAll(), false);
+    const selectAllButton = command(t('Chọn tất cả'), 'A', () => this.selectAll(), false);
     this.advanceButton = command(t('Tiến công'), 'F', () => this.toggleAdvance());
     this.advanceButton.classList.add('battlefield-advance');
     this.advanceButton.setAttribute('aria-pressed', 'false');
@@ -352,7 +353,9 @@ export class BattlefieldScreen {
       const targetMenu = el('details', { className: 'battlefield-target-menu' });
       targetMenu.append(el('summary', { text: t('Công thành') }), tactics);
       actions.prepend(el('strong', { className: 'battlefield-action-heading', text: t('Kỹ năng') }));
-      actions.append(commands, targetMenu);
+      const fieldOrders = el('div', { className: 'battlefield-field-orders' });
+      fieldOrders.append(selectAllButton, this.advanceButton);
+      actions.append(fieldOrders, targetMenu);
     }
     const map = el('div', { className: 'battlefield-map-frame' });
     map.append(this.minimap, el('span', { text: t('Bản đồ nhỏ') }));
@@ -433,7 +436,7 @@ export class BattlefieldScreen {
       this.minimap.addEventListener('lostpointercapture', () => { gesture = undefined; });
     } else this.minimap.addEventListener('pointerup', event => { if (event.isPrimary && event.button === 0) navigate(event); });
     this.dock.append(roster, actions);
-    if (this.compactHud && !this.czHighlands) this.dock.append(orders);
+    if (this.compactHud) this.dock.append(orders);
     this.dock.append(map);
     const hint = el('p', { className: 'battlefield-hint', text: watching
       ? t('Bạn đang xem trận đánh của bang: không có quân của bạn trên chiến trường. Phe bang bạn màu xanh lá.')
@@ -463,7 +466,8 @@ export class BattlefieldScreen {
           : hasKeep ? t('Mở đường vào thành và phá thành chính') : t('Chọc thủng tuyến phòng thủ');
       const objectiveBar = el('p', { className: 'battlefield-siege-objective' });
       objectiveBar.append(el('strong', { text: objective }), this.siegeSummary);
-      guidance.append(objectiveBar);
+      if (this.czHighlands) tactics.prepend(objectiveBar);
+      else guidance.append(objectiveBar);
     }
     if (this.session.state.rules.terrain && !this.compactHud) {
       const terrain = this.session.state.rules.terrain;
@@ -633,7 +637,7 @@ export class BattlefieldScreen {
     if (portrait) button.append(portrait);
     button.append(head, el('span', { className: 'battlefield-card-type', text: t(TROOP_LABELS[squad.troopType] ?? squad.troopType) }), count, track);
     button.addEventListener('click', (event) => {
-      if (mine) this.select([squad.id], event.shiftKey || event.ctrlKey || event.metaKey);
+      if (mine) this.selectFromRoster(squad, event.shiftKey || event.ctrlKey || event.metaKey);
       else if (!friendly) this.attack(squad.id);
     });
     (friendly ? this.ownCards : this.enemyCards).appendChild(button);
@@ -669,6 +673,17 @@ export class BattlefieldScreen {
     }
     if (!this.live().length) this.setAdvance(false);
     this.refreshHud();
+  }
+
+  private selectFromRoster(squad: Squad, add: boolean) {
+    this.select([squad.id], add);
+    if (this.czHighlands && squad.heroId && !add && this.selected.has(squad.id)) {
+      this.aiming = null;
+      this.setAdvance(false);
+      this.focusCamera(squad.x, squad.y);
+      this.say(t('Bấm vào đất để di chuyển, bấm vào địch để tấn công.'));
+      this.refreshHud();
+    }
   }
 
   private selectAll() {
@@ -792,7 +807,7 @@ export class BattlefieldScreen {
       this.zoomCamera(key === '-' ? -0.2 : 0.2);
     } else if (Number.isInteger(digit) && digit >= 1) {
       const squad = this.own()[digit - 1];
-      if (squad) this.select([squad.id], event.shiftKey);
+      if (squad) this.selectFromRoster(squad, event.shiftKey);
     } else if (key === 'm' && this.czSiege) { if (!event.repeat) this.toggleOverview(); }
     else if (key === 'a') this.selectAll();
     else if (key === 'f') this.toggleAdvance();
@@ -839,8 +854,8 @@ export class BattlefieldScreen {
     return { left: squad.x * scale + offsetX - half, top: (squad.y - (squad.span ?? 0)) * scale + offsetY, width: half * 2, height: (squad.span ?? 0) * 2 * scale };
   }
 
-  private squadAt(px: number, py: number): Squad | null {
-    const visibleId = this.battleArt?.squadAt(px, py, this.view);
+  private squadAt(px: number, py: number, enemiesOnly = false): Squad | null {
+    const visibleId = this.battleArt?.squadAt(px, py, this.view, enemiesOnly ? id => this.session.state.squads[id].side !== this.mySide : undefined);
     const visible = visibleId == null ? undefined : this.session.state.squads[visibleId];
     if (visible && isActive(visible)) return visible;
     const { scale, offsetX, offsetY } = this.view;
@@ -849,7 +864,7 @@ export class BattlefieldScreen {
     let best: Squad | null = null;
     let bestDistance = Infinity;
     for (const squad of this.session.state.squads) {
-      if (!isActive(squad)) continue;
+      if ((enemiesOnly && squad.side === this.mySide) || !isActive(squad)) continue;
       if (isBarrier(squad)) {
         // Armies in front of a wall come first; the wall is what's left under the pointer.
         const box = this.wallBox(squad);
@@ -866,7 +881,7 @@ export class BattlefieldScreen {
     if (this.siegeArt && (!best || best.structure)) {
       const { ratio, scale } = this.view;
       for (const squad of this.session.state.squads) {
-        if (!isActive(squad) || (squad.structure !== 'TOWER' && squad.structure !== 'CENTER')) continue;
+        if ((enemiesOnly && squad.side === this.mySide) || !isActive(squad) || (squad.structure !== 'TOWER' && squad.structure !== 'CENTER')) continue;
         const { x, y } = this.screenOf(squad, 1);
         const { left, top, width, height } = this.siegeArt.buildingBox(squad, x, y, ratio, scale);
         if (px >= left && px <= left + width && py >= top && py <= top + height) return squad;
@@ -886,7 +901,8 @@ export class BattlefieldScreen {
       if (this.pan.moved) this.canvas.classList.add('battlefield-canvas-panning');
       if (event.button === 1) return;
     } else if (event.button !== 0 && event.button !== 2) return;
-    this.drag = { startX: point.px, startY: point.py, x: point.px, y: point.py, moved: false };
+    const pressedSquad = this.squadAt(point.px, point.py, event.button === 2 && this.selected.size > 0);
+    this.drag = { pressedSquad, startX: point.px, startY: point.py, x: point.px, y: point.py, moved: false };
   }
 
   private pointerMove(event: PointerEvent) {
@@ -952,9 +968,10 @@ export class BattlefieldScreen {
       this.select(inside.map((squad) => squad.id), event.shiftKey);
       return;
     }
-    const hit = this.squadAt(point.px, point.py);
-    if (hit && this.mine(hit)) {
-      if (event.button === 0) this.select([hit.id], event.shiftKey);
+    const hit = drag.pressedSquad && this.session.state.squads[drag.pressedSquad.id];
+    if (hit && !isActive(hit)) return;
+    if (hit && this.mine(hit) && event.button === 0) {
+      this.select([hit.id], event.shiftKey);
     } else if (hit && hit.side !== this.mySide) this.attack(hit.id);
     else if (this.selected.size) {
       const { width, height } = this.session.state.rules;
@@ -1046,10 +1063,10 @@ export class BattlefieldScreen {
     const dock = this.dock.offsetHeight;
     this.element.style.setProperty('--battle-dock-height', `${dock}px`);
     if (this.camera) {
-      const top = (this.czHighlands ? 74 : this.compactHud ? 88 : 62) * ratio;
+      const top = (this.czHighlands ? this.topBar.offsetHeight : this.compactHud ? 88 : 62) * ratio;
       const visibleHeight = Math.max(1, height - dock * ratio - top);
       const overview = Math.min(width / rules.width, visibleHeight / rules.height);
-      const base = Math.max(width / rules.width, visibleHeight / rules.height, .52 * ratio);
+      const base = Math.max(width / (rules.width * (this.czHighlands ? .45 : 1)), visibleHeight / rules.height, .52 * ratio);
       this.cameraMinZoom = this.czSiege ? overview / base : .85;
       const scale = Math.max(overview * (this.czSiege ? 1 : 1.05), base * this.camera.zoom);
       const halfX = Math.min(rules.width / 2, width / (2 * scale));
@@ -1337,7 +1354,7 @@ export class BattlefieldScreen {
             c.stroke();
             c.restore();
           }
-          if (isActive(squad)) this.drawSiegeBuildingLabel(squad, x, box.top + box.height, box.width);
+          if (isActive(squad) && (!this.czHighlands || this.selectedTarget(squad) || squad.hpPool < fullPool(squad))) this.drawSiegeBuildingLabel(squad, x, box.top + box.height, box.width);
           continue;
         }
       }
@@ -1365,6 +1382,29 @@ export class BattlefieldScreen {
         const { x, y } = this.screenOf(squad, alpha);
         if (this.camera && (x < 0 || x > this.canvas.width || y < 0 || y > this.canvas.height)) continue;
         const palette = this.mine(squad) ? OWN : squad.side === this.mySide ? ALLY : ENEMY;
+        if (this.czHighlands) {
+          const targeted = this.selectedTarget(squad);
+          if (!squad.heroId && !this.selected.has(squad.id) && !targeted) continue;
+          const label = squad.heroId ? this.nameOf(squad) : formatNumber(headCount(squad));
+          const cy = y + 8 * ratio;
+          c.save();
+          c.font = `bold ${11 * ratio}px Arial, sans-serif`;
+          c.textAlign = 'center';
+          c.lineJoin = 'round';
+          c.lineWidth = 2.5 * ratio;
+          c.strokeStyle = '#251e15';
+          c.strokeText(label, x, cy);
+          c.fillStyle = targeted ? '#ffad90' : '#f5eed2';
+          c.fillText(label, x, cy);
+          const w = Math.max(28 * ratio, c.measureText(label).width);
+          c.fillStyle = '#2b231a';
+          c.fillRect(x - w / 2, cy + 2 * ratio, w, 3 * ratio);
+          c.fillStyle = squad.side === this.mySide ? '#8bba5d' : '#d25b46';
+          c.fillRect(x - w / 2, cy + 3 * ratio, w * Math.min(1, squad.hpPool / fullPool(squad)), ratio);
+          art.reserveBadge(squad.id, x, cy - 11 * ratio, w, 16 * ratio);
+          c.restore();
+          continue;
+        }
         art.drawBanner(c, x, y, this.radius(squad) * (this.compactHud ? .56 : 1), ratio, palette, squad,
           this.selected.has(squad.id), squad.heroId ? this.nameOf(squad) : formatNumber(headCount(squad)));
       }
@@ -1699,7 +1739,8 @@ export class BattlefieldScreen {
     const first = squads[active[0]];
     if (this.selectionPortraitSquad !== first?.id) {
       this.selectionPortraitSquad = first?.id;
-      const portrait = first && this.rosterPortrait(first);
+      const face = first && this.czHighlands && this.portraitOf(first);
+      const portrait = face ? el('img', { attrs: { src: face, alt: '' } }) : first && this.rosterPortrait(first);
       this.selectionPortrait.replaceChildren(...(portrait ? [portrait] : []));
     }
     this.selectionName.textContent = first ? this.nameOf(first) : t('Chọn quân');

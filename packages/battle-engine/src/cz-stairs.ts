@@ -19,13 +19,13 @@ type Stair = {
 // splayed feet are wider than the landings. A short level apron joins each flank to the court.
 const flights: Stair[] = [
   { side: 'west', foot: { x: 204, y: 339 }, landing: { x: 264, y: 304 },
-    footHalf: { x: 11, y: 5.5 }, landingHalf: { x: 7, y: 6 }, treads: 13, railHeight: 4, apronX: 11 },
+    footHalf: { x: 13.2, y: 6.6 }, landingHalf: { x: 8.4, y: 7.2 }, treads: 13, railHeight: 4, apronX: 11 },
   { side: 'east', foot: { x: 983, y: 339 }, landing: { x: 923, y: 304 },
-    footHalf: { x: -11, y: 5.5 }, landingHalf: { x: -7, y: 6 }, treads: 13, railHeight: 4, apronX: -11 },
+    footHalf: { x: -13.2, y: 6.6 }, landingHalf: { x: -8.4, y: 7.2 }, treads: 13, railHeight: 4, apronX: -11 },
   { side: 'north', foot: { x: 595, y: 164 }, landing: { x: 595, y: 199 },
-    footHalf: { x: 37, y: 0 }, landingHalf: { x: 40, y: 0 }, treads: 9, railHeight: 5, apronX: 0 },
+    footHalf: { x: 44.4, y: 0 }, landingHalf: { x: 48, y: 0 }, treads: 9, railHeight: 5, apronX: 0 },
   { side: 'south', foot: { x: 601, y: 502 }, landing: { x: 600, y: 446 },
-    footHalf: { x: 49, y: 0 }, landingHalf: { x: 40, y: 0 }, treads: 14, railHeight: 6, apronX: 0 },
+    footHalf: { x: 58.8, y: 0 }, landingHalf: { x: 48, y: 0 }, treads: 14, railHeight: 6, apronX: 0 },
 ];
 
 /** Bilinear position on a flight. Progress runs uphill from 0 to 1, across runs from -1 to +1. */
