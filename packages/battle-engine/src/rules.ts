@@ -1,6 +1,6 @@
 import type { BattleRules, TroopProfile } from './types';
 
-const MELEE: TroopProfile = { speed: 8, range: 40, attackInterval: 10 };
+const MELEE: TroopProfile = { speed: 12, range: 40, attackInterval: 10 };
 
 /** Used when the game config has no `combat.field.rules` section, and as the base it overrides. */
 export const DEFAULT_RULES: BattleRules = {
@@ -18,13 +18,13 @@ export const DEFAULT_RULES: BattleRules = {
   aiInterval: 10,
   defaultProfile: MELEE,
   profiles: {
-    FOOT: { speed: 8, range: 40, attackInterval: 10 },
-    PIKE: { speed: 7, range: 55, attackInterval: 10 },
-    ARCHER: { speed: 8, range: 320, attackInterval: 10 },
-    CAVALRY: { speed: 14, range: 40, attackInterval: 10 },
-    SIEGE: { speed: 4, range: 420, attackInterval: 20 },
-    MONSTER: { speed: 9, range: 40, attackInterval: 10 },
-    HERO: { speed: 10, range: 40, attackInterval: 10 },
+    FOOT: { speed: 12, range: 40, attackInterval: 10 },
+    PIKE: { speed: 11, range: 55, attackInterval: 10 },
+    ARCHER: { speed: 12, range: 320, attackInterval: 10 },
+    CAVALRY: { speed: 21, range: 40, attackInterval: 10 },
+    SIEGE: { speed: 6, range: 420, attackInterval: 20 },
+    MONSTER: { speed: 12, range: 40, attackInterval: 10 },
+    HERO: { speed: 16, range: 40, attackInterval: 10 },
     TOWER: { speed: 0, range: 360, attackInterval: 15 },
     CENTER: { speed: 0, range: 0, attackInterval: 10 },
     WALL: { speed: 0, range: 0, attackInterval: 10 },

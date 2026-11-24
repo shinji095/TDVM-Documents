@@ -135,18 +135,11 @@ count. Imperial troops also have a gold glow around their battlefield badge and 
 
 ### Commander and infantry sequences (November 2026)
 
-`heroes/commanders-sequence.webp` and `heroes/infantry-sequence.webp` replace the
-four-pose sheets for mounted heroes and ordinary FOOT units respectively. Each
-sheet has eight columns and four civilization rows. Layout, generation sources
-and pose order are recorded in `public/assets/battle/heroes/animation-manifest.json`.
-Unique special infantry, archers, pikes, cavalry and siege retain their existing
-dedicated sheets. Civilization identity is independent of battle side.
-
-The sequence renderer uses native image dimensions divided by eight and four;
-the logical ground anchor remains `(72, 116)` in the 144 × 124 destination cell.
-Walking uses four articulated poses. Combat uses anticipation, contact,
-follow-through and idle recovery, with hit reactions scheduled at contact.
-Do not cross-fade silhouettes or add a second whole-body bounce to these sheets.
+The source keyframes live in `tools/art-sources/battle/heroes/`. The deployed
+commander and infantry action sheets have 16 columns and four civilization
+rows. The directional sheet provides front and rear poses for Egyptian and Roman
+infantry and commanders. See `public/assets/battle/heroes/animation-manifest.json`
+for the pose order. Unique special units retain their dedicated sheets.
 Each soldier advances gait by ground distance and settles onto the next planted
 foot when stopping. `npm run test:motion` verifies timing, stopping, frame-rate
 independence and reduced-motion behavior.

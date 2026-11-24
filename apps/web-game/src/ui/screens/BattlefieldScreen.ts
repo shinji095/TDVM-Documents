@@ -1,3 +1,4 @@
+import { battleAssetUrl } from '../../game/battle/battle-asset-url';
 import { ATTACKER, type Side, aimPoint, canCast, czBuildingFootprint, effectiveStat, fullPool, headCount, isActive, isBarrier, isCzSiegeTerrain, profileOf, barrierAt, skillTargets, stepToward, terrainBlocked, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
 import { BattleSession, type BattleDriver, type BattleTransport, type Checkpoint } from '../../game/battle/battle-session';
 import { BattleArt, BATTLE_HERO_IDENTITIES, battleCivilization, battleSquadCivilization, battleTroopRank, isImperialTroop, monsterBattlePortrait, type BattleArtCivilization } from '../../game/battle/battle-art';
@@ -516,7 +517,7 @@ export class BattlefieldScreen {
     const stem = squad.heroId ? `hero-${squad.side === ATTACKER ? 2 : 4}`
       : squad.troopType === 'SIEGE' ? `siege-${squad.code === 'TREBUCHET' ? 2 : 1}`
       : special ?? (basic ? `${basic}-t${tier}` : null);
-    return stem ? `/assets/civilizations/${civilization}/units/portraits/${stem}-realistic.webp` : null;
+    return stem ? battleAssetUrl(`/assets/civilizations/${civilization}/units/portraits/${stem}-realistic.webp`) : null;
   }
 
   private rosterPortrait(squad: Squad) {
@@ -555,7 +556,7 @@ export class BattlefieldScreen {
         }) as HTMLButtonElement;
         button.style.setProperty('--battle-skill-color', style.color);
         const cooldown = el('span', { className: 'battlefield-skill-cooldown' });
-        button.append(el('img', { className: 'battlefield-skill-art', attrs: { src: skillArt(skill.code), alt: '' } }),
+        button.append(el('img', { className: 'battlefield-skill-art', attrs: { src: battleAssetUrl(skillArt(skill.code)), alt: '' } }),
           el('span', { className: 'battlefield-skill-name', text: skill.name ?? skill.code }),
           el('span', { className: 'battlefield-skill-mp', text: `${skill.mp} MP` }), cooldown);
         if (key) button.appendChild(el('kbd', { text: key.toUpperCase() }));
@@ -1183,13 +1184,20 @@ export class BattlefieldScreen {
     return { x: x * this.view.scale + this.view.offsetX, y: y * this.view.scale + this.view.offsetY };
   }
 
-  private draw(now: number, alpha: number) {
-    const c = this.context;
+  private groundLayer = document.createElement('canvas');
+  private groundKey = '';
+
+  private drawGround() {
     const { scale, offsetX, offsetY, ratio } = this.view;
     const { rules, squads } = this.session.state;
-    const art = this.battleArt;
-    this.siegeArt?.syncDepth(squads, now, !!this.terrain?.image.complete && !!this.terrain.image.naturalWidth);
-    art?.update(squads, this.session.previous, now, alpha, rules);
+    const { width, height } = this.canvas;
+    const key = [width, height, scale, offsetX, offsetY, ratio, this.terrain?.image.naturalWidth,
+      this.siegeArt?.demolished?.naturalWidth, this.siegeArt?.depth?.ruinsMask].join('/');
+    if (this.groundKey === key) return;
+    this.groundKey = key;
+    if (this.groundLayer.width !== width) this.groundLayer.width = width;
+    if (this.groundLayer.height !== height) this.groundLayer.height = height;
+    const c = this.groundLayer.getContext('2d')!;
     c.fillStyle = this.czHighlands ? '#161a12' : '#0b1515';
     c.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const terrain = this.terrain;
@@ -1244,6 +1252,18 @@ export class BattlefieldScreen {
       c.lineWidth = 2 * ratio;
       c.strokeRect(offsetX, offsetY, rules.width * scale, rules.height * scale);
     }
+
+  }
+
+  private draw(now: number, alpha: number) {
+    const c = this.context;
+    const { scale, offsetX, offsetY, ratio } = this.view;
+    const { rules, squads } = this.session.state;
+    const art = this.battleArt;
+    this.siegeArt?.syncDepth(squads, now, !!this.terrain?.image.complete && !!this.terrain.image.naturalWidth);
+    art?.update(squads, this.session.previous, now, alpha, rules);
+    this.drawGround();
+    c.drawImage(this.groundLayer, 0, 0);
 
     if (this.advancing) {
       c.save();
@@ -1330,6 +1350,7 @@ export class BattlefieldScreen {
     const pointOnScreen = (point: { x: number; y: number }) => ({ x: point.x * scale + offsetX, y: point.y * scale + offsetY });
     const squadOnScreen = (squad: Squad) => this.screenOf(squad, alpha);
     this.skillEffects.draw(c, now, squads, pointOnScreen, squadOnScreen, scale, ratio, false);
+    const targets = new Set<number>();
     // The wall first, fallen stretches too, so armies stand in front of it.
     for (const squad of squads) if (isBarrier(squad)) this.drawWall(squad);
     for (const squad of squads) {
@@ -1360,21 +1381,10 @@ export class BattlefieldScreen {
       }
       if (!isActive(squad) || isBarrier(squad)) continue;
       if (art?.supports(squad)) {
-        if (this.selected.has(squad.id) || this.selectedTarget(squad)) {
-          const { x, y } = this.screenOf(squad, alpha);
-          const radius = this.radius(squad) * (this.compactHud ? .62 : 1);
-          c.save();
-          this.siegeArt?.depth?.clip(c, this.view, (x - offsetX) / scale, (y - offsetY) / scale, radius * 2 + ratio * 2);
-          c.strokeStyle = this.selected.has(squad.id) ? '#fff5df' : '#f3886e';
-          c.lineWidth = 2 * ratio;
-          c.beginPath();
-          c.ellipse(x, y, radius, radius * 0.52, 0, 0, Math.PI * 2);
-          c.stroke();
-          c.restore();
-        }
+        if (this.selectedTarget(squad)) targets.add(squad.id);
       } else this.drawSquad(squad, alpha);
     }
-    art?.drawSoldiers(c, this.view, this.mySide);
+    art?.drawSoldiers(c, this.view, this.mySide, this.selected, targets);
     if (art) {
       for (const squad of squads) {
         if (!isActive(squad) || !art.supports(squad)) continue;

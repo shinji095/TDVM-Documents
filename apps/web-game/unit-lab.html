@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thao trường · Project Civilization</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/src/ui/styles/game.css">
+<style>
+body.lab {margin:0;background:#19231e;color:#f2e8cf;font-family:system-ui,sans-serif}
+.lab #setup {position:fixed;inset:0;overflow:auto;background:linear-gradient(110deg,#0e1918f5,#12201edf 58%,#182221c9),url('/assets/battle/roman/field.webp') center/cover}
+.lab main.lab-panel {position:relative;max-width:860px;margin:clamp(24px,8vh,90px) auto;padding:0 20px}
+.lab-panel h1,.lab-panel legend {font-family:Georgia,serif;color:#f4e6c7}
+.lab-panel h1 {font-size:clamp(34px,5vw,54px);margin:0 0 8px}
+.lab-panel p {margin:0 0 24px;color:#ddd3b7}
+.lab-sides {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lab-panel fieldset {min-width:0;margin:0;padding:16px;display:grid;gap:12px;background:#182620ed;border:1px solid #907953}
+.lab-panel legend {padding:0 8px;font-size:22px}
+.lab-panel label {display:grid;gap:4px;color:#d6c7a3;font-size:13px}
+.lab-panel select,.lab-panel input {width:100%;box-sizing:border-box;padding:8px;background:#0f1b18;color:#fff3d8;border:1px solid #897959;border-radius:3px;font:inherit}
+.lab-unit {display:flex;align-items:center;gap:12px;min-height:64px;border-top:1px solid #665d45;padding-top:12px}
+.lab-unit img {width:60px;height:60px;object-fit:cover;border:1px solid #786843}
+.lab-unit output {font-size:14px;line-height:1.6}
+.lab button.lab-button {padding:9px 17px;cursor:pointer;background:#344d3b;border:1px solid #c9a770;color:#fff3d8;font-weight:650}
+.lab-panel footer {margin:20px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lab #configure {position:fixed;right:10px;top:8px;z-index:260}
+.lab [hidden]{display:none!important}
+@media(max-width:600px){.lab-sides{grid-template-columns:1fr}.lab main.lab-panel{margin:16px auto}.lab-panel fieldset{gap:6px}}
+</style></head><body class="lab">
+<section id="setup"><main class="lab-panel"><h1>Thao trường</h1><p>Chọn quân cho hai bên. Bạn chỉ huy quân ta, máy điều khiển đối thủ.</p><form id="match"><div class="lab-sides" id="sides"></div><footer><button class="lab-button" type="submit" disabled>Vào trận</button><output id="last-result" aria-live="polite">Đang tải thao trường… Nếu mở trong bản xem trước, hãy tải tệp và mở bằng trình duyệt.</output></footer></form></main></section>
+<button class="lab-button" id="configure" type="button" hidden>Đổi đội hình</button><div id="ui-root"></div>
+<script type="module" src="/src/review/unit-lab.ts"></script></body></html>

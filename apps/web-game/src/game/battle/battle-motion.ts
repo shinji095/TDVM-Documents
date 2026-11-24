@@ -58,6 +58,24 @@ export function battlePose(pose: PoseTiming) {
   return 1 + Math.floor(phase * pose.frames);
 }
 
+/** Physical atlas columns. Impact starts at the same instant as the combat event. */
+export function actionColumn(timing: PoseTiming, axial: boolean) {
+  const { age, contact, recoil, reset, end, phase, gait, reduced } = timing;
+  if (age >= 0 && age < end) {
+    if (reduced) return axial ? 6 : 12;
+    if (age < contact * .30) return axial ? 0 : 9;
+    if (age < contact * .72) return axial ? 4 : 10;
+    if (age < contact) return axial ? 5 : 11;
+    if (age < recoil) return axial ? 6 : 12;
+    if (age < (recoil + reset) / 2) return axial ? 6 : 13;
+    if (age < reset) return axial ? 7 : 14;
+    return axial ? 0 : 15;
+  }
+  if (reduced || gait <= .22) return 0;
+  const cycle = phase - Math.floor(phase);
+  return axial ? Math.floor(cycle * 4) : 1 + Math.floor(cycle * 8);
+}
+
 /** Load weight onto the rear foot, commit the strike, then settle into guard. */
 export function attackMotion(age: number, contact: number, end: number) {
   if (age <= 0 || age >= end) return 0;
@@ -74,4 +92,19 @@ export function hitMotion(age: number, recover: number) {
   if (age < 0 || age >= recover) return 0;
   const impact = 42;
   return age < impact ? smoothStep(age / impact) : 1 - smoothStep((age - impact) / (recover - impact));
+}
+
+/** Rotate toward the requested bearing on the shortest arc. Keep the last bearing at rest. */
+export function turningHeading(previous: number, dx: number, dy: number, elapsed: number, turnMs: number, reduced: boolean) {
+  if (Math.hypot(dx, dy) < .015) return previous;
+  const target = Math.atan2(dy, dx);
+  const difference = Math.atan2(Math.sin(target - previous), Math.cos(target - previous));
+  if (reduced) return target;
+  const change = Math.min(Math.abs(difference), Math.PI * elapsed / turnMs);
+  return previous + Math.sign(difference) * change;
+}
+
+/** Hysteresis keeps a diagonal march from alternating between two sprite views. */
+export function axialView(heading: number, previous: boolean) {
+  return Math.abs(Math.cos(heading)) < (previous ? .72 : .57);
 }

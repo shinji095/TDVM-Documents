@@ -1,3 +1,4 @@
+import { battleAssetUrl } from './battle-asset-url';
 import { CZ_HIGHLANDS_STAIRS, CZ_TERRAIN_PLATE, czStairPoint, terrainAreas, type BattleRules } from '@tdvm/battle-engine';
 
 const TERRAIN = {
@@ -22,7 +23,7 @@ export type BattleTerrain = keyof typeof TERRAIN;
 export function loadBattleTerrain(terrain: BattleTerrain) {
   const { file, shade, ground } = TERRAIN[terrain];
   const image = new Image();
-  image.src = `/assets/battle/${file}`;
+  image.src = battleAssetUrl(`/assets/battle/${file}`);
   return { image, shade, ground };
 }
 

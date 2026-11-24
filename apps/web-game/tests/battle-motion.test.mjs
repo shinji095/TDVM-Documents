@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/game/battle/battle-motion.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ES2020 } }).outputText;
-const { attackMotion, battlePose, locomotionPhase } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const { actionColumn, axialView, turningHeading, attackMotion, battlePose, locomotionPhase } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
 test('gait follows distance equally at 30, 60 and 120 fps', () => {
   const phases = [30, 60, 120].map(fps => {
@@ -55,4 +55,37 @@ test('strike has anticipation, a short contact hold, and settles to rest', () =>
 test('reduced motion keeps walking still while preserving attack feedback', () => {
   assert.equal(battlePose({ ...timing, reduced: true }), 0);
   assert.equal(battlePose({ ...timing, reduced: true, age: 190 }), 7);
+});
+
+test('a reversal passes through a vertical bearing at the same time at 30, 60 and 120 Hz', () => {
+  for (const fps of [30, 60, 120]) {
+    let heading = 0;
+    for (let i = 0; i < fps / 5; i++) {
+      heading = turningHeading(heading, -30 / fps, 0, 1000 / fps, 200, false);
+      if (i + 1 === fps / 10) assert.ok(Math.abs(heading - Math.PI / 2) < 1e-8);
+    }
+    assert.ok(Math.abs(heading - Math.PI) < 1e-8);
+    assert.equal(turningHeading(heading, 0, 0, 16, 200, false), heading);
+  }
+});
+
+test('diagonal facing is stable and turns across the angle boundary take the short path', () => {
+  const angle = Math.acos(.65);
+  assert.equal(axialView(angle, true), true);
+  assert.equal(axialView(angle, false), false);
+  const nearWest = Math.PI - .04;
+  assert.ok(Math.abs(turningHeading(nearWest, -1, -.04, 16, 200, false) - nearWest) < .09);
+});
+
+test('troops and commanders use all stride poses and land the strike at contact', () => {
+  for (const axial of [false, true]) {
+    const frames = axial ? 4 : 8;
+    const stride = Array.from({ length: frames }, (_, i) => actionColumn({ ...timing, phase: i / frames }, axial));
+    assert.equal(new Set(stride).size, frames);
+    assert.equal(actionColumn({ ...timing, phase: 1 }, axial), stride[0]);
+    assert.equal(actionColumn({ ...timing, age: timing.contact - .1 }, axial), axial ? 5 : 11);
+    assert.equal(actionColumn({ ...timing, age: timing.contact }, axial), axial ? 6 : 12);
+    assert.equal(actionColumn({ ...timing, gait: 0, age: timing.end }, axial), 0);
+    assert.equal(actionColumn({ ...timing, reduced: true }, axial), 0);
+  }
 });

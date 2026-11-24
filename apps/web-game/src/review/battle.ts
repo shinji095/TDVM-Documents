@@ -1,14 +1,13 @@
 import {
-  ATTACKER, DEFENDER, DEFAULT_RULES, CZ_HIGHLANDS_SIZE, createBattle, czSiegeLayout, outcomeOf, resumeBattle, stateHash, step,
-  type BattleSetup, type BattleState, type Command, type EncounterTerrain, type SquadSetup,
+  DEFAULT_RULES, CZ_HIGHLANDS_SIZE, czSiegeLayout,
+  type BattleSetup, type EncounterTerrain, type SquadSetup,
 } from '@tdvm/battle-engine';
-import type { BattleTransport, Checkpoint } from '../game/battle/battle-session';
+import { localServer } from './local-battle-server';
 import type { BattleArtCivilization } from '../game/battle/battle-art';
 import type { BattleTerrain } from '../game/battle/battle-terrain';
 import { BattlefieldScreen } from '../ui/screens/BattlefieldScreen';
 import { BattleChoiceModal } from '../ui/modals/BattleChoiceModal';
 import { BattleResultModal } from '../ui/modals/BattleResultModal';
-import type { InitiateBattleResponse } from '../types/api.types';
 
 /**
  * The battlefield without a server or an account. A stand-in plays the server's part with the real
@@ -299,39 +298,6 @@ SCENARIOS['cz-assault'] = {
     { ...unit('INFANTRY_GUARD', 'FOOT', 110, 243, 40, 17, 'Cận vệ dự bị'), x: 3710, y: 1400 },
   ],
 };
-
-/** Plays the API: keeps its own copy of the battle and only moves it by replaying what it is sent. */
-function localServer(setup: BattleSetup, name: string, title?: string): { first: Checkpoint & { deadlineAt: string }; transport: BattleTransport } {
-  let state: BattleState = createBattle(setup);
-  let done = false;
-  const report = (): InitiateBattleResponse => {
-    const outcome = outcomeOf(state);
-    const lost = (side: typeof outcome.attacker) => side.units.map((entry) => ({ unitCode: entry.code, lost: entry.lost }));
-    return {
-      battleId: 'review', result: outcome.result, totalRounds: 0, npcEnemy: { name, level: 0 },
-      title,
-      casualties: { attacker: lost(outcome.attacker), defender: lost(outcome.defender) },
-      reward: outcome.result === 'VICTORY' ? { wood: '1200', food: '900', gold: '150' } : null,
-    };
-  };
-  const reply = (): Checkpoint => ({ status: done ? 'DONE' : 'OPEN', tick: state.tick, hash: stateHash(state), result: state.result, state: structuredClone(state), report: done ? report() : null });
-  const lag = <T>(value: T) => new Promise<T>((resolve) => window.setTimeout(() => resolve(value), 120));
-  return {
-    first: { ...reply(), deadlineAt: new Date(Date.now() + (setup.rules.maxTicks / setup.rules.ticksPerSecond + 20) * 1000).toISOString() },
-    transport: {
-      async checkpoint(commands, uptoTick, handOver) {
-        while (!state.result && state.tick < uptoTick) {
-          const now = commands.filter((entry) => entry.tick === state.tick).map(({ tick: _tick, ...order }) => ({ side: ATTACKER, ...order }) as Command);
-          step(state, now, [DEFENDER]);
-        }
-        if (handOver && !state.result) state = resumeBattle(state, [], { auto: [ATTACKER, DEFENDER] });
-        if (state.result) done = true;
-        return lag(reply());
-      },
-      reload: async () => lag(reply()),
-    },
-  };
-}
 
 let screen: BattlefieldScreen | null = null;
 let modal: { destroy(): void } | null = null;

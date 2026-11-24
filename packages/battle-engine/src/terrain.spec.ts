@@ -40,7 +40,7 @@ describe('NPC battlefield terrain', () => {
   it('slows a squad on the boss ramp', () => {
     const state = encounter('boss', 1100, 600);
     step(state, [{ type: 'MOVE', side: 0, squadIds: [0], x: 1650, y: 600 }]);
-    expect(state.squads[0].x).toBe(1105);
+    expect(state.squads[0].x).toBe(1100 + Math.floor(DEFAULT_RULES.profiles.FOOT.speed * .65));
   });
 
   it('starts at the two ends of the legacy CZ field and passes the gates only as they open', () => {

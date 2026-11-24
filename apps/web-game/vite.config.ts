@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
-    fs: { allow: ['.', resolve(__dirname, '../../packages/battle-engine')] },
+    fs: { allow: ['.', resolve(__dirname, '../../docs/GAME_CONFIG.seed.json'), resolve(__dirname, '../../packages/battle-engine')] },
   },
   build: {
     outDir: 'dist',
@@ -20,6 +20,7 @@ export default defineConfig({
         heroReview: resolve(__dirname, 'hero-review.html'),
         soldierReview: resolve(__dirname, 'soldier-review.html'),
         interfaceReview: resolve(__dirname, 'interface-review.html'),
+        unitLab: resolve(__dirname, 'unit-lab.html'),
         battleReview: resolve(__dirname, 'battle-review.html'),
         worldReview: resolve(__dirname, 'world-review.html'),
       },

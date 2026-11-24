@@ -138,9 +138,15 @@ export class SiegeDepth {
   }
 
   /** Buildings become low rubble on the same frame as the background swaps. */
+  ruinsMask = 0;
+
   setRuins(indices: Iterable<number>) {
     this.hidden.clear();
-    for (const i of indices) this.hidden.add(i);
+    this.ruinsMask = 0;
+    for (const i of indices) {
+      this.hidden.add(i);
+      this.ruinsMask |= 1 << i;
+    }
   }
 
   hasRubbleAt(u: number, v: number) {

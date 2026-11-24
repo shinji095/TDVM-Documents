@@ -1,20 +1,53 @@
 {
   "generator": "image_gen",
-  "layout": { "rows": 4, "columns": 8, "transparent": true },
-  "rows": ["roman", "egypt", "persia", "zhongguo"],
-  "columns": ["idle", "walk-left-contact", "walk-left-pass", "walk-right-contact", "walk-right-pass", "windup", "contact", "follow-through"],
-  "assets": [
-    {
-      "file": "commanders-sequence.webp",
-      "source": "generated_images/exec-d20d8dbf-1865-44c6-9a6e-0c2daf4866ac.png",
-      "usage": "mounted heroes of all four civilizations"
-    },
-    {
-      "file": "infantry-sequence.webp",
-      "source": "generated_images/exec-e74865c4-1286-483a-a392-3b407cbe1b63.png",
-      "usage": "basic, elite, guard and imperial foot soldiers; unique special units retain their own artwork"
-    }
-  ],
   "timing": "Distance-driven gait per soldier; explicit contact time also schedules projectiles and hit reactions. No cross-fade between silhouettes.",
-  "identity": "civilizationCode followed by side civilization fallback"
+  "identity": "civilizationCode followed by side civilization fallback",
+  "actionAtlases": {
+    "cell": [
+      144,
+      124
+    ],
+    "side": {
+      "files": [
+        "commanders-actions.webp",
+        "infantry-actions.webp"
+      ],
+      "rows": [
+        "roman",
+        "egypt",
+        "persia",
+        "zhongguo"
+      ],
+      "columns": [
+        "guard",
+        "stride-1",
+        "passing-1",
+        "stride-2",
+        "passing-2",
+        "stride-3",
+        "passing-3",
+        "stride-4",
+        "passing-4",
+        "brace",
+        "windup",
+        "drive",
+        "contact",
+        "follow-through",
+        "withdraw",
+        "recover"
+      ],
+      "source": "Commander and infantry sequence keyframes in tools/art-sources/battle/heroes."
+    },
+    "axial": {
+      "file": "directional-actions.webp",
+      "rows": [
+        "egypt-infantry",
+        "roman-infantry",
+        "egypt-commander",
+        "roman-commander"
+      ],
+      "columns": "Front then rear, eight columns per direction: stance, pass, opposite stance, pass, windup, drive, contact, withdraw.",
+      "source": "tools/art-sources/battle/heroes/march-directions.webp and matching attack poses."
+    }
+  }
 }
