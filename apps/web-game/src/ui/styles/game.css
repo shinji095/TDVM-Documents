@@ -1,6 +1,7 @@
 /* Entry point: layout, shared chrome, then specialized screens. */
 @import './tokens.css';
 @import './main.css';
+@import './equipment.css';
 @import './theme.css';
 @import './screens.css';
 @import './heroes.css';

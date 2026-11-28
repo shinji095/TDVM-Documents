@@ -17,8 +17,9 @@ export interface HeroPanelOptions {
   onChanged: () => void;
 }
 
-const SKILL_GROUP_ORDER = ['ATTACK', 'DEFENSE', 'TROOP', 'LOGISTICS'] as const;
+const SKILL_GROUP_ORDER = ['MARTIAL', 'COMMAND', 'ATTACK', 'DEFENSE', 'TROOP', 'LOGISTICS'] as const;
 const SLOT_ORDER = ['HELM', 'ARMOR', 'BELT', 'PANTS', 'BOOTS', 'EARRING', 'NECKLACE', 'RING', 'GLOVES', 'WEAPON'];
+const EQUIPMENT_GRADES: Record<string, string> = { WHITE: 'Trắng', GREEN: 'Lục', BLUE: 'Lam', PURPLE: 'Tím', GOLD: 'Vàng' };
 const CIVILIZATION_NAMES: Record<string, string> = { ROME: 'La Mã', EGYPT: 'Ai Cập', PERSIA: 'Ba Tư', ZHONGGUO: 'Trung Hoa' };
 type BagFilter = 'ALL' | 'EQUIPMENT' | 'POTION' | 'SKILL';
 /** An empty belt or skill slot the store was opened for. */
@@ -30,7 +31,13 @@ const ATTRIBUTE_NOTES: Record<HeroAttribute, string> = {
   intelligence: t('Thêm MP và giảm lương thực hành quân'),
 };
 const percent = (fraction: number) => `${Math.round(fraction * 1000) / 10}%`;
-const bonusText = (bonus: Record<string, number>) => Object.entries(bonus).map(([key, value]) => `+${value} ${HERO_ATTRIBUTES[key as HeroAttribute] ?? key}`).join(', ');
+const setStats: Record<string, string> = { army_attack: 'công lính', army_defense: 'thủ lính', army_hp: 'HP lính',
+  hero_attack: 'công tướng', hero_defense: 'thủ tướng', hero_hp: 'HP tướng' };
+const bonusText = (bonus: Record<string, number>) => Object.entries(bonus).map(([key, value]) => key in setStats ? `+${Math.round(value * 100)}% ${t(setStats[key])}` : `+${value} ${HERO_ATTRIBUTES[key as HeroAttribute] ?? key}`).join(', ');
+/** Grade, specialty and bonuses of a piece of equipment, as one line. */
+const equipmentFacts = (item?: { rarity?: string | null; specialty?: string; bonus?: Record<string, number> }) =>
+  [EQUIPMENT_GRADES[item?.rarity ?? ''], item?.specialty, bonusText(item?.bonus ?? {})].filter(Boolean).join(' · ');
+const kitRarity = (item: HeroKit) => item.kind === 'SKILL' ? 'gold' : (item.rarity ?? 'white').toLowerCase();
 const restoreText = (restore?: { hp?: number; mp?: number } | null) =>
   [restore?.hp ? t('Hồi {0} HP', formatNumber(restore.hp)) : '', restore?.mp ? t('Hồi {0} MP', formatNumber(restore.mp)) : ''].filter(Boolean).join(', ');
 
@@ -173,6 +180,7 @@ export class HeroPanel {
     if (image) { image.alt = `${hero.name} · ${this.civilization()}`; image.loading = 'eager'; }
     doll.append(left, portrait, right);
     stage.appendChild(doll);
+    for (const set of hero.equipmentSets ?? []) stage.appendChild(this.equipmentSet(hero, set, data));
 
     const plate = el('div', { className: 'hero-plate' });
     plate.appendChild(this.bar('exp', 'EXP', hero.exp, hero.expToNext));
@@ -184,6 +192,23 @@ export class HeroPanel {
     stage.appendChild(this.row(t('Kỹ năng'), hero.skills.map((entry, index) => this.skillCell(hero, entry, index, data))));
     if (this.openSlot) stage.appendChild(this.chooser(hero, this.openSlot, data));
     return stage;
+  }
+
+  /** One equipment set: which tiers are unlocked and which pieces this hero wears. */
+  private equipmentSet(hero: Hero, set: NonNullable<Hero['equipmentSets']>[number], data: Data) {
+    const section = el('details', { className: 'hero-equipment-set' });
+    const pieces = Object.entries(set.pieces);
+    section.appendChild(el('summary', { text: [set.specialty, t('Bộ {0} · {1}/{2} món', set.name, set.count, pieces.length)].filter(Boolean).join(' · ') }));
+    for (const tier of set.tiers) {
+      section.appendChild(el('p', { className: tier.active ? 'set-active' : 'unit-subtitle',
+        text: t('{0} món · {1} · {2}', tier.count, tier.active ? t('Đã kích hoạt') : t('Chưa mở'), tier.description ?? bonusText(tier.bonus)) }));
+    }
+    for (const [slot, code] of pieces) {
+      const worn = hero.equipment[slot] === code;
+      section.appendChild(el('span', { className: worn ? 'set-active' : 'unit-subtitle',
+        text: t('{0} · {1}', data.overview.items[code]?.name ?? code, worn ? t('Đang mặc') : t('Chưa mặc')) }));
+    }
+    return section;
   }
 
   private bar(kind: 'exp' | 'hp' | 'mp', label: string, value: number, max: number) {
@@ -210,7 +235,7 @@ export class HeroPanel {
     const owned = data.overview.equipment.filter((item) => item.slot === slot && item.level <= hero.level).reduce((sum, item) => sum + item.quantity, 0);
     const key = `equip:${slot}`;
     const tile = el('button', { className: `hero-slot-tile${this.openSlot === key ? ' open' : ''}`, attrs: { title: worn ? data.overview.items[worn]?.name ?? worn : t('{0} (trống)', label), 'aria-label': worn ? `${label}: ${data.overview.items[worn]?.name ?? worn}` : t('{0} (trống)', label), 'aria-expanded': String(this.openSlot === key), 'data-hero-focus': key } });
-    tile.appendChild(artFrame(slotArt(slot), { dim: !worn, rarity: worn ? equipmentRarity(worn) : 'white' }));
+    tile.appendChild(artFrame(worn ? itemArt({ kind: 'EQUIPMENT', code: worn, slot }) : slotArt(slot), { equipment: Boolean(worn), dim: !worn, rarity: worn ? equipmentRarity(worn) : 'white' }));
     tile.appendChild(el('span', { className: 'hero-slot-label', text: label }));
     if (!worn && owned > 0) tile.appendChild(el('span', { className: 'hero-slot-new', text: String(owned) }));
     tile.addEventListener('click', () => this.toggle(key));
@@ -314,6 +339,7 @@ export class HeroPanel {
     const board = el('div', { className: 'skill-board' });
     for (const group of SKILL_GROUP_ORDER) {
       const label = overview.skillGroups[group];
+      if (!label) continue;
       const row = el('div', { className: `skill-group group-${group.toLowerCase()}` });
       row.appendChild(el('span', { className: 'skill-group-name', text: label }));
       const icons = el('div', { className: 'skill-group-icons' });
@@ -350,7 +376,7 @@ export class HeroPanel {
     head.appendChild(artFrame(skillArt(skill.code)));
     const title = el('div', { className: 'hero-chooser-text' });
     title.appendChild(el('strong', { text: skill.name }));
-    title.appendChild(el('span', { className: 'skill-detail-meta', text: `${overview.skillGroups[skill.group]} · ${skill.passive ? t('Bị động, luôn có hiệu lực') : t('Chủ động, dùng đầu mỗi trận')}${learned ? t(' · cấp {0}/{1}', level, max) : ''}` }));
+    title.appendChild(el('span', { className: 'skill-detail-meta', text: `${overview.skillGroups[skill.group]} · ${skill.passive ? t('Bị động, luôn có hiệu lực') : skill.selfOnly ? t('Chủ động, dùng trên chiến trường') : t('Chủ động')}${learned ? t(' · cấp {0}/{1}', level, max) : ''}` }));
     head.appendChild(title);
     card.appendChild(head);
     card.appendChild(el('p', { className: 'skill-detail-flavour', text: skill.description }));
@@ -401,10 +427,10 @@ export class HeroPanel {
     const worn = hero.equipment[slot];
     if (worn) {
       const row = el('div', { className: 'hero-chooser-row worn' });
-      row.appendChild(artFrame(slotArt(slot), { size: 'small', rarity: equipmentRarity(worn) }));
+      row.appendChild(artFrame(itemArt({ kind: 'EQUIPMENT', code: worn, slot }), { equipment: true, size: 'small', rarity: equipmentRarity(worn) }));
       const text = el('span', { className: 'hero-chooser-text' });
       text.appendChild(el('span', { text: t('Đang mặc: {0}', data.overview.items[worn]?.name ?? worn) }));
-      text.appendChild(el('span', { className: 'unit-subtitle', text: bonusText(data.overview.items[worn]?.bonus ?? {}) }));
+      text.appendChild(el('span', { className: 'unit-subtitle', text: equipmentFacts(data.overview.items[worn]) }));
       row.appendChild(text);
       const off = el('button', { className: 'small-btn', text: t('Tháo') }) as HTMLButtonElement;
       off.disabled = hero.busy;
@@ -413,13 +439,13 @@ export class HeroPanel {
       box.appendChild(row);
     }
     const items = data.overview.equipment.filter((item) => item.slot === slot);
-    if (items.length === 0) box.appendChild(el('p', { className: 'unit-subtitle', text: t('Chưa có trang bị nào cho ô này. Hang boss cấp 20 trở lên có thể rơi ra.') }));
+    if (items.length === 0) box.appendChild(el('p', { className: 'unit-subtitle', text: t('Chưa có trang bị nào cho ô này. Trang bị rơi từ quái quanh thành và hang boss.') }));
     for (const item of items) {
       const row = el('div', { className: 'hero-chooser-row' });
-      row.appendChild(artFrame(slotArt(slot), { size: 'small', rarity: item.rarity, badge: `x${item.quantity}` }));
+      row.appendChild(artFrame(itemArt({ ...item, kind: 'EQUIPMENT' }), { equipment: true, size: 'small', rarity: item.rarity, badge: `x${item.quantity}` }));
       const text = el('span', { className: 'hero-chooser-text' });
       text.appendChild(el('span', { className: `rarity-${item.rarity.toLowerCase()}`, text: item.name }));
-      text.appendChild(el('span', { className: hero.level < item.level ? 'hero-chooser-need' : 'unit-subtitle', text: t('{0} · cần Lv.{1}', bonusText(item.bonus), item.level) }));
+      text.appendChild(el('span', { className: hero.level < item.level ? 'hero-chooser-need' : 'unit-subtitle', text: t('{0} · cần Lv.{1}', equipmentFacts(item), item.level) }));
       row.appendChild(text);
       const wear = el('button', { className: 'small-btn primary', text: worn ? t('Thay') : t('Mặc') }) as HTMLButtonElement;
       wear.disabled = hero.busy || hero.level < item.level;
@@ -477,7 +503,7 @@ export class HeroPanel {
       }
       const cell = el('button', { className: `hero-bag-cell${this.bagSelected === item.code ? ' selected' : ''}`, attrs: { title: item.name } });
       const usable = item.level == null || item.level <= hero.level;
-      cell.appendChild(artFrame(itemArt(item), { size: 'small', rarity: item.kind === 'SKILL' ? 'gold' : (item.rarity ?? 'white').toLowerCase(), badge: String(item.quantity), dim: !usable }));
+      cell.appendChild(artFrame(itemArt(item), { equipment: item.kind === 'EQUIPMENT', size: 'small', rarity: kitRarity(item), badge: String(item.quantity), dim: !usable }));
       cell.addEventListener('click', () => {
         this.bagSelected = this.bagSelected === item.code ? null : item.code;
         this.render();
@@ -495,14 +521,14 @@ export class HeroPanel {
   private bagDetail(hero: Hero, item: HeroKit, data: Data) {
     const card = el('div', { className: 'hero-bag-detail' });
     const head = el('div', { className: 'hero-bag-detail-head' });
-    head.appendChild(artFrame(itemArt(item), { rarity: item.kind === 'SKILL' ? 'gold' : (item.rarity ?? 'white').toLowerCase() }));
+    head.appendChild(artFrame(itemArt(item), { equipment: item.kind === 'EQUIPMENT', rarity: kitRarity(item) }));
     const text = el('div', { className: 'hero-chooser-text' });
     text.appendChild(el('strong', { className: item.rarity ? `rarity-${item.rarity.toLowerCase()}` : '', text: item.name }));
     const kindLabel = item.kind === 'EQUIPMENT' ? data.overview.slots[item.slot ?? ''] ?? t('Trang bị') : item.kind === 'POTION' ? t('Bình thuốc') : t('Sách kỹ năng');
     text.appendChild(el('span', { className: 'unit-subtitle', text: t('{0} · có {1}', kindLabel, formatNumber(item.quantity)) }));
     head.appendChild(text);
     card.appendChild(head);
-    const facts = item.kind === 'EQUIPMENT' ? bonusText(item.bonus) : item.kind === 'POTION' ? restoreText(item.restore) : item.description;
+    const facts = item.kind === 'EQUIPMENT' ? [item.specialty, bonusText(item.bonus)].filter(Boolean).join(' · ') : item.kind === 'POTION' ? restoreText(item.restore) : item.description;
     card.appendChild(el('p', { text: facts }));
     if (item.level != null && item.level > 1) card.appendChild(el('p', { className: hero.level < item.level ? 'hero-chooser-need' : 'unit-subtitle', text: t('Cần anh hùng cấp {0}', item.level) }));
 

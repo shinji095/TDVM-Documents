@@ -13,15 +13,16 @@ const prisma = new PrismaClient();
 try {
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(73412089)`;
-    const configs = ['seed', 'fasttest'].map(variant => JSON.parse(readFileSync(new URL(`../../../docs/GAME_CONFIG.${variant}.json`, import.meta.url))));
-    await regionGuard.assertRegionConfigCompatible(tx, configs);
-    for (const [version, variant] of [[1, 'seed'], [2, 'fasttest']]) {
-      const config = JSON.parse(readFileSync(new URL(`../../../docs/GAME_CONFIG.${variant}.json`, import.meta.url)));
+    const readConfig = variant => JSON.parse(readFileSync(new URL(`../../../docs/GAME_CONFIG.${variant}.json`, import.meta.url), 'utf8'));
+    const seed = readConfig('seed');
+    const fastTest = readConfig('fasttest');
+    await regionGuard.assertRegionConfigCompatible(tx, [seed, fastTest]);
+    for (const [version, variant, config] of [[1, 'seed', seed], [2, 'fasttest', fastTest]]) {
       const result = await tx.gameConfigVersion.updateMany({ where: { version }, data: { config } });
       console.log(`v${version} <- GAME_CONFIG.${variant}.json (${result.count} row)`);
     }
     // Camps are read from their own table during battle; both config files define the same ones.
-    const { npc_enemies: npcs, region } = JSON.parse(readFileSync(new URL('../../../docs/GAME_CONFIG.seed.json', import.meta.url)));
+    const { npc_enemies: npcs, region } = seed;
     const all = [...npcs.definitions, ...(region?.mobs ?? [])];
     for (const npc of all) {
       const data = { name: npc.name, level: npc.level, composition: npc.composition, rewards: npc.rewards, isActive: npc.is_active };

@@ -63,7 +63,7 @@ function chooseCast(state: BattleState, hero: Squad): { skill: number; x: number
   for (let index = 0; index < (hero.skills?.length ?? 0); index++) {
     if (!canCast(hero, index)) continue;
     const skill = hero.skills![index];
-    const eligible = friends.filter((squad) => !skill.troop || squad.troopType === skill.troop);
+    const eligible = skill.selfOnly ? [hero] : friends.filter((squad) => !skill.troop || squad.troopType === skill.troop);
     if (skill.healPermille > 0) {
       const hurt = eligible.filter((squad) => squad.hpPool * 10 < fullPool(squad) * 7)
         .sort((a, b) => a.hpPool * fullPool(b) - b.hpPool * fullPool(a) || a.id - b.id)[0];

@@ -69,6 +69,7 @@ export interface SkillSetup {
   attackPermille: number;
   defensePermille: number;
   healPermille: number;
+  selfOnly?: boolean;
   /** Only squads of this troop type are touched. */
   troop?: string;
 }
@@ -76,7 +77,13 @@ export interface SkillSetup {
 /** One stack of identical soldiers, or a hero, as it enters the battle. Stats are final: bonuses already applied. */
 export type Structure = 'TOWER' | 'CENTER' | 'WALL' | 'GATE';
 
-export interface SquadSetup {
+interface EquipmentTriggers {
+  aidPermille?: number;
+  lastStandPermille?: number;
+  manaThirdHit?: number;
+}
+
+export interface SquadSetup extends EquipmentTriggers {
   code: string;
   /** Optional display identity for armies with different civilizations on one side. */
   civilizationCode?: string;
@@ -127,7 +134,8 @@ export type Order =
   | { type: 'ATTACK'; targetId: number }
   | { type: 'RETREAT' };
 
-export interface Squad {
+export interface Squad extends EquipmentTriggers {
+  comboHits?: number;
   id: number;
   civilizationCode?: string;
   side: Side;

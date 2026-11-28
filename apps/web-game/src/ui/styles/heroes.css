@@ -125,6 +125,13 @@
 .hero-kit-plus { font-size: 18px; color: var(--ink-faint); }
 .hero-kit-cell.locked .hero-kit-plus { font-size: 10px; }
 .hero-kit-cell { position: relative; }
+.hero-equipment-set { padding: 5px 8px; }
+.hero-equipment-set summary { color: var(--gilt-bright); cursor: pointer; }
+.hero-equipment-set p { margin: 4px 0; }
+.hero-equipment-set span { display: inline-block; margin-right: 10px; font-size: 11px; }
+.hero-equipment-set .set-active { color: var(--rarity-green); }
+.group-martial { --group: #d17e51; }
+.group-command { --group: #61aa98; }
 .group-attack { --group: #d0533f; }
 .group-defense { --group: #4f8fd6; }
 .group-troop { --group: #6db35a; }

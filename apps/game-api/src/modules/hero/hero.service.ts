@@ -4,7 +4,7 @@ import { ResourceService } from '../resource/resource.service';
 import { BuildingService } from '../building/building.service';
 import { PrerequisiteNotMetException } from '../../common/exceptions/game.exceptions';
 import {
-  heroAttributes, heroAutoDrink, heroBonus, heroCapacity, heroCastSkills, heroExpToNext, heroFoodDiscount, heroGainExp, heroSkill, heroSkillList, heroSkillSlots, heroStrength, heroPassives, skillLevelNeed,
+  equipmentSets, heroAttributes, heroAutoDrink, heroBonus, heroCapacity, heroCastSkills, heroExpToNext, heroFoodDiscount, heroGainExp, heroSkill, heroSkillList, heroSkillSlots, heroStrength, heroPassives, skillLevelNeed,
   heroVitals, drinkPotion, sixSlots, sumBonus, tavernSlots, withTerritory, type BeltSlot,
 } from '../progression/progression.rules';
 import { heroHpAfter } from '../battle/field-heroes';
@@ -66,13 +66,13 @@ export class HeroService {
       equipment: items
         .map((row) => ({ row, item: definitions.find((definition) => definition.code === row.itemCode) }))
         .filter(({ item }) => item)
-        .map(({ row, item }) => ({ code: item.code, name: item.name, slot: item.slot, level: item.level, rarity: item.rarity, description: item.description, bonus: item.bonus ?? {}, quantity: row.quantity })),
+        .map(({ row, item }) => ({ code: item.code, name: item.name, specialty: item.specialty, slot: item.slot, level: item.level, rarity: item.rarity, description: item.description, bonus: item.bonus ?? {}, quantity: row.quantity })),
       // Everything a hero can use from the city's store: equipment, potions and skill books.
       inventory: items
         .map((row) => ({ row, item: kit.find((definition) => definition.code === row.itemCode) }))
         .filter(({ item }) => item)
         .map(({ row, item }) => ({
-          code: item.code, name: item.name, kind: item.kind, slot: item.slot ?? null, level: item.level ?? null, rarity: item.rarity ?? null,
+          code: item.code, name: item.name, kind: item.kind, specialty: item.specialty, slot: item.slot ?? null, level: item.level ?? null, rarity: item.rarity ?? null,
           skill: item.skill ?? null, restore: item.restore ?? null, description: item.description, bonus: item.bonus ?? {}, quantity: row.quantity,
         })),
       slots: config.heroes.slots,
@@ -84,7 +84,7 @@ export class HeroService {
       beltStack: config.heroes.belt.stack,
       potions: Object.fromEntries(config.items.definitions.filter((item) => item.kind === 'POTION').map((item) => [item.code, { name: item.name, restore: item.restore }])),
       // Everything about each piece of equipment, worn or not, so a slot can say what's in it.
-      items: Object.fromEntries(definitions.map((item) => [item.code, { name: item.name, level: item.level, rarity: item.rarity, bonus: item.bonus ?? {} }])),
+      items: Object.fromEntries(definitions.map((item) => [item.code, { name: item.name, specialty: item.specialty, level: item.level, rarity: item.rarity, bonus: item.bonus ?? {} }])),
       rules: { pointsPerLevel: Object.fromEntries(Object.entries<any>(config.heroes.rarities).map(([code, rarity]) => [code, rarity.points_per_level])), capacityPerCommand: config.heroes.capacity_per_command, baseCapacity: config.heroes.base_capacity, maxPerMarch: config.heroes.max_per_march, troopSlots: HERO_TROOP_SLOTS, troopSlotMax: HERO_TROOP_SLOT_MAX },
       itemNames: Object.fromEntries(definitions.map((item) => [item.code, item.name])),
     };
@@ -107,6 +107,7 @@ export class HeroService {
       attributes: heroAttributes(config, hero),
       unspent: Math.floor(hero.unspent),
       equipment: hero.equipment,
+      equipmentSets: equipmentSets(config, hero.equipment),
       troops: heroTroopTotals(hero.troops),
       troopSlots: heroTroopSlots(hero.troops),
       capacity: heroCapacity(config, [hero]),
@@ -225,26 +226,34 @@ export class HeroService {
     if (!item) throw new NotFoundException('Item not found');
     if (hero.level < item.level) throw new PrerequisiteNotMetException(`Cần anh hùng cấp ${item.level}`);
     if (hero.marchId) throw new PrerequisiteNotMetException('Anh hùng đang đi đánh trận');
-    return this.prisma.$transaction(async (tx) => {
-      const spent = await tx.playerItem.updateMany({ where: { cityId: hero.cityId, itemCode, quantity: { gt: 0 } }, data: { quantity: { decrement: 1 } } });
-      if (spent.count === 0) throw new PrerequisiteNotMetException('Không còn trang bị này');
-      const equipment = (hero.equipment ?? {}) as Record<string, string>;
-      if (equipment[item.slot]) await this.giveBack(tx, hero.cityId, equipment[item.slot]);
-      const updated = await tx.hero.update({ where: { id: hero.id }, data: { equipment: { ...equipment, [item.slot]: itemCode } } });
-      return this.describe(updated, config);
-    });
+    return this.changeEquipment(hero, config, item.slot, itemCode);
   }
 
   async unequip(playerId: string, heroId: string, slot: string) {
     const { hero, config } = await this.hero(playerId, heroId);
     if (hero.marchId) throw new PrerequisiteNotMetException('Anh hùng đang đi đánh trận');
-    const equipment = { ...((hero.equipment ?? {}) as Record<string, string>) };
-    const code = equipment[slot];
-    if (!code) throw new BadRequestException('Không có trang bị ở vị trí này');
-    delete equipment[slot];
-    return this.prisma.$transaction(async (tx) => {
-      await this.giveBack(tx, hero.cityId, code);
-      return this.describe(await tx.hero.update({ where: { id: hero.id }, data: { equipment } }), config);
+    if (!Object.prototype.hasOwnProperty.call(hero.equipment ?? {}, slot)) throw new BadRequestException('Không có trang bị ở vị trí này');
+    return this.changeEquipment(hero, config, slot, null);
+  }
+
+  private changeEquipment(hero, config, slot: string, itemCode: string | null) {
+    const before = hero.equipment as Record<string, string>;
+    const equipment = { ...before };
+    if (itemCode) equipment[slot] = itemCode;
+    else delete equipment[slot];
+    return this.prisma.$transaction(async tx => {
+      // Reserve this loadout before moving items so two simultaneous changes cannot duplicate a piece.
+      const changed = await tx.hero.updateMany({
+        where: { id: hero.id, marchId: null, equipment: { equals: before } },
+        data: { equipment },
+      });
+      if (!changed.count) throw new PrerequisiteNotMetException('Trang bị hoặc trạng thái tướng đã thay đổi. Hãy mở lại bảng tướng.');
+      if (itemCode) {
+        const spent = await tx.playerItem.updateMany({ where: { cityId: hero.cityId, itemCode, quantity: { gt: 0 } }, data: { quantity: { decrement: 1 } } });
+        if (!spent.count) throw new PrerequisiteNotMetException('Không còn trang bị này');
+      }
+      if (before[slot]) await this.giveBack(tx, hero.cityId, before[slot]);
+      return this.describe(await tx.hero.findUniqueOrThrow({ where: { id: hero.id } }), config);
     });
   }
 
@@ -437,7 +446,8 @@ export class HeroService {
     let skills = { attack: 0, hp: 0, defense: 0 };
     const fighting = [];
     for (const hero of heroes) {
-      const learned = heroSkillList(hero.skills);
+      // Abstract battles have no personal hero squad to receive self-casts.
+      const learned = heroSkillList(hero.skills).filter(slot => !slot || !heroSkill(config, slot.code)?.selfOnly);
       const drink = heroAutoDrink(config, heroVitals(config, hero, now), sixSlots<BeltSlot>(hero.belt, config.heroes.belt.slots), learned);
       const cast = heroCastSkills(config, drink.vitals.mp, learned);
       skills = sumBonus(skills, cast.bonus);

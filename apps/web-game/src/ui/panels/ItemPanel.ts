@@ -1,6 +1,6 @@
 import { panelHeader, panelError, panelLoading, revealPanel } from '../components/panel';
 import { el, formatNumber } from '../dom';
-import { artFrame, itemArt } from '../art';
+import { artFrame, equipmentRarity, itemArt } from '../art';
 import { itemApi, type InventoryItem } from '../../services/api/item-api';
 import { progressionApi, type ProgressionState } from '../../services/api/progression-api';
 import { ApiRequestError } from '../../services/api/api-client';
@@ -55,7 +55,7 @@ export class ItemPanel {
 
   private row(item: InventoryItem, state: ProgressionState): HTMLElement {
     const row = el('div', { className: 'list-item art-row' });
-    row.appendChild(artFrame(itemArt(item), { badge: formatNumber(item.quantity), rarity: item.kind === 'CHEST' ? 'gold' : 'white' }));
+    row.appendChild(artFrame(itemArt(item), { equipment: item.kind === 'EQUIPMENT', badge: formatNumber(item.quantity), rarity: item.kind === 'EQUIPMENT' ? equipmentRarity(item.code) : item.kind === 'CHEST' ? 'gold' : 'white' }));
     const info = el('div', { className: 'list-item-info' });
     info.appendChild(el('h4', { text: item.name }));
     info.appendChild(el('p', { text: item.description }));

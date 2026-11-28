@@ -1,4 +1,4 @@
-import type { HeroOverview, HeroSkill } from '../services/api/hero-api';
+import { HERO_ATTRIBUTES, type HeroAttribute, type HeroOverview, type HeroSkill } from '../services/api/hero-api';
 import { t } from '../i18n';
 
 /** Words for skill effects and troop types, and the numbers a skill has at each level. */
@@ -16,9 +16,10 @@ export const TROOPS: Record<string, string> = { FOOT: t('Bộ binh'), PIKE: t('G
 const pct = (value: number) => `${Math.round(value * 1000) / 10}%`;
 
 export function skillEffectText(skill: HeroSkill, level: number): string {
-  const who = skill.troop ? `${TROOPS[skill.troop] ?? skill.troop}: ` : skill.passive ? '' : t('Cả đạo quân: ');
+  const who = skill.selfOnly ? t('Bản thân tướng: ') : skill.troop ? `${TROOPS[skill.troop] ?? skill.troop}: ` : skill.passive ? '' : t('Cả đạo quân: ');
   const parts = Object.entries(skill.effect).map(([key, value]) => {
     const amount = value * level;
+    if (key in HERO_ATTRIBUTES) return `+${amount} ${HERO_ATTRIBUTES[key as HeroAttribute]}`;
     return `${amount < 0 ? '−' : '+'}${pct(Math.abs(amount))} ${EFFECTS[key] ?? key}`;
   });
   return who + parts.join(', ');

@@ -20,6 +20,10 @@ export interface Hero {
   attributes: Record<HeroAttribute, number>;
   unspent: number;
   equipment: Record<string, string>;
+  equipmentSets?: {
+    code: string; name: string; specialty?: string; count: number; pieces: Record<string, string>;
+    tiers: { count: number; bonus: Record<string, number>; description?: string; active: boolean }[];
+  }[];
   troops: Record<string, number>;
   /** The six soldier slots; two may hold the same kind. */
   troopSlots: { code: string; quantity: number }[];
@@ -39,7 +43,7 @@ export interface Hero {
   belt: ({ code: string; quantity: number } | null)[];
 }
 
-export type SkillGroup = 'ATTACK' | 'DEFENSE' | 'TROOP' | 'LOGISTICS';
+export type SkillGroup = 'ATTACK' | 'DEFENSE' | 'TROOP' | 'LOGISTICS' | 'MARTIAL' | 'COMMAND';
 
 export interface HeroSkill {
   code: string;
@@ -52,6 +56,7 @@ export interface HeroSkill {
   passive: boolean;
   /** Only this troop type gets the effect. */
   troop?: string;
+  selfOnly?: boolean;
   /** Added once per skill level. */
   effect: Record<string, number>;
   description: string;
@@ -59,6 +64,7 @@ export interface HeroSkill {
 
 /** Something in the city's store a hero can use. */
 export interface HeroKit {
+  specialty?: string;
   code: string;
   name: string;
   kind: 'EQUIPMENT' | 'POTION' | 'SKILL';
@@ -84,6 +90,7 @@ export interface HeroOffer {
 }
 
 export interface OwnedEquipment {
+  specialty?: string;
   code: string;
   name: string;
   slot: string;
@@ -101,11 +108,11 @@ export interface HeroOverview {
   nextOffersInSeconds: number;
   equipment: OwnedEquipment[];
   slots: Record<string, string>;
-  items: Record<string, { name: string; level: number; rarity: string; bonus: Record<string, number> }>;
+  items: Record<string, { specialty?: string; name: string; level: number; rarity: string; bonus: Record<string, number> }>;
   inventory: HeroKit[];
   skills: Record<string, HeroSkill>;
   skillSlots: number[];
-  skillGroups: Record<SkillGroup, string>;
+  skillGroups: Partial<Record<SkillGroup, string>>;
   skillRules: { maxLevel: number; levelStep: number; mpPerLevel: number };
   beltSize: number;
   beltStack: number;

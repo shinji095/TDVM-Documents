@@ -1,4 +1,5 @@
-import type { Hero, HeroOverview } from '../services/api/hero-api';
+import config from '../../../../docs/GAME_CONFIG.seed.json';
+import type { Hero, HeroOverview, SkillGroup } from '../services/api/hero-api';
 
 const names: Record<string, string[]> = {
   ROME: ['Aurelia', 'Marcus', 'Valeria', 'Cassius', 'Livia', 'Octavian'],
@@ -33,6 +34,26 @@ export function makeOverview(civ: string): HeroOverview {
     passives: { march_speed: 0, food: 0, loot: 0, capacity: 0 }, skillSlotsOpen: 6,
     belt: [{ code: 'HP_1', quantity: 10 }, { code: 'MP_1', quantity: 26 }, null, null, null, null],
   }));
+  const numericValues = (values: Record<string, number | undefined>) =>
+    Object.fromEntries(Object.entries(values).filter((pair): pair is [string, number] => typeof pair[1] === 'number'));
+  heroes.forEach((hero, index) => {
+    const sets = config.heroes.equipment_sets;
+    const selected = sets[index % sets.length];
+    hero.level = 80;
+    Object.assign(hero.equipment, Object.fromEntries(Object.entries(selected.pieces).slice(0, index === 5 ? 10 : 4)));
+    hero.equipmentSets = sets.map(set => {
+      const pieces = Object.fromEntries(Object.entries(set.pieces).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+      const count = Object.entries(pieces).filter(([slot, code]) => hero.equipment[slot] === code).length;
+      return { ...set, pieces, count, tiers: set.tiers.map(tier => ({
+        description: 'description' in tier ? tier.description : undefined, count: tier.count, bonus: numericValues(tier.bonus), active: count >= tier.count,
+      })) };
+    });
+  });
+  const equipment = config.items.definitions.flatMap(item =>
+    item.kind === 'EQUIPMENT' && item.slot && item.rarity && item.level && item.bonus
+      ? [{ code: item.code, name: item.name, slot: item.slot, level: item.level, rarity: item.rarity,
+          specialty: item.specialty, description: item.description, quantity: 1, bonus: numericValues(item.bonus) }]
+      : []);
   return {
     heroes, tavern: { level: 3, slots: 8 }, offers: [
       { offerKey: 'o1', name: 'Scipio', gender: 'MALE', rarity: 'PURPLE', rarityName: 'Tím', pointsPerLevel: 5, gold: 12000, attributes: { power: 62, command: 55, physique: 48, intelligence: 40 } },
@@ -41,15 +62,13 @@ export function makeOverview(civ: string): HeroOverview {
       { offerKey: 'o4', name: 'Julia', gender: 'FEMALE', rarity: 'GREEN', rarityName: 'Lục', pointsPerLevel: 3, gold: 2500, attributes: { power: 30, command: 28, physique: 32, intelligence: 35 } },
       { offerKey: 'o5', name: 'Brutus', gender: 'MALE', rarity: 'WHITE', rarityName: 'Bạch', pointsPerLevel: 2, gold: 800, attributes: { power: 22, command: 20, physique: 25, intelligence: 18 } },
     ], nextOffersInSeconds: 300,
-    equipment: [], slots,
-    items: Object.fromEntries(Object.entries(slots).map(([slot, name]) => [`${slot}_P`, { name, level: 1, rarity: 'PURPLE', bonus: {} }])),
-    inventory: [], skills: {
-      CHARGE: { code: 'CHARGE', name: 'Xung phong', group: 'ATTACK', level: 1, mp: 10, passive: false, effect: { attack: .1 }, description: 'Dẫn quân xung phong.' },
-      IRON_WALL: { code: 'IRON_WALL', name: 'Thiết bích', group: 'DEFENSE', level: 1, mp: 0, passive: true, effect: { defense: .1 }, description: 'Gia tăng phòng thủ.' },
-    },
-    skillSlots: [1, 10, 20, 30, 40, 50],
-    skillGroups: { ATTACK: 'Tấn công', DEFENSE: 'Phòng thủ', TROOP: 'Quân đội', LOGISTICS: 'Hậu cần' },
-    skillRules: { maxLevel: 10, levelStep: 5, mpPerLevel: 2 }, beltSize: 6, beltStack: 99,
+    equipment, slots,
+    items: Object.fromEntries(equipment.map(item => [item.code, item])),
+    inventory: [], skills: Object.fromEntries(config.heroes.skills.map(skill => [skill.code, { ...skill, group: skill.group as SkillGroup, effect: numericValues(skill.effect) }])),
+    skillSlots: config.heroes.skill_slots,
+    skillGroups: config.heroes.skill_groups,
+    skillRules: { maxLevel: config.heroes.skill_max_level, levelStep: config.heroes.skill_level_step,
+      mpPerLevel: config.heroes.skill_mp_per_level }, beltSize: 6, beltStack: 99,
     potions: { HP_1: { name: 'Bình máu', restore: { hp: 500 } }, MP_1: { name: 'Bình mana', restore: { mp: 500 } } },
     rules: { pointsPerLevel: { PURPLE: 5, BLUE: 4 }, capacityPerCommand: 50, baseCapacity: 434, maxPerMarch: 1, troopSlots: 6, troopSlotMax: 999 },
   };

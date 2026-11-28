@@ -9,6 +9,8 @@ export function civilizationIllustration(code: string): string | null {
 
 /** Each skill shows the picture closest to what it does. */
 const SKILL_ICONS: Record<string, string> = {
+  BODY_TRAINING: 'skill_wall', DUEL_STANCE: 'skill_berserk', SECOND_WIND: 'skill_rally',
+  OFFICER_DRILL: 'skill_leadership', PIKE_RESERVE: 'skill_spear_wall', COVERING_VOLLEY: 'skill_volley',
   CHARGE: 'skill_charge', WAR_DRUM: 'skill_drum', FIRE_ARROWS: 'skill_fire', BERSERK: 'skill_berserk',
   IRON_WALL: 'skill_wall', RALLY: 'skill_rally', SHIELD_WALL: 'skill_shield_wall', FIELD_MEDIC: 'skill_medic', BANNER: 'skill_banner',
   SWORD_DANCE: 'skill_sword_dance', SPEAR_WALL: 'skill_spear_wall', VOLLEY: 'skill_volley', CAVALRY_RAID: 'skill_cavalry', SIEGE_CRAFT: 'skill_siege',

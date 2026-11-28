@@ -64,7 +64,7 @@ export const goodArt = (code: string) => icon(GOOD_ICONS[code] ?? 'scroll');
 
 /** Equipment codes end in their grade. */
 export function equipmentRarity(code: string): string {
-  return { G: 'green', B: 'blue', P: 'purple' }[code.slice(-1)] ?? 'white';
+  return { W: 'white', G: 'green', B: 'blue', P: 'purple', Y: 'gold' }[code.slice(-1)] ?? 'white';
 }
 
 export function itemArt(item: { code: string; kind: string; slot?: string | null }): string {
@@ -72,6 +72,7 @@ export function itemArt(item: { code: string; kind: string; slot?: string | null
   if (item.kind === 'SPEEDUP') return icon('hourglass');
   if (item.kind === 'POTION') return potionArt(item.code);
   if (item.kind === 'SKILL') return 'skill' in item && item.skill ? skillArt(String(item.skill)) : icon('skill_book');
+  if (item.kind === 'EQUIPMENT') return `/assets/equipment/${item.code.toLowerCase()}.webp`;
   return slotArt(item.slot ?? item.code.split('_')[0]);
 }
 
@@ -96,11 +97,13 @@ export interface ArtFrameOptions {
   badge?: string;
   dim?: boolean;
   portrait?: boolean;
+  equipment?: boolean;
 }
 
 /** A picture in a frame coloured by its grade, with an optional corner badge. */
 export function artFrame(url: string | null, options: ArtFrameOptions = {}): HTMLElement {
   const classes = ['art-frame', options.size ?? 'medium', `rarity-${(options.rarity ?? 'white').toLowerCase()}`];
+  if (options.equipment) classes.push('gear-art');
   if (options.dim) classes.push('dim');
   if (options.portrait) classes.push('portrait');
   const frame = el('div', { className: classes.join(' ') });

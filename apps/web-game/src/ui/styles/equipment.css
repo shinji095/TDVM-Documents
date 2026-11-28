@@ -1,0 +1,4 @@
+/* Item illustrations carry the material and construction detail of each grade. */
+.art-frame.gear-art { background: #10100f; }
+.art-frame.gear-art img { padding: 1px; }
+.hero-bag-detail-head .art-frame.gear-art { width: 80px; height: 80px; }

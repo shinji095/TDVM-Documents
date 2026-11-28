@@ -55,8 +55,11 @@ for (const name of ['hero', 'soldier', 'interface', 'world', 'building', 'scener
     const file = requireFile(asset.file);
     if (!file) continue;
     const bytes = readFileSync(file);
-    const size = bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? [bytes.readUInt32BE(16),bytes.readUInt32BE(20)] : webpSize(bytes);
-    if (!size || size[0] !== asset.size[0] || size[1] !== asset.size[1]) failures.push('Wrong image dimensions: ' + asset.file);
+    // The world atlas manifest records checksums only and includes JSON geometry.
+    if (name !== 'world' || asset.size) {
+      const size = bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? [bytes.readUInt32BE(16),bytes.readUInt32BE(20)] : webpSize(bytes);
+      if (!asset.size || !size || size[0] !== asset.size[0] || size[1] !== asset.size[1]) failures.push('Wrong image dimensions: ' + asset.file);
+    }
     if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) failures.push('Image checksum changed: ' + asset.file);
     if (generated.has(asset.file)) failures.push('Duplicate generated asset: ' + asset.file);
     generated.set(asset.file, asset);

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ageIndexForLevel, carnageFor, techMaxLevel, engineStats, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, withTerritory, zoneGarrison,
+  ageIndexForLevel, carnageFor, techMaxLevel, engineStats, siegeCity, siegeGarrison, siegeHolder, unitPopulation, carnageRank, loyaltyNow, loyaltyProduction, populationCap, populationUsed, buildingLimit, inDefenseArea, agentSlots, allMet, availableTo, buildingDefinition, buildingRequirements, guildCapacity, guildUpgradeCost, equipmentSets, heroAttributes, heroBonus, heroCapacity, heroExpToNext, heroFoodDiscount, heroGainExp, marchFood, marchSeconds, maxLevelInAge, merchantCapacity, merchantReach, nationBonus, nearestPoint, nextAgeRequirements, outpostLimit, plunderBlock, plunderLoot, speedUp, tavernSlots, techBonus, techDefinition, techRequirements, templeInfluence, templeLimit, templeRadius, territoryBonus, territoryMap, tileDistance, tradeSale, trainingDuration, unitRequirements, unitStats, withTerritory, zoneGarrison,
   nextRegionMineLevel, npcDefinition, regionDistance, regionMarchSeconds, regionLaunchPoint, inRegion,
   heroMaxVitals, heroVitals, heroSkillSlots, drinkPotion, heroAutoDrink, heroCastSkills, heroStrength, sixSlots, heroSkillList, skillEffect, skillMp, skillLevelNeed, heroPassives, sumBonus,
 } from './progression.rules';
@@ -264,6 +264,25 @@ describe('heroes', () => {
     const one = heroCapacity(config, [hero()]);
     expect(one).toBe(config.heroes.base_capacity + 20 * config.heroes.capacity_per_command);
     expect(heroCapacity(config, [hero(), hero()])).toBe(one * 2);
+  });
+
+  it('activates only the tiers earned by distinct pieces worn in their proper slots', () => {
+    const set = config.heroes.equipment_sets[0];
+    const withoutSets = { ...config, heroes: { ...config.heroes, equipment_sets: [] } };
+    const entries = Object.entries<string>(set.pieces);
+    for (let count = 0; count <= entries.length; count++) {
+      const equipment = Object.fromEntries(entries.slice(0, count));
+      const wearer = hero({ equipment });
+      const expected = heroAttributes(withoutSets, wearer);
+      for (const tier of set.tiers.filter(t => t.count <= count)) {
+        for (const [key, amount] of Object.entries<number>(tier.bonus)) if (key in expected) expected[key] += amount;
+      }
+      expect(heroAttributes(config, wearer)).toEqual(expected);
+      expect(equipmentSets(config, equipment)[0].count).toBe(count);
+    }
+    const swapped = { ...set.pieces, ARMOR: 'ARMOR_B' };
+    expect(equipmentSets(config, swapped)[0].tiers.at(-1).active).toBe(false);
+    expect(equipmentSets(config, { ARMOR: set.pieces.WEAPON, WEAPON: set.pieces.WEAPON })[0].count).toBe(1);
   });
 
   it('counts equipment toward attributes', () => {
@@ -661,8 +680,18 @@ describe('hero vitals, potions and skills', () => {
     expect(skillMp(config, charge, 1)).toBe(40);
     expect(skillMp(config, charge, 5)).toBe(80);
     expect(skillLevelNeed(config, charge, 5)).toBe(41);
-    expect(config.heroes.skills).toHaveLength(18);
+    expect(config.heroes.skills).toHaveLength(24);
   });
+  it('combines learned specialty ranks and worn equipment as flat attributes', () => {
+    const base = { ...hero, skills: ['BODY_TRAINING', { code: 'OFFICER_DRILL', level: 2 }],
+      equipment: { WEAPON: 'WEAPON_COMMAND_G' } };
+    expect(heroAttributes(config, base)).toEqual({ power: 2, physique: 7, command: 10, intelligence: 8 });
+    const cast = heroCastSkills(config, 200, heroSkillList(['DUEL_STANCE', 'PIKE_RESERVE']));
+    expect(cast.cast).toEqual(['PIKE_RESERVE']);
+    expect(cast.mp).toBe(150);
+    expect(cast.bonus.troops.PIKE.defense).toBeGreaterThan(0);
+  });
+
   it('gives troop skills to that troop type only', () => {
     const cast = heroCastSkills(config, 500, heroSkillList([{ code: 'CAVALRY_RAID', level: 2 }]));
     expect(cast.bonus.attack).toBe(0);

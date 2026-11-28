@@ -261,12 +261,55 @@ export interface HeroBonus {
 
 const NO_HEROES: HeroBonus = { attack: 0, hp: 0, defense: 0 };
 
+interface EquipmentSet {
+  code: string;
+  name: string;
+  pieces: Record<string, string>;
+  tiers: { count: number; bonus: Record<string, number> }[];
+}
+
+export function equipmentSets(config: any, equipment: Record<string, string> = {}) {
+  const sets: EquipmentSet[] = config.heroes.equipment_sets ?? [];
+  return sets.map(set => {
+    const count = Object.entries(set.pieces).filter(([slot, code]) => equipment[slot] === code).length;
+    return { ...set, count, tiers: set.tiers.map(tier => ({ ...tier, active: count >= tier.count })) };
+  });
+}
+
+/** Adds every active set tier's bonus to the keys `totals` already has. */
+function addActiveSetBonuses<T extends Record<string, number>>(config: any, equipment: Record<string, string> | null | undefined, totals: T): T {
+  for (const set of equipmentSets(config, equipment ?? {})) {
+    for (const tier of set.tiers) {
+      if (!tier.active) continue;
+      for (const [key, amount] of Object.entries(tier.bonus)) {
+        if (key in totals) (totals as Record<string, number>)[key] += amount;
+      }
+    }
+  }
+  return totals;
+}
+
+/** Percentages from active tiers on this wearer's own loadout. */
+export function equipmentCombatBonus(config: any, hero: any) {
+  return addActiveSetBonuses(config, hero.equipment, {
+    army_attack: 0, army_defense: 0, army_hp: 0, hero_attack: 0, hero_defense: 0, hero_hp: 0, aid_on_cast: 0, last_stand: 0, mana_third_hit: 0,
+  });
+}
+
 /** A hero's attributes with equipment on. */
 export function heroAttributes(config: any, hero: any) {
   const totals = { power: hero.power, command: hero.command, physique: hero.physique, intelligence: hero.intelligence };
   for (const code of Object.values<string>(hero.equipment ?? {})) {
     const item = config.items.definitions.find((definition) => definition.code === code);
     for (const [attribute, amount] of Object.entries<number>(item?.bonus ?? {})) totals[attribute] += amount;
+  }
+  addActiveSetBonuses(config, hero.equipment, totals);
+  for (const slot of heroSkillList(hero.skills)) {
+    const skill = slot && heroSkill(config, slot.code);
+    if (!skill?.passive) continue;
+    for (const [attribute, amount] of Object.entries(skillEffect(skill, slot.level))) {
+      if (attribute in totals) totals[attribute] += amount;
+    }
   }
   return totals;
 }
@@ -286,7 +329,14 @@ export function heroBonus(config: any, heroes: any[]): HeroBonus {
     rules.max_army_bonus,
     heroes.reduce((total, hero) => total + heroAttributes(config, hero)[attribute] * per * (hero.strength ?? 1), 0),
   );
-  return { attack: sum(rules.attack_per_power, 'power'), hp: sum(rules.hp_per_physique, 'physique'), defense: sum(rules.defense_per_physique, 'physique') };
+  const buffs = heroes.map(hero => equipmentCombatBonus(config, hero));
+  // An army takes the strongest commander's set bonus for each stat.
+  const best = (key: 'army_attack' | 'army_defense' | 'army_hp') => Math.max(0, ...buffs.map(b => b[key]));
+  return {
+    attack: sum(rules.attack_per_power, 'power') + best('army_attack'),
+    hp: sum(rules.hp_per_physique, 'physique') + best('army_hp'),
+    defense: sum(rules.defense_per_physique, 'physique') + best('army_defense'),
+  };
 }
 
 export function heroFoodDiscount(config: any, heroes: any[]): number {
@@ -314,7 +364,7 @@ export function heroMaxVitals(config: any, hero: any): { maxHp: number; maxMp: n
   const rules = config.heroes.vitals;
   const attributes = heroAttributes(config, hero);
   return {
-    maxHp: Math.round(rules.hp_base + hero.level * rules.hp_per_level + attributes.physique * rules.hp_per_physique),
+    maxHp: Math.round((rules.hp_base + hero.level * rules.hp_per_level + attributes.physique * rules.hp_per_physique) * (1 + equipmentCombatBonus(config, hero).hero_hp)),
     maxMp: Math.round(rules.mp_base + hero.level * rules.mp_per_level + attributes.intelligence * rules.mp_per_intelligence),
   };
 }
@@ -425,7 +475,7 @@ export function heroCastSkills(config: any, mp: number, skills: (SkillSlot | nul
   let left = mp;
   for (const slot of skills) {
     const skill = slot ? heroSkill(config, slot.code) : null;
-    if (!skill || skill.passive) continue;
+    if (!skill || skill.passive || skill.selfOnly) continue;
     const cost = skillMp(config, skill, slot.level);
     if (cost > left) continue;
     left -= cost;

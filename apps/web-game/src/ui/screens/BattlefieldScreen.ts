@@ -573,6 +573,7 @@ export class BattlefieldScreen {
     if (skill.attackPermille) parts.push(t('công {0}%', (skill.attackPermille > 0 ? '+' : '') + skill.attackPermille / 10));
     if (skill.defensePermille) parts.push(t('thủ {0}%', (skill.defensePermille > 0 ? '+' : '') + skill.defensePermille / 10));
     if (skill.healPermille) parts.push(t('hồi {0}% quân', skill.healPermille / 10));
+    if (skill.selfOnly) parts.push(t('Chỉ bản thân tướng'));
     if (skill.troop) parts.push(t('chỉ {0}', t(TROOP_LABELS[skill.troop] ?? skill.troop)));
     return parts.join(', ');
   }
@@ -591,6 +592,7 @@ export class BattlefieldScreen {
     if (this.aiming?.heroId === heroId && this.aiming.index === index) return this.cast(hero.x, hero.y);
     this.setAdvance(false);
     this.aiming = { heroId, index };
+    if (skill.selfOnly) return this.cast(hero.x, hero.y);
     this.say(t('Bấm vào chiến trường để thi triển {0}. Bấm lại để dùng ngay chỗ tướng đứng, Esc để thôi.', skill.name ?? skill.code));
     this.refreshHud();
   }

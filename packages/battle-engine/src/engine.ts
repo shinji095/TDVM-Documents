@@ -45,9 +45,28 @@ export function canCast(squad: Squad, index: number): boolean {
 export function skillTargets(state: BattleState, hero: Squad, index: number, x: number, y: number): Squad[] {
   const skill = hero.skills?.[index];
   if (!skill) return [];
+  if (skill.selfOnly) return isActive(hero) ? [hero] : [];
   return state.squads.filter((squad) => squad.side === hero.side && isActive(squad)
     && (!skill.troop || squad.troopType === skill.troop)
     && distance(squad.x, squad.y, x, y) <= skill.radius);
+}
+
+/** How far a hero's aid-on-cast gear reaches for a wounded squad of its own. */
+const AID_RANGE = 250;
+
+function heal(squad: Squad, permille: number): void {
+  squad.hpPool = Math.min(fullPool(squad), squad.hpPool + Math.floor((fullPool(squad) * permille) / 1000));
+}
+
+/** The hurt soldier squad (not a hero or structure) of the same owner nearest to dying, within aid range. */
+function mostWoundedOwnSquad(state: BattleState, hero: Squad): Squad | undefined {
+  let patient: Squad | undefined;
+  for (const unit of state.squads) {
+    if (unit.side !== hero.side || unit.owner !== hero.owner || unit.heroId || isStructure(unit) || !isActive(unit)
+      || unit.hpPool >= fullPool(unit) || distance(unit.x, unit.y, hero.x, hero.y) > AID_RANGE) continue;
+    if (!patient || unit.hpPool * fullPool(patient) < patient.hpPool * fullPool(unit)) patient = unit;
+  }
+  return patient;
 }
 
 /**
@@ -58,7 +77,7 @@ function cast(state: BattleState, hero: Squad, index: number, x: number, y: numb
   if (!canCast(hero, index) || !Number.isFinite(x) || !Number.isFinite(y)) return null;
   const { rules } = state;
   const skill = hero.skills![index];
-  const point = stepToward(hero.x, hero.y, clamp(Math.floor(x), 0, rules.width), clamp(Math.floor(y), 0, rules.height), rules.castRange);
+  const point = skill.selfOnly ? hero : stepToward(hero.x, hero.y, clamp(Math.floor(x), 0, rules.width), clamp(Math.floor(y), 0, rules.height), rules.castRange);
   const affected = skillTargets(state, hero, index, point.x, point.y);
   hero.mp = (hero.mp ?? 0) - skill.mp;
   skill.cooldown = skill.cooldownTicks;
@@ -68,7 +87,12 @@ function cast(state: BattleState, hero: Squad, index: number, x: number, y: numb
         code: skill.code, attackPermille: skill.attackPermille, defensePermille: skill.defensePermille, until: state.tick + skill.durationTicks,
       }];
     }
-    if (skill.healPermille > 0) squad.hpPool = Math.min(fullPool(squad), squad.hpPool + Math.floor((fullPool(squad) * skill.healPermille) / 1000));
+    if (skill.healPermille > 0) heal(squad, skill.healPermille);
+  }
+  const patient = hero.aidPermille ? mostWoundedOwnSquad(state, hero) : undefined;
+  if (patient && hero.aidPermille) {
+    heal(patient, hero.aidPermille);
+    if (!affected.includes(patient)) affected.push(patient);
   }
   return { type: 'CAST', heroSquadId: hero.id, skill: skill.code, x: point.x, y: point.y, radius: skill.radius, affected: affected.map((squad) => squad.id) };
 }
@@ -130,6 +154,9 @@ function deploy(squads: Squad[], rules: BattleSetup['rules'], side: Side, entrie
       ...(entry.structure && entry.span ? { span: Math.max(0, Math.floor(entry.span)) } : {}),
       ...(entry.buildingDamage ? { buildingDamage: Math.max(0, Math.floor(entry.buildingDamage)) } : {}),
       ...(entry.heroId ? {
+        ...(entry.aidPermille ? { aidPermille: entry.aidPermille } : {}),
+        ...(entry.lastStandPermille ? { lastStandPermille: entry.lastStandPermille } : {}),
+        ...(entry.manaThirdHit ? { manaThirdHit: entry.manaThirdHit } : {}),
         mp: Math.max(0, Math.floor(entry.mp ?? 0)),
         maxMp: Math.max(0, Math.floor(entry.maxMp ?? entry.mp ?? 0)),
         skills: (entry.skills ?? []).map((skill) => ({ ...skill, cooldown: 0 })),
@@ -356,6 +383,10 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
   for (const strike of strikes) {
     if (!before.has(strike.to.id)) before.set(strike.to.id, headCount(strike.to));
     const had = headCount(strike.to);
+    if (strike.from.manaThirdHit && had > 0 && strike.damage > 0 && !isStructure(strike.to)) {
+      strike.from.comboHits = ((strike.from.comboHits ?? 0) + 1) % 3;
+      if (!strike.from.comboHits) strike.from.mp = Math.min(strike.from.maxMp ?? 0, (strike.from.mp ?? 0) + strike.from.manaThirdHit);
+    }
     strike.to.hpPool = Math.max(0, strike.to.hpPool - strike.damage);
     const killed = had - headCount(strike.to);
     if (killed > 0 && !strike.to.structure && !strike.to.heroId) {
@@ -363,7 +394,15 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     }
     events.push({ type: 'STRIKE', from: strike.from.id, to: strike.to.id, damage: strike.damage, killed });
   }
-  for (const id of before.keys()) if (state.squads[id].hpPool === 0) events.push({ type: 'DESTROYED', squadId: id });
+  // Resolve the rescue once after all simultaneous hits, before deciding defeat.
+  for (const id of before.keys()) {
+    const target = state.squads[id];
+    if (target.hpPool > 0) continue;
+    if (target.lastStandPermille) {
+      target.hpPool = Math.max(1, Math.floor(fullPool(target) * target.lastStandPermille / 1000));
+      target.lastStandPermille = 0;
+    } else events.push({ type: 'DESTROYED', squadId: id });
+  }
   for (const squad of state.squads) {
     if (!isActive(squad) || squad.order.type !== 'RETREAT') continue;
     if (squad.x === (squad.side === 0 ? 0 : rules.width)) {
@@ -401,6 +440,9 @@ export function stateHash(state: BattleState): string {
   for (const s of state.squads) {
     const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ADVANCE' ? `V${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
     const buffs = (s.buffs ?? []).map((buff) => `${buff.code}/${buff.attackPermille}/${buff.defensePermille}/${buff.until}`).join(',');
+    if (s.aidPermille || s.lastStandPermille !== undefined || s.manaThirdHit) {
+      parts.push(`gear:${s.aidPermille ?? 0}:${s.lastStandPermille ?? 0}:${s.manaThirdHit ?? 0}:${s.comboHits ?? 0}`);
+    }
     const skills = (s.skills ?? []).map((skill) => skill.cooldown).join(',');
     parts.push(`${s.id}:${s.hpPool}:${s.x}:${s.y}:${s.cooldown}:${order}:${s.escaped ? 1 : 0}:${buffs}:${s.mp ?? ''}:${skills}`);
   }
