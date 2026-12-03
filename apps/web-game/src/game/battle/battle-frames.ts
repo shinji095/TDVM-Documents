@@ -10,6 +10,7 @@ export type GroundedFrame = {
   pivotX: number;
   pivotY: number;
   contacts: Contact[];
+  groundOrigin?: number;
 };
 
 const cache = new WeakMap<HTMLImageElement, { grade?: string; frames: GroundedFrame[] }>();
@@ -95,7 +96,7 @@ export function drawGroundedFrame(c: CanvasRenderingContext2D, frame: GroundedFr
   const image = mask ? frame.mask : frame.paint;
   const height = Math.min(FRAME_HEIGHT, pivotY + 1);
   if (Math.abs(bendX) + Math.abs(bendY) < .1) {
-    c.drawImage(image, x, y, FRAME_WIDTH, height, -pivotX, -pivotY, FRAME_WIDTH, height);
+    c.drawImage(image, x, y, FRAME_WIDTH, height, -pivotX, -(frame.groundOrigin ?? pivotY), FRAME_WIDTH, height);
     return;
   }
   const leg = Math.min(30, pivotY), knee = pivotY - leg;

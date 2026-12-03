@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/src/ui/styles/game.css" />
     <style>
       .review-controls { position: fixed; inset: 0 0 auto; z-index: 200; height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: #0b1515; border-bottom: 1px solid #826536; }
+      .review-controls[hidden] { display:none; }
       .review-controls select, .review-controls button { min-width: 0; min-height: 32px; }
       .review-controls span { margin-left: auto; color: #c5b68f; font-size: 11px; }
       .battlefield-overlay { top: 44px; }
@@ -25,7 +26,7 @@
   <body>
     <button class="review-tools" id="review-tools" type="button" aria-expanded="true" aria-controls="review-controls">Kịch bản</button>
     <header class="review-controls" id="review-controls">
-      <select id="review-scenario" aria-label="Kịch bản"><option value="roman">Quân La Mã</option><option value="roman-special">Quân đặc biệt</option><option value="egypt">Quân Ai Cập</option><option value="persia">Quân Ba Tư</option><option value="zhongguo">Quân Trung Hoa</option><option value="mixed">Trại NPC miền núi</option><option value="small">Bãi săn ven sông</option><option value="boss">Hang Vua Sói</option>
+      <select id="review-scenario" aria-label="Kịch bản"><option value="roman">Quân La Mã</option><option value="rider-standard">Đoạt quân kỳ · Kamixin</option><option value="melee-gate">Giữ cửa tây · 20 giáo vs 20 kỵ</option><option value="melee-open">Đồng trống · 20 giáo vs 20 kỵ</option><option value="rider-turns">Kỵ binh · Đổi hướng</option><option value="rider-gates">Kamixin · Bốn cửa thành</option><option value="roman-special">Quân đặc biệt</option><option value="egypt">Quân Ai Cập</option><option value="persia">Quân Ba Tư</option><option value="zhongguo">Quân Trung Hoa</option><option value="mixed">Trại NPC miền núi</option><option value="small">Bãi săn ven sông</option><option value="boss">Hang Vua Sói</option>
         <option value="elephant">Vua Voi · Bến Hai Cầu</option><option value="valley">Biên Ải Ven Biển</option><option value="heroes">Có tướng và kỹ năng</option>
         <option value="civilization-heroes">Tướng · Bốn nền văn minh</option><option value="cz-assault">Công thành CZ · Sườn tây Kamixin</option><option value="cz">Công thành CZ · Kamixin</option><option value="siege">Công thành Lutetia</option><option value="outnumbered">Bị áp đảo</option></select>
       <select id="review-start" aria-label="Bắt đầu từ"><option value="choice">Hộp chọn khi quân tới</option><option value="battle">Vào thẳng trận</option></select>

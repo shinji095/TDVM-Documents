@@ -2,6 +2,8 @@ import {
   DEFAULT_RULES, CZ_HIGHLANDS_SIZE, czSiegeLayout,
   type BattleSetup, type EncounterTerrain, type SquadSetup,
 } from '@tdvm/battle-engine';
+import { battleAssetUrl } from '../game/battle/battle-asset-url';
+import { meleeFields, type FieldDrill } from './melee-fields';
 import { localServer } from './local-battle-server';
 import type { BattleArtCivilization } from '../game/battle/battle-art';
 import type { BattleTerrain } from '../game/battle/battle-terrain';
@@ -38,6 +40,9 @@ type Scenario = {
   terrain?: BattleTerrain;
   encounter?: EncounterTerrain;
   wide?: boolean;
+  individual?: boolean;
+  rally?: BattleSetup['rules']['rally'];
+  drills?: FieldDrill[];
   fieldSize?: { width: number; height: number };
 };
 
@@ -299,6 +304,10 @@ SCENARIOS['cz-assault'] = {
   ],
 };
 
+for (const [id, field] of Object.entries(meleeFields)) {
+  SCENARIOS[id] = { ...field, art: ['roman', 'roman'], individual: true };
+}
+
 let screen: BattlefieldScreen | null = null;
 let modal: { destroy(): void } | null = null;
 
@@ -317,23 +326,53 @@ function run() {
     y: squad.y === undefined ? undefined : Math.round(squad.y * field.height / rules.height),
   })) : squads;
   const setup: BattleSetup = {
-    seed: `review-${scenario.value}`, attacker: place(chosen.attacker), defender: place(chosen.defender),
-    rules: chosen.encounter ? { ...field, terrain: chosen.encounter,
-      ...(chosen.encounter === 'cz-highlands' ? { siegeFootprints: true } : {}) } : field,
+    seed: chosen.individual ? 'kamixin-melee-20' : `review-${scenario.value}`, attacker: place(chosen.attacker), defender: place(chosen.defender),
+    rules: { ...field, ...(chosen.encounter ? { terrain: chosen.encounter } : {}),
+      ...(chosen.encounter === 'cz-highlands' ? { siegeFootprints: true } : {}),
+      ...(chosen.individual ? { individualMelee: true, spacing: 38, maxTicks: (chosen.drills ? 900 : 220) * rules.ticksPerSecond } : {}),
+      ...(chosen.rally ? { rally: chosen.rally, maxTicks: 60 * rules.ticksPerSecond, strikeDivisor: 2, aggroRadius: 200, spacing: 56 } : {}) },
+  };
+  const missionCard = (heading: string, copy: string, action: string, next: () => void) => {
+    const card = document.createElement('section');
+    card.className = 'standard-briefing';
+    card.setAttribute('aria-label', heading);
+    const terrainUrl = battleAssetUrl('/assets/battle/roman/kamixin-road.webp');
+    card.style.backgroundImage = `linear-gradient(90deg,#111a13ee,#11180f77),url("${terrainUrl}")`;
+    const panel = document.createElement('div');
+    const title = document.createElement('h1');
+    const description = document.createElement('p');
+    const button = document.createElement('button');
+    title.textContent = heading;
+    description.textContent = copy;
+    button.textContent = action;
+    button.onclick = () => { card.remove(); modal = null; next(); };
+    panel.append(title, description, button);
+    card.append(panel);
+    root.append(card);
+    modal = { destroy: () => card.remove() };
+    button.focus();
   };
   const enter = () => {
     const title = chosen.art && scenario.value !== 'siege' ? `Kết quả trận chiến · ${scenarioName}` : undefined;
-    const server = localServer(setup, chosen.name, title);
+    const server = localServer(setup, chosen.name, title, Boolean(chosen.drills));
     screen = new BattlefieldScreen({
       enemyName: chosen.name,
       battle: server.first,
       transport: server.transport,
       artCivilizations: chosen.art,
       terrain: chosen.terrain,
-      scrollable: Boolean(size),
+      scrollable: Boolean(size), drills: chosen.drills, reviewTitle: scenarioName,
       onEnd: (_result, report) => {
         screen?.destroy();
         screen = null;
+        if (chosen.rally) {
+          const win = _result === 'VICTORY';
+          missionCard(win ? 'Đã giữ được quân kỳ' : 'Đội kỵ binh mất thế trận',
+            win ? 'Bốn kỵ binh đã giữ vững điểm tập kết. Đường tiếp viện qua Kamixin đã mở.' :
+              'Cần ít nhất bốn kỵ binh trong vòng cờ suốt bảy giây. Thử vòng qua sườn của đội giáo thủ.',
+            'Chơi lại', enter);
+          return;
+        }
         if (!report) return;
         const result = new BattleResultModal(report, () => { modal = null; });
         modal = result;
@@ -342,6 +381,8 @@ function run() {
     });
     root.appendChild(screen.element);
   };
+  if (chosen.rally) return missionCard('Đoạt quân kỳ', 'Anh chỉ huy tám kỵ binh ở đồng cỏ Kamixin. Đưa ít nhất bốn người đến cờ vàng và giữ trong bảy giây. Đội giáo thủ đang chặn đường.',
+    'Vào trận', enter);
   if (start.value === 'battle') return enter();
   const choice = new BattleChoiceModal(chosen.name, Date.now() + 30000, (picked) => {
     modal = null;
@@ -355,7 +396,9 @@ scenario.addEventListener('change', run);
 start.addEventListener('change', run);
 document.getElementById('review-restart')!.addEventListener('click', run);
 const query = new URLSearchParams(location.search);
-if (query.get('scenario') && SCENARIOS[query.get('scenario')!]) scenario.value = query.get('scenario')!;
+const requestedScenario = query.get('scenario');
+if (!requestedScenario) scenario.value = 'rider-standard';
+else if (Array.from(scenario.options).some(option => option.value === requestedScenario)) scenario.value = requestedScenario;
 if (query.get('start') === 'battle') start.value = 'battle';
 const toolsToggle = document.getElementById('review-tools')!;
 const controls = document.getElementById('review-controls')!;

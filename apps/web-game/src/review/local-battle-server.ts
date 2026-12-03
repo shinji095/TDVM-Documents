@@ -3,8 +3,11 @@ import type { BattleTransport, Checkpoint } from '../game/battle/battle-session'
 import type { InitiateBattleResponse } from '../types/api.types';
 
 /** Plays the API: keeps its own copy of the battle and only moves it by replaying what it is sent. */
-export function localServer(setup: BattleSetup, name: string, title?: string): { first: Checkpoint & { deadlineAt: string }; transport: BattleTransport } {
+export function localServer(setup: BattleSetup, name: string, title?: string, holdDefenders = false): { first: Checkpoint & { deadlineAt: string }; transport: BattleTransport } {
   let state: BattleState = createBattle(setup);
+  if (setup.rules.individualMelee && !holdDefenders)
+    for (const squad of state.squads) if (squad.side === ATTACKER) squad.order = { type: 'HOLD' };
+  if (holdDefenders) for (const squad of state.squads) if (squad.side === DEFENDER) squad.order = { type: 'HOLD' };
   const report = (): InitiateBattleResponse => {
     const outcome = outcomeOf(state);
     const lost = (side: typeof outcome.attacker) => side.units.map((entry) => ({ unitCode: entry.code, lost: entry.lost }));

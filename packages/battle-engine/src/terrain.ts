@@ -10,6 +10,13 @@ type Area = { kind: AreaKind; left: number; top: number; right: number; bottom: 
 /** Field coordinates as thousandths of the map, shared by the renderer and the engine. */
 const MAPS = {
   // Match the interiors of the painted rock faces and inlet. Their irregular edges stay walkable.
+  'kamixin-road': [
+    ['rock', 0, 0, 276, 178], ['rock', 0, 176, 126, 295],
+    ['rock', 800, 70, 1000, 160], ['rock', 924, 155, 1000, 210],
+    ['rock', 0, 663, 103, 1000], ['rock', 95, 826, 254, 1000],
+    ['rock', 250, 923, 453, 1000], ['rock', 807, 821, 906, 890],
+    ['rock', 897, 790, 957, 850],
+  ],
   coast: [
     ['rock', 0, 0, 97, 127],
     ['rock', 300, 76, 568, 176],

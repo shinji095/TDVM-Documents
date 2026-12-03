@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/game/battle/battle-motion.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ES2020 } }).outputText;
-const { actionColumn, axialView, turningHeading, attackMotion, battlePose, locomotionPhase } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const { actionColumn, axialView, fieldBearing, turningHeading, attackMotion, battlePose, locomotionPhase } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
 test('gait follows distance equally at 30, 60 and 120 fps', () => {
   const phases = [30, 60, 120].map(fps => {
@@ -88,4 +88,16 @@ test('troops and commanders use all stride poses and land the strike at contact'
     assert.equal(actionColumn({ ...timing, gait: 0, age: timing.end }, axial), 0);
     assert.equal(actionColumn({ ...timing, reduced: true }, axial), 0);
   }
+});
+
+test('directional frames stay stable across a noisy boundary and wrap at north-east', () => {
+  const rad = d => d * Math.PI/180;
+  let row = 0;
+  for (const angle of [22, 24, 21, 25]) {
+    row = fieldBearing(rad(angle), row);
+    assert.equal(row, 0);
+  }
+  assert.equal(fieldBearing(rad(31), row), 1);
+  assert.equal(fieldBearing(rad(-29), 0), 7);
+  assert.equal(fieldBearing(rad(357), 0), 0);
 });

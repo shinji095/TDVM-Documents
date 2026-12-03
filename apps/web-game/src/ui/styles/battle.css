@@ -667,3 +667,35 @@
   .battlefield-cz-highlands .battlefield-selection-health:not(.has-health) { color: #403321; }
   .battlefield-cz-highlands .battlefield-selection-health.has-health { color: white; text-shadow: 0 1px 2px #111; }
 }
+
+.battlefield-overlay.battlefield-melee-review .battlefield-bottom {
+  display: grid; grid-template-columns: minmax(0,1fr) clamp(135px,18vw,230px);
+  align-items: center; gap: 14px; width: min(860px,calc(100% - 16px)); padding: 8px 12px;
+  height: auto; min-height: 0; background: #211c16ed; color: #f5e8d2; border: 1px solid #91734f;
+}
+.battlefield-melee-review .battlefield-bottom > * { grid-area: auto; }
+.melee-review-controls { display: grid; gap: 4px; }
+.melee-review-controls strong { font: 600 18px Georgia,serif; }
+.melee-review-controls span { font-size: 12px; color: #dfd4bf; }
+.melee-review-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.melee-review-buttons button { padding: 4px 7px; border: 1px solid #796649; border-radius: 3px; color: #f8edda; background: #3c3327; cursor: pointer; }
+.melee-review-buttons button[aria-pressed="true"] { border-color: #f4d59d; background: #655236; }
+.battlefield-melee-review .battlefield-journal, .battlefield-melee-review .battlefield-hint { display: none; }
+@media (max-width:640px) {
+ .battlefield-overlay.battlefield-melee-review .battlefield-bottom { grid-template-columns: minmax(0,1fr) 105px; gap:5px; padding:5px; }
+ .melee-review-controls strong { font-size: 15px; }
+ .melee-review-buttons button { font-size: 11px; padding:3px 4px; }
+}
+
+.standard-briefing {
+  position: fixed; inset: 0; display: grid; align-content: center;
+  padding: clamp(24px, 10vw, 160px); background-size: cover; background-position: center;
+  color: #fff3d5;
+}
+.standard-briefing > div { max-width: 550px; text-shadow: 0 2px 12px #120f0a; }
+.standard-briefing h1 { font: 600 clamp(42px, 6vw, 88px)/1.08 Georgia, serif; margin: 0 0 24px; }
+.standard-briefing p { font: 17px/1.65 system-ui, sans-serif; margin: 0 0 28px; color: #f0ead9; }
+.standard-briefing button, .melee-review-buttons button:first-child:has(+ .battlefield-command) {
+  border: 1px solid #e7cb88; background: #e6c785; color: #231d10; cursor: pointer;
+}
+.standard-briefing button { border-radius: 3px; padding: 11px 28px; font-weight: 700; }

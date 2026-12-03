@@ -104,6 +104,16 @@ export function turningHeading(previous: number, dx: number, dy: number, elapsed
   return previous + Math.sign(difference) * change;
 }
 
+/** Stable octants for the painted bearings. Keep a four-degree margin at either seam. */
+export function fieldBearing(heading: number, previous?: number) {
+  const sector = Math.PI/4;
+  if (previous !== undefined) {
+    const offset = heading - previous*sector;
+    if (Math.abs(Math.atan2(Math.sin(offset), Math.cos(offset))) < sector*.59) return previous;
+  }
+  return ((Math.round(heading/sector) % 8) + 8) % 8;
+}
+
 /** Hysteresis keeps a diagonal march from alternating between two sprite views. */
 export function axialView(heading: number, previous: boolean) {
   return Math.abs(Math.cos(heading)) < (previous ? .72 : .57);

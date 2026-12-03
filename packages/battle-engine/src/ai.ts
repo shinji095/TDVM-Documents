@@ -27,6 +27,8 @@ export function chooseOrders(state: BattleState, side: Side): Command[] {
 
     // Siege engines go for the walls, towers and gate; everyone else for the armies, and the
     // structures once those are gone. A wall in the way of an army is broken on the way (see route).
+    if (state.rules.rally && side === 1 && !enemies.some(enemy =>
+      distance(squad.x, squad.y, enemy.x, enemy.y) <= state.rules.aggroRadius)) continue;
     const pool = squad.buildingDamage && walls.length ? walls : armies.length ? armies : walls;
     let best = pool[0];
     let bestCost = Infinity;

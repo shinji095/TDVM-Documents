@@ -4,7 +4,7 @@ import { drawCastShadow, drawGroundedFrame, groundedFrame, FRAME_WIDTH, FRAME_HE
 import type { SiegeDepth } from './siege-depth';
 import { MarchTrail, rankPosition } from './march-formation';
 import { ATTACKER, headCount, isActive, type BattleRules, type Side, type Squad } from '@tdvm/battle-engine';
-import { actionColumn, axialView, turningHeading, attackMotion, BATTLE_MOTION, hitMotion, locomotionPhase, battlePose, plantedStep, smoothStep } from './battle-motion';
+import { actionColumn, axialView, fieldBearing, turningHeading, attackMotion, BATTLE_MOTION, hitMotion, locomotionPhase, battlePose, plantedStep, smoothStep } from './battle-motion';
 
 const ASSETS = '/assets/battle';
 const PIVOT_X = 64;
@@ -182,6 +182,7 @@ type Soldier = Point & {
   impact: number;
   facing: number;
   heading: number;
+  bearing: number;
   axial: boolean;
   lift: number;
   lean: number;
@@ -197,7 +198,7 @@ type Formation = {
   facing: number;
   trail: MarchTrail;
   soldiers: Soldier[];
-  strike?: { born: number; facing: number; direction: Point };
+  strike?: { contact?: number; born: number; facing: number; direction: Point };
   cast?: { born: number; facing: number };
   hits: Array<{ born: number; x: number; y: number }>;
 };
@@ -243,6 +244,7 @@ export class BattleArt {
   private readonly specialAtlas: HTMLImageElement;
   private heroAtlas: HTMLImageElement | null = null;
   private turnAtlas?: HTMLImageElement;
+  private readonly bearingSheets = new Map<string, HTMLImageElement>();
   private infantryAtlas: HTMLImageElement | null = null;
   private readonly npcAtlases = new Map<string, HTMLImageElement>();
   private readonly civilizationAtlases = new Map<OtherCivilization, HTMLImageElement>();
@@ -264,6 +266,7 @@ export class BattleArt {
     private readonly compactScale: boolean,
     private readonly ground: BattleGround,
     private readonly depth?: SiegeDepth,
+    private readonly mySide: Side = ATTACKER,
   ) {
     this.specialAtlas = loadImage('roman/soldiers-special-siege.webp');
   }
@@ -363,7 +366,7 @@ export class BattleArt {
     return formation;
   }
 
-  strike(squad: Squad, target: Squad, now: number) {
+  strike(squad: Squad, target: Squad, now: number, contact?: number) {
     const sprite = this.artFor(squad);
     if (!sprite) return null;
     const art = sprite.unit;
@@ -371,7 +374,7 @@ export class BattleArt {
     const dx = target.x - squad.x, dy = target.y - squad.y;
     const length = Math.hypot(dx, dy) || 1;
     formation.strike = {
-      direction: { x: dx / length, y: dy / length }, born: now,
+      direction: { x: dx / length, y: dy / length }, born: now, contact,
       facing: Math.sign(target.x - squad.x) || formation.facing,
     };
     if ((art.family === 'regular' && !this.combatReady) || this.motion.matches) return null;
@@ -434,6 +437,12 @@ export class BattleArt {
       const moving = dx !== 0 || dy !== 0;
       const civ = battleSquadCivilization(squad, this.civilizations[squad.side]);
       const hasTurns = (civ === 'roman' || civ === 'egypt') && (art.family === 'hero' || art.family === 'sequence');
+      const bearingFile = civ === 'roman' && art.family === 'extended' &&
+        (squad.troopType === 'PIKE' || squad.troopType === 'CAVALRY') ? squad.troopType.toLowerCase() + (squad.side === this.mySide ? '-ally' : '') : undefined;
+      if (bearingFile && !this.bearingSheets.has(bearingFile))
+        this.bearingSheets.set(bearingFile, loadImage(`roman/${bearingFile}-bearings.webp`));
+      const sheet = bearingFile ? this.bearingSheets.get(bearingFile) : undefined;
+      const directional = sheet && ready(sheet);
       if (hasTurns) this.turnAtlas ??= loadImage('heroes/directional-actions.webp');
       if (casting) formation.facing = cast.facing;
       else if (striking) formation.facing = strike.facing;
@@ -447,6 +456,8 @@ export class BattleArt {
       const hit = formation.hits.filter(hit => hit.born <= now).pop();
       const recoil = !reduced && hit ? hitMotion(now - hit.born, motion.recover) * motion.recoil : 0;
       const spacing = this.compactScale ? .96 : 1;
+      const opponent = terrain?.individualMelee && !formation.soldiers.length
+        ? squads.find(other => other.side !== squad.side && isActive(other)) : undefined;
       formation.soldiers = ranks.slice(0, count).map(([x, y], index) => {
         const last = march.reset ? undefined : formation.soldiers[index];
         const position = rankPosition(formation.trail, center, x * spacing, y * spacing, moving,
@@ -455,7 +466,8 @@ export class BattleArt {
         const travelled = last ? Math.hypot(position.x - last.x, position.y - last.y) : 0;
         const lookX = casting ? cast.facing : striking ? strike.direction.x : last ? position.x - last.x : dx;
         const lookY = casting ? 0 : striking ? strike.direction.y : last ? position.y - last.y : dy;
-        const previousHeading = last?.heading ?? (formation.facing > 0 ? 0 : Math.PI);
+        const previousHeading = last?.heading ?? (opponent
+          ? Math.atan2(opponent.y - position.y, opponent.x - position.x) : formation.facing > 0 ? 0 : Math.PI);
         const heading = turningHeading(previousHeading, lookX, lookY, elapsed, motion.turn, reduced);
         const lateral = Math.cos(heading);
         const facing = Math.abs(lateral) < .18 ? last?.facing ?? formation.facing : Math.sign(lateral);
@@ -467,11 +479,11 @@ export class BattleArt {
         const cycle = phase * Math.PI * 2;
         const lag = rankLag(index, squad.id);
         const age = casting ? now - cast.born - lag : strikeAge - lag;
-        const contact = casting ? 205 : art.contact;
+        const contact = casting ? 205 : strike?.contact ?? art.contact;
         const recovery = casting ? 540 : art.end;
         const attacking = (casting || striking) && age >= 0 && age < recovery;
         const effort = attacking && !reduced ? attackMotion(age, contact, recovery) : 0;
-        const sequence = art.family === 'hero' || art.family === 'sequence';
+        const sequence = directional || art.family === 'hero' || art.family === 'sequence';
         const timing = { phase, gait, age: attacking ? age : -1, contact,
           recoil: casting ? 280 : art.recoil, reset: casting ? 440 : art.reset, end: recovery,
           frames: art.runFrames, sparse: !sequence && (casting || art.runFrames === 2),
@@ -486,9 +498,15 @@ export class BattleArt {
         const axial = Boolean(hasTurns && this.turnAtlas && ready(this.turnAtlas) && !casting && axialView(heading, last?.axial ?? false));
         const turnRow = (art.family === 'hero' ? 2 : 0) + (civ === 'roman' ? 1 : 0);
         const turnColumn = axial ? (Math.sin(heading) < 0 ? 8 : 0) + actionColumn(timing, true) : 0;
-        const pose = axial ? groundedFrame(this.turnAtlas!, 16, 4, turnColumn, turnRow, FRAME_WIDTH / 2, this.ground.grade)
+        const bearing = fieldBearing(heading, last?.bearing);
+        const column = attacking ? (age < contact * .75 ? 4 : age < contact + 95 ? 5 : 6)
+          : gait > .22 && !reduced ? Math.floor(phase * 4) % 4 : 6;
+        const pose = directional ? groundedFrame(sheet, 7, 8, column, bearing, FRAME_WIDTH / 2, this.ground.grade)
+          : axial ? groundedFrame(this.turnAtlas!, 16, 4, turnColumn, turnRow, FRAME_WIDTH / 2, this.ground.grade)
           : sequence ? groundedFrame(sprite.atlas, 16, 4, actionColumn(timing, false), art.row, FRAME_WIDTH / 2, this.ground.grade)
           : this.frameFor(sprite, battlePose(timing));
+        // Every illustrated pose is registered to the same point beneath its feet.
+        if (directional) pose.groundOrigin = 107;
         const support = stepping && !attacking && !siege && !heavy && gait > .22
           ? plantedStep(position.x, position.y, phase, facing, last?.support) : undefined;
         const planted = last && Math.floor(last.phase * 2) !== Math.floor(phase * 2);
@@ -511,9 +529,9 @@ export class BattleArt {
         const targetShiftX = attackDirection.x * reach + recoil * (hit?.x ?? 0)
           + (sequence ? 0 : facing * Math.sin(cycle) * motion.sway * gait);
         return {
-          squadId: squad.id, art: sprite, side: squad.side, facing, heading, axial, phase, support, idle, surface, pose, slash, impact,
+          squadId: squad.id, art: sprite, side: squad.side, facing, heading, bearing, axial: axial || !!directional, phase, support: directional ? undefined : support, idle, surface, pose, slash, impact,
           lift, lean, gait, standard, fall: 0,
-          width: axial || reduced ? 1 : .88 + .12 * Math.abs(lateral),
+          width: directional || axial || reduced ? 1 : .88 + .12 * Math.abs(lateral),
           shiftX: (last?.shiftX ?? targetShiftX) + (targetShiftX - (last?.shiftX ?? targetShiftX)) * follow,
           shiftY: (recoil * (hit?.y ?? 0) + attackDirection.y * reach) * .65,
           ...position,

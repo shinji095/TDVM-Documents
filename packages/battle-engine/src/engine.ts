@@ -3,6 +3,7 @@ import { isCzSiegeTerrain } from './cz-siege';
 import { marchToward, terrainBlocked, terrainCrossing, terrainSpeed } from './terrain';
 import { counterPermille, profileOf } from './rules';
 import { chooseOrders } from './ai';
+import { stepAroundBodies } from './individual-melee';
 import { formationDestinations } from './formation';
 import { aimPoint, isBarrier, route, settle } from './walls';
 import type {
@@ -282,6 +283,8 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     // The centre and the walls only stand there; a tower only shoots at whoever comes within its reach.
     if (squad.structure && squad.structure !== 'TOWER') continue;
 
+    if (squad.windup && (squad.order.type === 'MOVE' || squad.order.type === 'RETREAT' ||
+        !isActive(state.squads[squad.windup.targetId]))) delete squad.windup;
     if (squad.order.type === 'RETREAT') {
       const edge = squad.side === 0 ? 0 : rules.width;
       const way = route(state, squad, edge, squad.y);
@@ -297,7 +300,7 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
       const way = route(state, squad, squad.order.x, squad.order.y);
       const next = marchToward(rules, squad, way, speed);
       moves.push({ squad, ...next });
-      if (next.x === squad.order.x && next.y === squad.order.y) squad.order = { type: 'IDLE' };
+      if (!rules.individualMelee && next.x === squad.order.x && next.y === squad.order.y) squad.order = { type: 'IDLE' };
       continue;
     }
 
@@ -311,10 +314,15 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
     if (!target) target = nearestEnemy(state, squad, holding ? profile.range : Math.max(rules.aggroRadius, profile.range));
     if (!target) continue;
 
+    if (rules.individualMelee && !target.structure && squad.order.type === 'ATTACK') {
+      // Soldiers can engage a reachable front rank while closing on the designated enemy.
+      target = nearestEnemy(state, squad, profile.range, true) ?? target;
+    }
     const aim = aimPoint(target, squad.x, squad.y, state.rules);
     let gap = distance(squad.x, squad.y, aim.x, aim.y);
     const blockedMelee = rules.terrain && profile.range <= rules.closeQuartersRange && terrainCrossing(rules, squad, aim);
     if (gap > profile.range || blockedMelee) {
+      if (squad.windup) delete squad.windup;
       if (holding || speed <= 0) continue;
       const way = route(state, squad, aim.x, aim.y);
       const breach = way.wall ? aimPoint(way.wall, squad.x, squad.y) : null;
@@ -329,6 +337,15 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
       }
     }
     if (squad.cooldown > 0) continue;
+    if (rules.individualMelee && !squad.structure) {
+      if (!squad.windup || squad.windup.targetId !== target.id) {
+        squad.windup = { targetId: target.id, contactTick: state.tick + 2 };
+        events.push({ type: 'WINDUP', from: squad.id, to: target.id });
+        continue;
+      }
+      if (state.tick < squad.windup.contactTick) continue;
+      delete squad.windup;
+    }
     squad.cooldown = profile.attackInterval;
 
     // Per soldier: max(1, attack x counter - defense / 2), kept doubled so the half stays whole.
@@ -349,14 +366,18 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
 
   for (const move of moves) {
     const to = settle(state, move.squad.x, move.squad.y, clamp(move.x, 0, rules.width), clamp(move.y, 0, rules.height));
-    move.squad.x = to.x;
-    move.squad.y = to.y;
+    const point = rules.individualMelee ? stepAroundBodies(state, move.squad, to) : to;
+    move.squad.x = point.x;
+    move.squad.y = point.y;
+    const order = move.squad.order;
+    if (rules.individualMelee && (order.type === 'MOVE' || order.type === 'ADVANCE') &&
+        point.x === order.x && point.y === order.y) move.squad.order = { type: rules.rally ? 'HOLD' : 'IDLE' };
   }
   // Friends standing on each other's toes shuffle apart a little each tick, lower id first. Not
   // a squad at grips with the enemy: several closing on one foe can't all keep their distance and
   // stay in reach, and being shoved apart once held a whole crowd just out of range until time ran
   // out. Nor one leaving the field, which must reach the edge exactly to get away.
-  const free = state.squads.map((squad) => isActive(squad) && squad.order.type !== 'RETREAT'
+  const free = rules.individualMelee ? [] : state.squads.map((squad) => isActive(squad) && squad.order.type !== 'RETREAT'
     && !nearestEnemy(state, squad, profileOf(rules, squad.troopType).range + rules.spacing));
   for (let i = 0; i < state.squads.length; i++) {
     const a = state.squads[i];
@@ -412,11 +433,27 @@ export function step(state: BattleState, commands: Command[] = [], auto: Side[] 
   }
 
   state.tick++;
+  const rally = rules.rally;
+  if (rally) state.rallyTicks = rallyCount(state) >= rally.required ? (state.rallyTicks ?? 0) + 1 : 0;
   settleResult(state);
   return events;
 }
 
+export function rallyCount(state: BattleState): number {
+  const rally = state.rules.rally;
+  if (!rally) return 0;
+  return state.squads.reduce((count, squad) => squad.side === 0 && isActive(squad) && !squad.structure &&
+    (squad.x-rally.x)**2 + (squad.y-rally.y)**2 <= rally.radius**2 ? count + headCount(squad) : count, 0);
+}
+
 function settleResult(state: BattleState): void {
+  const rally = state.rules.rally;
+  if (rally) {
+    const remaining = state.squads.reduce((sum, s) => sum + (s.side === 0 && isActive(s) && !s.structure ? headCount(s) : 0), 0);
+    if ((state.rallyTicks ?? 0) >= rally.holdTicks) state.result = 'VICTORY';
+    else if (remaining < rally.required || state.tick >= state.rules.maxTicks) state.result = 'DEFEAT';
+    return;
+  }
   // Towers don't hold a field on their own: the defence is its armies, or the centre while it stands.
   const attackers = state.squads.some((squad) => squad.side === 0 && isActive(squad) && !isStructure(squad));
   const defenders = state.squads.some((squad) => squad.side === 1 && isActive(squad) && !isStructure(squad));
@@ -437,12 +474,16 @@ function settleResult(state: BattleState): void {
 export function stateHash(state: BattleState): string {
   const parts = [state.tick, state.rng, state.result ?? '-', (state.commanders ?? []).join(',')];
   if (state.rules.terrain) parts.push(state.rules.terrain);
+  if (state.rules.individualMelee) parts.push('individual-melee');
+  const rally = state.rules.rally;
+  if (rally) parts.push('rally', rally.x, rally.y, rally.radius, rally.required, rally.holdTicks, state.rallyTicks ?? 0);
   for (const s of state.squads) {
     const order = s.order.type === 'MOVE' ? `M${s.order.x},${s.order.y}` : s.order.type === 'ADVANCE' ? `V${s.order.x},${s.order.y}` : s.order.type === 'ATTACK' ? `A${s.order.targetId}` : s.order.type[0];
     const buffs = (s.buffs ?? []).map((buff) => `${buff.code}/${buff.attackPermille}/${buff.defensePermille}/${buff.until}`).join(',');
     if (s.aidPermille || s.lastStandPermille !== undefined || s.manaThirdHit) {
       parts.push(`gear:${s.aidPermille ?? 0}:${s.lastStandPermille ?? 0}:${s.manaThirdHit ?? 0}:${s.comboHits ?? 0}`);
     }
+    if (s.windup) parts.push(`windup:${s.windup.targetId}:${s.windup.contactTick}`);
     const skills = (s.skills ?? []).map((skill) => skill.cooldown).join(',');
     parts.push(`${s.id}:${s.hpPool}:${s.x}:${s.y}:${s.cooldown}:${order}:${s.escaped ? 1 : 0}:${buffs}:${s.mp ?? ''}:${skills}`);
   }

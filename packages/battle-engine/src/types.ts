@@ -16,6 +16,9 @@ export interface TroopProfile {
 
 export interface BattleRules {
   terrain?: EncounterTerrain;
+  /** Melee playtest with one soldier per squad, body clearance and a two-tick windup. */
+  individualMelee?: true;
+  rally?: { x: number; y: number; radius: number; required: number; holdTicks: number };
   /** New CZ battles use the painted base of a fort as its melee perimeter. */
   siegeFootprints?: true;
   ticksPerSecond: number;
@@ -143,6 +146,7 @@ export interface Squad extends EquipmentTriggers {
   troopType: string;
   name: string | null;
   heroId: string | null;
+  windup?: { targetId: number; contactTick: number };
   initialQuantity: number;
   unitHp: number;
   attack: number;
@@ -186,6 +190,8 @@ export interface BattleState {
   tick: number;
   rng: number;
   squads: Squad[];
+  /** Consecutive ticks with enough attacking soldiers at the standard. */
+  rallyTicks?: number;
   result: BattleResult | null;
   rules: BattleRules;
   /**
@@ -221,6 +227,7 @@ export interface TimedCommand {
 
 /** What happened in a tick, for the client to draw. Never read back by the simulation. */
 export type BattleEvent =
+  | { type: 'WINDUP'; from: number; to: number }
   | { type: 'STRIKE'; from: number; to: number; damage: number; killed: number }
   | { type: 'DESTROYED'; squadId: number }
   | { type: 'ESCAPED'; squadId: number }

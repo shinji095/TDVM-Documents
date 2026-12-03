@@ -19,6 +19,7 @@ for (const dir of ['rome', 'egypt', 'persia', 'zhongguo']) {
   }
 }
 for (const file of [
+  'roman/pike-bearings', 'roman/cavalry-bearings', 'roman/pike-ally-bearings', 'roman/cavalry-ally-bearings',
   'roman/field', 'roman/soldiers-motion', 'roman/soldiers-combat', 'roman/soldiers-pike-cavalry',
   'roman/soldiers-special-siege', 'heroes/commanders-actions', 'heroes/infantry-actions',
   'heroes/directional-actions', 'persia/soldiers', 'zhongguo/soldiers', 'egypt/soldiers',

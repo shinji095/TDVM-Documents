@@ -1,3 +1,4 @@
+import { battleAssetUrl } from './battle-asset-url';
 import { SiegeDepth } from './siege-depth';
 import { CZ_HIGHLANDS_LANDMARKS, aimPoint, isActive, profileOf, type BattleRules, type Squad } from '@tdvm/battle-engine';
 
@@ -22,12 +23,12 @@ export class SiegeArt {
     if (this.highlands) {
       this.depth = new SiegeDepth(rules);
       this.demolished = new Image();
-      this.demolished.src = '/assets/battle/roman/cz-highlands-demolished.webp';
+      this.demolished.src = battleAssetUrl('/assets/battle/roman/cz-highlands-demolished.webp');
     }
     const pieces: Piece[] = ['tower', 'keep', 'gate', 'wall', 'tower-ruins', 'keep-ruins'];
     for (const piece of pieces) {
       const image = new Image();
-      image.src = `/assets/battle/roman/siege/${piece}.webp`;
+      image.src = battleAssetUrl(`/assets/battle/roman/siege/${piece}.webp`);
       this.sprites.set(piece, image);
     }
   }

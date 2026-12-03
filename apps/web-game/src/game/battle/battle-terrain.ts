@@ -2,6 +2,7 @@ import { battleAssetUrl } from './battle-asset-url';
 import { CZ_HIGHLANDS_STAIRS, CZ_TERRAIN_PLATE, czStairPoint, terrainAreas, type BattleRules } from '@tdvm/battle-engine';
 
 const TERRAIN = {
+  'kamixin-road': { file: 'roman/kamixin-road.webp', shade: '#17211110', ground: ['#50552f', '#82844b', '#505736'] },
   plains: { file: 'roman/field.webp', shade: '#111b1722', ground: ['#24402e', '#2f4a2c', '#40382a'] },
   valley: { file: 'roman/frontier-valley.webp', shade: '#202b1410', ground: ['#555c32', '#737247', '#494c30'] },
   coast: { file: 'roman/coastal-frontier.webp', shade: '#30231314', ground: ['#5f6337', '#9d7941', '#3b6360'] },
@@ -127,6 +128,28 @@ export function drawTerrainFeatures(
       c.beginPath();
       c.ellipse(pebbleX, pebbleY, 3 * ratio, 1.6 * ratio, -0.2, 0, Math.PI * 2);
       c.fill();
+    }
+  }
+  c.restore();
+}
+
+/** Reinforce the sunward lip and shaded riser on the same surveyed treads used by navigation. */
+export function shadeKamixinStairs(c: CanvasRenderingContext2D, rules: BattleRules,
+  view: { scale: number; offsetX: number; offsetY: number }) {
+  const sx = rules.width * view.scale / CZ_TERRAIN_PLATE.width;
+  const sy = rules.height * view.scale / CZ_TERRAIN_PLATE.height;
+  c.save();
+  c.translate(view.offsetX, view.offsetY);
+  c.scale(sx, sy);
+  for (const stair of CZ_HIGHLANDS_STAIRS) {
+    for (let tread = 1; tread <= stair.treads; tread++) {
+      const t = tread / stair.treads;
+      const a = czStairPoint(stair, t, -.92), b = czStairPoint(stair, t, .92);
+      for (const [dy, color, width] of [[.72, '#32271955', 1], [0, '#ffe8b938', .7]] as const) {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath(); c.moveTo(a.x, a.y + dy); c.lineTo(b.x, b.y + dy); c.stroke();
+      }
     }
   }
   c.restore();

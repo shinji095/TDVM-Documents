@@ -1,11 +1,12 @@
 import { battleAssetUrl } from '../../game/battle/battle-asset-url';
-import { ATTACKER, type Side, aimPoint, canCast, czBuildingFootprint, effectiveStat, fullPool, headCount, isActive, isBarrier, isCzSiegeTerrain, profileOf, barrierAt, skillTargets, stepToward, terrainBlocked, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
+import { ATTACKER, type Side, aimPoint, canCast, czBuildingFootprint, effectiveStat, fullPool, rallyCount, headCount, isActive, isBarrier, isCzSiegeTerrain, profileOf, barrierAt, skillTargets, stepToward, terrainBlocked, type BattleEvent, type BattleResult, type Squad } from '@tdvm/battle-engine';
 import { BattleSession, type BattleDriver, type BattleTransport, type Checkpoint } from '../../game/battle/battle-session';
 import { BattleArt, BATTLE_HERO_IDENTITIES, battleCivilization, battleSquadCivilization, battleTroopRank, isImperialTroop, monsterBattlePortrait, type BattleArtCivilization } from '../../game/battle/battle-art';
 import { orderTrail, type OrderTrail, type FieldPoint } from '../../game/battle/battle-orders';
+import { FieldSound } from '../../game/battle/field-sound';
 import { smoothStep } from '../../game/battle/battle-motion';
 import { BattleGround } from '../../game/battle/battle-ground';
-import { drawTerrainFeatures, loadBattleTerrain, type BattleTerrain } from '../../game/battle/battle-terrain';
+import { drawTerrainFeatures, shadeKamixinStairs, loadBattleTerrain, type BattleTerrain } from '../../game/battle/battle-terrain';
 import { BattleSkillEffects, skillEffectKind, skillEffectStyle } from '../../game/battle/battle-skill-effects';
 import { SiegeArt } from '../../game/battle/siege-art';
 import { drawBattleMinimap } from '../../game/battle/battle-minimap';
@@ -28,6 +29,8 @@ export interface BattlefieldOptions {
   artCivilizations?: readonly [BattleArtCivilization, BattleArtCivilization];
   terrain?: BattleTerrain;
   scrollable?: boolean;
+  drills?: { label: string; soldier: number; route: FieldPoint[] }[];
+  reviewTitle?: string;
   onEnd: (result: BattleResult, report: InitiateBattleResponse | null) => void;
 }
 
@@ -60,6 +63,12 @@ export class BattlefieldScreen {
   private readonly czSiege: boolean;
   private readonly czHighlands: boolean;
   private readonly compactHud: boolean;
+  private fieldSound?: FieldSound;
+  private drill?: { soldier: number; route: FieldPoint[]; index: number };
+  private contactAlert?: { x: number; y: number; tick: number };
+  private readonly contacts = new Map<number, number>();
+  private readonly engagement = el('span');
+  private showBodies = false;
   private readonly bossId?: number;
   private readonly bossHealth = el('span', { className: 'battlefield-boss-health' });
   private bossTarget?: HTMLButtonElement;
@@ -144,7 +153,7 @@ export class BattlefieldScreen {
       this.session = new BattleSession(options.battle!, Date.parse(options.battle!.deadlineAt), options.transport!, hooks);
     }
     const fortified = this.session.state.squads.some(squad => squad.structure) || options.live?.snapshot?.kind === 'SIEGE';
-    this.siegeArt = fortified ? new SiegeArt(this.session.state.rules) : null;
+    this.siegeArt = fortified || this.session.state.rules.terrain === 'cz-highlands' ? new SiegeArt(this.session.state.rules) : null;
     const terrain = this.session.state.rules.terrain ?? options.terrain ?? (fortified ? 'siege' : undefined);
     const encounter = this.session.state.rules.terrain;
     this.bossField = encounter === 'boss-river';
@@ -167,7 +176,7 @@ export class BattlefieldScreen {
     this.terrain = terrain || options.artCivilizations ? loadBattleTerrain(terrain ?? 'plains') : null;
     this.battleArt = new BattleArt(this.artCivilizations,
       this.bossField || encounter === 'camp' || encounter === 'hunt' || encounter === 'boss', this.compactHud,
-      new BattleGround(this.session.state.rules, this.terrain, this.siegeArt), this.siegeArt?.depth);
+      new BattleGround(this.session.state.rules, this.terrain, this.siegeArt), this.siegeArt?.depth, this.mySide);
     if (options.scrollable || this.compactHud) {
       const { rules, squads } = this.session.state;
       const lead = squads.find(squad => squad.side === this.mySide && !squad.structure);
@@ -180,6 +189,19 @@ export class BattlefieldScreen {
         zoom: this.czSiege && !this.czHighlands ? .85 : 1,
       };
     }
+    if (this.camera && this.session.state.rules.individualMelee) {
+      const lead = this.session.state.squads[0];
+      const opposing = this.session.state.squads.find(squad => squad.side !== lead.side);
+      this.camera = this.options.drills || !opposing ? { x: lead.x, y: lead.y, zoom: 1.55 }
+        : { x: (lead.x + opposing.x) / 2, y: (lead.y + opposing.y) / 2, zoom: 1.55 };
+      const rally = this.session.state.rules.rally;
+      if (rally) this.camera = { x: (lead.x + rally.x)/2, y: rally.y, zoom: 1.18 };
+      this.fieldSound = new FieldSound();
+      this.element.addEventListener('pointerdown', () => this.fieldSound?.unlock());
+      this.element.addEventListener('keydown', () => this.fieldSound?.unlock());
+      if (rally) this.fieldSound.unlock();
+      this.element.classList.add('battlefield-melee-review');
+    }
     this.build();
     this.resizeObserver.observe(this.stage);
     this.resizeObserver.observe(this.dock);
@@ -189,7 +211,8 @@ export class BattlefieldScreen {
       if (this.destroyed) return;
       const own = this.own();
       const commander = this.czSiege ? own.find(squad => squad.heroId && isActive(squad)) : undefined;
-      if (commander) this.select([commander.id]);
+      if (this.session.state.rules.individualMelee) this.select(this.options.drills ? [own[0].id] : own.map(s => s.id));
+      else if (commander) this.select([commander.id]);
       this.cards.get(commander?.id ?? own[0]?.id ?? -1)?.button.focus({ preventScroll: true });
     });
   }
@@ -198,6 +221,7 @@ export class BattlefieldScreen {
     this.destroyed = true;
     cancelAnimationFrame(this.frame);
     window.clearTimeout(this.reportTimer);
+    this.fieldSound?.close();
     this.resizeObserver.disconnect();
     document.removeEventListener('keydown', this.onKey, true);
     this.element.remove();
@@ -257,7 +281,7 @@ export class BattlefieldScreen {
       this.zoomCamera(event.deltaY < 0 ? 0.12 : -0.12, anchor);
     }, { passive: false });
 
-    for (const squad of this.session.state.squads) this.addCard(squad);
+    if (!this.session.state.rules.individualMelee) for (const squad of this.session.state.squads) this.addCard(squad);
 
     const commands = el('div', { className: 'battlefield-commands', attrs: { role: 'group', 'aria-label': t('Mệnh lệnh') } });
     const command = (label: string, key: string, act: () => void, needsSelection = true) => {
@@ -398,7 +422,7 @@ export class BattlefieldScreen {
       if (this.camera) this.focusCamera(x, y);
       else if (!this.aiming) this.move(x, y);
     };
-    if (this.czHighlands) {
+    if (this.camera) {
       this.minimap.title = t('Kéo để xem · Chuột phải hoặc Tiến công (F) để ra lệnh');
       this.minimap.addEventListener('contextmenu', event => event.preventDefault());
       let gesture: { id: number; order: boolean } | undefined;
@@ -480,6 +504,50 @@ export class BattlefieldScreen {
     }
     this.dock.prepend(guidance);
     this.element.append(this.status, hint, this.dock);
+    if (this.session.state.rules.individualMelee) {
+      const group = el('div', { className: 'melee-review-controls' });
+      const heading = el('strong', { text: this.options.reviewTitle });
+      const guide = el('span', { text: 'Kéo chọn quân · Chuột phải để đi hoặc đánh' });
+      const rally = this.session.state.rules.rally;
+      if (rally) guide.textContent = 'Chuột phải vào đất để vòng sườn, vào địch để đánh.';
+      group.append(heading, guide, this.engagement);
+      const buttons = el('div', { className: 'melee-review-buttons' });
+      buttons.append(selectAllButton, this.advanceButton);
+      for (const b of Array.from(commands.children)) if (!b.classList.contains('battlefield-handover')) buttons.append(b);
+      const debug = el('button', { text: 'Vòng va chạm', attrs: { type: 'button', 'aria-pressed': 'false' } });
+      debug.onclick = () => { this.showBodies = !this.showBodies; debug.setAttribute('aria-pressed', String(this.showBodies)); };
+      if (rally) {
+        const toFlag = el('button', { text: 'Đến quân kỳ', attrs: { type: 'button' } });
+        toFlag.onclick = () => { this.setAdvance(false); this.move(rally.x, rally.y); };
+        buttons.prepend(toFlag);
+        this.commandButtons.push(toFlag);
+      } else buttons.append(debug);
+      const sound = this.fieldSound;
+      if (sound) {
+        const toggle = el('button', { text: 'Âm thanh bật', attrs: { type: 'button', 'aria-pressed': 'true' } });
+        toggle.onclick = () => {
+          sound.enabled = !sound.enabled;
+          if (sound.enabled) sound.unlock();
+          toggle.textContent = sound.enabled ? 'Âm thanh bật' : 'Âm thanh tắt';
+          toggle.setAttribute('aria-pressed', String(sound.enabled));
+        };
+        buttons.append(toggle);
+      }
+      for (const drill of this.options.drills ?? []) {
+        const button = el('button', { text: drill.label, attrs: { type: 'button' } });
+        button.onclick = () => {
+          const s = this.session.state.squads[drill.soldier];
+          if (!isActive(s)) return;
+          this.select([s.id]);
+          this.focusCamera(s.x, s.y);
+          this.drill = { ...drill, index: 0 };
+          this.session.order({ type: 'MOVE', squadIds: [s.id], ...drill.route[0] });
+        };
+        buttons.append(button);
+      }
+      group.append(buttons);
+      this.dock.replaceChildren(group, map);
+    }
     this.refreshHud();
   }
 
@@ -698,6 +766,7 @@ export class BattlefieldScreen {
   }
 
   private orderSelected(type: 'HOLD' | 'STOP' | 'RETREAT') {
+    this.drill = undefined;
     const squadIds = this.live();
     if (this.handOverButton.disabled) return;
     if (squadIds.length === 0) return this.say(t('Hãy chọn quân trước'));
@@ -707,6 +776,7 @@ export class BattlefieldScreen {
   }
 
   private attack(targetId: number) {
+    this.drill = undefined;
     const squadIds = this.live();
     if (squadIds.length === 0) return this.say(t('Hãy chọn quân trước'));
     const target = this.session.state.squads[targetId];
@@ -733,6 +803,7 @@ export class BattlefieldScreen {
   }
 
   private move(x: number, y: number) {
+    this.drill = undefined;
     const squadIds = this.live();
     if (!squadIds.length || this.handOverButton.disabled) return;
     const state = this.session.state;
@@ -1102,10 +1173,15 @@ export class BattlefieldScreen {
     const now = performance.now();
     const lethalHits = new Map<number, number>();
     for (const event of events) {
-      if (event.type === 'STRIKE') {
+      if (event.type === 'WINDUP') {
+        this.battleArt.strike(squads[event.from], squads[event.to], now, 2000 / this.session.state.rules.ticksPerSecond);
+      } else if (event.type === 'STRIKE') {
         const from = squads[event.from];
         const to = squads[event.to];
-        const delay = this.battleArt?.strike(from, to, now) ?? null;
+        if (this.session.state.rules.individualMelee) this.contacts.set(from.id, this.session.state.tick);
+        if (to.side === this.mySide && (!this.contactAlert || this.session.state.tick - this.contactAlert.tick > this.session.state.rules.ticksPerSecond * 1.6))
+          this.contactAlert = { x: to.x, y: to.y, tick: this.session.state.tick };
+        const delay = this.session.state.rules.individualMelee ? 0 : this.battleArt?.strike(from, to, now) ?? null;
         const physical = delay !== null || from.structure === 'TOWER';
         const contact = now + (delay ?? 0);
         const ranged = from.code === 'MANGUDAI' || profileOf(this.session.state.rules, from.troopType).range > this.session.state.rules.closeQuartersRange * 2;
@@ -1114,6 +1190,10 @@ export class BattlefieldScreen {
         const distance = Math.hypot(to.x - from.x, to.y - from.y);
         const flight = ranged ? Math.min(420, Math.max(100, distance / (stone ? .9 : 1.35))) : 0;
         const impact = contact + flight;
+        if (this.fieldSound) {
+          const pan = (this.view.offsetX + to.x*this.view.scale) / this.canvas.width*2-1;
+          if (Math.abs(pan) <= 1) this.fieldSound.impact(now, pan);
+        }
         this.battleArt.impact(to, from, impact);
         if (event.killed > 0 && to.hpPool === 0) lethalHits.set(to.id, impact);
         if (ranged || !physical) {
@@ -1162,6 +1242,27 @@ export class BattlefieldScreen {
 
   private loop(now: number) {
     const alpha = this.session.update(now);
+    if (this.fieldSound && !this.session.over) {
+      const rider = this.session.state.squads.find(s => {
+        const last = this.session.previous.get(s.id);
+        const x = this.view.offsetX + s.x*this.view.scale;
+        const y = this.view.offsetY + s.y*this.view.scale;
+        return s.troopType === 'CAVALRY' && isActive(s) && last && (s.x !== last.x || s.y !== last.y)
+          && x >= 0 && x <= this.canvas.width && y >= 0 && y <= this.canvas.height;
+      });
+      if (rider) this.fieldSound.hooves(now, (this.view.offsetX + rider.x*this.view.scale)/this.canvas.width*2-1);
+    }
+    const drill = this.drill;
+    if (drill) {
+      const s = this.session.state.squads[drill.soldier];
+      const p = drill.route[drill.index];
+      if (!isActive(s)) this.drill = undefined;
+      else if (Math.hypot(s.x-p.x, s.y-p.y) < 8) {
+        const next = drill.route[++drill.index];
+        if (next) this.session.order({ type: 'MOVE', squadIds: [s.id], ...next });
+        else this.drill = undefined;
+      }
+    }
     this.updateEdgePan(now);
     if (this.camera && this.cameraZoom) {
       const { from, to, started, anchor } = this.cameraZoom;
@@ -1215,6 +1316,7 @@ export class BattlefieldScreen {
         c.fillRect(0, 0, this.canvas.width, this.canvas.height);
       }
       c.drawImage(image, offsetX, offsetY, width, height);
+      if (this.czHighlands) shadeKamixinStairs(c, rules, this.view);
       this.siegeArt?.drawTerrainDamage(c, squads, this.view);
       c.fillStyle = shade;
       c.fillRect(offsetX, offsetY, width, height);
@@ -1266,6 +1368,28 @@ export class BattlefieldScreen {
     art?.update(squads, this.session.previous, now, alpha, rules);
     this.drawGround();
     c.drawImage(this.groundLayer, 0, 0);
+    if (rules.rally) {
+      const { x, y, radius, holdTicks } = rules.rally;
+      const cx = offsetX + x*scale, cy = offsetY + y*scale, r = radius*scale;
+      c.save();
+      c.translate(cx, cy);
+      c.beginPath(); c.arc(0, 0, r, 0, 2*Math.PI);
+      c.fillStyle = '#ffca5c16'; c.fill();
+      c.lineWidth = 2*ratio; c.strokeStyle = '#ffe1a3a6'; c.stroke();
+      const progress = (this.session.state.rallyTicks ?? 0)/holdTicks;
+      if (progress > 0) {
+        c.beginPath(); c.arc(0,0,r,-Math.PI/2,-Math.PI/2+progress*2*Math.PI);
+        c.strokeStyle = '#fff2ac'; c.lineWidth = 5*ratio; c.stroke();
+      }
+      c.scale(scale, scale);
+      c.strokeStyle = '#3d2917'; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -68); c.stroke();
+      c.fillStyle = '#f2be52'; c.strokeStyle = '#664521'; c.lineWidth = 2;
+      const flutter = Math.sin(now/220)*2;
+      c.beginPath(); c.moveTo(0,-68); c.lineTo(34,-64+flutter); c.lineTo(25,-54+flutter);
+      c.lineTo(33,-46+flutter); c.lineTo(0,-50); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
 
     if (this.advancing) {
       c.save();
@@ -1393,6 +1517,15 @@ export class BattlefieldScreen {
         if (this.battleView && !squad.heroId && !this.selected.has(squad.id) && !this.selectedTarget(squad)) continue;
         const { x, y } = this.screenOf(squad, alpha);
         if (this.camera && (x < 0 || x > this.canvas.width || y < 0 || y > this.canvas.height)) continue;
+        if (rules.individualMelee) {
+          if (this.showBodies) {
+            const r = (squad.troopType === 'CAVALRY' ? 17 : 13) * scale;
+            c.strokeStyle = squad.side === this.mySide ? '#a5e2da' : '#f9ac92';
+            c.lineWidth = ratio; c.beginPath();
+            c.ellipse(x, y, r, r, 0, 0, Math.PI * 2); c.stroke();
+          }
+          continue;
+        }
         const palette = this.mine(squad) ? OWN : squad.side === this.mySide ? ALLY : ENEMY;
         if (this.czHighlands) {
           const targeted = this.selectedTarget(squad);
@@ -1735,14 +1868,14 @@ export class BattlefieldScreen {
 
   private drawMinimap() {
     drawBattleMinimap(this.minimap, this.session.state, this.mySide, this.selected, this.terrain?.image, this.visibleField, c => {
-      if (!this.czHighlands || !this.siegeArt) return;
-      const { width, height } = this.session.state.rules;
-      const scale = this.minimap.width / width;
+      if (!this.siegeArt?.depth?.ruinsMask) return;
+      const { rules, squads } = this.session.state;
+      const scale = this.minimap.width / rules.width;
       c.save();
-      c.scale(1, this.minimap.height / height / scale);
-      this.siegeArt.drawTerrainDamage(c, this.session.state.squads, { offsetX: 0, offsetY: 0, scale });
+      c.scale(1, this.minimap.height / rules.height / scale);
+      this.siegeArt.drawTerrainDamage(c, squads, { offsetX: 0, offsetY: 0, scale });
       c.restore();
-    }, this.czSiege ? this.selectedTrails() : []);
+    }, this.selectedTrails(), this.contactAlert);
   }
 
   private refreshHud() {
@@ -1798,6 +1931,19 @@ export class BattlefieldScreen {
       }
     }
     this.drawMinimap();
+    if (this.session.state.rules.individualMelee) {
+      const counts = [0, 0];
+      for (const [id, tick] of this.contacts) {
+        if (tick + this.session.state.rules.ticksPerSecond <= this.session.state.tick) this.contacts.delete(id);
+        else counts[squads[id].side]++;
+      }
+      const rally = this.session.state.rules.rally;
+      if (rally) {
+        const state = this.session.state;
+        const held = Math.floor((state.rallyTicks ?? 0) / state.rules.ticksPerSecond);
+        this.engagement.textContent = `Tại cờ: ${rallyCount(state)}/${rally.required} kỵ binh · Giữ cờ: ${held}/${rally.holdTicks/state.rules.ticksPerSecond} giây`;
+      } else this.engagement.textContent = `Chọn ${active.length} lính · Vừa ra đòn: ta ${counts[this.mySide]}, địch ${counts[1-this.mySide]}`;
+    }
     if (!active.length && this.advancing) this.setAdvance(false);
     if (this.siegeArt) {
       const barriers = squads.filter(isBarrier);
